@@ -6,7 +6,8 @@
 // one. So:
 //   mtimes: files unchanged since the commit the cache was built from get the mtime that build saw (recorded in the
 //           cache; an old fixed one on a cold run); changed files keep the checkout's, so cargo rebuilds exactly what
-//           changed and its dependents.
+//           changed and its dependents. A cache built in another folder (the repo was renamed 2026-12-27): our files that
+//           compile `CARGO_MANIFEST_DIR` in count as changed, cargo itself keeps the old path in them as fresh.
 //   prune:  before saving, drop every deps/.fingerprint/build/examples entry whose unit this run's cargo JSON did not
 //           list (built or fresh), and stamp the commit. The cache never grows, and everything it keeps was valid
 //           at that commit. Pruning too much only costs a rebuild, never a wrong result. Sets the step output
@@ -20,6 +21,7 @@ import { execFileSync } from 'node:child_process';
 
 const STAMP = 'target/.ci-cache-sha';
 const MTIMES = 'target/.ci-mtimes.json';
+const FOLDER = 'target/.ci-checkout';
 const OLD = new Date('2001-01-01T00:00:00Z');
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 28 });
 const [cmd, ...args] = process.argv.slice(2);
@@ -42,6 +44,10 @@ if (cmd === 'mtimes') {
       process.exit(0);
     }
   }
+  let folder = '';
+  try { folder = fs.readFileSync(FOLDER, 'utf8').trim(); } catch { /* a cache from before 2026-12-27, or none */ }
+  const moved = base !== '' && folder !== process.cwd();
+  if (moved) for (const f of git('grep', '-l', 'CARGO_MANIFEST_DIR', '--', '*.rs', ':!openlands/vendor').split('\n').filter(Boolean)) changed.add(f);
   // Directories too (build scripts may watch one): new if anything under them was added, changed or removed.
   const ancestors = (f, into) => { for (let d = path.posix.dirname(f); d !== '.' && !into.has(d); d = path.posix.dirname(d)) into.add(d); };
   const newDirs = new Set();
@@ -60,6 +66,8 @@ if (cmd === 'mtimes') {
   for (const p of [...files, ...dirs]) { try { seen[p] = fs.statSync(p).mtimeMs; } catch { /* */ } }
   fs.mkdirSync('target', { recursive: true });
   fs.writeFileSync(MTIMES, JSON.stringify(seen));
+  fs.writeFileSync(FOLDER, `${process.cwd()}\n`);
+  if (moved) console.log(`cargo_cache: cache built in ${folder || 'an unknown folder'}: files with CARGO_MANIFEST_DIR rebuild`);
   console.log(base
     ? `cargo_cache: cache built at ${base.slice(0, 10)}; ${changed.size} files changed since; ${n} unchanged files restored to the cached build's mtimes (${Object.keys(recorded).length} recorded)`
     : `cargo_cache: no cache stamp: local crates build from scratch; ${n} files set to ${OLD.toISOString()}`);
