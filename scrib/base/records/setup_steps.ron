@@ -37,8 +37,9 @@
         (id: "look", label: "setup-stage-look", weight: 10),
         (id: "models", label: "setup-stage-models", weight: 200),
         (id: "places", label: "setup-stage-places", weight: 350),
-        // `holds`: the work in it that can be left; without some of it the stage weighs what the rest comes to.
-        (id: "distance", label: "setup-stage-distance", weight: 150, holds: {"far": 150, "rocks": 10, "map": 70, "water": 70}),
+        // `holds`: the work in it that can be left; without some of it the stage weighs what the rest comes to. The water: what is left
+        // of its solve by then, which runs from the ground on.
+        (id: "distance", label: "setup-stage-distance", weight: 150, holds: {"far": 150, "rocks": 10, "map": 70, "water": 30}),
         (id: "finish", label: "setup-stage-finish", weight: 5),
       ],
       // What the start page lists, in the order they begin. `work`: a stage, or work the bake names beside others (bake.rs,

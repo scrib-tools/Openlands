@@ -87,8 +87,8 @@ policies, nodes: a product that several threads want at once is made by each of 
 `side_by_side_tests.rs`; bake.md "Execution"). `ol_bake/src/chains.rs` `run_chains` runs a named list. `run` lists: land (the finest ground tiles, first) |
 actors with interactables and lamps | scripts; after the land solids then nav, index and ground (the coarser rest, `mw_bake::world::Land`);
 items and textures after the ground; scene with demand after index and textures; catalog after textures and actors; all end before the
-point below; behind it far | rocks, map. The waters are solved on a thread of their own from `solids` on, beside all of it, and are
-told after the map. Models run alone (the summary counts them). The chains share the pool, first come, first served.
+point below; behind it far | rocks, map. The waters are solved on threads of their own from `solids` on, beside all of it, and are told after the map; a stop, or leaving
+them for later, breaks the solve off at its next grid (`ol_water` `network/world.rs` `solve_unless`). Models run alone (the summary counts them). The chains share the pool, first come, first served.
 `bake --set bake.chains_at_once=1`: one after another, the same products; the line `side by side, ...` near the end has each chain's
 seconds and start. A chain prints nothing: it returns what to say.
 
@@ -96,7 +96,7 @@ seconds and start. A chain prints nothing: it returns what to say.
 (`mw_bake/src/early.rs` `may_start`, `LATER`); far field, rocks, map and running water follow and the whole is saved again
 (with `ai.nav.bake.start_first`, off, also the walking tiles away from the start: `mw_bake/src/nav/first.rs`). Without the
 exterior's index or ground nothing is saved there and it says so. The first list also names the old products of the later steps
-(`ol_bake/src/early.rs` `Store::save_early`), so a bake that is stopped takes no map or distance away. Until the end there is no stamp and
+(`ol_bake/src/early.rs` `Store::save_early`), so a bake that is stopped takes no map or distance away; of a water still being solved only the old products are named. Until the end there is no stamp and
 the stored fingerprint matches no profile: `mods report` says stale. A running game reads the manifest at its start: it sees the rest at
 the next one.
 
