@@ -36,6 +36,8 @@ use ol_world::{IndexParams, WorldspaceId};
 use crate::texture_profiles::TextureSources;
 use crate::textures::decode_rgba;
 
+#[cfg(test)]
+mod land_tests;
 pub mod layer_maps;
 
 use layer_maps::Convert;
@@ -261,6 +263,8 @@ pub struct Land {
     bounds: Duration,
     source_build: Duration,
     tiles: Duration,
+    /// The tiles that failed when they were first made ([`Self::told`]).
+    refused: Vec<(ProductKey, Arc<BakeError>)>,
 }
 
 impl Land {
@@ -295,9 +299,8 @@ impl Land {
         // Any array size: the tiles do not depend on it.
         let mut finest = terrain.products(&ext, LAYER_ARRAY_MAX_EDGE);
         finest.retain(|k| k.step == ol_terrain::bake::TILE_STEP);
-        // What fails here fails again in `bake_ground`, which tells it.
-        baker.bake(&finest);
-        Self { source, model_bounds: bounds, terrain, bounds: bounded, source_build, tiles: t.elapsed() }
+        let refused = baker.bake(&finest).failures().map(|(k, e)| (k.clone(), e.clone())).collect();
+        Self { source, model_bounds: bounds, terrain, bounds: bounded, source_build, tiles: t.elapsed(), refused }
     }
 
     /// The placements and the models' bounds they were grounded with: the navmesh stands on the same ([`crate::nav::nav_world_of`]).
@@ -336,8 +339,12 @@ impl Land {
         report.terrain = self.tiles + t.elapsed();
     }
 
-    /// What the placements were and how long this part took, for the report.
+    /// What the placements were, how long this part took and which tiles it went without, for the report after [`Self::bake_ground`].
+    /// A tile the disk refused here may be there by then, but what was made beside it (the navmesh, the waters) stands on a ground
+    /// without it: it stays a failure, so that the next bake looks again.
     pub fn told(&self, report: &mut ExteriorReport) {
+        let only_here: Vec<_> = self.refused.iter().filter(|(key, _)| !report.failures.iter().any(|(k, _)| k == key)).cloned().collect();
+        report.failures.splice(0..0, only_here);
         let stats = self.source.stats();
         (report.placements, report.grounded, report.far_proxy_activators) = (stats.placements, stats.grounded, stats.far_proxy_activators);
         (report.bounds, report.source_build) = (self.bounds, self.source_build);
