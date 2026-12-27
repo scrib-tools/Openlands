@@ -1077,13 +1077,17 @@ fn fall(loco: &Locomotion, params: &MoverParams, dt: f32) -> (f32, f32) {
 }
 
 /// The feet go `up` onto the ground under them, moving by `d`: what the drawn body makes of it later
-/// ([`Locomotion::height_offset`]).
-fn smooth_height(loco: &mut Locomotion, params: &MoverParams, up: f32, d: Vec3, was_traversing: bool) {
-    // The height change a planar continuation of the previous ground explains is slope, not a step:
-    // only the rest is smoothed.
+/// ([`Locomotion::height_offset`]). `onto`: the normal of that ground; `rides`: it is a surface that heaves by itself, whose
+/// small changes the body goes with.
+fn smooth_height(loco: &mut Locomotion, params: &MoverParams, up: f32, d: Vec3, onto: Vec3, rides: bool, was_traversing: bool) {
+    // Slope is what the ground before and the ground now both carry on (the lesser of the two, none where they disagree): only that
+    // goes straight through. The rest is a step, or roughness finer than one (a joint between flagstones), and is smoothed whatever its size.
     if let Some(g) = loco.grounded {
-        let step = up + horizontal(g.normal).dot(d) / g.normal.y.max(0.05);
-        if step.abs() > 0.02 {
+        let carried = |n: Vec3| -horizontal(n).dot(d) / n.y.max(0.05);
+        let (before, now) = (carried(g.normal), carried(onto));
+        let slope = if before * now <= 0.0 { 0.0 } else if before.abs() < now.abs() { before } else { now };
+        let step = up - slope;
+        if !rides || step.abs() > 0.02 {
             let limit = params.step_up + params.step_down;
             loco.height_offset = (loco.height_offset - step).clamp(-limit, limit);
         }
@@ -1245,7 +1249,7 @@ fn finish(it: &mut MoveInput<'_>, p: &Pending, cast: Cast, probe: &dyn GroundPro
                 if h.body.is_some() {
                     (up, lifted) = lift(params, feet, up, &h, pinned, dt, probe);
                 }
-                smooth_height(loco, params, up, d, was_traversing);
+                smooth_height(loco, params, up, d, h.normal, floor.is_some() || h.body.is_some(), was_traversing);
                 feet = feet.offset(Vec3::Y * up);
                 loco.vertical_speed = 0.0;
                 // No room on the base: kept where the world holds it, not standing on the base
