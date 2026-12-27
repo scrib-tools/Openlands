@@ -19,7 +19,7 @@ use ol_tunables_bevy::{Tunables, TunablesPlugin};
 
 use crate::exposure::ExposureFrame;
 use crate::shelter::{CanopyFrame, ShelterFrame, UndersideFrame};
-use crate::sky_visibility::{BOUNCE_ENABLED, BOUNCE_SUN, MAX_PLANES, PARAM_SLOTS, SKY_BLUR_TOLERANCE, SKY_ENABLED, SKY_FLOOR, SKY_LIFT_TEXELS, SKY_NEAR_SHARE, SKY_TERRAIN_FIRST_M, SKY_WALL_SAMPLES, SKY_WALL_STEP_M, params};
+use crate::sky_visibility::{BOUNCE_ENABLED, BOUNCE_SUN, MAX_PLANES, PARAM_SLOTS, SKY_BLUR_TOLERANCE, SKY_ENABLED, SKY_FLOOR, SKY_LIFT_TEXELS, SKY_NEAR_SHARE, SKY_TERRAIN_FIRST_M, SKY_VOLUME_DIRECTIONS, SKY_VOLUME_ENABLED, SKY_VOLUME_NEAR_M, SKY_VOLUME_REACH_M, SKY_VOLUME_SLICES, SKY_VOLUME_TILES, SKY_WALL_SAMPLES, SKY_WALL_STEP_M, params};
 use crate::{NoSurfaceShelter, SurfaceDebug, SkyVisibilitySettings, SkyVisibilityWanted, SurfaceStats, SurfaceUniform, SurfaceWeatherCamera, SurfaceWeatherPlugin};
 
 fn set(app: &mut App, def: &dyn AnyDef, value: Value) {
@@ -83,6 +83,41 @@ fn overrides_reach_the_pass_parameters() {
     let many = vec![RefractivePlane { level: 0.0, bounds: None }; MAX_PLANES + 3];
     let bytes = params(app.world().resource::<SkyVisibilitySettings>(), app.world().resource::<SurfaceUniform>(), false, &many);
     assert_eq!(bytes.len(), PARAM_SLOTS * 16, "planes past the capacity are left out");
+}
+
+/// The volume for see-through surfaces is off in the game; its switch and each of its tunables reach the shading's uniform, the
+/// pass or the texture's size.
+#[test]
+fn the_volume_switches_and_overrides_reach_the_shader() {
+    let mut app = crate::tests::app();
+    app.add_plugins(TunablesPlugin);
+    app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::default(), DepthPrepass, Msaa::Off));
+    app.finish();
+    set(&mut app, &SKY_ENABLED, Value::Bool(true));
+    let slot = |app: &mut App| {
+        app.update();
+        app.update();
+        app.world().resource::<SurfaceUniform>().sky_volume
+    };
+    assert_eq!(slot(&mut app), Vec4::ZERO, "off in the game until the owner's look");
+    set(&mut app, &SKY_VOLUME_ENABLED, Value::Bool(true));
+    for (def, v) in [(&SKY_VOLUME_NEAR_M, 1.0), (&SKY_VOLUME_REACH_M, 100.0)] {
+        set(&mut app, def, Value::Float(v));
+    }
+    for (def, v) in [(&SKY_VOLUME_TILES, 32), (&SKY_VOLUME_SLICES, 10), (&SKY_VOLUME_DIRECTIONS, 6)] {
+        set(&mut app, def, Value::Int(v));
+    }
+    let near = |a: f32, b: f32| (a - b).abs() < 1e-4;
+    let v = slot(&mut app);
+    assert!(near(v.x, 1.0) && near(v.y, 1.0 / 100.0_f32.ln()) && near(v.z, 0.1) && near(v.w, 1.0), "{v}");
+    let settings = *app.world().resource::<SkyVisibilitySettings>();
+    let bytes = params(&settings, app.world().resource::<SurfaceUniform>(), false, &[]);
+    let floats: Vec<f32> = bytes.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect();
+    // Ten slices from 1 to 100 m: each ends 10^0.2 times as deep as it starts.
+    assert!(near(floats[120], 1.0) && near(floats[121], 10.0_f32.powf(0.2)) && near(floats[122], 6.0), "{:?}", &floats[120..]);
+    assert_eq!(settings.volume_size(UVec2::new(1920, 1080)), UVec3::new(32, 18, 10));
+    set(&mut app, &SKY_ENABLED, Value::Bool(false));
+    assert_eq!(slot(&mut app), Vec4::ZERO, "it hangs on the sky visibility's own switch");
 }
 
 /// The near map from below: only while the sky visibility is on, of the same casters and redraw as the
@@ -264,7 +299,7 @@ fn the_shade_takes_the_colour_of_the_ground() {
     let cube = world.resource_mut::<Assets<Image>>().add(cube);
     let mut meshes = world.resource_mut::<Assets<Mesh>>();
     let (ground, wall) = (meshes.add(Plane3d::default().mesh().size(240.0, 240.0)), meshes.add(Cuboid::new(6.0, 8.0, 14.0)));
-    let (roof, closing) = (meshes.add(Cuboid::new(8.0, 0.3, 8.0)), meshes.add(Cuboid::new(8.0, 3.2, 0.3)));
+    let (lid, closing) = (meshes.add(Cuboid::new(8.0, 0.3, 8.0)), meshes.add(Cuboid::new(8.0, 3.2, 0.3)));
     let grey = StandardMaterial { base_color: Color::linear_rgb(0.3, 0.3, 0.3), perceptual_roughness: 0.85, reflectance: 0.3, ..default() };
     let material = world.resource_mut::<Assets<StandardMaterial>>().add(grey);
     world.spawn((Mesh3d(ground), MeshMaterial3d(material.clone()), NoSurfaceShelter));
@@ -275,7 +310,7 @@ fn the_shade_takes_the_colour_of_the_ground() {
     put(&wall, Transform::from_xyz(-12.0, 4.0, 0.0));
     put(&wall, Transform::from_xyz(-4.0, 4.0, 0.0));
     let room = Vec3::new(0.0, 0.0, 60.0);
-    put(&roof, Transform::from_translation(room + Vec3::Y * 3.15));
+    put(&lid, Transform::from_translation(room + Vec3::Y * 3.15));
     for quarter in 0..4_u8 {
         let turn = Quat::from_rotation_y(f32::from(quarter) * core::f32::consts::FRAC_PI_2);
         put(&closing, Transform::from_translation(room + turn * Vec3::new(0.0, 1.5, 3.85)).with_rotation(turn));
@@ -326,6 +361,8 @@ fn the_shade_takes_the_colour_of_the_ground() {
             (blue, light)
         })
     };
+    // The first round only waits for the pipelines.
+    run(&mut app, false, 0.0);
     let off = run(&mut app, false, 0.0);
     let on = run(&mut app, true, 0.0);
     let sun = run(&mut app, true, 1.0);
@@ -459,6 +496,93 @@ fn water_takes_the_sky_of_its_own_surface() {
     assert!(f32::from(bed[0]) < 0.8 * f32::from(bed[1]), "the bed's layer darkens it (the cause)");
     assert!(on[1].abs_diff(off[1]) <= 12 && on[3].abs_diff(off[3]) <= 12, "open water sees the sky");
     assert!(f32::from(on[2]) < 0.9 * f32::from(on[3]), "the deck blocks the water's sky");
+}
+
+/// BG-678. Flat ambient only: a blended curtain, wider than the mouth of a dark hall, 0.6 m before the wall round it. Without the
+/// volume it is dark where the hall is behind it (the owner's folding screen); with it, it is as bright there as before the
+/// wall and as in the open. Deep in the hall it stays dark.
+#[test]
+#[ignore = "needs a GPU adapter"]
+#[allow(clippy::too_many_lines)]
+fn a_curtain_does_not_show_the_dark_behind_it() {
+    const SIZE: u32 = 256;
+    let mut app = App::new();
+    app.add_plugins(
+        DefaultPlugins
+            .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
+            .disable::<PipelinedRenderingPlugin>(),
+    )
+    .add_plugins((TunablesPlugin, SurfaceWeatherPlugin))
+    .insert_resource(GlobalAmbientLight { brightness: 1000.0, ..default() });
+    let world = app.world_mut();
+    let mut image = Image::new_target_texture(SIZE, SIZE, TextureFormat::Rgba8UnormSrgb, None);
+    image.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+    let target = world.resource_mut::<Assets<Image>>().add(image);
+    let mut meshes = world.resource_mut::<Assets<Mesh>>();
+    let (ground, sheet) = (meshes.add(Plane3d::default().mesh().size(240.0, 240.0)), meshes.add(Rectangle::new(8.0, 2.5)));
+    // The hall behind z = 0: 3 m wide and high, 12 m deep, its front wall 12 m wide.
+    let boxes = [
+        (Vec3::new(4.5, 4.0, 0.3), Vec3::new(-3.75, 2.0, -0.15)),
+        (Vec3::new(4.5, 4.0, 0.3), Vec3::new(3.75, 2.0, -0.15)),
+        (Vec3::new(3.0, 1.0, 0.3), Vec3::new(0.0, 3.5, -0.15)),
+        (Vec3::new(0.3, 3.0, 12.0), Vec3::new(-1.65, 1.5, -6.3)),
+        (Vec3::new(0.3, 3.0, 12.0), Vec3::new(1.65, 1.5, -6.3)),
+        (Vec3::new(3.6, 3.0, 0.3), Vec3::new(0.0, 1.5, -12.45)),
+        (Vec3::new(3.6, 0.3, 12.3), Vec3::new(0.0, 3.15, -6.45)),
+    ].map(|(size, at)| (meshes.add(Cuboid::from_size(size)), at));
+    let mut materials = world.resource_mut::<Assets<StandardMaterial>>();
+    let grey = materials.add(StandardMaterial { base_color: Color::srgb(0.5, 0.5, 0.5), ..default() });
+    let through = materials.add(StandardMaterial { base_color: Color::srgb(0.5, 0.5, 0.5), alpha_mode: AlphaMode::Blend, ..default() });
+    world.spawn((Mesh3d(ground), MeshMaterial3d(grey.clone()), NoSurfaceShelter));
+    for (mesh, at) in boxes {
+        world.spawn((Mesh3d(mesh), MeshMaterial3d(grey.clone()), Transform::from_translation(at)));
+    }
+    let curtain = world.spawn((Mesh3d(sheet), MeshMaterial3d(through), bevy::light::NotShadowCaster)).id();
+    let camera = world.spawn((
+        Camera3d::default(),
+        RenderTarget::Image(target.clone().into()),
+        Projection::Perspective(PerspectiveProjection { fov: 0.8, ..default() }),
+        Transform::default(),
+        (Msaa::Off, DepthPrepass, Tonemapping::None, Exposure { ev100: 9.0 }, SurfaceWeatherCamera),
+    )).id();
+    let pixels = Arc::new(Mutex::new(Vec::<u8>::new()));
+    let out = pixels.clone();
+    world.spawn(Readback::texture(target)).observe(move |read: On<ReadbackComplete>| out.lock().unwrap().clone_from(&read.data));
+    app.finish();
+    app.cleanup();
+    let run = |app: &mut App, volume: bool| {
+        set(app, &SKY_VOLUME_ENABLED, Value::Bool(volume));
+        // The curtain's place; the eye before it. The picture's middle, and 2.4 m to its right from 7.4 m away.
+        let mut look = |at: Vec3, away: f32| {
+            app.world_mut().get_mut::<Transform>(curtain).unwrap().translation = at;
+            *app.world_mut().get_mut::<Transform>(camera).unwrap() = Transform::from_translation(at + Vec3::Z * away);
+            for _ in 0..200 {
+                app.update();
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+            let data = pixels.lock().unwrap();
+            let at = |x: u32, y: u32| data[((y * SIZE + x) * 4) as usize];
+            (at(SIZE / 2, SIZE / 2), at(SIZE / 2 + 98, SIZE / 2))
+        };
+        let (mouth, wall) = look(Vec3::new(0.0, 1.25, 0.6), 7.4);
+        let close = look(Vec3::new(0.0, 1.25, 0.05), 7.4);
+        let open = look(Vec3::new(60.0, 1.25, 0.6), 7.4).0;
+        let deep = look(Vec3::new(0.0, 1.25, -10.0), 4.0).0;
+        [mouth, wall, close.0, close.1, open, deep]
+    };
+    // The first round only waits for the pipelines.
+    run(&mut app, true);
+    let before = run(&mut app, false);
+    let after = run(&mut app, true);
+    for (name, i) in ["before the dark hall", "before the wall", "before the hall, 5 cm off", "before the wall, 5 cm off", "in the open", "deep in the hall"].iter().zip(0..) {
+        println!("{name}: {} -> {}", before[i], after[i]);
+    }
+    assert!(f32::from(before[0]) < 0.8 * f32::from(before[1]), "the fault: the dark behind shows");
+    assert!(after[0].abs_diff(after[1]) <= 12 && after[2].abs_diff(after[3]) <= 12, "one curtain, one brightness");
+    assert!(after[4].abs_diff(before[4]) <= 4, "in the open nothing changes");
+    assert!(f32::from(after[0]) > 0.75 * f32::from(after[4]), "it hangs outside");
+    assert!(f32::from(after[5]) < 0.7 * f32::from(after[4]), "deep in the hall it is dark");
 }
 
 /// `surface.puddle.level_cap` reaches the uniform slot the shader reads (`misc.z`).

@@ -1,0 +1,18 @@
+// See-through things in the shade (scene `level-see-through`; see-through-light.md, BG-678). No keys: Insert (pad L3+R3) opens the panel.
+Kit(
+  title: "See-through things",
+  sections: [
+    ( name: "See-through things", rows: [
+      Ab( id: "volume", label: "Light on see-through things", tunable: "gi.sky.volume.enabled", a: ( value: "false", label: "today" ), b: ( value: "true", label: "new" ) ),
+      Ab( id: "cloth", label: "The folding screen", tunable: "cloth.enabled", a: ( value: "false", label: "see-through" ), b: ( value: "true", label: "real cloth" ) ),
+      Choice( id: "camera-pick", label: "Go to camera", action: "camera-go", options_from: "cameras" ),
+    ]),
+  ],
+  checks: [
+    ( id: "GI-through-1", look_for: "at camera both, switch the first row between today and new and watch the middle of the panel, where the dark opening is behind it; set the folding screen to see-through and do the same there; then to real cloth; then the two cameras in the hall", questions: [
+      "With new, is the dark patch in the middle of the panel gone, so that the cloth looks evenly lit?",
+      "Does the folding screen look right as real cloth?",
+      "In the hall, are the panel and the screen as dark as the room, and not glowing?",
+    ]),
+  ],
+)

@@ -31,7 +31,9 @@ pub const U_PRINT: usize = 25; // tunables: const (layout: uniform slot index)
 pub const U_PRINT_CELLS: usize = 26; // tunables: const (layout: uniform slot index)
 /// Moss (moss.md, `crate::moss`), five slots.
 pub const U_MOSS: usize = 27; // tunables: const (layout: uniform slot index)
-pub const U_SLOTS: usize = 32;
+/// The volume of sky visibility for see-through surfaces (see-through-light.md).
+pub const U_SKY_VOLUME: usize = 32; // tunables: const (layout: uniform slot index)
+pub const U_SLOTS: usize = 33;
 
 /// Layer flags (`misc.x`): which channels are non-zero anywhere in the cell window.
 pub const FLAG_WET: u32 = 1;
@@ -101,6 +103,9 @@ pub struct SurfaceUniform {
     /// origin (xyz); the patch noise's (xyz) and w 1 / its tile; amount, threshold, side share, leaf gain; x, y the
     /// X, Z of the shady side.
     pub moss: [Vec4; 5],
+    /// The sky visibility's volume (`crate::sky_visibility`): x its nearest view depth (m), y 1 / ln(farthest / nearest), z one
+    /// slice's share of its depth, w 1 while it is filled (0: see-through surfaces read the screen map).
+    pub sky_volume: Vec4,
 }
 
 impl Default for SurfaceUniform {
@@ -129,6 +134,7 @@ impl Default for SurfaceUniform {
             print: Vec4::ZERO,
             print_cells: IVec4::ZERO,
             moss: [Vec4::ZERO; 5],
+            sky_volume: Vec4::ZERO,
         }
     }
 }
@@ -176,6 +182,7 @@ impl SurfaceUniform {
         for (i, v) in self.moss.iter().enumerate() {
             s[U_MOSS + i] = f(*v);
         }
+        s[U_SKY_VOLUME] = f(self.sky_volume);
         s
     }
 }

@@ -95,6 +95,9 @@ struct SurfaceUniform {
     moss_mask: vec4<f32>,
     /// xy: X, Z of the side of the sky the sun never reaches.
     moss_shade: vec4<f32>,
+    /// The sky visibility's volume (see-through-light.md, `view.wesl` `surface_sky_visibility_through`): x its nearest view
+    /// depth (m), y 1 / ln(farthest / nearest), z one slice's share of its depth, w 1 while it is filled.
+    sky_volume: vec4<f32>,
 }
 
 const FLAG_WET: u32 = 1u;

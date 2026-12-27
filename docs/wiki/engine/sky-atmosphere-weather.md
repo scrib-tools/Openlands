@@ -159,6 +159,8 @@ cover, fog, precipitation and wind, so changes glide. Volumetric clouds, fog and
   brightness and `gi.bounce.sun` adds sunlight thrown back: `view.wesl` `surface_sky_bounce`, `bevy_pbr` `shade_bounce`; spec `openlands/docs/specs/shade-bounce.md`.
   Water is in no depth prepass, so it reads a second layer marched where the pixel's ray crosses a water body's rest level
   (`ol_render_order_bevy::RefractivePlanes`, filled by the water), not the bed's; its SSPR takes out the same sky term (BG-279).
+  Other blended surfaces (cloth, glass) read what lies behind them, or with `gi.sky.volume.enabled` (off) a coarse volume of sky visibility over the view frustum
+  (`sky_visibility.wesl` `fill`, `view.wesl` `surface_sky_visibility_through`, mesh-view binding 59): `openlands/docs/specs/see-through-light.md`.
 - **Exposure and night.** Exposure range floor EV100 3.5 and the night ambient floor come from the game
   (`scrib/crates/mw_assets/src/lights.rs:93`); see [lights](lights.md).
 - **Pre-exposure (built, unused).** With Bevy's `AutoExposure` (+ `AutoExposurePlugin`, not added by the game yet) the view renders

@@ -16,6 +16,7 @@ bevy_camera.workspace = true
 bevy_color = { workspace = true, features = ["std"] }
 bevy_ecs = { workspace = true, features = ["std"] }
 bevy_image.workspace = true
+bevy_material.workspace = true
 bevy_mesh.workspace = true
 bevy_pbr.workspace = true
 # Extent3d, TextureFormat: the metre grid.

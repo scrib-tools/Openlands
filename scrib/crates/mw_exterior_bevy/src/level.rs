@@ -132,6 +132,8 @@ mod storm_light_tests;
 #[cfg(test)]
 mod valley_fog_tests;
 #[cfg(test)]
+mod see_through_tests;
+#[cfg(test)]
 mod sky_light_tests;
 #[cfg(test)]
 mod steps_reach_tests;

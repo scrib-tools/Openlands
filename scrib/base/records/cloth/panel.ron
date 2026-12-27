@@ -1,0 +1,21 @@
+// Thin cloth stretched in a frame, fast on all four sides (`ol.cloth.kind`, openlands/docs/specs/cloth.md "Model"): the panel of a folding
+// screen. It hardly moves, and light behind it shows. Fields: flag.ron. Every value is a Guess until the owner looked.
+[
+  define(kind: "ol.cloth.kind", id: "panel", value: (
+    size_m: (1.6, 1.4),
+    held: (edges: [Left, Right, Top, Bottom]),
+    weight_kg_m2: 0.15,
+    stiffness: 0.6,
+    air_grip: 1.2,
+    flutter_deg: 2,
+    billow: 0.01, // drum tight: how deep the wind can press it, share of its shorter side
+    light_through: 0.4,
+    gaps: 0.005,
+    glow: 0.5,
+    glow_deg: 30,
+    sheen: 0.2, // linen
+    sheen_roughness: 0.4,
+    sheen_tint: 0.3,
+    wind_height_m: 1.2,
+  )),
+]

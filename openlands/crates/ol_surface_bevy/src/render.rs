@@ -1,5 +1,5 @@
 //! Render world: the uniform buffer, the samplers, and the view component of the vendored
-//! `bevy_pbr` patch "SW" (`bevy_pbr::SurfaceWeatherView`, mesh-view bindings 43-53, 57 and 58). Each frame
+//! `bevy_pbr` patch "SW" (`bevy_pbr::SurfaceWeatherView`, mesh-view bindings 43-53 and 57-59). Each frame
 //! the cameras marked [`SurfaceWeatherCamera`] get the component on their render-world view
 //! (once the textures are on the GPU); views that lost the mark lose it, and with it the
 //! `SURFACE_WEATHER` shader def (interiors pay nothing). Same shape as `ol_gi_bevy`'s
@@ -24,7 +24,7 @@ use bevy_render::{Extract, Render, RenderSystems};
 use crate::exposure::ExposureGpu;
 use crate::prints::PrintGpu;
 use crate::sky_visibility::SkyGpu;
-use crate::uniform::{U_CANOPY, U_FAR_CANOPY, U_FAR_SHELTER, U_PRINT, U_PRINT_CELLS, U_SHELTER, U_SKY};
+use crate::uniform::{U_CANOPY, U_FAR_CANOPY, U_FAR_SHELTER, U_PRINT, U_PRINT_CELLS, U_SHELTER, U_SKY, U_SKY_VOLUME};
 use crate::{SurfaceGpu, SurfaceSettings, SurfaceUniform, SurfaceWeatherCamera, U_SLOTS, cells, trail::TrailGpu};
 
 pub(crate) fn build(render_app: &mut SubApp) {
@@ -127,6 +127,9 @@ pub(crate) fn extract_view(
     if !sky.as_deref().is_some_and(SkyGpu::active) {
         slots[U_SKY] = [0; 4];
     }
+    if !sky.as_deref().is_some_and(SkyGpu::volume_active) {
+        slots[U_SKY_VOLUME] = [0; 4];
+    }
     if !prints.as_deref().is_some_and(PrintGpu::ready) {
         slots[U_PRINT] = [0; 4];
         slots[U_PRINT_CELLS] = [0; 4];
@@ -151,6 +154,7 @@ pub(crate) fn extract_view(
             trail_previous: trail.previous_view().clone(),
             sky: sky.view().clone(),
             prints: prints.view().clone(),
+            sky_volume: sky.volume_view().clone(),
         })
     });
     let now: Vec<Entity> = match bindings {

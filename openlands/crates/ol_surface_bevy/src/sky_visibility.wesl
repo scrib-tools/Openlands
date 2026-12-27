@@ -12,6 +12,9 @@
 // Refractive surfaces (water) are in no depth prepass, so their pixels hold the scene behind them. A
 // second layer (z, w) holds the visibility where the pixel's ray first crosses one of their planes in
 // front of that scene, facing up (BG-279); pipelines of refractive draws read it.
+// See-through surfaces (cloth, glass) are in none either and can hang anywhere, several behind each other:
+// `fill` marches from the cells of a coarse volume over the view frustum, and they read it at their own place
+// (see-through-light.md, `view.wesl` `surface_sky_visibility_through`).
 
 import bevy_render::view::View;
 
@@ -38,6 +41,9 @@ struct SkyParams {
     plane_count: vec4<f32>,
     /// Per plane: its render-space XZ rectangle (min x, min z, max x, max z), then (level, 0, 0, 0).
     planes: array<vec4<f32>, 16>,
+    /// The volume `fill` writes: x its nearest view depth (m); y: how much deeper each slice ends than it starts;
+    /// z: directions.
+    volume: vec4<f32>,
 }
 
 @group(0) @binding(0) var<uniform> view: View;
@@ -56,6 +62,8 @@ struct SkyParams {
 // The near columns' lowest undersides over the map centre (m), in `near_pack`'s texels; the bottom plane
 // where a column has none.
 @group(0) @binding(9) var near_undersides: texture_2d<f32>;
+// `fill`: x visibility times the cell's weight, y the weight. Slices by view depth, each deeper than the last by one ratio.
+@group(0) @binding(10) var filled: texture_storage_3d<rgba16float, write>;
 
 const P_CAMERA: u32 = 0u;
 const P_ORIGIN: u32 = 1u;
@@ -72,6 +80,9 @@ const NONE: f32 = -1.0e6;
 const SECTORS: f32 = 32.0; // tunables: const (layout: the bits of a u32)
 /// The slope of what lies straight above.
 const STEEPEST: f32 = 1.0e6; // tunables: const (sentinel: straight up)
+/// What a cell inside a wall, a roof or the ground counts for beside its neighbours in the open air: next to nothing, so
+/// that a wall does not darken what hangs before it; more than nothing, so that cells all inside still hold a value.
+const SOLID_WEIGHT: f32 = 0.015625; // tunables: const (a weight told from none, exact in a half float)
 /// The view depth stored for the sky.
 const SKY_Z: f32 = 1.0e6;
 
@@ -257,12 +268,21 @@ fn march(@builtin(global_invocation_id) id: vec3<u32>) {
 /// The share of the sky `here` sees (normal `n` toward the eye, view depth `z` m), marched in the
 /// directions of `cell`'s place in the 4x4 pattern.
 fn visibility(here: vec3<f32>, n: vec3<f32>, z: f32, cell: vec2<i32>) -> f32 {
+    let turn = (f32((((cell.x + cell.y) & 3) << 2u) + (cell.x & 3)) + 0.5) / 16.0;
+    let shift = (f32((cell.y - cell.x) & 3) + 0.5) / 4.0;
+    return sky_seen(here, n, 1.0, z, u32(sky.march.x), turn, shift);
+}
+
+/// The share of the sky `here` sees. `n`: the surface's normal; straight down stands for no surface, every part of the sky
+/// then counts by its solid angle (`sky_between`). `off`: how much of the lift the march starts off the surface (0 in the
+/// air). `z`: view depth (m). `directions`, turned by `turn` of one's width, the steps shifted by `shift` of one.
+fn sky_seen(here: vec3<f32>, n: vec3<f32>, off: f32, z: f32, directions: u32, turn: f32, shift: f32) -> f32 {
     let near_c = sky.near_clip * vec4(here, 1.0);
     let near_on = sky.near.x > 0.0 && max(abs(near_c.x), abs(near_c.y)) < sky.look.z;
     let texel = select(sky.far.w, sky.near.w, near_on);
     // Far pixels see coarse LODs, off the maps' heights by a little more.
     let lift = sky.tolerance.x * texel + 0.001 * z;
-    let q = here + n * lift;
+    let q = here + n * (lift * off);
     let near_q = sky.near_clip * vec4(q, 1.0);
     let far_q = sky.far_clip * vec4(q, 1.0);
     // The receiver's height over each map's centre, as the packs hold the casters'.
@@ -278,11 +298,8 @@ fn visibility(here: vec3<f32>, n: vec3<f32>, z: f32, cell: vec2<i32>) -> f32 {
         overhead = overhead_m > 0.0;
     }
 
-    let directions = u32(sky.march.x);
     let steps = u32(sky.march.y);
     let ratio = pow(sky.march.w / sky.march.z, 1.0 / f32(steps));
-    let turn = (f32((((cell.x + cell.y) & 3) << 2u) + (cell.x & 3)) + 0.5) / 16.0;
-    let shift = (f32((cell.y - cell.x) & 3) + 0.5) / 4.0;
     var seen = 0.0;
     var whole = 0.0;
     for (var d = 0u; d < directions; d += 1u) {
@@ -370,6 +387,43 @@ fn visibility(here: vec3<f32>, n: vec3<f32>, z: f32, cell: vec2<i32>) -> f32 {
         whole += sky_between(a, n.y, 0.0, HALF_PI);
     }
     return select(1.0, clamp(seen / whole, 0.0, 1.0), whole > 1.0e-4);
+}
+
+/// Whether a point lies inside a caster (between its underside and its top; the far map knows tops only) or the ground.
+fn in_solid(p: vec3<f32>) -> bool {
+    let nc = sky.near_clip * vec4(p, 1.0);
+    if sky.near.x > 0.0 && max(abs(nc.x), abs(nc.y)) < sky.look.z {
+        let column = near_column(nc.xy, nc.z * sky.near.y - sky.near.z, 0.0);
+        if column.x <= 0.0 && column.y > 0.0 {
+            return true;
+        }
+    } else if sky.far.x > 0.0 {
+        let fc = sky.far_clip * vec4(p, 1.0);
+        if max(abs(fc.x), abs(fc.y)) < 1.0 {
+            let uv = fc.xy * vec2(0.5, -0.5) + 0.5;
+            let top = textureLoad(far_pack, vec2<i32>(uv * vec2<f32>(textureDimensions(far_pack))), 0).x;
+            if top > fc.z * sky.far.y - sky.far.z {
+                return true;
+            }
+        }
+    }
+    return terrain_height(p.xz, 0.0) > p.y;
+}
+
+/// The sky each cell of the volume sees, from its middle. No pattern and no blur: the cells are few and are read filtered.
+@compute @workgroup_size(4, 4, 4)
+fn fill(@builtin(global_invocation_id) id: vec3<u32>) {
+    let size = textureDimensions(filled);
+    if any(id >= size) {
+        return;
+    }
+    let uv = (vec2<f32>(id.xy) + 0.5) / vec2<f32>(size.xy);
+    let z = sky.volume.x * pow(sky.volume.y, f32(id.z) + 0.5);
+    let w = view.world_from_clip * vec4(uv * vec2(2.0, -2.0) + vec2(-1.0, 1.0), view.clip_from_view[3][2] / z, 1.0);
+    let here = w.xyz / w.w;
+    let seen = sky_seen(here, vec3(0.0, -1.0, 0.0), 0.0, z, u32(sky.volume.z), 0.5, 0.5);
+    let weight = select(1.0, SOLID_WEIGHT, in_solid(here));
+    textureStore(filled, id, vec4(seen * weight, weight, 0.0, 0.0));
 }
 
 /// Layer `l` (0 the prepass's points, 1 the refractive one) of the march at `at`: visibility, view depth.

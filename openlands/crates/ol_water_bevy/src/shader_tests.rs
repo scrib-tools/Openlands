@@ -1410,7 +1410,12 @@ fn sspr_takes_out_the_sky_term_apply_added() {
     assert!(env.contains("sky = surface_sky_visibility(pbr.frag_coord.xy, view.main_pass_viewport, view.clip_from_view[3][2] / pbr.frag_coord.z);"));
     assert!(env.contains(".specular * pbr.specular_occlusion * sky;"));
     let vendored = include_str!("../../../vendor/bevy_pbr/src/render/pbr_functions.wesl");
-    assert!(vendored.contains("view_bindings::view.clip_from_view[3][2] / in.frag_coord.z,"), "the same view depth as apply_pbr_lighting");
+    assert!(vendored.contains("let sky_view_z = view_bindings::view.clip_from_view[3][2] / in.frag_coord.z;"), "the same view depth as apply_pbr_lighting");
+    // Water is blended, so it is lit through this one: with its def that is the same function.
+    let view = include_str!("../../ol_surface_bevy/src/view.wesl");
+    let through = view.split("fn surface_sky_visibility_through(").nth(1).unwrap().split("\n}\n").next().unwrap();
+    assert!(through.contains("@if(REFRACTIVE_LAYER)\n    own_layer = true;") && through.contains("if own_layer ||"));
+    assert!(through.contains("return surface_sky_visibility(frag_coord, viewport, view_z);"));
     let material = include_str!("material.rs");
     assert!(material.contains("fragment.shader_defs.push(ol_render_order_bevy::REFRACTIVE_DEF.into());"));
 }

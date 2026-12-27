@@ -354,6 +354,7 @@ fn view_bindings_match_the_bevy_pbr_patch() {
             binding("surface_trail_previous"),
             binding("surface_sky"),
             binding("surface_prints"),
+            binding("surface_sky_volume"),
         ],
         [
             bevy_pbr::SURFACE_WEATHER_UNIFORM_BINDING,
@@ -369,6 +370,7 @@ fn view_bindings_match_the_bevy_pbr_patch() {
             bevy_pbr::SURFACE_WEATHER_TRAIL_PREVIOUS_BINDING,
             bevy_pbr::SURFACE_WEATHER_SKY_BINDING,
             bevy_pbr::SURFACE_WEATHER_PRINTS_BINDING,
+            bevy_pbr::SURFACE_WEATHER_SKY_VOLUME_BINDING,
         ]
     );
 }

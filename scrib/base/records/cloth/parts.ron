@@ -1,7 +1,7 @@
 // Which parts of the world's models are cloth (`ol.cloth.parts`, openlands/docs/specs/cloth.md "As built (slice 7b)"). With
 // `cloth.enabled` on, real cloth of the kind hangs there in place of the model's own part.
 //
-// Every rule is a Guess: nobody has checked it against the models of an install. A wrong one does little harm: a part that is no thin
+// Every rule but the last is a Guess: nobody has checked it against the models of an install. A wrong one does little harm: a part that is no thin
 // sheet, or too small, stays as the model draws it, and the log says why ("cloth in ...").
 //
 // One more: another `define` here or in a file of your own beside this one. `models`: whole words of the model's file name, or what it
@@ -23,5 +23,10 @@
   define(kind: "ol.cloth.parts", id: "sails", value: (
     models: (words: ["sail"]),
     parts: [(materials: Some((words: ["sail", "canvas", "cloth"])), cloth: "sail")],
+  )),
+  // Checked against the install: the two folding screens (a flat sheet of tx_fabric_tan_02 in a wooden frame).
+  define(kind: "ol.cloth.parts", id: "screens", value: (
+    models: (words: ["wallscreen"]),
+    parts: [(materials: Some((words: ["fabric", "cloth"])), cloth: "panel")], // stretched in its frame
   )),
 ]

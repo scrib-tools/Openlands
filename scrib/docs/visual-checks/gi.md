@@ -50,6 +50,13 @@
 - Water fix 10ba7a3f (owner 2026-12-13): "yes it's fixed".
 - Status: confirmed in a real town; `gi.sky.enabled` on by default 2026-12-14 (owner); next: cost per preset (`perf ab`).
 
+### GI-through-1: light on see-through things (see-through-light.md, BG-678)
+- Kind: test scene, dev build. Run: `bash scrib/tools/owner_launch.sh scene level-see-through`. 11:00, clear, exposure fixed; starts with new and the screen as real cloth.
+- Panel (Insert), no keys: light today / new, folding screen see-through / real cloth, cameras.
+- Do: camera both, switch the first row and watch the middle of the panel; the screen see-through, the same; real cloth again; the two cameras in the hall.
+- Questions: Is the dark patch in the panel gone with new? Does the folding screen look right as real cloth? In the hall, are both as dark as the room?
+- Reachable: `mw_exterior_bevy` `level/see_through_tests.rs`. Status: awaiting owner. After a yes: `ab gi.sky.volume.enabled false,true` for the cost.
+
 ### GI-shade-1: the colour of the shade by day (shade-bounce.md, BG-675)
 - Kind: test scene, dev build. Run: `bash scrib/tools/owner_launch.sh scene level-shade-colour`. The level of GI-sky-1, grey, clear noon, exposure fixed, starts with new.
 - Panel (Insert), no keys: today / new, sunlight thrown back (0 at the start), light left where no sky is seen, cameras.

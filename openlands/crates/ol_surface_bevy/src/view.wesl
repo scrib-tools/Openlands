@@ -1,5 +1,5 @@
 // Surface weather on the view (`ol_surface_bevy::view`; surface-weather.md "Shader
-// integration"): the mesh-view bindings 43-53, 57 and 58 that the vendored bevy_pbr patch "SW" adds to
+// integration"): the mesh-view bindings 43-53 and 57-59 that the vendored bevy_pbr patch "SW" adds to
 // views with a `bevy_pbr::SurfaceWeatherView` (render/surface_weather.rs; numbers checked by a
 // test), and the entry points every lit material calls under `@if(SURFACE_WEATHER)`:
 // `apply_surface_weather_standard` from bevy_pbr's `render/pbr.wesl`, `apply_surface_weather`
@@ -44,6 +44,9 @@ import ol_surface_bevy::layer::{
 @group(0) @binding(57) var surface_sky: texture_2d<f32>;
 // The fine ring of shaped prints (foot-shapes.md, `prints.rs`; 1x1 until one is near).
 @group(0) @binding(58) var surface_prints: texture_2d<f32>;
+// Sky visibility in a coarse volume over the view frustum (see-through-light.md, `sky_visibility.wesl` `fill`; 1x1x1 while off):
+// R visibility times the cell's weight, G the weight.
+@group(0) @binding(59) var surface_sky_volume: texture_3d<f32>;
 
 /// The share of the sky's light that reaches the fragment at `frag_coord`, for `apply_pbr_lighting`:
 /// the sky it sees (four texels of the reduced map, weighted by how close their view depth is to the
@@ -76,6 +79,25 @@ fn surface_sky_visibility(frag_coord: vec2<f32>, viewport: vec4<f32>, view_z: f3
         }
     }
     return mix(sky.y, 1.0, pow(clamp(sum / weight, 1.0e-4, 1.0), sky.x));
+}
+
+/// [`surface_sky_visibility`] of a surface that is seen through (blended, so in no depth prepass): from the volume, at its own
+/// place. One slice nearer the eye than it lies: that air is seen through, and what is read there has no share of the cells
+/// behind the surface. Without the volume, and for a refractive draw, which has a layer of its own, the screen map.
+fn surface_sky_visibility_through(frag_coord: vec2<f32>, viewport: vec4<f32>, view_z: f32) -> f32 {
+    let sky = surface_uniform.sky;
+    let volume = surface_uniform.sky_volume;
+    var own_layer = false;
+    @if(REFRACTIVE_LAYER)
+    own_layer = true;
+    if own_layer || sky.x <= 0.0 || volume.w <= 0.0 {
+        return surface_sky_visibility(frag_coord, viewport, view_z);
+    }
+    // The sampler repeats: half a cell off every face.
+    let edge = 0.5 / vec3<f32>(textureDimensions(surface_sky_volume));
+    let at = vec3((frag_coord - viewport.xy) / viewport.zw, log(max(view_z, 1.0e-4) / volume.x) * volume.y - volume.z);
+    let s = textureSampleLevel(surface_sky_volume, surface_sampler, clamp(at, edge, 1.0 - edge), 0.0).xy;
+    return mix(sky.y, 1.0, pow(clamp(s.x / max(s.y, 1.0e-4), 1.0e-4, 1.0), sky.x));
 }
 
 /// What stands in for the hidden sky (shade-bounce.md), from [`surface_sky_visibility`]'s own result:

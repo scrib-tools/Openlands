@@ -2,6 +2,7 @@
 
 One line per finished session, newest first (moved verbatim from the ROADMAP "Recent" section 2026-10-25). Not read at session start. Older history: `archive/`.
 
+- 2026-12-27 See-through surfaces can take the sky's light of their own place instead of what is seen through them (`gi.sky.volume.enabled`, off in the game; BG-678, BG-281), and the two folding screens are a stretched kind of cloth, `panel` (`cloth.enabled`, off); scene `level-see-through`, GI-through-1.
 - 2026-12-27 Walking over joints and small bumps no longer shakes the view or the drawn body: height changes under 2 cm are smoothed as steps are, slopes still followed exactly (BG-529, the flagstone floor of `level-hlaalu-house`). Headless; not seen in the game.
 - 2026-12-27 The shade by day can take the lit ground's colour in place of the sky's blue, and sunlight thrown back from ground and walls (`gi.bounce.enabled`, `gi.bounce.sun`, off in the game; scene `level-shade-colour`, check GI-shade-1, BG-675). Not seen.
 - 2026-12-27 First person: arms, chest and legs are one body set behind the eye, empty hands move as in third person, a hand on a wall stays on it and no shoulder shows (`camera.fp.own_body`, off in the game; scene `level-first-person`, check FP-8, BG-644). Not seen.

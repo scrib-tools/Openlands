@@ -14,6 +14,7 @@ use bevy_color::Color;
 use bevy_ecs::prelude::*;
 use bevy_ecs::system::SystemParam;
 use bevy_image::{Image, ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
+use bevy_material::AlphaMode;
 use bevy_mesh::{Indices, Mesh, Mesh3d, PrimitiveTopology};
 use bevy_pbr::{MeshMaterial3d, StandardMaterial, SurfaceGrowthReceiver};
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
@@ -310,8 +311,9 @@ fn paint(
     }
     let [r, g, b] = colour.srgb();
     let h = materials.add(StandardMaterial {
-        base_color: Color::srgb(r, g, b),
-        base_color_texture: (!colour.is_metal()).then(|| grid.clone()),
+        base_color: Color::srgba(r, g, b, colour.opacity()),
+        alpha_mode: if colour.opacity() < 1.0 { AlphaMode::Blend } else { AlphaMode::Opaque },
+        base_color_texture: (!colour.is_metal() && colour.opacity() >= 1.0).then(|| grid.clone()),
         perceptual_roughness: colour.roughness(),
         metallic: if colour.is_metal() { 1.0 } else { 0.0 },
         ..StandardMaterial::default()

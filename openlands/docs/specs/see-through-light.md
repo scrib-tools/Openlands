@@ -1,6 +1,6 @@
 # Sky light on see-through surfaces (BG-281, BG-678)
 
-Status 2026-12-27: design, not built. Part of [gi](gi.md) "Outdoors" O1 (sky visibility).
+Status 2026-12-27: built, off (`gi.sky.volume.enabled`); look GI-through-1 and cost open. Part of [gi](gi.md) "Outdoors" O1 (sky visibility).
 
 ## Fault
 O1 multiplies the sky's light by a screen map of how much sky each pixel sees, marched from the depth prepass. Blended surfaces (gauze, glass, force fields,
@@ -14,11 +14,15 @@ A coarse volume over the view frustum holds how much sky each place in the air s
 - **Filled** by a third entry of `sky_visibility.wesl`, with O1's own march through the same height maps. Tiles across the screen, slices that grow by one ratio
   from near to reach. A place in the air has no normal: it takes the share of the open sky by solid angle. Fixed directions, no pattern, no blur.
 - **Inside solid things** a cell counts for almost nothing in the filtered value (as probes in walls do), so walls don't darken what hangs before them.
-- **Read half a slice nearer the eye**: that space is seen through, so light from behind the surface does not leak in.
+- **Read one slice nearer the eye**: that space is seen through, and filtered between slices nothing behind the surface has a share (half a slice still gave the cell behind up to half).
 - **Who reads it:** draws whose alpha mode blends, in `apply_pbr_lighting`. Solid, masked and refractive draws read what they read before.
 - **Switch** `gi.sky.volume.enabled` (needs `gi.sky.enabled`), off in the game until look and cost pass; off is today's picture to the bit and runs no pass.
   Tunables `gi.sky.volume.tiles`, `.slices`, `.near_m`, `.reach_m`, `.directions`.
 - **Limits:** no normal, so both faces of a sheet get the same; a gap narrower than a tile is smoothed over; particles that are not lit by `apply_pbr_lighting` don't read it.
+
+- **Measured** (`a_curtain_does_not_show_the_dark_behind_it`, sRGB, a curtain before a dark hall's mouth / before the wall beside it / in the open): today 61 / 115 / 114, with the volume
+  109 / 112 / 114, deep in the hall 58. Cost not measured.
+- **Ghostfence:** with `render.emitters` on `classes` it glows on its own and is not lit; on `classic` it has the fault. A segment is 58 m wide, so the test level has a plain panel in its place.
 
 ## Industry comparison
 | Source (opened 2026-12-27) | What it does | Ours |
@@ -36,7 +40,7 @@ Bevy has no volume for this; its irradiance volumes are baked. The march, the he
 
 ## Stretched cloth
 A panel of cloth in a frame is a kind of cloth held on all edges (`records/cloth/`, [cloth](cloth.md)): solid, moves hardly at all, lit through from behind. Which models have one is a rule in
-`parts.ron`. It is no answer to the fault: glass and force fields stay see-through.
+`parts.ron`: kind `panel`, rule `screens` (the word `wallscreen`, material `fabric`; both models hold one flat sheet, drawn from two sides). It is no answer to the fault: glass and force fields stay see-through.
 
 ## Owner
 2026-12-27: "The fabric in the curtain by the bed has a weird rendering thing. It just tints everything but not the dark parts of what's behind."

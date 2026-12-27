@@ -197,6 +197,12 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &sky_visibility::SKY_BLUR_TOLERANCE,
     &sky_visibility::SKY_WALL_STEP_M,
     &sky_visibility::SKY_WALL_SAMPLES,
+    &sky_visibility::SKY_VOLUME_ENABLED,
+    &sky_visibility::SKY_VOLUME_TILES,
+    &sky_visibility::SKY_VOLUME_SLICES,
+    &sky_visibility::SKY_VOLUME_NEAR_M,
+    &sky_visibility::SKY_VOLUME_REACH_M,
+    &sky_visibility::SKY_VOLUME_DIRECTIONS,
 ];
 
 /// The far shelter level (SW-5e; `ol_surface::view::ShelterLevel::far`): a second capture of

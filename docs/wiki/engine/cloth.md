@@ -28,7 +28,7 @@ in the streamed world the parts of models that rules name (guessed names, not ch
   own components. What moves in the fixed step is told as it is drawn (`track.rs`). Nothing of it runs while no cloth swings near the camera.
 - **Slot in the shader:** `MeshTag` bits 16-23; points and weights of this and last frame are one storage buffer, written in place.
 - **Which parts of a model are cloth:** record `ol.cloth.parts` (`openlands/crates/ol_cloth/src/parts.rs`) by words of the model's and the material's name; the game's in
-  `scrib/base/records/cloth/parts.ron`. `sheets` (`openlands/crates/ol_cloth/src/piece.rs`) makes meshes that bend from such a part, or refuses it.
+  `scrib/base/records/cloth/parts.ron`. `sheets` (`openlands/crates/ol_cloth/src/piece.rs`) makes meshes that bend from such a part, or refuses it. The folding screens (rule `screens`, kind `panel`) are checked on the install; the other rules are guesses.
 - **In the streamed world** (`openlands/crates/ol_cloth_world_bevy/src/world.rs`): a named model's cloths are made once, in a task, and hang on each placement; the own part is hidden in
   the frame they all hang. What the static scene draws is promoted to an entity only when its cloth is made. The log says "cloth in ..." for each part that stays the model's own.
 

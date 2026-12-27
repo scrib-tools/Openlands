@@ -28,7 +28,7 @@ import bevy_render::view::apply_hdr_ceiling; // openlands patch (bevyengine/bevy
 
 @if(IRRADIANCE_VOLUME) import package::light_probe::irradiance_volume;
 // openlands patch (own, GI)
-@if(SURFACE_WEATHER) import ol_surface_bevy::view::{surface_sky_visibility, surface_sky_bounce}; // openlands patch (own, SW)
+@if(SURFACE_WEATHER) import ol_surface_bevy::view::{surface_sky_visibility, surface_sky_visibility_through, surface_sky_bounce}; // openlands patch (own, SW)
 
 @if(GI_PROBES) import package::render::gi_probes;
 @if(STANDARD_MATERIAL_SHEEN) import package::render::pbr_sheen::{sheen_albedo, sheen_cover}; // openlands patch (own, PA-13: sheen)
@@ -877,12 +877,19 @@ fn apply_pbr_lighting(
     // visibility, gi.md O1). It scales the environment map and the flat ambient, never direct
     // lights, probes or volumes. From `frag_coord`: materials may move `world_position`.
     var sky_visibility = 1.0;
-    @if(SURFACE_WEATHER)
-    sky_visibility = surface_sky_visibility(
-        in.frag_coord.xy,
-        view_bindings::view.main_pass_viewport,
-        view_bindings::view.clip_from_view[3][2] / in.frag_coord.z,
-    );
+    // A blended surface is in no depth prepass: the map's pixel is what lies behind it, so it reads the
+    // volume (see-through-light.md).
+    @if(SURFACE_WEATHER) {
+        let sky_view_z = view_bindings::view.clip_from_view[3][2] / in.frag_coord.z;
+        let sky_alpha_mode = in.material.flags & pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
+        if sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_OPAQUE
+            || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_MASK
+            || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_ALPHA_TO_COVERAGE {
+            sky_visibility = surface_sky_visibility(in.frag_coord.xy, view_bindings::view.main_pass_viewport, sky_view_z);
+        } else {
+            sky_visibility = surface_sky_visibility_through(in.frag_coord.xy, view_bindings::view.main_pass_viewport, sky_view_z);
+        }
+    }
 
     @if(STANDARD_MATERIAL_DIFFUSE_TRANSMISSION)
     // NOTE: We use the diffuse transmissive color, the second Lambertian lobe's calculated

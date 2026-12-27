@@ -1,0 +1,39 @@
+// Synthetic test level (docs/specs/test-levels.md "See-through things"): what a see-through surface takes the sky's light of (openlands
+// see-through-light.md, BG-678; visual check GI-through-1). A dark hall with two narrow mouths, its front to the north, so in the shade. Half before
+// a mouth and half before the wall hang a panel of thin cloth and Morrowind's folding screen; one more of each stands deep in the hall.
+// The panel stays see-through; the screen's cloth is real cloth while `cloth.enabled` is on (records/cloth/parts.ron "screens").
+// Meters, y up, x east, z south; `at` = footprint center at the bottom.
+(
+    name: "see-through",
+    description: "a dark hall in the shade with two narrow mouths; half before each a see-through panel and the folding screen, and one of each inside",
+    hour: Some(11.0),
+    weather: Some("clear"),
+    surface_weather: true,
+    cameras: [
+        (name: "both", eye: (0.0, 1.7, -6.5), target: (0.0, 1.3, 0.0)),
+        (name: "panel", eye: (-3.5, 1.6, -3.8), target: (-3.5, 1.1, -0.5)),
+        (name: "screen", eye: (3.5, 1.7, -3.2), target: (3.5, 1.4, -0.5)),
+        (name: "in the hall", eye: (-2.0, 1.7, 1.3), target: (-2.0, 1.2, 5.5)),
+        (name: "screen from the hall", eye: (3.5, 1.7, 3.4), target: (3.5, 1.4, -0.5)),
+    ],
+    spawns: [(name: "start", at: (0.0, 0.0, -6.5), yaw: 180.0)],
+    placed: [
+        (name: "screen", id: "furn_de_r_wallscreen_01", at: (3.5, 0.0, -0.5), stands: true),
+        (name: "screen inside", id: "furn_de_r_wallscreen_01", at: (0.0, 0.0, 5.5), stands: true),
+    ],
+    objects: [
+        (name: "ground", shape: Ground(size: (80.0, 80.0)), material: Grey, no_shelter: true),
+
+        // The hall: 14 x 8 m and 3 m high inside. Its mouths: x -4.25 to -2.75 and 3.1 to 3.9.
+        (name: "front-west", shape: Box(size: (3.05, 3.0, 0.3)), at: (-5.775, 0.0, 0.15), material: Grey),
+        (name: "front-middle", shape: Box(size: (5.85, 3.0, 0.3)), at: (0.175, 0.0, 0.15), material: Grey),
+        (name: "front-east", shape: Box(size: (3.4, 3.0, 0.3)), at: (5.6, 0.0, 0.15), material: Grey),
+        (name: "side-west", shape: Box(size: (0.3, 3.0, 8.0)), at: (-7.15, 0.0, 4.3), material: Grey),
+        (name: "side-east", shape: Box(size: (0.3, 3.0, 8.0)), at: (7.15, 0.0, 4.3), material: Grey),
+        (name: "back", shape: Box(size: (14.6, 3.0, 0.3)), at: (0.0, 0.0, 8.45), material: Grey),
+        (name: "roof", shape: Box(size: (14.6, 0.3, 8.6)), at: (0.0, 3.0, 4.3), material: Grey),
+
+        (name: "panel", shape: Box(size: (3.0, 2.2, 0.02)), at: (-3.5, 0.0, -0.5), material: Gauze),
+        (name: "panel inside", shape: Box(size: (3.0, 2.2, 0.02)), at: (-4.0, 0.0, 5.5), material: Gauze),
+    ],
+)

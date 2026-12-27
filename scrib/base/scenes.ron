@@ -1994,6 +1994,18 @@
             flags: ["--weather", "clear", "--set", "exposure.mode=schedule", "--set", "gi.sky.enabled=true", "--set", "gi.bounce.enabled=true"],
             checks: ["GI-shade-1"],
         ),
+        // See-through things in the shade (levels/see-through.ron; BG-678).
+        (
+            name: "level-see-through",
+            level: "see-through",
+            camera: "both",
+            hour: 11.0,
+            spec: "openlands/docs/specs/see-through-light.md",
+            description: "Light on see-through things: a dark hall in the shade at 11:00 with two narrow openings, a panel of thin cloth and Morrowind's folding screen hung half before an opening and half before the wall, and one more of each inside; starts with the new light and the screen as real cloth, Insert opens the panel with both switches and the cameras",
+            look_for: "the panel is evenly lit from edge to edge with new, and has a dark patch before the opening with today; the folding screen looks like cloth in its frame; inside the hall neither glows",
+            flags: ["--weather", "clear", "--set", "exposure.mode=schedule", "--set", "gi.sky.enabled=true", "--set", "gi.sky.volume.enabled=true", "--set", "cloth.enabled=true"],
+            checks: ["GI-through-1"],
+        ),
         // A real town with the same kit (`kit:`; GI-sky-1's open point, LOOK-1 in context). Camera: ph-balmora-colliders' (street by
         // the Odai bridge, walls, stairs and canal edges in view), lowered to eye height.
         (

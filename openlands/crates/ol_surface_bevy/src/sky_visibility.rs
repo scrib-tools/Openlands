@@ -18,6 +18,10 @@
 //!   the [`RefractivePlanes`] in front of the prepass point, the visibility of that crossing (normal up,
 //!   the rest level, so waves don't move it). Pipelines with `ol_render_order_bevy::REFRACTIVE_DEF` read
 //!   that layer; elsewhere it holds the first one.
+//! - **See-through surfaces** (blended: cloth, glass, force fields; see-through-light.md, BG-678) are in no depth prepass either and
+//!   can hang anywhere. With `gi.sky.volume.enabled` a third pass, `fill` (GPU span `sky_volume`), marches from the cells of a
+//!   coarse volume over the view frustum (mesh-view binding 59), and they read it at their own place (`view.wesl`
+//!   `surface_sky_visibility_through`).
 //! - A camera without a single-sampled depth prepass goes without it.
 
 use std::num::NonZeroU64;
@@ -29,14 +33,14 @@ use bevy_core_pipeline::prepass::{DepthPrepass, ViewPrepassTextures};
 use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
 use bevy_ecs::prelude::*;
 use bevy_image::Image;
-use bevy_math::{Mat4, UVec2, Vec4};
+use bevy_math::{Mat4, UVec2, UVec3, Vec4};
 use bevy_pbr::SurfaceWeatherView;
 use bevy_render::camera::ExtractedCamera;
 use bevy_render::diagnostic::RecordDiagnostics;
 use bevy_render::render_asset::RenderAssets;
 use bevy_render::render_resource::binding_types::{
     storage_buffer_read_only_sized, texture_2d, texture_2d_array, texture_depth_2d, texture_storage_2d,
-    uniform_buffer, uniform_buffer_sized,
+    texture_storage_3d, uniform_buffer, uniform_buffer_sized,
 };
 use bevy_render::render_resource::{
     BindGroup, BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, Buffer, BufferDescriptor,
@@ -175,6 +179,51 @@ pub const SKY_WALL_SAMPLES: Def<u32> = def!(count "gi.sky.wall_samples" = 12)
     .help("At most this many looks for a wall per step, only under a roof (12: none is missed out to about 7 m)")
     .source(Source::Guess);
 
+/// `gi.sky.volume.enabled`: [`SkyVisibilitySettings::volume`]. Off until the owner's look and its cost (BG-678).
+// spec: openlands/docs/specs/see-through-light.md
+pub const SKY_VOLUME_ENABLED: Def<bool> = def!(bool "gi.sky.volume.enabled" = false)
+    .help("See-through surfaces (cloth, glass, force fields) take the sky's light of their own place, not of what is seen through them; needs gi.sky.enabled")
+    .source(Source::Guess);
+
+/// The live switch of [`SKY_VOLUME_ENABLED`].
+pub const SKY_VOLUME_SWITCH: FeatureSwitch = FeatureSwitch::new(&SKY_VOLUME_ENABLED)
+    .label("Sky light of see-through surfaces at their own place")
+    .effect(Effect::Skips)
+    .cost(&[Cost::Gpu("sky_volume")])
+    .at(file!(), line!());
+
+/// `gi.sky.volume.tiles`: [`SkyVisibilitySettings::volume_tiles`].
+pub const SKY_VOLUME_TILES: Def<u32> = def!(count "gi.sky.volume.tiles" = 48)
+    .range(8, 256)
+    .help("Cells of the volume across the screen (down it as many as keep them square); fewer smooth over narrow gaps")
+    .source(Source::Guess);
+
+/// `gi.sky.volume.slices`: [`SkyVisibilitySettings::volume_slices`].
+pub const SKY_VOLUME_SLICES: Def<u32> = def!(count "gi.sky.volume.slices" = 32)
+    .range(4, 128)
+    .help("Cells of the volume in depth, each deeper than the last by one ratio; a surface reads the sky one slice before it")
+    .source(Source::Guess);
+
+/// `gi.sky.volume.near_m`: [`SkyVisibilitySettings::volume_near_m`].
+pub const SKY_VOLUME_NEAR_M: Def<f32> = def!(float "gi.sky.volume.near_m" = 0.5)
+    .range(0.1, 10.0)
+    .unit(Unit::Meters)
+    .help("How far from the eye the volume starts; closer surfaces read its first slice")
+    .source(Source::Guess);
+
+/// `gi.sky.volume.reach_m`: [`SkyVisibilitySettings::volume_reach_m`].
+pub const SKY_VOLUME_REACH_M: Def<f32> = def!(float "gi.sky.volume.reach_m" = 500.0)
+    .range(20.0, 5000.0)
+    .unit(Unit::Meters)
+    .help("How far from the eye the volume ends; farther surfaces read its last slice")
+    .source(Source::Guess);
+
+/// `gi.sky.volume.directions`: [`SkyVisibilitySettings::volume_directions`].
+pub const SKY_VOLUME_DIRECTIONS: Def<u32> = def!(count "gi.sky.volume.directions" = 8)
+    .range(2, 32)
+    .help("Directions walked per cell of the volume, the same in every cell")
+    .source(Source::Guess);
+
 /// What the sky visibility does (bound to the `gi.sky.*` tunables by [`build`]).
 #[derive(Resource, Clone, Copy, Debug, PartialEq)]
 pub struct SkyVisibilitySettings {
@@ -206,6 +255,14 @@ pub struct SkyVisibilitySettings {
     /// Under a roof: how often walls are looked for between two steps, and at most how many times.
     pub wall_step_m: f32,
     pub wall_samples: u32,
+    /// See-through surfaces read a volume over the view frustum: its cells across the screen and in depth, the view depths it
+    /// starts and ends at (m), and the directions marched per cell.
+    pub volume: bool,
+    pub volume_tiles: u32,
+    pub volume_slices: u32,
+    pub volume_near_m: f32,
+    pub volume_reach_m: f32,
+    pub volume_directions: u32,
 }
 
 impl Default for SkyVisibilitySettings {
@@ -228,7 +285,27 @@ impl Default for SkyVisibilitySettings {
             blur_tolerance: SKY_BLUR_TOLERANCE.default_value(),
             wall_step_m: SKY_WALL_STEP_M.default_value(),
             wall_samples: SKY_WALL_SAMPLES.default_value(),
+            volume: SKY_VOLUME_ENABLED.default_value(),
+            volume_tiles: SKY_VOLUME_TILES.default_value(),
+            volume_slices: SKY_VOLUME_SLICES.default_value(),
+            volume_near_m: SKY_VOLUME_NEAR_M.default_value(),
+            volume_reach_m: SKY_VOLUME_REACH_M.default_value(),
+            volume_directions: SKY_VOLUME_DIRECTIONS.default_value(),
         }
+    }
+}
+
+impl SkyVisibilitySettings {
+    /// Where the volume starts (m of view depth), and the natural logarithm of how many times deeper it ends.
+    fn volume_depth(&self) -> (f32, f32) {
+        let near = self.volume_near_m.max(0.01);
+        (near, (self.volume_reach_m / near).max(2.0).ln())
+    }
+
+    /// The volume's cells for a picture of `target` pixels.
+    pub(crate) fn volume_size(&self, target: UVec2) -> UVec3 {
+        let across = self.volume_tiles.max(1);
+        UVec3::new(across, ((across * target.y + target.x / 2) / target.x.max(1)).max(1), self.volume_slices.max(1))
     }
 }
 
@@ -248,7 +325,7 @@ pub struct SkyVisibilityWanted(pub bool);
 
 type SkyCameras<'w, 's> = Query<'w, 's, (&'static Camera, Option<&'static Msaa>), (With<SurfaceWeatherCamera>, With<DepthPrepass>)>;
 
-/// Before the shelter: whether it must run, and the uniform's `sky` slot.
+/// Before the shelter: whether it must run, and the uniform's `sky` and `sky_volume` slots.
 pub(crate) fn update(
     settings: Res<SkyVisibilitySettings>,
     cameras: SkyCameras,
@@ -262,17 +339,23 @@ pub(crate) fn update(
     }
     #[allow(clippy::cast_precision_loss)]
     let sky = if now.0 { Vec4::new(settings.strength, settings.floor, settings.divisor as f32, if settings.bounce { 1.0 + settings.bounce_sun.max(0.0) } else { 0.0 }) } else { Vec4::ZERO };
-    if uniform.sky != sky {
+    let (near, depth) = settings.volume_depth();
+    #[allow(clippy::cast_precision_loss)]
+    let volume = if now.0 && settings.volume { Vec4::new(near, 1.0 / depth, 1.0 / settings.volume_slices.max(1) as f32, 1.0) } else { Vec4::ZERO };
+    if uniform.sky != sky || uniform.sky_volume != volume {
         uniform.sky = sky;
+        uniform.sky_volume = volume;
     }
 }
 
 /// x, y: visibility and view depth (m) of the prepass's point; z, w: of the refractive layer's.
 const FORMAT: TextureFormat = TextureFormat::Rgba32Float;
+/// The volume's: x visibility times the cell's weight, y the weight. Filtered when read, and writable everywhere.
+const VOLUME_FORMAT: TextureFormat = TextureFormat::Rgba16Float;
 /// The refractive planes the march crosses (`SkyParams::planes`); more are left out.
 pub(crate) const MAX_PLANES: usize = 8; // tunables: const (capacity: uniform array)
-/// `SkyParams` in `sky_visibility.wesl`: two matrices, six `vec4` and two per plane.
-pub(crate) const PARAM_SLOTS: usize = 14 + 2 * MAX_PLANES; // tunables: const (layout: uniform size)
+/// `SkyParams` in `sky_visibility.wesl`: two matrices, six `vec4`, two per plane and the volume's.
+pub(crate) const PARAM_SLOTS: usize = 15 + 2 * MAX_PLANES; // tunables: const (layout: uniform size)
 /// A plane without bounds: this far each way (m).
 const UNBOUNDED: f32 = 1.0e30; // tunables: const (sentinel: no bounds)
 /// The terrain parameter slots the march reads (through `P_HEIGHT`'s ten levels).
@@ -291,20 +374,26 @@ pub(crate) struct SkyGpu {
     layout: BindGroupLayoutDescriptor,
     march: CachedComputePipelineId,
     blur: CachedComputePipelineId,
+    fill_layout: BindGroupLayoutDescriptor,
+    fill: CachedComputePipelineId,
     params: Buffer,
     /// The parameters of this frame and what [`Self::params`] holds.
     wanted: Vec<u8>,
     written: Vec<u8>,
     targets: Option<Targets>,
+    volume: Option<(UVec3, TextureView)>,
     /// Bound while the pass is off (the uniform then says so) and where a pass reads nothing.
     blank: TextureView,
+    blank_volume: TextureView,
     blank_heights: TextureView,
     blank_terrain: Buffer,
     divisor: u32,
     terrain: Option<SkyTerrain>,
     active: bool,
-    /// This frame's view and its march and blur groups.
-    ready: Option<(Entity, BindGroup, BindGroup)>,
+    /// With [`Self::active`]: the volume is filled this frame too.
+    volume_active: bool,
+    /// This frame's view and its march and blur groups, and the volume's while that is on.
+    ready: Option<(Entity, BindGroup, BindGroup, Option<BindGroup>)>,
 }
 
 impl SkyGpu {
@@ -316,6 +405,16 @@ impl SkyGpu {
     /// Whether this frame's pass fills [`Self::view`] (else the uniform must say "off").
     pub fn active(&self) -> bool {
         self.active
+    }
+
+    /// What see-through surfaces read (mesh-view binding 59).
+    pub fn volume_view(&self) -> &TextureView {
+        self.volume.as_ref().filter(|_| self.volume_active).map_or(&self.blank_volume, |v| &v.1)
+    }
+
+    /// Whether this frame's pass fills [`Self::volume_view`] (else the uniform must say "off").
+    pub fn volume_active(&self) -> bool {
+        self.volume_active
     }
 }
 
@@ -337,6 +436,21 @@ fn texture(device: &RenderDevice, label: &'static str, size: UVec2, format: Text
             view_formats: &[],
         })
         .create_view(&TextureViewDescriptor { dimension: Some(dimension), ..TextureViewDescriptor::default() })
+}
+
+fn volume_texture(device: &RenderDevice, label: &'static str, size: UVec3) -> TextureView {
+    device
+        .create_texture(&TextureDescriptor {
+            label: Some(label),
+            size: Extent3d { width: size.x, height: size.y, depth_or_array_layers: size.z },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: TextureDimension::D3,
+            format: VOLUME_FORMAT,
+            usage: TextureUsages::TEXTURE_BINDING | TextureUsages::STORAGE_BINDING,
+            view_formats: &[],
+        })
+        .create_view(&TextureViewDescriptor::default())
 }
 
 impl FromWorld for SkyGpu {
@@ -362,8 +476,25 @@ impl FromWorld for SkyGpu {
                 ),
             ),
         );
+        // The same shader and numbers, without what only the other two entries read.
+        let fill_layout = BindGroupLayoutDescriptor::new(
+            "sky_volume",
+            &BindGroupLayoutEntries::with_indices(
+                ShaderStages::COMPUTE,
+                (
+                    (0, uniform_buffer::<ViewUniform>(true)),
+                    (1, uniform_buffer_sized(false, NonZeroU64::new((PARAM_SLOTS * 16) as u64))),
+                    (3, texture_2d(unfiltered)),
+                    (4, texture_2d(unfiltered)),
+                    (5, texture_2d_array(unfiltered)),
+                    (6, storage_buffer_read_only_sized(false, None)),
+                    (9, texture_2d(unfiltered)),
+                    (10, texture_storage_3d(VOLUME_FORMAT, StorageTextureAccess::WriteOnly)),
+                ),
+            ),
+        );
         let cache = world.resource::<PipelineCache>();
-        let pipeline = |entry: &'static str| {
+        let pipeline = |entry: &'static str, layout: &BindGroupLayoutDescriptor| {
             cache.queue_compute_pipeline(ComputePipelineDescriptor {
                 label: Some(format!("sky_visibility_{entry}").into()),
                 layout: vec![layout.clone()],
@@ -374,8 +505,10 @@ impl FromWorld for SkyGpu {
             })
         };
         Self {
-            march: pipeline("march"),
-            blur: pipeline("blur"),
+            march: pipeline("march", &layout),
+            blur: pipeline("blur", &layout),
+            fill: pipeline("fill", &fill_layout),
+            fill_layout,
             params: device.create_buffer(&BufferDescriptor {
                 label: Some("sky_visibility_params"),
                 size: (PARAM_SLOTS * 16) as u64,
@@ -385,7 +518,9 @@ impl FromWorld for SkyGpu {
             wanted: Vec::new(),
             written: Vec::new(),
             targets: None,
+            volume: None,
             blank: texture(device, "sky_visibility_blank", UVec2::ONE, FORMAT),
+            blank_volume: volume_texture(device, "sky_volume_blank", UVec3::ONE),
             blank_heights: texture(device, "sky_visibility_no_terrain", UVec2::ONE, TextureFormat::R32Float),
             blank_terrain: device.create_buffer_with_data(&BufferInitDescriptor {
                 label: Some("sky_visibility_no_terrain"),
@@ -395,6 +530,7 @@ impl FromWorld for SkyGpu {
             divisor: 1,
             terrain: None,
             active: false,
+            volume_active: false,
             ready: None,
             layout,
         }
@@ -423,6 +559,8 @@ pub(crate) fn params(s: &SkyVisibilitySettings, u: &SurfaceUniform, far: bool, p
         plane_rows.push([lo.x, lo.y, hi.x, hi.y]);
         plane_rows.push([level, 0.0, 0.0, 0.0]);
     }
+    let (near, depth) = s.volume_depth();
+    plane_rows.push([near, (depth / s.volume_slices.max(1) as f32).exp(), s.volume_directions.max(1) as f32, 0.0]);
     let clips = [u.shelter_clip_from_world, u.far_clip_from_world];
     clips
         .iter()
@@ -456,6 +594,7 @@ pub(crate) fn extract(
     let ready = wanted.0 && pipelines && exposure.valid() && uniform.shelter.x > 0.0;
     let Some(target) = target.filter(|t| ready && t.min_element() > 0) else {
         gpu.active = false;
+        gpu.volume_active = false;
         return;
     };
     gpu.active = true;
@@ -467,6 +606,11 @@ pub(crate) fn extract(
             marched: texture(&device, "sky_visibility_marched", size, FORMAT),
             blurred: texture(&device, "sky_visibility", size, FORMAT),
         });
+    }
+    gpu.volume_active = settings.volume && cache.get_compute_pipeline(gpu.fill).is_some();
+    let cells = settings.volume_size(target);
+    if gpu.volume_active && gpu.volume.as_ref().is_none_or(|v| v.0 != cells) {
+        gpu.volume = Some((cells, volume_texture(&device, "sky_volume", cells)));
     }
     gpu.terrain = terrain.as_deref().cloned();
     let far = exposure.far_valid() && uniform.far_shelter.x > 0.0;
@@ -516,7 +660,23 @@ fn prepare(
             )),
         )
     };
-    gpu.ready = Some((entity, group(&targets.marched, &gpu.blank), group(&targets.blurred, &targets.marched)));
+    let fill = gpu.volume.as_ref().filter(|_| gpu.volume_active).map(|(_, out)| {
+        device.create_bind_group(
+            "sky_volume",
+            &cache.get_bind_group_layout(&gpu.fill_layout),
+            &BindGroupEntries::with_indices((
+                (0, view_uniform.clone()),
+                (1, gpu.params.as_entire_binding()),
+                (3, exposure.current_view()),
+                (4, exposure.far_view()),
+                (5, heights),
+                (6, terrain_params.as_entire_binding()),
+                (9, exposure.undersides()),
+                (10, out),
+            )),
+        )
+    });
+    gpu.ready = Some((entity, group(&targets.marched, &gpu.blank), group(&targets.blurred, &targets.marched), fill));
 }
 
 fn pass(
@@ -527,7 +687,7 @@ fn pass(
 ) {
     let (entity, camera, main_size, offset) = view.into_inner();
     let Some(gpu) = gpu else { return };
-    let Some((_, march_group, blur_group)) = gpu.ready.as_ref().filter(|r| r.0 == entity) else { return };
+    let Some((_, march_group, blur_group, fill_group)) = gpu.ready.as_ref().filter(|r| r.0 == entity) else { return };
     let (Some(march), Some(blur), Some(size)) = (
         cache.get_compute_pipeline(gpu.march),
         cache.get_compute_pipeline(gpu.blur),
@@ -546,6 +706,15 @@ fn pass(
         pass.dispatch_workgroups(groups.x.div_ceil(8), groups.y.div_ceil(8), 1);
     }
     span.end(ctx.command_encoder());
+    if let (Some(group), Some(pipeline), Some((cells, _))) = (fill_group, cache.get_compute_pipeline(gpu.fill), &gpu.volume) {
+        let span = diagnostics.time_span(ctx.command_encoder(), "sky_volume");
+        let mut pass = ctx.command_encoder().begin_compute_pass(&ComputePassDescriptor { label: Some("sky_volume"), timestamp_writes: None });
+        pass.set_pipeline(pipeline);
+        pass.set_bind_group(0, group, &[offset.offset]);
+        pass.dispatch_workgroups(cells.x.div_ceil(4), cells.y.div_ceil(4), cells.z.div_ceil(4));
+        drop(pass);
+        span.end(ctx.command_encoder());
+    }
 }
 
 /// The tunables and the main-world side; the passes when there is a renderer.
@@ -571,8 +740,15 @@ pub(crate) fn build(app: &mut App) {
     let _ = app.add_tunable(&SKY_BLUR_TOLERANCE).bind_resource(|s: &mut S, v| s.blur_tolerance = v);
     let _ = app.add_tunable(&SKY_WALL_STEP_M).bind_resource(|s: &mut S, v| s.wall_step_m = v);
     let _ = app.add_tunable(&SKY_WALL_SAMPLES).bind_resource(|s: &mut S, v| s.wall_samples = v);
+    let _ = app.add_tunable(&SKY_VOLUME_ENABLED).bind_resource(|s: &mut S, v| s.volume = v);
+    let _ = app.add_tunable(&SKY_VOLUME_TILES).bind_resource(|s: &mut S, v| s.volume_tiles = v);
+    let _ = app.add_tunable(&SKY_VOLUME_SLICES).bind_resource(|s: &mut S, v| s.volume_slices = v);
+    let _ = app.add_tunable(&SKY_VOLUME_NEAR_M).bind_resource(|s: &mut S, v| s.volume_near_m = v);
+    let _ = app.add_tunable(&SKY_VOLUME_REACH_M).bind_resource(|s: &mut S, v| s.volume_reach_m = v);
+    let _ = app.add_tunable(&SKY_VOLUME_DIRECTIONS).bind_resource(|s: &mut S, v| s.volume_directions = v);
     app.add_feature_switch(&SKY_SWITCH);
     app.add_feature_switch(&BOUNCE_SWITCH);
+    app.add_feature_switch(&SKY_VOLUME_SWITCH);
     if app.get_sub_app(RenderApp).is_none() {
         return;
     }

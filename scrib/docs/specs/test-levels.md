@@ -820,6 +820,11 @@ Scene `level-night-colour` (`levels/night-colour.ron` + `.kit.ron`): seven colou
 lamp; `render.night_vision.enabled` on. Scene `level-glitter-lab` (`levels/glitter-lab.ron` + `.kit.ron`): rods and small balls of metal, 2 to 11 pixels wide, at 4, 10 and 25 m and one
 ball of 2.4 m, the low sun of 19:00; `render.specular_aa.enabled` on. It needs `Rod` and `Ball`: on the flat-shaded `Cylinder` the filter shows nothing. Proof: `level/look_labs_tests.rs`.
 
+## See-through things (2026-12-27; awaiting owner, GI-through-1)
+
+Scene `level-see-through` (`levels/see-through.ron` + `.kit.ron`): a dark hall, its front to the north, with two narrow mouths; half before each a panel (`Material::Gauze`: 80 % opaque, no
+grid) and Morrowind's folding screen, one more of each inside. `gi.sky.volume.enabled` and `cloth.enabled` on, both on the panel. Proof: `level/see_through_tests.rs`.
+
 ## Hlaalu house (2026-12-27; house passed, light inside not, REMAKE-1)
 
 Scene `level-hlaalu-house` (`levels/hlaalu-house.ron`, door data `base/ai/labs/hlaalu-house.ron`): two houses on a flat 120 m street, clear, 11:00,

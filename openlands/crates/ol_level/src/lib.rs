@@ -699,6 +699,8 @@ pub enum Material {
     Purple,
     /// Polished metal, without the grid: it shows the light and the reflections of what stands around.
     Metal,
+    /// Thin pale cloth, without the grid: what stands behind it shows a little.
+    Gauze,
 }
 
 impl Material {
@@ -716,6 +718,7 @@ impl Material {
             Self::Red => [0.75, 0.18, 0.16],
             Self::Purple => [0.52, 0.30, 0.70],
             Self::Metal => [0.92, 0.92, 0.90],
+            Self::Gauze => [0.78, 0.68, 0.50],
         }
     }
 
@@ -723,6 +726,12 @@ impl Material {
     #[must_use]
     pub fn is_metal(self) -> bool {
         matches!(self, Self::Metal)
+    }
+
+    /// How much of it covers what is behind it: under 1 it is seen through.
+    #[must_use]
+    pub fn opacity(self) -> f32 {
+        if matches!(self, Self::Gauze) { 0.8 } else { 1.0 }
     }
 
     /// How rough it is (perceptual, `[0, 1]`).

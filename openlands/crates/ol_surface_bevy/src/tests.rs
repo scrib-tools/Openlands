@@ -80,6 +80,7 @@ fn uniform_matches_the_wgsl_struct() {
             ("moss_patch", "vec4<f32>"),
             ("moss_mask", "vec4<f32>"),
             ("moss_shade", "vec4<f32>"),
+            ("sky_volume", "vec4<f32>"),
         ]
     );
     assert_eq!(
@@ -105,9 +106,10 @@ fn uniform_matches_the_wgsl_struct() {
             U_PRINT,
             U_PRINT_CELLS,
             U_MOSS,
+            U_SKY_VOLUME,
             U_SLOTS
         ],
-        [0, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 32]
+        [0, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 21, 22, 23, 24, 25, 26, 27, 32, 33]
     );
     let konst = |name: &str| -> u32 {
         let line = wgsl

@@ -64,7 +64,7 @@ Wiki `engine/shadows.md`, ledger `shadows.md`, hard problem H2.
 - BG-675 | open, owner 2026-12-27 (`level-hlaalu-house`, 11:00, clear) | "There's a blue sheen on every object in the shadows (plain day), and I know it's been there already but it feels wrong." Cause: the light left where the sky is hidden (`gi.sky.floor`) was a share of the sky's own blue light. Repaired behind `gi.bounce.enabled` (757097c3a, off), waits for GI-shade-1.
 - BG-676 | open, owner 2026-12-27 (same scene, inside the house, by day) | "There's no eye adaptation here?" The run was in `exposure.mode` auto; its log has no exposure line while they were in the room by day (camera EV100 14.32 at 08:25:04, next line at 08:26:32, at dusk). Not diagnosed.
 - BG-677 | open, owner 2026-12-27 (same scene, night) | "Strange to not have the light indoors spilling outside." Not diagnosed: lamp reach, shadow of the window and missing bounce light are all candidates.
-- BG-678 | open, owner 2026-12-27 (same scene, `furn_de_r_wallscreen_01`) | The cloth of the folding screen "just tints everything but not the dark parts of what's behind"; the owner recalls the same on the Ghostgate. Asks if the new cloth should be used there.
+- BG-678 | open, owner 2026-12-27 (same scene, `furn_de_r_wallscreen_01`) | The cloth of the folding screen "just tints everything but not the dark parts of what's behind"; the owner recalls the same on the Ghostgate. Asks if the new cloth should be used there. Cause: BG-281. Repaired behind `gi.sky.volume.enabled` (off) and the screen made cloth (`cloth.enabled`, off), waits for GI-through-1.
 
 ## Weather: clouds, fog, wind, precipitation
 

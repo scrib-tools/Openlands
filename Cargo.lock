@@ -8860,6 +8860,7 @@ dependencies = [
  "bevy_color",
  "bevy_ecs",
  "bevy_image",
+ "bevy_material",
  "bevy_mesh",
  "bevy_pbr",
  "bevy_render",
