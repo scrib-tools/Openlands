@@ -19,8 +19,8 @@
 !/.cargo/
 !/.config/
 !/deny.toml
-!/superfargoth/
-!/bevyrrowind/
+!/openlands/
+!/scrib/
 # CI: the pre-PR gate on GitHub Actions (CONTRIBUTING.md "Building").
 !/.github/
 # Repo-wide scripts (doccheck.sh: no-loss check for doc cleanup slices).
