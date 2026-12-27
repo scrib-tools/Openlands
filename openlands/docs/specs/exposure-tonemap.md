@@ -88,6 +88,47 @@ In `auto`: metered scene EV -> departure from what the place expects -> speeds -
 - **Cuts** (door, teleport, fast travel, load, mode change): `AutoExposure::reset`. Walking through a cave mouth is not a cut.
 - **Determinism:** presentation only. Gameplay, including AI light detection, never reads the adapted value.
 
+### Inside a place under the open sky (BG-676, designed 2026-12-27, not built)
+
+A house entered on foot, without a loading door, is part of the street's place, so the eye keeps the street's rule: it expects a sunlit
+street and follows only part of what is darker, which holds Overcast 1.4 stops under Clear. Read in the running game (`level-hlaalu-house`,
+11:00, clear): the room meters 10.1 against 14.3 expected, 4.2 stops darker, and the eye opens 2.25 of them. Overcast reads 2.4 darker. No curve
+over the reading alone does both: the best one that keeps Overcast gives the room 2.7. The eye has to know that it is inside.
+
+**Method.** `enclosed`, 0 to 1: how little of the sky the camera sees, from a few rays over the upper half sphere, some each frame, eased so a doorway
+does not jump. It raises the dark shares: `share = mix(share, exposure.enclosed.dark, enclosed)`, near and far alike. The place's reference and
+expected reading stay, so the step through the door is no cut, and the view back out of the door closes the eye again by the meter itself.
+An awning or an alley sees part of the sky and gets part of it. The host tells the camera (`CameraEnclosure`); a camera without it is in the open.
+
+**Path.** `exposure.enclosed.{enabled, dark, open_sky, full_sky}` in `ol_sky::exposure`; the component and its use in `ol_sky_bevy::exposure`; the rays in
+the game's host, against the static collision as the lens rain's roof check does. Off gives today's picture to the bit.
+
+**Industry comparison** (read 2026-12-27).
+
+| Who | What | Ours |
+|---|---|---|
+| [Far Cry 5][fc5] | Sky occlusion tells inside from outside and drives a local tone mapping factor; exposure retargeted by an artist curve | the same signal, on the eye's share instead |
+| [UE 5][uev] | Post process volumes with a blend radius, placed by hand | needs content for every house; a mod may still state a place |
+| [Ghost of Tsushima][got] | Meters mainly illuminance, inside and outside up to 10 EV apart; local tone mapping for the contrast | local exposure is slice 3 |
+| [Unity HDRP][hdrp] | Limits and a curve over the reading; 3 stops/s toward bright, 1 toward dark | same speeds |
+
+No source was found that scales the eye's share by enclosure: that part is ours.
+
+**Reuse check.** Bevy: nothing. OpenMW and Skyrim's Community Shaders know "interior" per cell only. `SkyCheck` (`ol_water::lens_rain`) looks straight up at five points, only
+while it rains: an awning would count as a room.
+
+**What it does not do.** The street seen through the door burns out (local exposure, slice 3). The room's light by day is ~90 % the flat floor of
+`gi.sky.floor` (off: 6.9 instead of 10.1; lamps off: no change), so a wider eye shows that flat light brighter, not the lamps.
+
+**Owner.** 2026-12-27: "there's no eye adaptation here?" Look: the house scene, one switch on the panel, a slider for the share.
+
+**Tests.** Overcast in the open unchanged to the bit; the room's reading opens past 3 stops; `enclosed` falls and rises with a roof and walls in a synthetic level;
+an override of each tunable changes the result.
+
+[fc5]: https://www.advances.realtimerendering.com/s2018/The%20Challenges%20of%20Rendering%20an%20Open%20World%20in%20Far%20Cry%205%20(With%20Notes).pdf
+[uev]: https://dev.epicgames.com/documentation/en-us/unreal-engine/post-process-effects-in-unreal-engine
+[hdrp]: https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.1/manual/reference-override-exposure.html
+
 ### Light that was missing (lighting, not exposure: applies in every mode)
 
 Both in `ol_sky/src/fill.rs`, from X1 and X3 of the 2026-11-26 spec; what changed against it is in "Slice 2a as built".
