@@ -827,7 +827,7 @@ grid) and Morrowind's folding screen, one more of each inside. `gi.sky.volume.en
 
 ## Hlaalu house (2026-12-27; house passed, light inside not, REMAKE-1)
 
-Scene `level-hlaalu-house` (`levels/hlaalu-house.ron`, door data `base/ai/labs/hlaalu-house.ron`): two houses on a flat 120 m street, clear, 11:00,
+Scene `level-hlaalu-house` (`levels/hlaalu-house.ron`, panel `.kit.ron`: weather, hours, cameras; door data and hours `base/ai/labs/hlaalu-house.ron`): two houses on a flat 120 m street, clear, 11:00,
 `surface_weather` on so that the roof keeps the sky's light out of the room. Left the remade house, all `placed` records of the mod `hlaalu-house`
 (made in `scrib-remake`, not shipped; without it that side stays empty, each id a warning) with the real room's furniture and lamps;
 right Morrowind's `ex_hlaalu_b_05` with its load door. The level file is written by `scrib-remake/work/tiles/level.py`. It loads whole:

@@ -508,6 +508,7 @@ The physics fix pass (ROADMAP 3.3, session `physics-pass`, `specs/physics-fix-pl
 - BG-468 | open, read in code 2026-12-23 (batch 4), not tried | A broken voice file is read and logged again at every line; one-shots may never end when the sound device is lost; the same voice file from two speakers plays once; `Say` on an object that is no character plays nothing. | `mw_audio_bevy/src/lib.rs` `envelopes`, `script_audio.rs` | -
 
 ## Textures (cook, residency, normal maps)
+- BG-679 | open, found 2026-12-27 (`level-hlaalu-house`, windows seen from the room) | Coloured glass cannot colour what is behind it: of a model's blend factors only "add" is read (`scrib/crates/mw_nif/src/material.rs` `AuthoredAlpha::from_property`), all others become plain blending, so a multiplying pane (destination colour, zero) is not possible although `AlphaMode::Multiply` exists. Way: read the two factors.
 
 
 ## Coordinates, streaming, world

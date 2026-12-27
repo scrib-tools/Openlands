@@ -5,4 +5,9 @@
     doors: [
         (placed: "old door", to: Some((cell: "Balmora, Dralcea Arethi's House"))),
     ],
+    // The hours of the panel's buttons (levels/hlaalu-house.kit.ron).
+    day: (
+        speeds: [30.0],
+        hours: { "morning": 8, "noon": 12, "evening": 19, "night": 23 },
+    ),
 )
