@@ -72,10 +72,12 @@ pub fn opens(store: &Store, manifest: &Manifest) -> bool {
 
 /// Saves what `baker` made so far as `profile`'s manifest and says that the game may start: `true`, once a bake. When the
 /// game would not open with it, nothing is saved, an older manifest stays, and that is said. `also`: steps besides
-/// [`LATER`] that are still to come; `partly`: what else is, in words. A product that failed does not hold the start back, as it did not when the bake was
+/// [`LATER`] that are still to come; `begun`: those of them already at work, of which nothing new is listed, since half of the new
+/// beside none of the old is less than the old; `partly`: what else is to come, in words. A product that failed does not hold the start back, as it did not when the bake was
 /// one piece; the line counts them, the end of the bake names them.
-pub fn may_start(baker: &Baker, profile: &str, also: &[&str], partly: Option<&str>) -> io::Result<bool> {
-    let made = baker.manifest();
+pub fn may_start(baker: &Baker, profile: &str, also: &[&str], begun: &[&str], partly: Option<&str>) -> io::Result<bool> {
+    let mut made = baker.manifest();
+    made.products.retain(|key, _| !begun.contains(&key.step.as_str()));
     if !opens(baker.store(), &made) {
         println!("the game cannot start on this bake yet: the exterior's index or ground is missing; the end says why");
         return Ok(false);
@@ -133,7 +135,7 @@ mod tests {
 
     fn baked(store: &Store, keys: &[ProductKey]) -> Baker {
         let mut baker = Baker::new(store.clone(), Arc::new(NoInputs));
-        for step in [ol_world::bake::DIR_STEP, TILE_STEP, "mesh", "rocks", LATER[0]] {
+        for step in [ol_world::bake::DIR_STEP, TILE_STEP, "mesh", "rocks", LATER[0], WATER[0]] {
             baker.register(Echo(step));
         }
         baker.bake(keys);
@@ -153,13 +155,31 @@ mod tests {
         store.save_manifest("p", &old).unwrap();
         store.save_profile_fingerprint("p", &Digest::of(b"mods")).unwrap();
         for part in [&[index.clone(), key("mesh")][..], &[ground.clone(), key("mesh")]] {
-            assert!(!may_start(&baked(&store, part), "p", &["rocks"], None).unwrap());
+            assert!(!may_start(&baked(&store, part), "p", &["rocks"], &[], None).unwrap());
             assert_eq!(store.load_manifest("p").unwrap(), old, "the older start stays");
         }
         // A product that fails holds nothing back; the rocks and the distance of the old bake stay.
         let made = baked(&store, &[index, ground, key("mesh"), ProductKey::new("mesh", "bad")]);
-        assert!(may_start(&made, "p", &["rocks"], Some("2 of 3 walking tiles")).unwrap());
+        assert!(may_start(&made, "p", &["rocks"], &[], Some("2 of 3 walking tiles")).unwrap());
         assert_eq!(store.load_manifest("p").unwrap(), old);
         assert_ne!(store.profile_fingerprint("p"), Some(Digest::of(b"mods")), "`mods` does not call it up to date");
+    }
+
+    #[test]
+    fn a_water_still_being_solved_leaves_the_old_list_of_what_stands_in_it_whole() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::open(dir.path()).unwrap();
+        let world = ids::exterior();
+        let start = [ProductKey::new(ol_world::bake::DIR_STEP, world.as_str()), ProductKey::new(TILE_STEP, tile_subject(&world, TileCoord::new(0, 0, 0)))];
+        let solid = |at: &str| ProductKey::new(WATER[0], at);
+        let old = baked(&store, &[&start[..], &[solid("pier"), solid("rock")]].concat()).manifest();
+        store.save_manifest("p", &old).unwrap();
+        // The solve has asked for one square of the new ones so far.
+        let made = baked(&store, &[&start[..], &[solid("quay")]].concat());
+        assert!(may_start(&made, "p", &[], steps_of("water"), None).unwrap());
+        assert_eq!(store.load_manifest("p").unwrap(), old);
+        // It ended before the point: the water on disk is the new one, and so is the list.
+        assert!(may_start(&made, "p", &[], &[], None).unwrap());
+        assert_eq!(store.load_manifest("p").unwrap(), made.manifest());
     }
 }

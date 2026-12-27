@@ -344,7 +344,10 @@ pub fn run(
         let fingerprint = ol_bake::Digest(fingerprint);
         let profile_changed = store.profile_fingerprint(&profile) != Some(fingerprint);
         inputs.save()?;
-        let _may_start = mw_bake::early::may_start(&baker, &profile, &[ol_rockgen::bake::LIBRARY_STEP], nav.to_come().as_deref())?;
+        // While the waters are being solved, those on disk are the old ones: so is the list of what stands in them.
+        let solving = waters.lock().unwrap_or_else(std::sync::PoisonError::into_inner).as_ref().is_some_and(|w| !w.is_finished());
+        let begun = if solving { mw_bake::early::steps_of("water") } else { &[] };
+        let _may_start = mw_bake::early::may_start(&baker, &profile, &[ol_rockgen::bake::LIBRARY_STEP], begun, nav.to_come().as_deref())?;
         // What the map and the waters read: neither the far field nor the rocks, which the end adds.
         let mut manifest = baker.manifest();
         let (far, rocks, tiles) = (OnceLock::new(), OnceLock::new(), OnceLock::new());
