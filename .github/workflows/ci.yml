@@ -81,7 +81,11 @@ jobs:
             ~/.cargo/git/db
             target
           key: test-v2-${{ hashFiles('rust-toolchain.toml', '.cargo/config.toml') }}-s${{ matrix.shard }}of3-${{ github.sha }}
-          restore-keys: test-v2-${{ hashFiles('rust-toolchain.toml', '.cargo/config.toml') }}-s${{ matrix.shard }}of3-
+          # The second key: main's cache from before the rename (only comments changed in .cargo/config.toml). Goes once
+          # main has saved one under the new key: a cold build runs into the 90 minutes.
+          restore-keys: |
+            test-v2-${{ hashFiles('rust-toolchain.toml', '.cargo/config.toml') }}-s${{ matrix.shard }}of3-
+            test-v2-c7365a7d9b3321c8173cd3d940a0028d4324da47ae8c1300dc92a13d426bed35-s${{ matrix.shard }}of3-
       - name: Unchanged sources get an old mtime (cargo freshness)
         shell: bash
         run: node .github/workflows/cargo_cache.mjs mtimes
@@ -152,7 +156,11 @@ jobs:
             ~/.cargo/git/db
             target
           key: clippy-v1-${{ hashFiles('rust-toolchain.toml', '.cargo/config.toml') }}-${{ github.sha }}
-          restore-keys: clippy-v1-${{ hashFiles('rust-toolchain.toml', '.cargo/config.toml') }}-
+          # The second key: main's cache from before the rename (only comments changed in .cargo/config.toml). Goes once
+          # main has saved one under the new key: a cold build runs into the 90 minutes.
+          restore-keys: |
+            clippy-v1-${{ hashFiles('rust-toolchain.toml', '.cargo/config.toml') }}-
+            clippy-v1-c7365a7d9b3321c8173cd3d940a0028d4324da47ae8c1300dc92a13d426bed35-
       - name: Unchanged sources get an old mtime (cargo freshness)
         shell: bash
         run: node .github/workflows/cargo_cache.mjs mtimes
