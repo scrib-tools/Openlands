@@ -1981,6 +1981,19 @@
             flags: ["--weather", "clear", "--set", "exposure.mode=auto", "--set", "exposure.expected.day=2.4", "--set", "gi.sky.enabled=true", "--set", "gi.sky.floor=0.1"],
             checks: ["GI-sky-1", "LOOK-1"],
         ),
+        // The same level for the shade's colour (levels/shade-colour.kit.ron; BG-675): exposure by the sun's schedule, so only the colour changes.
+        (
+            name: "level-shade-colour",
+            level: "sky-light",
+            camera: "alley",
+            hour: 12.0,
+            kit: "shade-colour",
+            spec: "openlands/docs/specs/shade-bounce.md",
+            description: "Colour of the shade: grey ground at clear noon with an alley, a house wall under an eave, a bridge, a roof on four posts and a deep hall; starts with the new shade, Insert opens the panel with today / new and the sunlight slider",
+            look_for: "in the alley, under the eave and the bridge the grey stays grey instead of turning blue, and nothing gets darker; with the slider up the shade gets lighter and warmer",
+            flags: ["--weather", "clear", "--set", "exposure.mode=schedule", "--set", "gi.sky.enabled=true", "--set", "gi.bounce.enabled=true"],
+            checks: ["GI-shade-1"],
+        ),
         // A real town with the same kit (`kit:`; GI-sky-1's open point, LOOK-1 in context). Camera: ph-balmora-colliders' (street by
         // the Odai bridge, walls, stairs and canal edges in view), lowered to eye height.
         (

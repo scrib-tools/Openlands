@@ -49,3 +49,12 @@
   bridges)" (BG-279). Diagonal bands on a house wall seen in the same run (BG-280; owner: not gone with Alt+5, so not the sky occlusion).
 - Water fix 10ba7a3f (owner 2026-12-13): "yes it's fixed".
 - Status: confirmed in a real town; `gi.sky.enabled` on by default 2026-12-14 (owner); next: cost per preset (`perf ab`).
+
+### GI-shade-1: the colour of the shade by day (shade-bounce.md, BG-675)
+- Kind: test scene, dev build. Run: `bash scrib/tools/owner_launch.sh scene level-shade-colour`. The level of GI-sky-1, grey, clear noon, exposure fixed, starts with new.
+- Panel (Insert), no keys: today / new, sunlight thrown back (0 at the start), light left where no sky is seen, cameras.
+- Do: alley, eave, bridge; switch today / new in each; then the sunlight slider from 0 to 2 with new on.
+- Questions: Is the blue sheen gone, or weak enough? Which number on the sunlight slider looks right? Does anything look worse: too brown, too bright, flat?
+- Measured (GPU test, grey): alley blue / red 4.1 -> 2.0 at the same light, 1.3 and 2.3 x the light with the slider at 1. Open ground does not change.
+- Reachable: `mw_devtools_bevy` `look_reach_tests` `the_shade_scene_switches_the_colour_of_the_shade`.
+- Status: awaiting owner. After a yes: `ab gi.bounce.enabled` for the cost, then the default.

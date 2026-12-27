@@ -96,6 +96,43 @@ fn the_look_rows_change_the_view() {
     assert_eq!(pressed(&mut app, "eye", Some(KitValue::Index(1))), "Eye adaptation: on -> off");
 }
 
+/// GI-shade-1: the scene starts with the new shade at a fixed exposure and the game's own floor; the panel's rows switch the
+/// shade's colour, and its sunlight reaches the shader.
+#[test]
+fn the_shade_scene_switches_the_colour_of_the_shade() {
+    let s = scene("level-shade-colour");
+    for want in ["level: \"sky-light\"", "kit: \"shade-colour\"", "exposure.mode=schedule", "gi.bounce.enabled=true", "\"GI-shade-1\""] {
+        assert!(s.contains(want), "the scene lacks {want}");
+    }
+    assert!(!s.contains("gi.sky.floor"), "the game's own floor");
+    let kit = Kit::parse(&mw_base::GAME.text("levels/shade-colour.kit.ron")).expect("the shade kit parses");
+    let catalog = crate::perf::tunables::catalog_store().expect("the catalog");
+    for name in kit.tunables() {
+        assert!(catalog.id(name).is_some(), "{name} is not in the game's catalog");
+    }
+    assert!(kit.quick_keys().is_empty() && kit.checks.iter().map(|c| c.id.as_str()).eq(["GI-shade-1"]));
+
+    let mut app = App::new();
+    app.add_plugins((TunablesPlugin, bevy_time::TimePlugin)).init_resource::<bevy_input::ButtonInput<bevy_input::keyboard::KeyCode>>();
+    app.register_tunables(ol_surface_bevy::TUNABLES);
+    app.insert_resource(ActiveKit { scene: "level-shade-colour".into(), kit });
+    app.add_plugins(ScenekitPlugin);
+    app.update();
+    let read = |app: &App, name: &str| {
+        let t = app.world().resource::<Tunables>();
+        t.get(t.id(name).unwrap()).to_string()
+    };
+    for (row, value, name, want) in [
+        ("bounce", KitValue::Index(1), "gi.bounce.enabled", "on"),
+        ("sun", KitValue::Float(1.5), "gi.bounce.sun", "1.5"),
+        ("bounce", KitValue::Index(0), "gi.bounce.enabled", "off"),
+    ] {
+        press(app.world_mut(), row, Some(value)).unwrap_or_else(|e| panic!("{row}: {e}"));
+        app.update();
+        assert_eq!(read(&app, name), want);
+    }
+}
+
 // ---- EM-1: the emitter look scenes (emitters.md E1) ----
 
 /// Both emitter scenes carry the emitters kit and start on `classic`; the Balmora one is at night.

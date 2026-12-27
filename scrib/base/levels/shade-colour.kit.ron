@@ -1,0 +1,19 @@
+// The shade's colour (scene `level-shade-colour`, on the level `sky-light`; shade-bounce.md, BG-675). No keys: Insert (pad L3+R3) opens the panel.
+Kit(
+  title: "Colour of the shade",
+  sections: [
+    ( name: "Shade", rows: [
+      Ab( id: "bounce", label: "Shade", tunable: "gi.bounce.enabled", a: ( value: "false", label: "today, sky blue" ), b: ( value: "true", label: "new, ground colour" ) ),
+      Slider( id: "sun", label: "Sunlight thrown back (new only)", tunable: "gi.bounce.sun", min: 0, max: 2, step: 0.1 ),
+      Slider( id: "floor", label: "Light left where no sky is seen", tunable: "gi.sky.floor", min: 0, max: 1, step: 0.05 ),
+      Choice( id: "camera-pick", label: "Go to camera", action: "camera-go", options_from: "cameras" ),
+    ]),
+  ],
+  checks: [
+    ( id: "GI-shade-1", look_for: "go to the alley, the eave and the bridge; in each switch the first row between today and new; then with new on, move the sunlight slider from 0 up to 2", questions: [
+      "With new, is the blue sheen in the shade gone, or weak enough?",
+      "Is there a place on the sunlight slider where the shade looks right (which number)?",
+      "Does anything look worse with new: too brown, too bright, or flat?",
+    ]),
+  ],
+)

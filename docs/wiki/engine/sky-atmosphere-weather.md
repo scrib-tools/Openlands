@@ -155,6 +155,8 @@ cover, fog, precipitation and wind, so changes glide. Volumetric clouds, fog and
 - **Blocked sky light (on by default since 2026-12-14, `gi.sky.enabled`).** `ol_surface_bevy` sky_visibility.rs/.wesl marches those heights, and the near
   columns' undersides from a capture from below (shelter.rs `UndersideFrame`, only while it is on), and dims the sky's light where
   little sky is seen. Limits (one interval per column, near map only): `openlands/docs/specs/gi.md` "Outdoors" O1.
+  What stays of the light where no sky is seen (`gi.sky.floor`) is the sky's own, so blue. `gi.bounce.enabled` (off) gives it the lit ground's colour at the same
+  brightness and `gi.bounce.sun` adds sunlight thrown back: `view.wesl` `surface_sky_bounce`, `bevy_pbr` `shade_bounce`; spec `openlands/docs/specs/shade-bounce.md`.
   Water is in no depth prepass, so it reads a second layer marched where the pixel's ray crosses a water body's rest level
   (`ol_render_order_bevy::RefractivePlanes`, filled by the water), not the bed's; its SSPR takes out the same sky term (BG-279).
 - **Exposure and night.** Exposure range floor EV100 3.5 and the night ambient floor come from the game
