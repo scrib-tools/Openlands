@@ -64,6 +64,7 @@ mod roles;
 mod stage;
 mod stage_double;
 mod arms_clips;
+mod own_body;
 mod view_arms;
 mod view_model;
 #[cfg(test)]
@@ -92,6 +93,7 @@ pub use roles::{CharacterLayerSystems, PartRole, RoleLayer, RoleLayers, ShadowLa
 pub use ol_character::ViewRole;
 pub use ol_records::RecordId;
 pub use arms_clips::{ArmChain, ArmsClips, ArmsPlay, ArmsPoser, StridePose, ViewReach};
+pub use own_body::{HandPin, OwnBody, Torso};
 pub use view_arms::{ArmsBody, ArmsProp, ArmsReady, ArmsTrail, ViewArms, ViewArmsSystems, camera_layers, carry_pose, match_joints};
 pub use view_model::{ViewCopyMaterial, ViewModel, ViewModelMaterial, ViewModelMaterials, ViewModelPlugin, ViewModelSettings, ViewModelUniform};
 
@@ -558,7 +560,7 @@ impl Plugin for OlCharacterPlugin {
                     finish_builds,
                     held::sync_held.run_if(any_with_component::<held::HeldPending>),
                     held::apply_readiness,
-                    (view_arms::request_arms, view_arms::finish_arms.run_if(view_arms::arms_in_work), view_arms::sync_arms_props)
+                    (view_arms::request_arms, view_arms::finish_arms.run_if(view_arms::arms_in_work), view_arms::sync_arms_props, own_body::sync_own_body)
                         .chain()
                         .run_if(any_with_component::<ViewArms>),
                 )

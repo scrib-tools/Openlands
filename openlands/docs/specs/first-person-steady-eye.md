@@ -1,6 +1,6 @@
 # First person: an eye of its own
 
-Status: **chosen by the owner 2026-12-26** (`docs/reviews/sheet-first-person-2026-12-26.html`); slices 1 and 2 built; the eye (`camera.fp.own_eye`) passed
+Status: **chosen by the owner 2026-12-26** (`docs/reviews/sheet-first-person-2026-12-26.html`); slices 1 to 3 built (3 waits for FP-8); the eye (`camera.fp.own_eye`) passed
 its look (FP-6, 2026-12-26) and is on in the game, the slider waits for FP-7. It replaces "Design" point 2 and the "One rhythm" / "Calmer" parts of [first-person-eye.md](first-person-eye.md); sneaking height,
 screen edges and the first-person arms there stay. Bug: BG-529. Research: `../research/first-person-feel-2026-12-26.md`.
 
@@ -86,7 +86,14 @@ traced from commercial games: ideas only, no code or numbers. Quake III: numbers
 - Slice 2: `camera.fp.motion` (0 to 1, middle by default, `Scope::Player`), `FeelParams::own_eye` (`ol_camera/src/feel.rs`), the hands' sway `FeelRig::hands` into
   `ArmsTrail.offset` (`mw_player_bevy/src/fp_feel.rs` `lag_arms`). Tests: `the_motion_slider_goes_from_a_still_eye_to_a_full_step`, `a_landing_is_felt_as_the_slider_says`.
 
-## Slice 3: the own body for these eyes, legs and arms together (plan, no code; BG-644)
+- Slice 3 (`camera.fp.own_body`, off; on in `level-first-person`, FP-8): `OwnBody` beside `ViewArms` (`ol_character_bevy/src/own_body.rs`: `set_back`, `sync_own_body`), written by
+  `drive` (`mw_player_bevy/src/fp_arms.rs`). The neck is `camera.fp.own_body_behind_m` (0.25) behind the eye; a hand with a target in the world (`hand_ik_*`; both while carrying or using) may
+  bring it to `own_body_least_m` (2 cm ahead of the eye). Which moves take the body's pose: `own_body_while` in `first-person.ron`. The arms close onto the shoulders looking down again (`closed`),
+  and a pinned hand is drawn in the world's projection. Weapons out keep the arms' own clips. Measured on the real body: 13 movements, neck 25.0 cm behind throughout, neck and upper arms
+  23 cm or more short of the picture; pressed against a wall straight and at 45 degrees the hand is 0.0 and 0.8 cm off its place, shoulders 7 cm or more short of it; while still running at the wall the hand is up to 14 cm short.
+  A hand trailing along an alley's wall is only half pinned (weight 0.5), in third person too. After the look: `strides` for `none` and `hh` go from the file.
+
+## Slice 3: the own body for these eyes, legs and arms together (plan; BG-644)
 
 Why the shoulders show: the eye stands over the feet, a running body leans its head about 31 cm ahead of them, and whenever a hand is on a wall the arms take the body's pose where the
 body stands (`first-person.ron` `body_while`, `view_arms.rs` `carry_pose`). Their open upper ends are then before the eye.

@@ -39,6 +39,7 @@ use ol_view_bevy::{OTHER_VIEWS_LAYER, OWN_VIEW_LAYER};
 
 use crate::arms_clips::{ArmsClips, ArmsPoser};
 use crate::held::HeldProps;
+use crate::own_body::{OwnBody, Torso};
 use crate::view_model::{ViewCopyMaterial, ViewModelMaterials};
 use crate::{Built, Character, CharacterBody, CharacterSettings, CharacterStats, Characters, Frame, OutfitAssets, OutfitCache, OutfitCacheKey, Shared, SmoothBodies, outfit_assets};
 
@@ -46,7 +47,7 @@ use crate::{Built, Character, CharacterBody, CharacterSettings, CharacterStats, 
 /// takes the character's place, dresses itself and follows. Shown or hidden by its `Visibility`,
 /// which is the host's. Despawning it ends it: the character never knew.
 #[derive(Component, Clone, Debug)]
-#[require(Transform, Visibility, ArmsTrail, ArmsClips)]
+#[require(Transform, Visibility, ArmsTrail, ArmsClips, OwnBody)]
 pub struct ViewArms {
     pub of: Entity,
     /// The layer only the camera of these eyes carries.
@@ -75,6 +76,8 @@ pub struct ArmsBody {
     pub meshes: Vec<Entity>,
     /// The held items' copies.
     pub props: Vec<ArmsProp>,
+    /// The character's torso and legs, while [`OwnBody`] is on.
+    pub torso: Torso,
     /// The character's body the joints were matched with, and its joint per arms joint.
     matched: Option<(Entity, Vec<Option<usize>>)>,
     /// Their own graph ([`ArmsClips`]).
@@ -209,6 +212,10 @@ pub(crate) fn finish_arms(
             }
             old => {
                 if let Some(old) = old {
+                    // Its torso hangs on the old joints: another is made for the new.
+                    for e in old.torso.meshes.iter().map(|m| m.1).chain(old.torso.strays.iter().map(|s| s.copy)) {
+                        commands.entity(e).try_despawn();
+                    }
                     for &e in old.meshes.iter().chain(&old.binding.joints) {
                         commands.entity(e).try_despawn();
                     }
@@ -227,6 +234,7 @@ pub(crate) fn finish_arms(
                     outfit: assets,
                     meshes,
                     props: Vec::new(),
+                    torso: Torso::default(),
                     matched: None,
                 }));
             }
@@ -236,7 +244,7 @@ pub(crate) fn finish_arms(
 
 /// What every mesh of the arms carries: seen by one camera, casting and traced as nothing (the
 /// character's own arms do), never culled by bounds its projection does not draw.
-fn only_seen(layers: &RenderLayers) -> impl Bundle {
+pub(crate) fn only_seen(layers: &RenderLayers) -> impl Bundle {
     (layers.clone(), NotShadowCaster, NoRayTracing, NoFrustumCulling)
 }
 
@@ -281,7 +289,7 @@ fn spawn_meshes(
 }
 
 /// With `ViewModelPlugin` the material the view model's is derived from, else the stock one.
-fn insert_material(e: &mut EntityCommands<'_>, material: &bevy_asset::Handle<StandardMaterial>, view_model: bool) {
+pub(crate) fn insert_material(e: &mut EntityCommands<'_>, material: &bevy_asset::Handle<StandardMaterial>, view_model: bool) {
     if view_model {
         e.try_insert(ViewCopyMaterial(material.clone()));
     } else {
@@ -428,14 +436,14 @@ pub fn carry_pose(drawn: &[Affine3A], arms: &Skeleton, matched: &[Option<usize>]
 #[allow(clippy::type_complexity)] // a system's parameters
 pub(crate) fn pose_arms(
     time: Res<Time>,
-    mut arms: Query<(Entity, &ViewArms, &ArmsTrail, &ArmsClips, &mut ArmsBody)>,
+    mut arms: Query<(Entity, &ViewArms, &ArmsTrail, &ArmsClips, &OwnBody, &mut ArmsBody)>,
     dressed: Query<&CharacterBody>,
     bodies: Query<(&Animator, &SkeletonBinding)>,
     mut transforms: Query<&mut Transform>,
     mut shown: Query<&mut Visibility, Without<ViewArms>>,
     (mut from, mut to): (Local<Vec<Affine3A>>, Local<Vec<Transform>>),
 ) {
-    for (entity, view, trail, clips, mut body) in &mut arms {
+    for (entity, view, trail, clips, own, mut body) in &mut arms {
         let body = body.bypass_change_detection();
         let Ok(character) = dressed.get(view.of) else { continue };
         let Ok((animator, binding)) = bodies.get(character.body) else { continue };
@@ -456,12 +464,30 @@ pub(crate) fn pose_arms(
             let parent = skeleton.parent(j).and_then(|p| from.get(p)).copied().unwrap_or(Affine3A::IDENTITY);
             from.push(parent * local);
         }
-        carry_pose(&from, &body.animation.skeleton, map, trail, &mut to);
         let place = transforms.get(entity).copied().unwrap_or_default();
+        let back = match clips.eye.filter(|_| own.on) {
+            Some(eye) => own.set_back(&mut from, skeleton, eye, &place),
+            None => Vec3::ZERO,
+        };
+        carry_pose(&from, &body.animation.skeleton, map, trail, &mut to);
         body.motion.pose(clips, animator, trail, &place, time.delta_secs(), &mut to);
         for (&joint, &local) in body.binding.joints.iter().zip(to.iter()) {
             if let Ok(mut t) = transforms.get_mut(joint) {
                 t.set_if_neq(local);
+            }
+        }
+        for &(_, copy) in &body.torso.meshes {
+            if let Ok(mut v) = shown.get_mut(copy) {
+                v.set_if_neq(if own.hidden { Visibility::Hidden } else { Visibility::Inherited });
+            }
+        }
+        for stray in &body.torso.strays {
+            let at = match stray.joint {
+                Some(j) => from.get(j).map(|m| Transform::from_matrix((*m).into())),
+                None => transforms.get(stray.source).ok().map(|t| t.with_translation(t.translation + back)),
+            };
+            if let (Some(at), Ok(mut t)) = (at, transforms.get_mut(stray.copy)) {
+                t.set_if_neq(at);
             }
         }
         for prop in &body.props {

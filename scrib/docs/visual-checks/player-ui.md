@@ -67,6 +67,14 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 - Reach: `a_landing_is_felt_as_the_slider_says`, `the_first_person_panel_binds_the_game`.
 - Status: awaiting owner.
 
+### FP-8: First person, your own body (`scrib scene level-first-person`, noon, clear; first-person-steady-eye.md slice 3, BG-644)
+- Kind: test scene, player mode, in first person, the new body on. Insert = panel, its first row switches "before: arms alone" and "new" live; under it how far the neck is behind the eye.
+- Look for: sprint with empty hands; walk and run through the narrow corridor so that a hand reaches for the wall; run into a wall; look down standing, walking and turning; the same with a weapon out.
+- Questions: (1) do the arms look right in a sprint? (2) in the corridor and at the wall, is all you see free of shoulders and cut-open arms? (3) looking down, do chest and legs look right? (4) turning on the spot while looking down, are the sliding feet acceptable?
+- Known: the feet slide in such a turn, since this body goes round the eye; the shadow stays that of the real body, up to 0.3 m ahead of it, and can fall on the legs one sees.
+- Reach: `the_own_body_stays_behind_the_eye`, `a_bracing_hand_stays_on_the_wall_and_no_shoulder_shows`, `the_first_person_panel_binds_the_game`.
+- Status: awaiting owner.
+
 ### FR-1: Screen edges: sprint, hurt, hidden (`scrib scene level-screen-edges`, noon, clear; first-person-eye.md "Screen edges")
 - Kind: test scene, player mode. F11 drops the player, Tab = first person, Insert = panel (four blows, health nearly dead / full, the three strengths, the hour).
 - Look for: sprint in first person (soft blur at the edges, none in third); the four blows (dark red on that side, under a second); health nearly dead (a faint ring that stays); sneak up behind the guard (darker, greyer edges), walk round into his sight (they lift), hide behind the wall (they come back as he loses you); the hour at 23, sneak again.

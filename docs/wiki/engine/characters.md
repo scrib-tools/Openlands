@@ -33,6 +33,9 @@ second body.
   `S` (hidden, still casting). A `ViewCopy` child of arm and held parts shares mesh, material and joints and is
   drawn by `ViewModelPlugin` (`view_model.rs`, FOV and depth slice in `ol_camera/src/view_model.rs`); it is
   `NotShadowCaster`, `NoRayTracing`. `sync_role_layers`, `follow_view_copies`: `lib.rs:473`.
+- **First-person rig**: `ViewArms` (`ol_character_bevy/src/view_arms.rs`), a second pair of arms on `OWN_VIEW_LAYER` that takes the drawn
+  joints by name or its own clips; with `OwnBody` (`ol_character_bevy/src/own_body.rs`, `camera.fp.own_body`, off in the game) torso and legs too,
+  set back so that the neck is behind the eye, a hand on something in the world pinned there. Written by `mw_player_bevy/src/fp_arms.rs`.
 - **Held items**: rigid props on a socket joint (`held.rs`); lights carry `[W, S]` via `ShadowLayers`.
 - **Other proportions**: a ready-made human (`ol_human`) plays a game's clips on the game's own skeleton. `BodyProportions` changes each posed
   frame's lengths, feet and hands; `BodyTwists` turns joints beside the skeleton by a share of a limb's twist

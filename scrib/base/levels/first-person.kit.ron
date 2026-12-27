@@ -1,8 +1,12 @@
 // The controls of the first-person look (scene `level-first-person`; openlands first-person-steady-eye.md, check FP-7). No keys:
-// Insert (pad L3+R3) opens the panel. The first row is the one that matters: the player's own slider, live.
+// Insert (pad L3+R3) opens the panel. First the own body (FP-8), then the player's own slider (FP-7), live.
 Kit(
   title: "First person",
   sections: [
+    ( name: "Your own body", rows: [
+      Ab( id: "own-body", label: "What you see of yourself", tunable: "camera.fp.own_body", a: ( value: "false", label: "before: arms alone" ), b: ( value: "true", label: "new: arms, chest and legs in one piece, moving as in third person" ) ),
+      Slider( id: "own-body-behind", label: "How far your neck is behind the eye", tunable: "camera.fp.own_body_behind_m", min: 0, max: 0.6, step: 0.01, unit: "m" ),
+    ]),
     ( name: "Movement", rows: [
       Slider( id: "motion", label: "How much steps and landings move the view (0: nothing)", tunable: "camera.fp.motion", min: 0, max: 1, step: 0.05, unit: "" ),
       Slider( id: "dip", label: "Landing in the middle of the slider, hardest fall (a jump takes a quarter)", tunable: "camera.fp.feel.motion_dip_m", min: 0, max: 0.6, step: 0.02, unit: "m" ),
@@ -19,6 +23,12 @@ Kit(
     ]),
   ],
   checks: [
+    ( id: "FP-8", look_for: "Sprint with empty hands; walk and run through the narrow corridor so that a hand reaches for the wall; run into a wall; look down while standing, walking and turning", questions: [
+      "Do the arms look right when you sprint?",
+      "In the corridor and at the wall, is everything you see free of shoulders and cut-open arms?",
+      "Looking down, do chest and legs look right?",
+      "Turning on the spot while looking down, are the sliding feet acceptable?",
+    ] ),
     ( id: "FP-7", look_for: "Walk, run and jump on the open floor with the slider at 0, in the middle and at the end; drop from 1, 2, 4 and 8 m", questions: [
       "In the middle, do you feel the landing of a plain jump?",
       "Is the middle right for walking and running?",

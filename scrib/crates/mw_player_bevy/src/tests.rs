@@ -207,7 +207,7 @@ fn walk_and_jump_match_at_30_60_144_fps() {
 }
 
 /// A physics world of fixed boxes (center, half extents, layer) and their bodies.
-fn boxes(list: &[(Vec3, Vec3, Layer)]) -> (Physics, Vec<BodyId>) {
+pub(crate) fn boxes(list: &[(Vec3, Vec3, Layer)]) -> (Physics, Vec<BodyId>) {
     let ws = WorldspaceId::new("test");
     let mut physics = Physics::default();
     let ids = list

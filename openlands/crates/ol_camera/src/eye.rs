@@ -47,6 +47,14 @@ pub const ARMS: Def<bool> = def!(bool "camera.fp.arms" = true)
     .net(Net::Presentation)
     .lifetime(Lifetime::Live);
 
+/// `camera.fp.own_body`: torso and legs with the arms of an eye of its own, live.
+pub const OWN_BODY: Def<bool> = def!(bool "camera.fp.own_body" = false)
+    .help("First person with an eye of its own: torso, legs and arms are one body set behind the eye, empty hands move as the body's (off: arms alone)")
+    .source(Source::Owner("2026-12-27"))
+    .scope(Scope::Dev)
+    .net(Net::Presentation)
+    .lifetime(Lifetime::Live);
+
 macro_rules! knob {
     ($(#[$doc:meta])* $id:ident, $name:literal = $default:literal, $lo:literal..$hi:literal, $unit:ident, $help:literal) => {
         $(#[$doc])*
@@ -80,6 +88,10 @@ knob!(/// Strength of the sprinting pose's lift.
     ARMS_SPRINT_RAISE, "camera.fp.arms_sprint_raise" = 1.0, 0.0..5.0, Ratio, "First-person arms: how much they are raised sprinting (1: as in the file)");
 knob!(/// Strength of the sprinting pose's swing.
     ARMS_SPRINT_SWING, "camera.fp.arms_sprint_swing" = 1.0, 0.0..3.0, Ratio, "First-person arms: how much they swing sprinting (1: as in the file)");
+knob!(/// Where the own body is set.
+    OWN_BODY_BEHIND_M, "camera.fp.own_body_behind_m" = 0.25, 0.0..0.6, Meters, "Own body in first person: how far its neck is behind the eye");
+knob!(/// And how close a hand that is on something may bring it.
+    OWN_BODY_LEAST_M, "camera.fp.own_body_least_m" = -0.02, -0.2..0.6, Meters, "Own body in first person: a hand on a wall may bring the neck this close behind the eye, no closer (below 0: ahead of it)");
 knob!(/// [`EyeParams::up`].
     UP_M, "camera.fp.up_m" = 0.09, -0.2..0.4, Meters, "First-person eye above the head joint");
 knob!(/// [`EyeParams::forward`].
@@ -147,6 +159,9 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &RIG,
     &OWN_EYE,
     &ARMS,
+    &OWN_BODY,
+    &OWN_BODY_BEHIND_M,
+    &OWN_BODY_LEAST_M,
     &ARMS_CLOSE_FROM_DEG,
     &ARMS_CLOSE_FULL_DEG,
     &ARMS_UP_M,

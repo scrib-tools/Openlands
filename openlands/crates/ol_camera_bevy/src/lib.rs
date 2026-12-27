@@ -528,6 +528,11 @@ impl PlayerCamera {
         self.feel.dipped()
     }
 
+    /// How far the first-person eye is on the drawn head, 0 to 1 (an eye of its own: only in a move that takes it there).
+    pub fn eye_on_head(&self) -> f32 {
+        if self.params.eye.is_some_and(|e| e.own) { self.eye.on_head() } else { 1.0 }
+    }
+
     /// Where the stride has the hands, metres, left and up ([`FeelRig::hands`]).
     pub fn feel_hands(&self) -> Vec2 {
         self.feel.hands()

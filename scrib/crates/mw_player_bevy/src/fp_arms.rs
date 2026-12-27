@@ -8,6 +8,10 @@
 //! the body's pose in every other ([`ArmsClips`]). While the body plays a clip in a slot (a draw, an attack, a block) they play
 //! the one the file pairs with it and the weapon held ([`move_clip`]), at the same moment of the move: its clock stays the
 //! simulation's.
+//!
+//! **The own body** (openlands `docs/specs/first-person-steady-eye.md` "Slice 3", `camera.fp.own_body`): torso and legs beside them, set
+//! behind an eye of its own ([`OwnBody`], [`own_body`]). Empty hands then move as the body's (`own_body_while`), and a hand that
+//! is on something in the world stays on it.
 
 use bevy_app::prelude::*;
 use bevy_camera::Camera;
@@ -24,10 +28,10 @@ use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules};
 use ol_anim_bevy::{AnimAsset, Animator};
 use ol_anim_graph::{MontageClip, MontageStatus, SlotId};
 use ol_camera::ViewChoice;
-use ol_camera::eye::{ARMS, ARMS_AHEAD_M, ARMS_BLEND_S, ARMS_CATCH_UP, ARMS_CLOSE_FROM_DEG, ARMS_CLOSE_FULL_DEG, ARMS_RUN_SWING, ARMS_SPRINT_RAISE, ARMS_SPRINT_SWING, ARMS_UP_M, OWN_EYE};
+use ol_camera::eye::{ARMS, ARMS_AHEAD_M, ARMS_BLEND_S, ARMS_CATCH_UP, ARMS_CLOSE_FROM_DEG, ARMS_CLOSE_FULL_DEG, ARMS_RUN_SWING, ARMS_SPRINT_RAISE, ARMS_SPRINT_SWING, ARMS_UP_M, OWN_BODY, OWN_BODY_BEHIND_M, OWN_BODY_LEAST_M, OWN_EYE};
 use ol_camera_bevy::{CameraSystems, PlayerCamera};
 use ol_character::Hand;
-use ol_character_bevy::{ArmChain, ArmsBody, ArmsClips, ArmsPlay, ArmsReady, CharacterLayerSystems, CharacterSystems, HeldProps, OnStage, StridePose, ViewArms, ViewReach, ViewArmsSystems, camera_layers};
+use ol_character_bevy::{ArmChain, ArmsBody, ArmsClips, ArmsPlay, ArmsReady, CharacterLayerSystems, CharacterSystems, HandPin, HeldProps, OnStage, OwnBody, StridePose, ViewArms, ViewReach, ViewArmsSystems, camera_layers};
 use ol_console_bevy::ol_tunables_bevy::Tunables;
 use ol_controller::Gait;
 use ol_interaction_bevy::ActiveUse;
@@ -37,6 +41,8 @@ use ol_view_bevy::{OTHER_VIEWS_LAYER, OWN_VIEW_LAYER};
 use crate::Activation;
 use crate::avatar::PlayerFeed;
 use crate::fp_eye::BodyJoints;
+use crate::fp_feel::solved_arm;
+use crate::grip::{HAND_IK_L, HAND_IK_R, HAND_L, HAND_R};
 
 pub(crate) fn add(app: &mut App) {
     app.add_systems(Update, keep.before(CharacterSystems));
@@ -51,15 +57,42 @@ pub(crate) fn others() -> RenderLayers {
 }
 
 /// How far the arms are drawn as the world is, 0 to 1, at a look `pitch` (radians, down is
-/// negative): their own projection would open the shoulder in view. An eye of its own draws no body for them to meet.
+/// negative): their own projection would open the shoulder in view. An eye of its own without the own body has none for them to meet.
 pub(crate) fn closed(tunables: Option<&Tunables>, pitch: f32) -> f32 {
-    if tunables.and_then(|t| t.id_of(&OWN_EYE).ok().map(|id| t.read(id))).unwrap_or(OWN_EYE.default_value()) {
+    if switch(tunables, &OWN_EYE) && !own_body_on(tunables) {
         return 0.0;
     }
     let read = |d: &Def<f32>| tunables.and_then(|t| t.id_of(d).ok().map(|id| t.read(id))).unwrap_or(d.default_value());
     let (from, full) = (read(&ARMS_CLOSE_FROM_DEG), read(&ARMS_CLOSE_FULL_DEG));
     let t = ((-pitch.to_degrees() - from) / (full - from).max(1e-3)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
+}
+
+fn switch(tunables: Option<&Tunables>, def: &'static Def<bool>) -> bool {
+    tunables.and_then(|t| t.id_of(def).ok().map(|id| t.read(id))).unwrap_or(def.default_value())
+}
+
+/// Torso and legs with the arms: only an eye of its own stands apart from the body it is in.
+pub(crate) fn own_body_on(tunables: Option<&Tunables>) -> bool {
+    switch(tunables, &OWN_EYE) && switch(tunables, &OWN_BODY)
+}
+
+/// The hands that are on something in the world, by the body's own hand targets; both of a body that carries or uses a thing, which is
+/// drawn where the body has it.
+fn pins(body: &Animator, busy: bool) -> Vec<HandPin> {
+    [(HAND_L, HAND_IK_L), (HAND_R, HAND_IK_R)]
+        .into_iter()
+        .filter_map(|(slot, weight)| {
+            let &[a, b, c] = solved_arm(body, slot)? else { return None };
+            let weight = if busy { 1.0 } else { param(body, weight) };
+            (weight > 0.0).then_some(HandPin { arm: [a, b, c].map(usize::from), weight })
+        })
+        .collect()
+}
+
+/// Where the eyes see their own torso and legs. `on_head`: how far a move has the eye on the drawn head.
+pub(crate) fn own_body(joints: &BodyJoints, body: &Animator, on_head: f32, busy: bool, read: impl Fn(&Def<f32>) -> f32) -> OwnBody {
+    OwnBody { on: true, hidden: false, neck: joints.0.neck.clone(), behind: read(&OWN_BODY_BEHIND_M), least: read(&OWN_BODY_LEAST_M), share: 1.0 - on_head, pins: pins(body, busy) }
 }
 
 /// One pair of arms for the avatar the camera follows, none with the switch off. They stay
@@ -96,18 +129,24 @@ fn drive(
     staged: Query<(), With<OnStage>>,
     animators: Query<&Animator>,
     (held, records, mut began_with): (Query<&HeldProps>, Option<Res<Activation>>, Local<HeldAtStart>),
-    mut arms: Query<(&ViewArms, &ChildOf, Option<&ArmsBody>, &mut ArmsClips)>,
+    mut arms: Query<(&ViewArms, &ChildOf, Option<&ArmsBody>, &mut ArmsClips, &mut OwnBody)>,
 ) {
     let Some(file) = file else { return };
     let motion = &file.0.motion;
     let read = reader(tunables.as_deref());
-    for (view, on_body, dressed, mut clips) in &mut arms {
+    let whole = own_body_on(tunables.as_deref());
+    for (view, on_body, dressed, mut clips, mut torso) in &mut arms {
         let camera = cameras.iter().find(|c| c.follow == on_body.parent());
         let pose = camera.and_then(PlayerCamera::pose).filter(|p| p.view == ViewChoice::FirstPerson && !staged.contains(view.of));
         let Ok((root, feed, body, character, host, using)) = bodies.get(on_body.parent()) else { continue };
         let carrying = host.is_some_and(HeldHost::busy);
         let animator = feed.animator.and_then(|e| animators.get(e).ok());
+        let on_head = camera.map_or(1.0, PlayerCamera::eye_on_head);
+        // Against a wall the eye stays out of a body it rides; its own stands apart from it.
+        let hidden = on_head >= 0.5 && pose.is_some_and(|p| p.in_body);
+        torso.set_if_neq(animator.filter(|_| whole).map_or_else(OwnBody::default, |a| OwnBody { hidden, ..own_body(&file, a, on_head, carrying || using, &read) }));
         let mut next = clips.clone();
+        next.arms_only = whole;
         next.eye = pose.map(|p| {
             let turn = root.rotation.inverse();
             (turn * (body.frame_origin.delta_f32(p.eye) - root.translation), turn * p.rotation)
@@ -120,7 +159,7 @@ fn drive(
         });
         next.own_params.clone_from(&motion.moves.own_params);
         next.reach = reach(motion);
-        next.on = animator.is_some_and(|a| plays_clips(motion, rule, next.play.is_some(), a, carrying, using));
+        next.on = animator.is_some_and(|a| plays_clips(motion, rule, next.play.is_some(), a, whole, &Now { gait: gait(character), carrying, using }));
         next.blend_s = read(&ARMS_BLEND_S);
         next.catch_up = read(&ARMS_CATCH_UP);
         next.place = Vec3::new(0.0, read(&ARMS_UP_M), read(&ARMS_AHEAD_M));
@@ -134,9 +173,17 @@ fn drive(
 
 /// Whether the arms play their own clips in the move `rule`: one for the body's one-off clip (`over`) or the gait's, unless
 /// the file has a reason for the body's pose.
-fn plays_clips(motion: &ArmsMotion, rule: Option<&str>, over: bool, body: &Animator, carrying: bool, using: bool) -> bool {
-    let reason = |w: &BodyWhile| !(over && matches!(w, BodyWhile::Slot(_))) && holds(w, body, carrying, using);
-    (over || rule.is_some_and(|rule| motion.has_clips(rule))) && !motion.body_while.iter().any(reason)
+fn plays_clips(motion: &ArmsMotion, rule: Option<&str>, over: bool, body: &Animator, whole: bool, now: &Now) -> bool {
+    let reason = |w: &BodyWhile| !(over && matches!(w, BodyWhile::Slot(_) | BodyWhile::Stance { .. })) && holds(w, body, now);
+    let besides = whole.then_some(&motion.own_body_while).into_iter().flatten();
+    (over || rule.is_some_and(|rule| motion.has_clips(rule))) && !motion.body_while.iter().chain(besides).any(reason)
+}
+
+/// What the body does that its graph does not say.
+struct Now {
+    gait: StrideGait,
+    carrying: bool,
+    using: bool,
 }
 
 /// What the hands hold, as the arms' clips ask for it.
@@ -206,12 +253,16 @@ fn reader(tunables: Option<&Tunables>) -> impl Fn(&Def<f32>) -> f32 {
     move |d| tunables.and_then(|t| t.id_of(d).ok().map(|id| t.read(id))).unwrap_or(d.default_value())
 }
 
-fn holds(reason: &BodyWhile, body: &Animator, carrying: bool, using: bool) -> bool {
+fn holds(reason: &BodyWhile, body: &Animator, now: &Now) -> bool {
     match reason {
         BodyWhile::Param(name) => param(body, name) > 0.0,
         BodyWhile::Slot(name) => body.asset.graph.slot(name).is_some_and(|slot| body.instance.montage(slot).is_some()),
-        BodyWhile::Carrying => carrying,
-        BodyWhile::Using => using,
+        BodyWhile::Carrying => now.carrying,
+        BodyWhile::Using => now.using,
+        BodyWhile::Stance { stances, gaits } => {
+            let stance = param(body, gp::STANCE);
+            stances.iter().any(|s| stance_value(s).is_some_and(|v| (v - stance).abs() < 0.5)) && (gaits.is_empty() || param(body, gp::MOVING) > 0.0 && gaits.contains(&now.gait))
+        }
     }
 }
 

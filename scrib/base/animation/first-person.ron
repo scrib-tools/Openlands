@@ -3,6 +3,8 @@
 (
   // The joint the eye rides.
   head: "Bip01 Head",
+  // The joint of the own body that is kept behind the eye (`camera.fp.own_body`).
+  neck: "Bip01 Neck",
 
   // What a low eye keeps out of: chest and legs (not the arms, which cross the view on purpose).
   body: [
@@ -39,6 +41,8 @@
     // While one of these holds, the body's pose all the same: a parameter of the body's graph above 0, a clip in one of its
     // slots that `moves` has none for, something carried, something in use.
     body_while: [Param("hand_ik_l"), Param("hand_ik_r"), Slot("upper"), Slot("full"), Carrying, Using],
+    // The same with torso and legs in view (`camera.fp.own_body`), besides: empty hands move as the body's own.
+    own_body_while: [Stance(stances: ["none"]), Stance(stances: ["hh"], gaits: [Sprint])],
 
     // Over the clips while moving, in step with the feet; the first that fits. `stances`: none listed is all of them. `plays`:
     // the clips of another stance. Degrees: `raise` lifts the hands, `swing` takes them up and down, in turn or `together`, `apart`

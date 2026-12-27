@@ -186,10 +186,10 @@ type Roots<'a> =
     (Entity, Ref<'a, RoleLayers>, Option<Ref<'a, RenderLayers>>, Option<Ref<'a, ShadowLayers>>, Option<Ref<'a, CharacterBody>>, Option<Ref<'a, HeldProps>>);
 
 /// A part's own material, also while it is drawn with a look of `ol_skin_bevy`, and that look's name.
-type Own<'a> = (Option<&'a MeshMaterial3d<StandardMaterial>>, Option<&'a Undressed>, Option<&'a BodyPart>);
+pub(crate) type Own<'a> = (Option<&'a MeshMaterial3d<StandardMaterial>>, Option<&'a Undressed>, Option<&'a BodyPart>);
 
 /// The material a part came with: what it is drawn with, or what a look took off it.
-fn own<'a>(drawn: Option<&'a MeshMaterial3d<StandardMaterial>>, undressed: Option<&'a Undressed>) -> Option<&'a Handle<StandardMaterial>> {
+pub(crate) fn own<'a>(drawn: Option<&'a MeshMaterial3d<StandardMaterial>>, undressed: Option<&'a Undressed>) -> Option<&'a Handle<StandardMaterial>> {
     drawn.map(|m| &m.0).or_else(|| undressed.map(Undressed::material))
 }
 

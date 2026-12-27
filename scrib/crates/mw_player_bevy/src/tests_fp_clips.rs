@@ -116,12 +116,13 @@ impl Sim {
         let (params, stride) = if play.is_some() { Default::default() } else { strides(motion, b, gait, read) };
         let want = ArmsClips {
             eye: Some((eye, look.rotation())),
-            on: self.clips && plays_clips(motion, Some("loco"), play.is_some(), b, false, false),
+            on: self.clips && plays_clips(motion, Some("loco"), play.is_some(), b, false, &Now { gait, carrying: false, using: false }),
             blend_s: ARMS_BLEND_S.default_value(),
             camera: eye_joints(motion),
             chains: motion.arms.iter().map(|(root, foot)| ArmChain { root: root.clone(), ahead_on: foot.clone() }).collect(),
             place: Vec3::new(0.0, ARMS_UP_M.default_value(), ARMS_AHEAD_M.default_value()),
             close: closed(None, look.pitch),
+            arms_only: false,
             params,
             step: motion.step.clone(),
             catch_up: ARMS_CATCH_UP.default_value(),
@@ -555,7 +556,7 @@ fn a_pairing_is_an_entry_in_the_file() {
     sim.play(slots::FULL, "use.drink");
     sim.set(slots::FULL, 0.3);
     assert_eq!(playing(&sim), None, "no entry");
-    assert!(!plays_clips(&sim.file.motion, Some("loco"), false, &sim.body, false, false), "so the body's pose");
+    assert!(!plays_clips(&sim.file.motion, Some("loco"), false, &sim.body, false, &Now { gait: StrideGait::Run, carrying: false, using: false }), "so the body's pose");
     let more = builtin_first_person().replacen("(body: \"*@equip\"", "(body: \"use.dr*\", clip: \"{set}@shoot\"), (body: \"*@equip\"", 1);
     sim.file = FirstPersonBody::parse(&more).expect("one more entry");
     assert_eq!(playing(&sim).map(|p| p.0).as_deref(), Some("BowAndArrow@shoot"));
@@ -571,7 +572,7 @@ fn a_pairing_is_an_entry_in_the_file() {
     torch.body.set_float(gp::TORCH, 1.0);
     let lit = hand(&mut torch);
     println!("left hand: empty {empty:.2}, with a torch {lit:.2}");
-    assert!(plays_clips(&torch.file.motion, Some("loco"), false, &torch.body, false, false) && lit.y > empty.y && lit.z > 0.1);
+    assert!(plays_clips(&torch.file.motion, Some("loco"), false, &torch.body, false, &Now { gait: StrideGait::Run, carrying: false, using: false }) && lit.y > empty.y && lit.z > 0.1);
 }
 
 /// Every class, a draw and a put-away: the hand is in view for at least half of it, from about its first third on and back out

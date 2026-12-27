@@ -61,7 +61,7 @@ use ol_anim_bevy::{AnimLod, AnimTier, Animator};
 use ol_anim_graph::{MontageClip, SlotId, SlotRequest};
 use ol_camera::ViewChoice;
 use ol_camera_bevy::PlayerCamera;
-use ol_character_bevy::{ArmsReady, CharacterBody, RoleLayers, ViewArms, ViewModelSettings};
+use ol_character_bevy::{ArmsBody, ArmsReady, OwnBody, CharacterBody, RoleLayers, ViewArms, ViewModelSettings};
 use ol_combat_bevy::{CombatData, Combatant};
 use ol_controller::{CharacterFrame, Gait, GroundProbe, LocomotionIntent, MoverMode, Side};
 use ol_controller_bevy::{ControllerSettings, FeedGait, FeedValues, FootProbes, Mover, WayMeter};
@@ -631,7 +631,7 @@ pub(crate) fn add_first_person(app: &mut bevy_app::App) {
 pub(crate) fn first_person(
     cams: Query<&PlayerCamera>,
     mut avatars: Query<(Entity, &mut Visibility, &mut RoleLayers, Has<ol_character_bevy::OnStage>), With<PlayerAvatar>>,
-    arms: Query<&ViewArms, With<ArmsReady>>,
+    arms: Query<(&ViewArms, &OwnBody, Option<&ArmsBody>), With<ArmsReady>>,
     view_model: Option<ResMut<ViewModelSettings>>,
     tunables: Option<Res<ol_console_bevy::ol_tunables_bevy::Tunables>>,
 ) {
@@ -645,13 +645,15 @@ pub(crate) fn first_person(
     for (avatar, mut v, mut r, on_stage) in &mut avatars {
         let (visibility, roles) = if on_stage {
             (staged.0, staged.1.clone())
-        } else if first && arms.iter().any(|a| a.of == avatar) {
+        } else if first && arms.iter().any(|a| a.0.of == avatar) {
             // Its own arms are ready: the body's are everyone else's.
             (visibility, RoleLayers::first_person_arms(&crate::fp_arms::others()))
         } else {
             (visibility, roles.clone())
         };
-        let roles = if first && in_body && !on_stage { roles.without_body(&crate::fp_arms::others()) } else { roles };
+        // The torso and legs of these eyes are beside their arms, and never the ones the world has.
+        let doubled = arms.iter().any(|(a, own, body)| a.of == avatar && own.on && body.is_some_and(|b| !b.torso.is_empty()));
+        let roles = if first && (in_body || doubled) && !on_stage { roles.without_body(&crate::fp_arms::others()) } else { roles };
         v.set_if_neq(visibility);
         r.set_if_neq(roles);
     }
@@ -659,6 +661,9 @@ pub(crate) fn first_person(
         let p = c.settings.view_model_projection();
         // Arms of their own close onto the body looking down.
         let open = if arms.is_empty() { 1.0 } else { 1.0 - crate::fp_arms::closed(tunables.as_deref(), c.look().pitch) };
+        // A hand on something in the world meets it only in the world's projection.
+        let pinned = arms.iter().filter(|(_, own, _)| own.on).flat_map(|(_, own, _)| &own.pins).map(|p| p.weight).fold(0.0, f32::max);
+        let open = open * (1.0 - pinned.min(1.0));
         // What a page in the hands is drawn with is the world's own projection: the hands meet it only in the same one.
         let open = open * (1.0 - c.pose().map_or(0.0, |p| p.framed));
         vm.set_if_neq(ViewModelSettings { fov_scale: 1.0 + (p.k - 1.0) * open, depth: p.depth * open });

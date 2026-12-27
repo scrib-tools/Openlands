@@ -3,6 +3,8 @@
 
 use std::time::Duration;
 
+use bevy_math::Affine3A;
+use mw_combat::ol_tunables::Def;
 use bevy_camera::{PerspectiveProjection, Projection};
 use bevy_time::TimeUpdateStrategy;
 use mw_graphs::first_person::builtin_first_person;
@@ -14,7 +16,7 @@ use ol_level::Level;
 
 use super::*;
 use crate::avatar::PlayerFeed;
-use crate::tests::{Statics, action, app_on, hold_key, mock, root, unmock};
+use crate::tests::{Statics, action, app_on, boxes, hold_key, mock, root, unmock};
 
 /// An open floor, and what `objects` puts on it.
 pub(crate) fn floor(objects: &str) -> Level {
@@ -60,6 +62,11 @@ pub(crate) struct Seen {
 
 impl Ride {
     pub fn new(level: &Level, set: &[(&str, f64)]) -> Option<Self> {
+        Self::with_hands(level, set, &[])
+    }
+
+    /// `walls` (centre, half extents): what free hands lean on, as in the game.
+    pub fn with_hands(level: &Level, set: &[(&str, f64)], walls: &[(Vec3, Vec3)]) -> Option<Self> {
         let asset = mw_testkit::last_humanoid()?;
         let (mut app, player) = app_on(level, 130, &mw_controls_bevy::keymap(), |app| {
             app.add_plugins((TunablesPlugin, OlAnimPlugin, AssetPlugin::default(), OlCameraPlugin::<Statics>::default()));
@@ -69,6 +76,13 @@ impl Ride {
             app.add_systems(PostUpdate, avatar::feed::<Statics>.in_set(ol_anim_bevy::AnimSystems::Probe));
             fp_eye::add(app, &builtin_first_person());
             fp_feel::add(app);
+            if !walls.is_empty() {
+                let ws = WorldspaceId::new("test");
+                let mut physics = boxes(&walls.iter().map(|w| (w.0, w.1, Layer::STATIC)).collect::<Vec<_>>()).0;
+                physics.worlds.set_active(Some(ws));
+                app.insert_resource(physics);
+                app.add_systems(PostUpdate, grip::feed.after(avatar::feed::<Statics>).in_set(ol_anim_bevy::AnimSystems::Probe));
+            }
         });
         let mut t = app.world_mut().resource_mut::<Tunables>();
         for (name, v) in set {
@@ -553,5 +567,120 @@ fn measure_what_the_view_adds() {
     }
     if let Some(path) = std::env::var_os("SCRIB_FP_CSV") {
         std::fs::write(path, csv).expect("the CSV is written");
+    }
+}
+
+/// What the own body looks like from the eye: how far neck and upper arms are ahead of it, and what is on a wall.
+#[derive(Clone, Copy, Debug)]
+struct Own {
+    /// How far neck or an upper arm, their flesh in it, is into the picture: past the near plane and above the lower edge, metres.
+    shows: f32,
+    neck: f32,
+    /// Most a pinned hand is off its place, times how much it is pinned, and the most one is pinned.
+    off: f32,
+    pinned: f32,
+}
+
+/// The own body of this frame, set back as the game does it (`ol_character_bevy` `pose_arms`).
+fn own_body(ride: &Ride) -> Own {
+    let w = ride.app.world();
+    let seen = ride.seen();
+    let a = w.get::<Animator>(ride.animator).expect("the body");
+    let skeleton = &a.asset.skeleton;
+    let joint = |name: &str| skeleton.find(name).unwrap_or_else(|| panic!("no {name}"));
+    let mut drawn: Vec<Affine3A> = a.output.model.mats.clone();
+    let real = drawn.clone();
+    let pose = *w.get::<PlayerCamera>(ride.cam).and_then(PlayerCamera::pose).expect("a pose");
+    let turn = w.get::<Transform>(ride.player).expect("the body").rotation;
+    let on_head = w.get::<PlayerCamera>(ride.cam).expect("the camera").eye_on_head();
+    let body = fp_arms::own_body(w.resource::<fp_eye::BodyJoints>(), a, on_head, false, Def::default_value);
+    let eye = (turn.inverse() * seen.eye_at, turn.inverse() * pose.rotation);
+    body.set_back(&mut drawn, skeleton, eye, &Transform::IDENTITY);
+    let ahead = turn.inverse() * Vec3::new(seen.yaw.sin(), 0.0, seen.yaw.cos());
+    let lead = |name: &str| (Vec3::from(drawn[joint(name)].translation) - eye.0).dot(ahead);
+    let neck = lead("Bip01 Neck");
+    // Ahead at least as far as the near plane, and as where the picture's lower edge comes down to it.
+    let edge = |name: &str| (eye.0.y - drawn[joint(name)].translation.y - 0.06) * seen.near.x / seen.near.y;
+    let shows = ["Bip01 Neck", "Bip01 L UpperArm", "Bip01 R UpperArm"].map(|n| lead(n) + 0.06 - edge(n).max(seen.near.x)).into_iter().fold(f32::MIN, f32::max);
+    let off = body.pins.iter().map(|p| drawn[p.arm[2]].translation.distance(real[p.arm[2]].translation) * p.weight).fold(0.0, f32::max);
+    let pinned = body.pins.iter().map(|p| p.weight).fold(0.0, f32::max);
+    Own { shows, neck, off, pinned }
+}
+
+/// The own body never comes before its own eyes at a level look, whatever is asked (BG-644).
+#[test]
+fn the_own_body_stays_behind_the_eye() {
+    let set: Vec<(&str, f64)> = GAME.iter().copied().chain([("camera.fp.own_eye", 1.0)]).collect();
+    for (case, secs, asked) in ASKS {
+        let Some(mut ride) = Ride::new(&floor(""), &set) else { return };
+        ride.on_the_players_springs();
+        let (mut most, mut neck) = (f32::MIN, (f32::MAX, f32::MIN));
+        ride.drive(
+            secs,
+            |ride, t, _| {
+                let ask = asked(t);
+                ride.look(ask.yaw.to_radians(), ask.pitch);
+                (ask.stick, ask.sprint)
+            },
+            |ride| {
+                let own = own_body(ride);
+                most = most.max(own.shows);
+                neck = (neck.0.min(own.neck), neck.1.max(own.neck));
+            },
+        );
+        println!("{case:19} at most {:.1} cm into the picture, neck {:.1} to {:.1} cm ahead", most * 100.0, neck.0 * 100.0, neck.1 * 100.0);
+        assert!(most < 0.0, "{case}: {most}");
+        assert!(neck.1 - neck.0 < 1e-3, "{case}: the neck moves before the eye, {neck:?}");
+    }
+}
+
+/// `walls` as a level has them.
+fn boxed(walls: &[(Vec3, Vec3)]) -> String {
+    let one = |(i, (c, h)): (usize, &(Vec3, Vec3))| format!("(name: \"wall-{i}\", shape: Box(size: ({:?}, {:?}, {:?})), at: ({:?}, {:?}, {:?})),", h.x * 2.0, h.y * 2.0, h.z * 2.0, c.x, c.y - h.y, c.z);
+    walls.iter().enumerate().map(one).collect::<Vec<_>>().concat()
+}
+
+/// A hand on a wall stays on it while the body behind the eye does not come into view.
+#[test]
+fn a_bracing_hand_stays_on_the_wall_and_no_shoulder_shows() {
+    let set: Vec<(&str, f64)> = GAME.iter().copied().chain([("camera.fp.own_eye", 1.0)]).collect();
+    // An alley 1.2 m wide along +Z, and a wall across 4 m ahead.
+    let alley: &[(Vec3, Vec3)] = &[(Vec3::new(0.8, 1.5, 0.0), Vec3::new(0.2, 1.5, 30.0)), (Vec3::new(-0.8, 1.5, 0.0), Vec3::new(0.2, 1.5, 30.0))];
+    let across: &[(Vec3, Vec3)] = &[(Vec3::new(0.0, 2.0, 4.2), Vec3::new(30.0, 2.0, 0.2))];
+    for (name, level, stick, sprint, yaw) in [
+        ("alley, standing", alley, Vec2::ZERO, false, 0.0),
+        ("alley, walking", alley, Vec2::Y * 0.4, false, 0.0),
+        ("alley, running", alley, Vec2::Y, false, 0.0),
+        ("alley, sprinting", alley, Vec2::Y, true, 0.0),
+        ("alley, looking at the wall", alley, Vec2::ZERO, false, 60.0),
+        ("against a wall", across, Vec2::Y, false, 0.0),
+        ("against a wall aslant", across, Vec2::Y, false, 45.0),
+    ] {
+        let Some(mut ride) = Ride::with_hands(&floor(&boxed(level)), &set, level) else { return };
+        ride.on_the_players_springs();
+        let (mut most, mut off, mut pinned, mut neck, mut on, mut short) = (f32::MIN, 0.0f32, 0.0f32, f32::MIN, 0, 0);
+        let mut last = own_body(&ride);
+        ride.drive(
+            4.0,
+            |ride, _, _| {
+                ride.look(f32::to_radians(yaw), 0.0);
+                (stick, sprint)
+            },
+            |ride| {
+                let own = own_body(ride);
+                most = most.max(own.shows);
+                off = off.max(own.off);
+                pinned = pinned.max(own.pinned);
+                neck = neck.max(own.neck);
+                on += usize::from(own.pinned > 0.9);
+                short += usize::from(own.pinned > 0.9 && own.off > 0.01);
+                last = own;
+            },
+        );
+        println!("{name:27} a hand on it {on} frames (most {pinned:.2}), short of it {short}, off by {:.1} cm at most, shoulder {:.1} cm into the picture, neck {:.1} cm ahead; at the end {last:.3?}", off * 100.0, most * 100.0, neck * 100.0);
+        assert!(most < 0.0, "{name}: a shoulder shows, {most}");
+        if name.starts_with("against") {
+            assert!(last.pinned > 0.9 && last.off < 0.01, "{name}: the hand is on the wall, {last:?}");
+        }
     }
 }

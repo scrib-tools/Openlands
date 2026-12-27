@@ -136,3 +136,53 @@ fn the_arms_are_no_character() {
         assert!(events.iter().all(|e| e.entity == body));
     }
 }
+
+/// The own body: torso and legs on the arms' rig, moved behind the eye with them while the character stays, in the materials it
+/// has now, and gone with the switch.
+#[test]
+fn torso_and_legs_come_with_the_arms_behind_the_eye_and_go_with_the_switch() {
+    let (mut app, of, arms) = stage(&["shirt"], vec![]);
+    let split = |app: &mut App| {
+        app.world_mut().entity_mut(of).insert(crate::RoleLayers::world());
+        let mut spec = app.world_mut().get_mut::<Character>(of).unwrap();
+        spec.set_changed();
+    };
+    split(&mut app);
+    let torso_of = |app: &App| app.world().get::<ArmsBody>(arms).unwrap().torso.meshes.clone();
+    let eye = (Vec3::Y * 1.7, Quat::from_rotation_y(std::f32::consts::PI));
+    app.world_mut().get_mut::<crate::ArmsClips>(arms).unwrap().eye = Some(eye);
+    app.world_mut().entity_mut(arms).insert(crate::OwnBody { on: true, neck: "head".into(), behind: 0.25, share: 1.0, ..Default::default() });
+    run_until(&mut app, |w| !w.get::<ArmsBody>(arms).unwrap().torso.is_empty());
+    app.update();
+    let torso = torso_of(&app);
+    let binding = app.world().get::<ArmsBody>(arms).unwrap().binding.joints.clone();
+    for &(source, copy) in &torso {
+        let w = app.world();
+        assert_eq!(w.get::<crate::PartRole>(source).map(|r| r.0), Some(ol_character::ViewRole::Body));
+        assert_eq!(w.get::<Mesh3d>(source), w.get::<Mesh3d>(copy));
+        assert_eq!(w.get::<RenderLayers>(copy), Some(&RenderLayers::layer(62)));
+        assert!(w.get::<crate::PartRole>(copy).is_none(), "no part of the character");
+        assert!(w.get::<bevy::mesh::skinning::SkinnedMesh>(copy).unwrap().joints.iter().all(|j| binding.contains(j)));
+    }
+    let body = app.world().get::<CharacterBody>(of).unwrap().body;
+    let theirs = app.world().get::<SkeletonBinding>(body).unwrap().joints.clone();
+    let moved: Vec<Vec3> = theirs.iter().zip(&binding).map(|(&a, &b)| at(&app, b) - at(&app, a)).collect();
+    let root = at(&app, of);
+    let head = at(&app, binding[biped().find("head").unwrap()]) - root;
+    assert!((head.z + 0.25).abs() < 1e-4, "behind the eye: {head}");
+    assert!(moved.iter().all(|m| m.distance(moved[0]) < 1e-4 && m.y.abs() < 1e-5), "in one piece, level: {moved:?}");
+
+    // A material the host swaps reaches the copy.
+    let (source, copy) = torso[0];
+    let wet = app.world_mut().resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial::default());
+    app.world_mut().entity_mut(source).insert(MeshMaterial3d(wet.clone()));
+    app.update();
+    assert_eq!(app.world().get::<MeshMaterial3d<StandardMaterial>>(copy).map(|m| &m.0), Some(&wet));
+
+    app.world_mut().get_mut::<crate::OwnBody>(arms).unwrap().on = false;
+    app.update();
+    app.update();
+    assert!(torso_of(&app).is_empty() && torso.iter().all(|m| app.world().get_entity(m.1).is_err()));
+    let there = binding.iter().zip(&theirs).all(|(&a, &b)| at(&app, a).distance(at(&app, b)) < 1e-4);
+    assert!(there, "the arms are back on the character");
+}

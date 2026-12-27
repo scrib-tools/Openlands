@@ -135,9 +135,14 @@ fn lag_arms(
 /// The first joint of the arm that the graph's hand IK `slot` solves: turned, the whole arm and
 /// what its hand holds follow.
 fn upper_arm(a: &Animator, slot: &str) -> Option<usize> {
+    solved_arm(a, slot)?.first().map(|&j| usize::from(j))
+}
+
+/// The joints the graph's hand IK `slot` solves, upper arm to hand.
+pub(crate) fn solved_arm<'a>(a: &'a Animator, slot: &str) -> Option<&'a [u16]> {
     let hand = a.asset.graph.ik_target(slot)?;
     a.asset.graph.ops.iter().find_map(|e| match &e.op {
-        Op::LimbIk { limb, target, .. } if usize::from(*target) == hand => limb.solved().first().map(|&j| usize::from(j)),
+        Op::LimbIk { limb, target, .. } if usize::from(*target) == hand => Some(limb.solved()),
         _ => None,
     })
 }

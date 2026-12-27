@@ -19,6 +19,9 @@ pub type Part = (String, String, f32);
 pub struct FirstPersonBody {
     /// The joint the eye rides.
     pub head: String,
+    /// The joint that is kept behind the eye where its own body is set back.
+    #[serde(default)]
+    pub neck: String,
     /// What a low eye keeps out of.
     pub body: Vec<Part>,
     /// What the dip of a landing stops short of.
@@ -42,6 +45,9 @@ pub struct ArmsMotion {
     pub clips: Vec<String>,
     /// While one of these holds the arms take the body's pose whatever the move.
     pub body_while: Vec<BodyWhile>,
+    /// The same, where the eyes see torso and legs too (`camera.fp.own_body`): these besides.
+    #[serde(default)]
+    pub own_body_while: Vec<BodyWhile>,
     /// Poses over the clips, in step with the feet: the first that fits.
     pub strides: Vec<StrideOver>,
     /// What the arms play while the body plays a clip in a slot.
@@ -236,6 +242,12 @@ pub enum BodyWhile {
     Carrying,
     /// A thing is being used.
     Using,
+    /// One of these stances ([`crate::names::Stance::name`]), moving at one of these gaits (none listed: at any, and standing).
+    Stance {
+        stances: Vec<String>,
+        #[serde(default)]
+        gaits: Vec<StrideGait>,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
@@ -283,7 +295,8 @@ impl ArmsMotion {
 
     fn check(&self) -> Result<(), String> {
         self.moves.check()?;
-        let stances = self.strides.iter().flat_map(|s| s.stances.iter().chain(&s.plays));
+        let reasons = self.body_while.iter().chain(&self.own_body_while).filter_map(|w| if let BodyWhile::Stance { stances, .. } = w { Some(stances) } else { None });
+        let stances = self.strides.iter().flat_map(|s| s.stances.iter().chain(&s.plays)).chain(reasons.flatten());
         if let Some(name) = stances.into_iter().find(|name| stance_value(name).is_none()) {
             return Err(format!("{FIRST_PERSON_PATH}: no stance {name}"));
         }

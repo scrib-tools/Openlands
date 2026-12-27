@@ -18,6 +18,7 @@ use ol_anim::{LocalPose, RootMotionMode, Skeleton};
 use ol_anim_bevy::{AnimTier, Animator};
 use ol_anim_graph::{MontageClip, SlotId, SlotRequest};
 
+use crate::own_body::bend_to;
 use crate::view_arms::ArmsTrail;
 
 /// How far from a clip's end its playhead stays, seconds.
@@ -41,6 +42,8 @@ pub struct ArmsClips {
     pub place: Vec3,
     /// How far the arms sit on the character's own shoulders, 0 to 1.
     pub close: f32,
+    /// The clips move the arms alone, what is on no arm keeps the character's pose ([`OwnBody`](crate::OwnBody) hangs on it).
+    pub arms_only: bool,
     /// Parameters of the arms' graph that differ from the character's.
     pub params: Vec<(String, f32)>,
     /// The point event both graphs plant their feet with, and how fast the arms' stride catches up, steps per second.
@@ -178,7 +181,7 @@ impl ArmsPoser {
         let view = in_arms(eye, place);
         clip_pose(&a.output.pose, skeleton, camera, &chains, (&swings, self.stride.apart), (want, self.in_view), view, trail, out, &mut self.clips);
         let w = self.weight;
-        mix(skeleton, &chains, &self.clips, w * w * (3.0 - 2.0 * w), out);
+        mix(skeleton, &chains, &self.clips, (w * w * (3.0 - 2.0 * w), want.arms_only), out);
     }
 
     /// Starts, moves on or ends the clip over the gait's.
@@ -337,30 +340,19 @@ fn bring(model: &mut [Affine3A], skeleton: &Skeleton, hand: usize, reach: &ViewR
     let target = c.lerp(held, share);
     // The elbow stays on its side, and goes down where the arm was straight.
     let pole = b - view * Vec3::Y * (b.distance(a) * share);
-    let (root, mid) = ol_anim::ik::two_bone(a, b, c, target, pole, 0.99);
-    let upper = Affine3A::from_translation(a) * Affine3A::from_quat(root) * Affine3A::from_translation(-a);
-    let elbow_at = upper.transform_point3(b);
-    let lower = Affine3A::from_translation(elbow_at) * Affine3A::from_quat(mid) * Affine3A::from_translation(-elbow_at) * upper;
-    let rest = Affine3A::from_translation(lower.transform_point3(c) - c);
-    for (j, m) in model.iter_mut().enumerate() {
-        let on = std::iter::successors(Some(j), |j| skeleton.parent(*j)).find(|j| [hand, elbow, shoulder].contains(j));
-        match on {
-            Some(j) if j == hand => *m = rest * *m,
-            Some(j) if j == elbow => *m = lower * *m,
-            Some(_) => *m = upper * *m,
-            None => {}
-        }
-    }
+    bend_to(model, skeleton, [shoulder, elbow, hand], target, pole, 0.99);
 }
 
 /// `to` taken by `weight` into `out` (both local): an arm's first joint and what is on no arm by its place in the model, the
-/// joints below by their own turns, so a blend keeps the arm's length.
-fn mix(skeleton: &Skeleton, chains: &[Option<usize>], to: &[Transform], weight: f32, out: &mut [Transform]) {
+/// joints below by their own turns, so a blend keeps the arm's length. `arms_only`: what is on no arm stays.
+fn mix(skeleton: &Skeleton, chains: &[Option<usize>], to: &[Transform], (weight, arms_only): (f32, bool), out: &mut [Transform]) {
     let (mut from_model, mut to_model, mut model): (Vec<Affine3A>, Vec<Affine3A>, Vec<Affine3A>) = Default::default();
     for j in 0..skeleton.len().min(to.len()).min(out.len()) {
         let above = |of: &[Affine3A]| skeleton.parent(j).map_or(Affine3A::IDENTITY, |p| of[p]);
         let (a, b) = (above(&from_model) * out[j].compute_affine(), above(&to_model) * to[j].compute_affine());
-        let below = !chains.contains(&Some(j)) && chain_of(skeleton, chains, j).is_some();
+        let on_arm = chain_of(skeleton, chains, j).is_some();
+        let below = !chains.contains(&Some(j)) && on_arm;
+        let weight = if arms_only && !on_arm { 0.0 } else { weight };
         let local = if below {
             blend(&out[j], &to[j], weight)
         } else {
