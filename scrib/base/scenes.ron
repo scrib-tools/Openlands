@@ -2006,6 +2006,19 @@
             flags: ["--weather", "clear", "--set", "exposure.mode=schedule", "--set", "gi.sky.enabled=true", "--set", "gi.sky.volume.enabled=true", "--set", "cloth.enabled=true"],
             checks: ["GI-through-1"],
         ),
+        // Where the owner saw it: the street of the two Hlaalu houses (needs the profile `hlaalu-house`), the game's own exposure.
+        (
+            name: "level-shade-house",
+            level: "hlaalu-house",
+            camera: "new door",
+            hour: 11.0,
+            kit: "shade-colour",
+            spec: "openlands/docs/specs/shade-bounce.md",
+            description: "Colour of the shade at the two Hlaalu houses, 11:00, clear: starts at the left house's door with the new shade and its sunlight at 1; Insert opens the panel with today / new, the sunlight slider and the cameras",
+            look_for: "under the awning, on the sides away from the sun and in the room: with today the plaster and the things there look blue, with new they keep their own colour",
+            flags: ["--weather", "clear", "--set", "gi.sky.enabled=true", "--set", "gi.bounce.enabled=true", "--set", "gi.bounce.sun=1"],
+            checks: ["GI-shade-1"],
+        ),
         // A real town with the same kit (`kit:`; GI-sky-1's open point, LOOK-1 in context). Camera: ph-balmora-colliders' (street by
         // the Odai bridge, walls, stairs and canal edges in view), lowered to eye height.
         (

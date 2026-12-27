@@ -1,4 +1,4 @@
-// The shade's colour (scene `level-shade-colour`, on the level `sky-light`; shade-bounce.md, BG-675). No keys: Insert (pad L3+R3) opens the panel.
+// The shade's colour (scenes `level-shade-house` for the look, `level-shade-colour` on plain grey; shade-bounce.md, BG-675). No keys: Insert (pad L3+R3) opens the panel.
 Kit(
   title: "Colour of the shade",
   sections: [
@@ -10,7 +10,7 @@ Kit(
     ]),
   ],
   checks: [
-    ( id: "GI-shade-1", look_for: "go to the alley, the eave and the bridge; in each switch the first row between today and new; then with new on, move the sunlight slider from 0 up to 2", questions: [
+    ( id: "GI-shade-1", look_for: "stand under the awning, then at a side away from the sun, then in the room; in each switch the first row between today and new; then with new on, move the sunlight slider down to 0 and up to 2", questions: [
       "With new, is the blue sheen in the shade gone, or weak enough?",
       "Is there a place on the sunlight slider where the shade looks right (which number)?",
       "Does anything look worse with new: too brown, too bright, or flat?",

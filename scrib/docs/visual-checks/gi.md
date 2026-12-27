@@ -64,4 +64,6 @@
 - Questions: Is the blue sheen gone, or weak enough? Which number on the sunlight slider looks right? Does anything look worse: too brown, too bright, flat?
 - Measured (GPU test, grey): alley blue / red 4.1 -> 2.0 at the same light, 1.3 and 2.3 x the light with the slider at 1. Open ground does not change.
 - Reachable: `mw_devtools_bevy` `look_reach_tests` `the_shade_scene_switches_the_colour_of_the_shade`.
+- First look (owner 2026-12-27, `level-shade-colour`): "huh that wasn't the good test place to see the effect". Moved to where they saw the sheen:
+  `bash scrib/tools/owner_launch.sh scene level-shade-house --profile hlaalu-house --cache "C:\\Users\\leogloglo\\AppData\\Local\\scrib-hlaalu-house\\bake"` (11:00, sunlight starts at 1).
 - Status: awaiting owner. After a yes: `ab gi.bounce.enabled` for the cost, then the default.

@@ -104,7 +104,11 @@ fn the_shade_scene_switches_the_colour_of_the_shade() {
     for want in ["level: \"sky-light\"", "kit: \"shade-colour\"", "exposure.mode=schedule", "gi.bounce.enabled=true", "\"GI-shade-1\""] {
         assert!(s.contains(want), "the scene lacks {want}");
     }
-    assert!(!s.contains("gi.sky.floor"), "the game's own floor");
+    let house = scene("level-shade-house");
+    for want in ["level: \"hlaalu-house\"", "kit: \"shade-colour\"", "gi.bounce.enabled=true", "gi.bounce.sun=1", "\"GI-shade-1\""] {
+        assert!(house.contains(want), "the house scene lacks {want}");
+    }
+    assert!(!s.contains("gi.sky.floor") && !house.contains("gi.sky.floor"), "the game's own floor");
     let kit = Kit::parse(&mw_base::GAME.text("levels/shade-colour.kit.ron")).expect("the shade kit parses");
     let catalog = crate::perf::tunables::catalog_store().expect("the catalog");
     for name in kit.tunables() {
