@@ -65,7 +65,7 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 - Questions: (1) in the middle, do you feel the landing of a plain jump? (2) is the middle right for walking and running? (3) is the end of the slider strong enough?
 - Known: the arms in a sprint and the shoulders are as before (BG-644), no legs looking down; both come with the next slice.
 - Reach: `a_landing_is_felt_as_the_slider_says`, `the_first_person_panel_binds_the_game`.
-- Status: awaiting owner.
+- Status: passed 2026-12-26: "1- yes 2- it's good 3- yes".
 
 ### FP-8: First person, your own body (`scrib scene level-first-person`, noon, clear; first-person-steady-eye.md slice 3, BG-644)
 - Kind: test scene, player mode, in first person, the new body on. Insert = panel, its first row switches "before: arms alone" and "new" live; under it how far the neck is behind the eye.
