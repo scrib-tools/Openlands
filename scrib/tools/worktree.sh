@@ -10,7 +10,7 @@
 #
 # Each worktree needs its OWN target folder. Cargo names a path crate's artifacts by its path relative to the
 # workspace root and checks freshness by mtime, so two checkouts sharing one target would reuse each other's
-# builds of the same crate. The build folder is C:\cargo-target\scrib-wt\<name> (D: is nearly full), reached
+# builds of the same crate. The build folder is C:\cargo-target\openlands-wt\<name> (D: is nearly full), reached
 # through `target` junctions like the main checkout's. A new worktree's first build compiles the whole workspace
 # (2026-12-01: 18-30 min, 20-40 GB). Until 2026-12-08 worktrees were a fixed pool (owner 2026-12-01): at most 3 (the
 # build-agent cap) exist, each keeps its build folder warm for good, and new work takes a clean slot with `take`
@@ -19,7 +19,7 @@
 set -e
 main="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
 wt_root="${SCRIB_WT_ROOT:-D:/Gamedev/scrib-wt}"
-tgt_root="${SCRIB_WT_TARGETS:-C:/cargo-target/scrib-wt}"
+tgt_root="${SCRIB_WT_TARGETS:-C:/cargo-target/openlands-wt}"
 
 junction() { # <link> <target>: a directory junction (no admin needed), never a copy
     [ -e "$1" ] && return 0

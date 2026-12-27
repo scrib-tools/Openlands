@@ -1073,7 +1073,7 @@
         ),
         (
             name: "river-join-ab",
-            cell: "world:C:/cargo-target/scrib/worldgen/x10hs-b2w",
+            cell: "world:C:/cargo-target/openlands/worldgen/x10hs-b2w",
             camera: "1710,+14,-18420,1727,+0,-18462",
             hour: 12.0,
             flags: ["--weather", "clear"],

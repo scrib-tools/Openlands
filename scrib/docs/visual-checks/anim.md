@@ -17,7 +17,7 @@ Status: OK (owner 2026-11-26, exe c0df7ec9): interior (view Census and Excise Of
 
 ## ANIM-1: loco2 gait picks + feet planted on the walk/jog blend (AN5b short list, AN1d)
 
-Run 1: `owner_launch.sh clip-preview --browse "D:/Gamedev/Bevyrrowind/animation packs/generated/loco2"` (absolute
+Run 1: `owner_launch.sh clip-preview --browse "D:/Gamedev/Openlands/animation packs/generated/loco2"` (absolute
 folder; C = candidates only). Short list (ledger AN5b): walk p16.cfg23.03/.01, walk back.free.00, strafe.l.s10.04/.05,
 jog p45.05 + stride.1.03, jog back.s20.04, jog strafe.l.free.02; no usable sprint. Questions: (1) is one walk of
 p16.cfg23.03/.01 good enough to ship? (2) one jog of p45.05/stride.1.03? (3) do the arms swing enough (MW swings wider)?
@@ -36,7 +36,7 @@ review reads `<clip id>   clip i / n` / `unrated   saved r of n` / `Y keep   N r
 
 ## ANIM-9: sit/stand batch 1 candidates (AN26a)
 
-Run: `owner_launch.sh clip-preview --browse "D:/Gamedev/Bevyrrowind/animation packs/generated/sit1"` (absolute folder),
+Run: `owner_launch.sh clip-preview --browse "D:/Gamedev/Openlands/animation packs/generated/sit1"` (absolute folder),
 C = candidates, G on a group (groups = `seat.<family>[.old].<piece>.<band>`; verdicts land in `sit1/verdicts.toml`). Questions:
 (1) G on `seat.chair.enter.front.seat48`: does any take sit down without the hips sliding or the feet skating? yes/no
 (2) G on `seat.stool.enter.left.seat64`: does any take turn in 90 degrees and sit, feet stepping (not gliding)? yes/no
@@ -53,7 +53,7 @@ verdict key answers with a large SAVED or NOT SAVED line. Second proof line: `br
 ## ANIM-6b: side-by-side group review in clip-preview (AN10), readable overlay (AN46e)
 
 Built: the browser's overlay is three short lines, a large SAVED / NOT SAVED line answers every verdict key, Tab
-shows the details. Run: `owner_launch.sh clip-preview --browse "D:/Gamedev/Bevyrrowind/animation packs/generated/loco2"`
+shows the details. Run: `owner_launch.sh clip-preview --browse "D:/Gamedev/Openlands/animation packs/generated/loco2"`
 (absolute folder). It opens on one clip: `<clip id>   clip 1 / n` / `unrated   saved 0 of n` /
 `Y keep   N reject   M maybe   5 skate  6 slide  7 pop  8 pose   Z undo   G groups   Tab more`. Press G: 2-4 takes
 side by side, line 3 becomes `N reject   1-4 select   5 skate  6 slide  7 pop  8 pose   Z undo   Down next group   Tab
@@ -75,7 +75,7 @@ reached the tool, and nothing on screen said so (which keys were pressed is not 
 ## ANIM-6c: mirror preview in clip-preview (AN46d)
 
 Built: X shows the mirror image of the clip (or of every take of the group on stage), preview only. Same launch as
-ANIM-6b: `owner_launch.sh clip-preview --browse "D:/Gamedev/Bevyrrowind/animation packs/generated/loco2"` (absolute
+ANIM-6b: `owner_launch.sh clip-preview --browse "D:/Gamedev/Openlands/animation packs/generated/loco2"` (absolute
 folder), asked right after ANIM-6b's questions. Questions:
 (1) on a clip that goes to one side (Up/Down to a `strafe.l` activity), press X: the same move now goes to the other
 side, line 1 ends with `[mirrored]` and a large white `MIRRORED  <clip>  (preview only, nothing saved)` shows? yes/no
@@ -133,7 +133,7 @@ slot plays its move) + `mw_player_bevy` `each_pose_move_plays_once_in_the_full_b
 
 Built: 16 generated takes of a person asleep on their back (8 calm, 8 restless); no bed in the scene, the takes play on
 the flat floor. Known and not asked: the body lies about 8 cm into the floor (the lift comes with the bake).
-Run: `owner_launch.sh clip-preview --browse "D:/Gamedev/Bevyrrowind/animation packs/generated/bed1/_kimodo"` (absolute
+Run: `owner_launch.sh clip-preview --browse "D:/Gamedev/Openlands/animation packs/generated/bed1/_kimodo"` (absolute
 folder), G on a group. Questions:
 (1) G on `bed.lie.sleep.loop.ground0`: does any take read as a person asleep on their back (not a corpse, not a plank)? yes/no
 (2) G on `bed.lie.restless.loop.ground0`: does any take shift in its sleep without a pop or a limb snapping? yes/no

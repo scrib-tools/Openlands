@@ -211,7 +211,7 @@ fi
 
 # Check lane (idle-1 L2, 2026-11-26): `clippy` and `check` build check-mode units (rmeta only), which share nothing
 # with test/build units but took the same target-dir lock, so a 5 s clippy waited for a test build. They now build
-# in `<target>-check` (beside the checkout's target junction, e.g. C:\cargo-target\scrib-check) and queue in lane
+# in `<target>-check` (beside the checkout's target junction, e.g. C:\cargo-target\openlands-check) and queue in lane
 # `c`, running beside lane `b` (everything else); each lane is first-come, first-served. Only for the checkout's
 # own workspace with a `target` junction, and never when the caller set CARGO_TARGET_DIR: otherwise one lane, as
 # before. rust-analyzer's `cargo.targetDir` setting is the same fix for the same lock.

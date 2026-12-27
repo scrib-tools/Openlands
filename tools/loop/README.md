@@ -25,7 +25,7 @@ Tool: [frankbria/ralph-claude-code](https://github.com/frankbria/ralph-claude-co
    start-up integrity check refuses to run without it, 2026-11-30). `.ralph/` is not committed.
 3. Register `.sessions/loop-<name>.md` in the main checkout (Scope, Status).
 4. Launch in its own window so it outlives your session:
-   `powershell -Command "Start-Process 'C:\Program Files\Git\bin\bash.exe' -ArgumentList '-l','/d/Gamedev/Bevyrrowind/tools/loop/run.sh','/d/Gamedev/scrib-wt/<name>'"`.
+   `powershell -Command "Start-Process 'C:\Program Files\Git\bin\bash.exe' -ArgumentList '-l','/d/Gamedev/Openlands/tools/loop/run.sh','/d/Gamedev/scrib-wt/<name>'"`.
 
 ## Run it
 

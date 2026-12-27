@@ -1404,11 +1404,11 @@ mod ab_tests {
             dropped: vec!["balmora @ 1280x720 #3 [x]: median 51.70 ms > 1.3 x the arm's 10.20 ms (after 2 retries)".into()],
             ..Ledger::default()
         };
-        let rules = suite::BusyRules { names: vec!["cargo".into()], dirs: vec![suite::normalize_path("C:/cargo-target/scrib", true)], exempt: Vec::new() };
+        let rules = suite::BusyRules { names: vec!["cargo".into()], dirs: vec![suite::normalize_path("C:/cargo-target/openlands", true)], exempt: Vec::new() };
         let lines = ledger.lines(11, &rules);
         assert_eq!(lines[0], "- valid runs: 11 of 12 (2 warm-up runs discarded)");
         assert_eq!(lines[1], "- **dropped**: balmora @ 1280x720 #3 [x]: median 51.70 ms > 1.3 x the arm's 10.20 ms (after 2 retries)");
-        assert!(lines[2].starts_with("- machine: quiet, every kept run checked (before each run: no cargo process nor any exe under `c:\\cargo-target\\scrib`"), "{}", lines[2]);
+        assert!(lines[2].starts_with("- machine: quiet, every kept run checked (before each run: no cargo process nor any exe under `c:\\cargo-target\\openlands`"), "{}", lines[2]);
         // A kept run not fully checked, or a `--no-wait` note: no "quiet" line.
         let none = suite::BusyRules::default();
         let unchecked = Ledger { planned: 1, unchecked: vec!["a@1280x720-1".into()], ..Ledger::default() };
@@ -1422,10 +1422,10 @@ mod ab_tests {
     fn other_gpu_work_or_a_bench_started_mid_run_makes_the_run_busy() {
         assert!(during_reasons(Some(10.0), &[], &[]).is_empty());
         let other = suite::ProcessInfo { pid: 7, parent: 1, name: "orch-a.exe".into(), path: None };
-        let why = during_reasons(Some(40.0), &[(9, "h1gpucull.exe".into(), 63.0)], &[(other, "orch-a.exe (under c:\\cargo-target\\scrib)".into())]);
+        let why = during_reasons(Some(40.0), &[(9, "h1gpucull.exe".into(), 63.0)], &[(other, "orch-a.exe (under c:\\cargo-target\\openlands)".into())]);
         assert_eq!(
             why,
-            ["other processes used 40% CPU", "other GPU work: h1gpucull.exe (9) 63% SM", "running at the end: orch-a.exe (under c:\\cargo-target\\scrib)"]
+            ["other processes used 40% CPU", "other GPU work: h1gpucull.exe (9) 63% SM", "running at the end: orch-a.exe (under c:\\cargo-target\\openlands)"]
         );
     }
 

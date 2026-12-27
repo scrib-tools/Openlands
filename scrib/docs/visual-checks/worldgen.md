@@ -139,7 +139,7 @@ switching to a higher arm lifts it.
 
 ### WG-G: generated island in the game renderer (G1 2026-11-18, G2 2026-11-19)
 
-Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/vo/V3"` (camera
+Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Openlands/target/worldgen/vo/V3"` (camera
 11 km south of the summit, 400 m up). Look for: gullies and ridges down to ~1-2 m when walking; console
 `worldgen.filter false/true` shows what the filter adds; hitches while flying vs the `--off gputerrain` arm; clouds
 (base ~3.1 km) with the 5.5 km summit through them. Placeholders: flat height/slope colours, no shore foam.
@@ -147,7 +147,7 @@ Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/tar
 
 ### WG-X: Vvardenfell 10x, same map (2026-11-19, spec `worldgen-adapter.md` "Same map at 10x")
 
-Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/x10v/<arm>"` (arms s55,
+Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Openlands/target/worldgen/x10v/<arm>"` (arms s55,
 s45, s55c; bare base `target/worldgen/x10`). Look for: Red Mountain's height and prominence, the apron (gentle rise from
 the lowlands), Morrowind's crater and foyadas still recognisable on top; north side is steep by geometry (coast 10 km).
 - Owner 2026-11-19 (bare x10 base, no volcano, no content): "I think it works"; wants the volcano higher with a gentle slope → X1 arms.
@@ -164,7 +164,7 @@ the lowlands), Morrowind's crater and foyadas still recognisable on top; north s
 ### WG-X7a: Terrain ground texture anti-tiling (Mikkelsen 2022 hex-tiling, 2026-11-20)
 
 Status: **confirmed (owner 2026-11-20)**: "world of difference", all live toggles (`terrain.hex_tiling`, `.rot_strength`, `.contrast`, `.scale`) work. Kept on by default.
-Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/x10s" --hour 12` (also applies to classic Seyda Neen / Balmora).
+Launch: `bash scrib/tools/owner_launch.sh view "world:D:/Gamedev/Openlands/target/worldgen/x10s" --hour 12` (also applies to classic Seyda Neen / Balmora).
 Live A/B in console (`~`): `set terrain.hex_tiling off` vs `set terrain.hex_tiling on`; also live: `set terrain.hex_tiling.rot_strength 0` (offset-only vs full rotation `1`), `set terrain.hex_tiling.contrast 7`, `set terrain.hex_tiling.scale 1`.
 Look for: repeating tile grid gone across large 10x single-layer expanses (hillsides around Balmora, Ashlands, Red Mountain apron); lighting on bumpy rock/dirt normals stays consistent (no inverted or wobbling highlights from rotated tiles); no seams at hex borders or when crossing 1024 m floating-origin shifts; height-blended layer transitions stay crisp. Check cobblestone/paved roads in Balmora under `rot_strength 1` vs `0`.
 
@@ -185,7 +185,7 @@ Look for:
 
 ### LF-2b: eroded fault scarps, taller and fewer, no dents on faces (2026-11-22, lf-2b, spec `landforms.md` As built LF-2b)
 
-Status: owner 2026-11-22, spots 1-3: Ashlands 143 m reads as a natural rise ("alright"); Ashlands 135 m and Molag Amur 100 m "nice and very vertical" (not quite vertical) but very smooth, wants hard edges (cliff bands RG-5/6, lip restore LF-5, assets); Grazelands 33 m: smooth from a distance, close up the face gets a jagged sawtooth (grass teeth along the top and bottom of the rock face; owner screenshots ShareX scrib_9WHYE0MHrB.jpg far, scrib_qjvL1Kl8CS.jpg near): bug diagnosed 2026-11-22 (ledger worldgen): full-strength runtime gullies on a face whose base slope (max 38 deg) never reaches the 40 deg steep fade, and the slope-driven cliff rock outlines the gully walls; fix slices queued (material mask from base slope, gully cap on low scarps). Launch `owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/lf2b-scarps" --hour 12`
+Status: owner 2026-11-22, spots 1-3: Ashlands 143 m reads as a natural rise ("alright"); Ashlands 135 m and Molag Amur 100 m "nice and very vertical" (not quite vertical) but very smooth, wants hard edges (cliff bands RG-5/6, lip restore LF-5, assets); Grazelands 33 m: smooth from a distance, close up the face gets a jagged sawtooth (grass teeth along the top and bottom of the rock face; owner screenshots ShareX scrib_9WHYE0MHrB.jpg far, scrib_qjvL1Kl8CS.jpg near): bug diagnosed 2026-11-22 (ledger worldgen): full-strength runtime gullies on a face whose base slope (max 38 deg) never reaches the 40 deg steep fade, and the slope-driven cliff rock outlines the gully walls; fix slices queued (material mask from base slope, gully cap on low scarps). Launch `owner_launch.sh view "world:D:/Gamedev/Openlands/target/worldgen/lf2b-scarps" --hour 12`
 (A/B: `lf2-scarps` = the LF-2 blades; `x10s` = the base). 32 faults (LF-2: 80), throw 85-143 m in the Ashlands, 85-100 m
 West Gash / Molag Amur, 25-33 m Grazelands. Faces cut into triangular facets by ravines (chutes) every 50-300 m, a debris
 cone below each ravine mouth, face 60-75 deg by rock, height varying along the face, long tapered ends; this world's
@@ -201,7 +201,7 @@ fixed: flora slope classes); guide spacing 18 m softens the facet edges (runtime
 
 ### LF-2: placed fault scarps on the x10s base (2026-11-22, lf-2, spec `landforms.md` As built LF-2)
 
-Status: owner 2026-11-22: "thin blades of very vertical (and dented) terrain, long and not very high"; rocks "placed badly" along lines elsewhere. Read as walls, not cliff landforms → LF-2b. Was: awaiting owner. Launch `owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/lf2-scarps" --hour 12`
+Status: owner 2026-11-22: "thin blades of very vertical (and dented) terrain, long and not very high"; rocks "placed badly" along lines elsewhere. Read as walls, not cliff landforms → LF-2b. Was: awaiting owner. Launch `owner_launch.sh view "world:D:/Gamedev/Openlands/target/worldgen/lf2-scarps" --hour 12`
 (A/B: same with `target/worldgen/x10s`). 80 scarps on harder-rock outlines, the rest of the land as `x10s` (97.7 % untouched).
 Each: flat top tilting gently back (6 deg) from a lip, steep face, a 33 deg scree apron, then the untouched plain; throw 20-47 m.
 Places (`--camera` eye, target; engine X, Z = guide x, -y):
@@ -215,7 +215,7 @@ the runtime lip restore, LF-5); the base's own steepness (33 % of land >= 35 deg
 
 ### WG-LOD: terrain shading no longer changes at mesh LOD switches (2026-11-22, wg-lodfix)
 
-Status: **confirmed (owner 2026-11-22)**: detailed pass on x10s with the 6-point checklist: "everything looks great". Kept on by default. Launch `owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/x10s" --hour 12`
+Status: **confirmed (owner 2026-11-22)**: detailed pass on x10s with the 6-point checklist: "everything looks great". Kept on by default. Launch `owner_launch.sh view "world:D:/Gamedev/Openlands/target/worldgen/x10s" --hour 12`
 (Balmora ring, noon sun). Normals, crevice darkening and cliff rock now come from the finest height level resident
 around the camera (`shade_levels`), not the mesh LOD. Look for: fly, then walk, toward hillsides and cliffs from ~2 km
 down to 20 m: rock patches, crevice darkening and slope lighting should no longer "grow in" or snap at fixed distances
@@ -228,7 +228,7 @@ cover still thins with distance (coarse levels smooth slopes); classic Morrowind
 ### TN-1: Balmora 2.0, medina street wall of Hlaalu buildings on the 10x terrain (2026-11-24, st-m2, scrib-worldgen `settlements.md` Milestone 2)
 
 Status: **awaiting owner** (exploratory first look: no grading, no paving, no bridge yet).
-Launch: `owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/x10s-b2" --hour 12 --camera -2450,+90,1850,-2690,+5,1650`
+Launch: `owner_launch.sh view "world:D:/Gamedev/Openlands/target/worldgen/x10s-b2" --hour 12 --camera -2450,+90,1850,-2690,+5,1650`
 (`x10s` minus old Balmora; town mod `x10s-b2/mods/balmora2-medina`: 267 Hlaalu buildings, 1403 Hlaalu wall pieces,
 13 gate arches, planned by Magna Urbis `medina` on relief scaled 0.25, each piece seated on the real ground at its
 vanilla height). Log line: `worldgen town: worldgen.town.medina: 1683 placements, 0 unresolved bases`.
@@ -240,7 +240,7 @@ over the Odai, no doors open, streets were planned on flattened relief so some c
 ### TN-3: Balmora 2.0 on the low-shore terrain, Hlaalu-sized plan, streets and garden trees (2026-11-24, world10x)
 
 Status: **works** (owner 2026-11-24 evening: "works"; many tweaks to come).
-Launch: `owner_launch.sh view "world:C:/cargo-target/scrib/worldgen/x10hs-b2w" --hour 12 --camera -2480,+70,2120,-2866,+8,2040`
+Launch: `owner_launch.sh view "world:C:/cargo-target/openlands/worldgen/x10hs-b2w" --hour 12 --camera -2480,+70,2120,-2866,+8,2040`
 (`x10hs`: world-wide height curve HC-1, plain 6-8 m over the Odai; town = Magna Urbis medina streets + `hlaalu` culture pack
 (kit house sizes, minFrontage 8.4 m), fit `match` (one kit house per MU building, set back up to 6 m, back sunk up to 2 m,
 towers last): 734 of 813 plot lots, 801 buildings; MU streets as ribbons (flagstone main, cobble streets, dirt lanes);
@@ -256,7 +256,7 @@ Status: **PASS** (owner 2026-11-26, all questions together: "yeah it seems alrig
 accepted for now). Both proof lines seen (guide 178 segments, `balmora2-medina.json` 443 segments). The log's one
 `ERROR ol_terrain_bevy::gpu_fill: ... Shader import not yet available.` at startup is harmless (an import still loading,
 `pipelines ready` 0.28 s later; ROADMAP 1.33).
-Launch: `owner_launch.sh view "world:C:/cargo-target/scrib/worldgen/x10hs-b2w" --hour 12 --camera -2915,+35,2486,-2906,+2,2427`
+Launch: `owner_launch.sh view "world:C:/cargo-target/openlands/worldgen/x10hs-b2w" --hour 12 --camera -2915,+35,2486,-2906,+2,2427`
 (the south-west road, 60 m before its join; the two other joins: east road from the south at engine x,z -2501,2422, from the
 north at -2355,1897. Regional roads are routed to the town centre, then cut where they first come within 8 m of a town
 street and snapped onto it; the town is the chain layout of 2026-11-26: 2335 placements, 443 streets.)
@@ -273,7 +273,7 @@ Status: **rivers parked for a refactor** (round 3, 2026-11-24, owner: speed good
 hovering over the ground, very flat (no visible normals, no particles); later: carve a bed for the mesh, flow reacting to
 objects and walking characters). Town: owner reviews Magna Urbis's own plan first (no fit work until then). Round 2: flowmaps
 pure white (speed foam), town half empty. Round 1: town bad/unfinished, rivers hover, lakes short of the shore.
-Launch: `owner_launch.sh view "world:C:/cargo-target/scrib/worldgen/x10s-b2w" --hour 12 --camera -2450,+90,1850,-2690,+5,1650`
+Launch: `owner_launch.sh view "world:C:/cargo-target/openlands/worldgen/x10s-b2w" --hour 12 --camera -2450,+90,1850,-2690,+5,1650`
 (`x10s-b2` + Magna Urbis water chain, mode none: 186 lakes, 95 rivers 9-17 m wide; 142 regional road segments; town
 `mods/balmora2-medina`: Balmora + Suran Hlaalu kit only, 235 houses fitted to whole lots, 33 `ex_hlaalu_bal_01/02` towers at
 wall corners, 2478 Hlaalu wall pieces, 15 gates). Log lines: `worldgen water: 186 lakes, 95 rivers` (+ river speeds),
@@ -286,9 +286,9 @@ Note 2026-11-26: rounds 1-3 were seen on `x10s-b2w` (launch line above); the cha
 
 ### WG-E2: scatter v2 forest structure on x10s (built 2026-11-27 on `wt/ecosystems`, rows E2i-E2q; spec `worldgen-scatter.md`)
 Status: **partial, owner 2026-11-27 (exe main 5b29ccaa, Bitter Coast cell)**: 1 yes, 2 yes (roads; the arm has 0 sites, so town clearings unseen), 3 unsure, 4 hard to tell, 5 not seen (no Grazelands visit). Owner notes: many mushrooms float in the air (trunk fungi placed as ground flora, not on trunks): fix for later (not for the running loops); no groundcover or grass in the generated world (not wired); some trees without foliage (owner: likely the assets). Re-check 3-5 later, Grazelands camera for 5.
-Arm: `C:/cargo-target/scrib/worldgen/x10hs-b2w-e2` (a copy of `x10hs-b2w`: roads, water, Balmora 2.0; plus its
+Arm: `C:/cargo-target/openlands/worldgen/x10hs-b2w-e2` (a copy of `x10hs-b2w`: roads, water, Balmora 2.0; plus its
 `climate/`, `scrib-worldgen climate`, blake3 e8fdcb31). First load writes `scatter/` in the arm (~5 min, 1.5 GB; headless 316 s), later loads read it (~6 s).
-Launch: `owner_launch.sh view "world:C:/cargo-target/scrib/worldgen/x10hs-b2w-e2" --hour 12 --camera -6600,+290,760,-6437,+226,585`
+Launch: `owner_launch.sh view "world:C:/cargo-target/openlands/worldgen/x10hs-b2w-e2" --hour 12 --camera -6600,+290,760,-6437,+226,585`
 (Bitter Coast forest cell). Other places (`--camera`): Ascadian Isles forest `3900,+660,3900,4097,+568,4097`; road through
 forest `-4300,+1000,-8650,-4184,+857,-8765`; Balmora town edge `-2480,+70,2120,-2866,+8,2040` (TN-3's); Grazelands `9700,+130,-19100,9949,+66,-19312`.
 Launch flags: `--set scatter.budget=N`, `--set scatter.canopy_stems_per_ha_max=N`. Log: `worldgen flora:` summary + full-radius line.
@@ -311,7 +311,7 @@ regime (frost, arid, semi-arid, temperate, wet: RG-9k). Pack rock models and lib
 Reachable (`mw_worldgen` `tests_rocks_x10.rs` `rock_placements_on_x10s`, release, `SCRIB_X10S` = this arm,
 `SCRIB_X10S_GEOLOGY=none`): 10,509 library rocks, 0 dropped, 18 of 21 classes; chipped, soft_block and tafoni have no
 placement here (tuff is no region's largest unit without geology: they are the rock lab's RG-9b/c checks).
-Launch: `owner_launch.sh view "world:C:/cargo-target/scrib/worldgen/x10hs-b2w-e2" --hour 12 --camera -2950,+20,-1300,-2700,+5,-1050`
+Launch: `owner_launch.sh view "world:C:/cargo-target/openlands/worldgen/x10hs-b2w-e2" --hour 12 --camera -2950,+20,-1300,-2700,+5,-1050`
 (West Gash: foot of a steep face, its talus). Other places (`--camera`): densest library-rock km2 (slab, 28 rocks)
 `12350,+25,-10650,12500,+3,-10500`; Red Mountain basalt face `1680,+20,-5600,1760,+5,-5900`; Grazelands open ground
 `13000,+15,-18500,13149,+2,-18635`; West Gash road beside steep ground `-2281,+6,-4693,-2044,+2,-4128`. Each class's

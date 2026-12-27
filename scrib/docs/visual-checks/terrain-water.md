@@ -159,7 +159,7 @@ drops still there after ~5 s, any hitch when they start.
 ### WA-13: Generated river without sea waves, bank shear, joins (FL-1, FL-2; joins after FL-4b; `openlands/docs/specs/water-bodies.md`)
 
 Status: joins part awaiting owner (FL-4b, 2026-11-26, below); flow parts planned (after FL-1, FL-2).
-Launch: `bash scrib/tools/owner_launch.sh view "world:C:/cargo-target/scrib/worldgen/x10hs-b2w" --hour 12 --camera -213,+3,3035,-282,+0,3111`
+Launch: `bash scrib/tools/owner_launch.sh view "world:C:/cargo-target/openlands/worldgen/x10hs-b2w" --hour 12 --camera -213,+3,3035,-282,+0,3111`
 (guide river 55 entering lake 161, clear; the TN-2 "Odai 2.0" camera used before 2026-11-26 has no guide river: it is a
 sea-level arm); A/B `--off waterflowtex` (today's FFT ripples), later `--off flowfield`.
 Do: stand on the bank, then a bridge looking downstream; walk to a confluence and to where the river enters a lake.
@@ -188,7 +188,7 @@ the last one (river 50) fades fully on its own 27.7 m in the lake.
 ### WA-14: Waterfall (FL-6b; `world:` x10s-b2w)
 
 Status: planned (after FL-6b).
-Launch: `bash scrib/tools/owner_launch.sh view "world:C:/cargo-target/scrib/worldgen/x10s-b2w" --hour 12` with the
+Launch: `bash scrib/tools/owner_launch.sh view "world:C:/cargo-target/openlands/worldgen/x10s-b2w" --hour 12` with the
 camera FL-6b writes for the largest fall within 3 km of Balmora 2.0 (scene `wa-river-fall`, registered by that slice);
 then `--hour 18` and `--weather overcast`; A/B `--off waterfalls`.
 Do: look at the fall from 200 m, walk to the plunge pool, stand beside the curtain, look up.
@@ -210,7 +210,7 @@ character, rings far from the legs, any flicker at the grid's edge.
 ### WA-16: The player swims; rivers carry (FL-5c; `world:` x10hs-b2w, river 55 into lake 161)
 
 Status: awaiting owner (rebuilt 2026-11-26, worldgen-9: the rule now reaches the player's body).
-Launch: `bash scrib/tools/owner_launch.sh view "world:C:/cargo-target/scrib/worldgen/x10hs-b2w" --hour 12 --camera -213,+3,3035,-282,+0,3111`
+Launch: `bash scrib/tools/owner_launch.sh view "world:C:/cargo-target/openlands/worldgen/x10hs-b2w" --hour 12 --camera -213,+3,3035,-282,+0,3111`
 (on the bank of guide river 55, 13 m wide, 80 m before it enters lake 161: level 134.3 m, 140 ha, 4 m deep 20 m from the
 mouth). F11 walks the player.
 Proof log line (once the player floats): `swim: body <entity> starts swimming (water 1.6x m above its feet, current ... m/s)`,

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Unattended relay: one fresh `claude -p` session after another in the main checkout, one at a time, until the STOP file
 # exists or the end time passes. State is in .sessions/night/ (untracked): PROMPT.md, AUDIT_PROMPT.md, PLAN.md, HANDOFF.md.
-#   Start-Process 'C:\Program Files\Git\bin\bash.exe' -ArgumentList '-l','/d/Gamedev/Bevyrrowind/tools/loop/night.sh'
+#   Start-Process 'C:\Program Files\Git\bin\bash.exe' -ArgumentList '-l','/d/Gamedev/Openlands/tools/loop/night.sh'
 # Stop after the running session: touch .sessions/night/STOP. A step-back audit runs every AUDIT_EVERY work sessions, or
 # next when a session leaves .sessions/night/AUDIT. tools/loop/README.md "The overnight relay".
 # A second relay that only reads: NIGHT_DIR=.sessions/scout NIGHT_READ_ONLY=1. End at a date: NIGHT_END="2026-12-24 22:00".
@@ -12,8 +12,8 @@ MODEL="${NIGHT_MODEL:-claude-opus-5-6}"; AUDIT_MODEL="${NIGHT_AUDIT_MODEL:-claud
 AUDIT_EVERY="${AUDIT_EVERY:-4}"; STALE_MIN="${STALE_MIN:-75}"; MAX_HOURS="${MAX_HOURS:-14}"
 MIN_BATTERY="${NIGHT_MIN_BATTERY:-40}"
 # target/ is a junction to this folder: without it, commands that read or write target/ wait for an approval nobody gives.
-BUILD_DIR="${NIGHT_BUILD_DIR:-C:/cargo-target/scrib}"
-PROJ="$HOME/.claude/projects/D--Gamedev-Bevyrrowind"
+BUILD_DIR="${NIGHT_BUILD_DIR:-C:/cargo-target/openlands}"
+PROJ="$HOME/.claude/projects/D--Gamedev-Openlands"
 unset NO_COLOR CLAUDECODE CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_SESSION_ID CLAUDE_PID CLAUDE_EFFORT CLAUDE_CODE_MESSAGING_SOCKET \
   CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_SESSION_ATTENDED CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_EXECPATH
 say() { echo "$(date '+%m-%d %H:%M:%S') $*" | tee -a "$N/relay.log"; }

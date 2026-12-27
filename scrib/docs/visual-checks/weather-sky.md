@@ -226,7 +226,7 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
   S3a's shafts. Bloom off by default (`set sky.shafts.bloom true` = on). Parked.
 - A1-A3 built 2026-11-22 (architecture review: one per-pixel sun visibility from the cascades, far map and cloud shadows
   masks only the sun's single scattering in Bevy's haze and our fog's sun term; LSO now off). Launch
-  `owner_launch.sh view "world:D:/Gamedev/Bevyrrowind/target/worldgen/x10s" --hour 18.09`, same canyon. Look for: no
+  `owner_launch.sh view "world:D:/Gamedev/Openlands/target/worldgen/x10s" --hour 18.09`, same canyon. Look for: no
   glow and no dark disc or ring on the rock in front of the hidden sun; the haze there keeps its sky-blue fill (only the
   sun's warm forward light goes); same with the sun just off the top or side of the screen; shafts in the haze/fog
   where the ridge shadows the air; no blocks or crawl when turning. A/B: restart with `--off sunvis` (old glow) or

@@ -716,7 +716,7 @@ mod tests {
     fn rules() -> BusyRules {
         BusyRules {
             names: ["cargo", "rustc", "game"].map(str::to_owned).to_vec(),
-            dirs: vec![normalize_path("C:/cargo-target/scrib", true), normalize_path(r"\\?\C:\Users\me\AppData\Local\Temp", true)],
+            dirs: vec![normalize_path("C:/cargo-target/openlands", true), normalize_path(r"\\?\C:\Users\me\AppData\Local\Temp", true)],
             exempt: vec![r"\cargo\bin\".into()],
         }
     }
@@ -743,19 +743,19 @@ mod tests {
     fn renamed_bench_exes_are_busy_by_where_they_live() {
         let all = vec![
             proc(11, 1, "perf.exe", None), // us
-            proc(40, 1, "orch-a.exe", Some(r"C:\cargo-target\scrib\profiling\orch-a.exe")),
-            proc(41, 1, "h1gpucull.exe", Some("c:/CARGO-TARGET/scrib/profiling/h1gpucull.exe")),
+            proc(40, 1, "orch-a.exe", Some(r"C:\cargo-target\openlands\profiling\orch-a.exe")),
+            proc(41, 1, "h1gpucull.exe", Some("c:/CARGO-TARGET/openlands/profiling/h1gpucull.exe")),
             proc(42, 1, "scrib.exe", Some(r"C:\Users\me\AppData\Local\Temp\bw-owner-1116\scrib.exe")),
             // An installed tool in a temp toolchain (MCP server) is not a benchmark.
             proc(43, 1, "bevy_brp_mcp.exe", Some(r"C:\Users\me\AppData\Local\Temp\ovid-build-tools\cargo\bin\bevy_brp_mcp.exe")),
             proc(44, 1, "firefox.exe", Some(r"C:\Program Files\Mozilla Firefox\firefox.exe")),
             // A sibling folder with the same prefix is not under the target dir.
-            proc(45, 1, "scrib.exe", Some(r"C:\cargo-target\scribble\scrib.exe")),
+            proc(45, 1, "scrib.exe", Some(r"C:\cargo-target\openlandscape\scrib.exe")),
         ];
         let busy = busy_among(&all, 11, &rules());
         let pids: Vec<u32> = busy.iter().map(|(p, _)| p.pid).collect();
         assert_eq!(pids, vec![40, 41, 42]);
-        assert_eq!(busy[0].1, r"orch-a.exe (under c:\cargo-target\scrib)");
+        assert_eq!(busy[0].1, r"orch-a.exe (under c:\cargo-target\openlands)");
     }
 
     #[test]

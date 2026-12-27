@@ -4,7 +4,7 @@ Open visual checks: far field, ghostfence, DLSS, render order, synthetic scenes,
 
 ## Far field (openlands `far-field.md`, "Measured on Morrowind")
 
-Screenshots: `D:\Gamedev\Bevyrrowind\shots\farfield\` (`balmora_a*`,
+Screenshots: `D:\Gamedev\Openlands\shots\farfield\` (`balmora_a*`,
 `redmtn_view*`, `summit_vivec*`, `ebonheart_night*`, `handoff_forest*`).
 
 ### FF-2: Far-field levels
@@ -71,7 +71,7 @@ Screenshots: `D:\Gamedev\Bevyrrowind\shots\farfield\` (`balmora_a*`,
 
 ## DLSS (openlands `sky-lighting.md`; `.sessions/dlss.md`)
 
-Screenshots: `D:\Gamedev\Bevyrrowind\shots\dlss\`.
+Screenshots: `D:\Gamedev\Openlands\shots\dlss\`.
 
 ### DL-2: Super Resolution at 1440p
 - Kind: game location. Run: `.\scrib scene dlss-balmora-1440`
@@ -109,7 +109,7 @@ Screenshots: `D:\Gamedev\Bevyrrowind\shots\dlss\`.
 
 ## Synthetic scenes (framework examples)
 
-Run from `D:\Gamedev\Bevyrrowind\openlands`; they bake their data on
+Run from `D:\Gamedev\Openlands\openlands`; they bake their data on
 first run (cached afterwards). Each isolates one system on generated
 content, so a bug seen here isn't Morrowind content.
 

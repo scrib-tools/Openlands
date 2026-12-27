@@ -24,7 +24,7 @@ fn threads() -> usize {
 #[ignore = "measurement: a real river's bed at rest, beside RF-1's numbers"]
 #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss, clippy::cast_precision_loss)]
 fn measure_real_river() {
-    let path = std::env::var("NETWORK_RIVER").unwrap_or_else(|_| "C:/cargo-target/scrib/water/odai.json".into());
+    let path = std::env::var("NETWORK_RIVER").unwrap_or_else(|_| "C:/cargo-target/openlands/water/odai.json".into());
     let Ok(text) = std::fs::read_to_string(&path) else { return println!("SKIPPED: no {path}") };
     let file: serde_json::Value = serde_json::from_str(&text).expect("json");
     let number = |v: &serde_json::Value| v.as_f64().unwrap_or(f64::NAN);

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-ROOT = Path(r"D:/Gamedev/Bevyrrowind")
+ROOT = Path(r"D:/Gamedev/Openlands")
 sys.path.insert(0, str(ROOT / "tools/terrain-diffusion"))
 sys.path.insert(0, r"C:/tools/terrain-diffusion/repo")
 from guide_io import read_guide  # noqa: E402

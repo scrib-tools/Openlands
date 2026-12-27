@@ -65,7 +65,7 @@ then next to the exe, then its built-in copy, so a scene can be tweaked in
 dev,solari,dlss -- scene <name>` for the RT/DLSS scenes.
 
 Synthetic scenes (framework examples) isolate one system on generated data;
-they run from `D:\Gamedev\Bevyrrowind\openlands` with cargo (no exe in
+they run from `D:\Gamedev\Openlands\openlands` with cargo (no exe in
 `play`). See "Synthetic scenes" at the end.
 
 ### Entry format

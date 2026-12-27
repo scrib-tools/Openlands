@@ -248,7 +248,7 @@ Crates `ol_water` (wake points), `ol_water_bevy`. Cost inside the R2 row (+0.005
 
 Order (research §7 with the owner's FL-5 first): FL-5a, FL-5b, FL-5c, FL-1, FL-2, FL-4a, FL-4b, FL-3, FL-6a, FL-6b, FL-7.
 Worldgen-2 rows read only guide data (`water.json` through `ol_worldgen::water`) and never Morrowind records; the
-scene for checks is the TN-2 guide `world:C:/cargo-target/scrib/worldgen/x10s-b2w`.
+scene for checks is the TN-2 guide `world:C:/cargo-target/openlands/worldgen/x10s-b2w`.
 
 ## Net-ready
 

@@ -168,7 +168,7 @@ one `test --workspace` with nothing to compile still ran 290 s. Three changes, r
   measurements: `... --test it <file>:: -- --ignored --nocapture`. All the crate's integration tests now share one
   process and its thread pool: a test that needs a fixed temp path, an environment variable or the working directory
   for itself must not assume it runs alone.
-- **Worktrees** (`tools/worktree.sh`): own target per checkout, `C:\cargo-target\scrib-wt\<name>` via junctions.
+- **Worktrees** (`tools/worktree.sh`): own target per checkout, `C:\cargo-target\openlands-wt\<name>` via junctions.
   A shared target is unsafe: cargo hashes a path crate by its path relative to the workspace root and checks
   freshness by mtime, so two checkouts would reuse each other's artifacts. **sccache (adopted 2026-12-01, owner's
   machine):** `~/.cargo/config.toml` `build.rustc-wrapper` = sccache 0.20.1 (`~/.cargo/bin/sccache.exe`, copied from
@@ -186,7 +186,7 @@ one `test --workspace` with nothing to compile still ran 290 s. Three changes, r
   derail commands already queued.
 - **Check lane** (idle-1 L2): `clippy`/`check` build check-mode units (rmeta only), which share nothing with test or
   build units but took the same target-dir lock, so a 5 s clippy waited behind a test build (54 min/day) and tests
-  behind clippy (18 min/day). They now build in `<target>-check` (`C:\cargo-target\scrib-check`, a worktree's
+  behind clippy (18 min/day). They now build in `<target>-check` (`C:\cargo-target\openlands-check`, a worktree's
   `<name>-check`) in queue lane `c`, beside lane `b`; lanes merge while the owner plays. Not for ol_dlss, a checkout
   without a target junction, or a caller-set `CARGO_TARGET_DIR`. Same fix as rust-analyzer's `cargo.targetDir`; the
   proper one, cargo's `-Zfine-grain-locking` (cargo#16155), is still unstable on 1.98.1.

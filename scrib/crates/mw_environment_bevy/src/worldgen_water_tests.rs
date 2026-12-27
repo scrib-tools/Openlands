@@ -171,7 +171,7 @@ fn no_water_json_no_bodies() {
 #[test]
 #[ignore = "measurement: bake time and size of a real guide's water.json"]
 fn measure_real_guide_bake() {
-    let dir = std::env::var("GW3_WATER_DIR").unwrap_or_else(|_| r"C:\cargo-target\scrib\worldgen\x10hs-b2w".into());
+    let dir = std::env::var("GW3_WATER_DIR").unwrap_or_else(|_| r"C:\cargo-target\openlands\worldgen\x10hs-b2w".into());
     let Some(guide) = GuideWater::read(Path::new(&dir)).expect("read water.json") else {
         println!("no water.json in {dir}");
         return;
@@ -244,7 +244,7 @@ fn steep_reach_takes_jarrett_roughness() {
 #[ignore = "measurement: river speed spread and foam share of a real guide's water.json"]
 #[allow(clippy::cast_precision_loss)] // point counts
 fn measure_real_river_speeds() {
-    let dir = std::env::var("GW3_WATER_DIR").unwrap_or_else(|_| r"C:\cargo-target\scrib\worldgen\x10s-b2w".into());
+    let dir = std::env::var("GW3_WATER_DIR").unwrap_or_else(|_| r"C:\cargo-target\openlands\worldgen\x10s-b2w".into());
     let Ok(Some(guide)) = GuideWater::read(Path::new(&dir)) else {
         println!("no water.json in {dir}");
         return;
@@ -574,7 +574,7 @@ fn joins_reach_the_query_bodies() {
 #[ignore = "measurement: CPU water query sample time on a real guide's water.json"]
 #[allow(clippy::cast_precision_loss)] // sample counts
 fn measure_real_guide_query() {
-    let dir = std::env::var("GW3_WATER_DIR").unwrap_or_else(|_| r"C:\cargo-target\scrib\worldgen\x10s-b2w".into());
+    let dir = std::env::var("GW3_WATER_DIR").unwrap_or_else(|_| r"C:\cargo-target\openlands\worldgen\x10s-b2w".into());
     let Ok(Some(guide)) = GuideWater::read(Path::new(&dir)) else {
         println!("no water.json in {dir}");
         return;
@@ -640,7 +640,7 @@ fn join_fade_reaches_the_river_mesh() {
 #[test]
 #[ignore = "measurement: lake mouths whose fade a lake link carries on, on a real guide's water.json"]
 fn measure_real_lake_mouths() {
-    let dir = std::env::var("GW3_WATER_DIR").unwrap_or_else(|_| r"C:\cargo-target\scrib\worldgen\x10hs-b2w".into());
+    let dir = std::env::var("GW3_WATER_DIR").unwrap_or_else(|_| r"C:\cargo-target\openlands\worldgen\x10hs-b2w".into());
     let Some(guide) = GuideWater::read(Path::new(&dir)).expect("read water.json") else { panic!("no water.json in {dir}") };
     let resolved = resolve(&guide);
     let last: Vec<f32> = resolved

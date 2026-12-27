@@ -325,7 +325,7 @@ The glow round the sun goes over what stands before it: its own spec, `sun-glare
   parse/fallback/serde), `cargo test -p ol_sky_bevy` (reports `Off` without
   the feature); Scrib `view ... --rt [--off denoiser] [--dlss q]` and
   `view Balmora --dlss quality|performance|native [--prepass]`, screenshots
-  in `D:/Gamedev/Bevyrrowind/shots/dlss/`. Balmora 1440p medians: native
+  in `D:/Gamedev/Openlands/shots/dlss/`. Balmora 1440p medians: native
   11.9 ms, DLSS quality 8.9 (SR pass 2.1 ms), performance 9.2 (SR 2.8 ms),
   DLAA 11.7, depth+MV prepass with occlusion culling 13.9.
 - DLSS plugin package (2026-10-25, dlss-plugin-2, release `solari,dlss`, driver 617.42, 1440p, 3
