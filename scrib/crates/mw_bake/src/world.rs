@@ -220,6 +220,15 @@ pub struct ExteriorReport {
     pub failures: Vec<(ProductKey, Arc<BakeError>)>,
 }
 
+impl ExteriorReport {
+    /// Adds what [`Land::bake_index`] told apart from the ground.
+    pub fn add_index(&mut self, index: Self) {
+        (self.index, self.interiors, self.interior_index) = (index.index, index.interiors, index.interior_index);
+        (self.door_links, self.unresolved_link_ends) = (index.door_links, index.unresolved_link_ends);
+        self.failures.splice(0..0, index.failures);
+    }
+}
+
 /// Registers the world and terrain steps on `baker` (which already has the
 /// model steps and their products for `models`) and bakes the exterior.
 /// `ground`: the terrain layer arrays the game will load ([`ground_cap`]).
@@ -232,59 +241,98 @@ pub fn bake_exterior(
     ground: LayerCap,
 ) -> ExteriorReport {
     let mut report = ExteriorReport::default();
-    let ext = ids::exterior();
-
-    let t = Instant::now();
-    let bounds = model_bounds(baker, models);
-    report.bounds = t.elapsed();
-    let t = Instant::now();
-    let lookup = |m: &str| bounds.get(m).copied();
-    let source = Arc::new(MwWorldSource::build(db, &SourceOptions { model_bounds: Some(&lookup), ..SourceOptions::default() }));
-    report.placements = source.stats().placements;
-    report.grounded = source.stats().grounded;
-    report.far_proxy_activators = source.stats().far_proxy_activators;
-    report.source_build = t.elapsed();
-    for id in &source.stats().unmet_changes {
-        eprintln!("{} {id}: no such reference in the loaded content; nothing changed", mw_world::changes::KIND);
-    }
-
-    let t = Instant::now();
-    let records = mw_world::WorldRecords::build(db);
-    let (worldspaces, overrides) = index_plan(&records, &source);
-    WorldBake::with_overrides(source.clone(), IndexParams::default(), overrides).register(baker);
-    let index = WorldBake::bake_worldspaces(baker, std::slice::from_ref(&ext));
-    report.failures.extend(index.failures().map(|(k, e)| (k.clone(), e.clone())));
-    report.index = t.elapsed();
-
-    let t = Instant::now();
-    let interiors: Vec<WorldspaceId> = worldspaces.into_iter().filter(|ws| *ws != ext).collect();
-    let index = WorldBake::bake_worldspaces(baker, &interiors);
-    report.failures.extend(index.failures().map(|(k, e)| (k.clone(), e.clone())));
-    report.interiors = interiors.len();
-    report.interior_index = t.elapsed();
-    report.door_links = records.door_links.len();
-    report.unresolved_link_ends = unresolved_link_ends(baker, &records, &interiors);
-
-    let t = Instant::now();
-    let mut footprints = PlacementFootprints::new();
-    let bounds_of = |p: &ol_world::Placement| {
-        let (min, max) = bounds.get(p.model.as_ref()?.as_str())?;
-        Some((Vec3::from_array(*min), Vec3::from_array(*max)))
-    };
-    footprints.set_worldspace(&ext, source.all_placements(&ext), &bounds_of, FOOTPRINT_FEATHER);
-    // Riverbeds and other shapes the files cut into the ground (`ol.terrain.ground_shape`, terrain.md).
-    let shapes = ol_terrain::GroundShapes::from_db(db);
-    for problem in &shapes.problems {
-        eprintln!("{problem}");
-    }
-    let bake = TerrainBake::new(terrain_source, Arc::new(footprints), layers, shapes, terrain_config());
-    bake.register(baker);
-    let edge = bake.layers_edge(baker, LAYER_ARRAY_MAX_EDGE, &ground);
-    report.ground_edge = edge;
-    report.terrain_products = bake.products(&ext, edge).len();
-    report.failures.extend(bake.bake(baker, &ext, edge));
-    report.terrain = t.elapsed();
+    let land = Land::bake(baker, db, terrain_source, layers, models);
+    land.bake_index(&mut baker.clone(), db, &mut report);
+    land.bake_ground(baker, &ground, &mut report);
+    land.told(&mut report);
     report
+}
+
+/// The exterior's finest ground, and what the rest of [`bake_exterior`] is made from. [`Self::bake_index`] and
+/// [`Self::bake_ground`] read nothing of each other: a host may run them side by side, and with them all that needs no more
+/// than this ground (the navmesh, the running waters).
+pub struct Land {
+    source: Arc<MwWorldSource>,
+    terrain: Arc<TerrainBake>,
+    bounds: Duration,
+    source_build: Duration,
+    tiles: Duration,
+}
+
+impl Land {
+    /// Registers the terrain steps and bakes the finest tiles of the ground (`terrain.tile`).
+    pub fn bake(baker: &mut Baker, db: &RecordDb, terrain_source: Arc<dyn TerrainSource>, layers: Arc<MwLayers>, models: &[String]) -> Self {
+        let ext = ids::exterior();
+        let t = Instant::now();
+        let bounds = model_bounds(baker, models);
+        let bounded = t.elapsed();
+        let t = Instant::now();
+        let lookup = |m: &str| bounds.get(m).copied();
+        let source = Arc::new(MwWorldSource::build(db, &SourceOptions { model_bounds: Some(&lookup), ..SourceOptions::default() }));
+        let source_build = t.elapsed();
+        for id in &source.stats().unmet_changes {
+            eprintln!("{} {id}: no such reference in the loaded content; nothing changed", mw_world::changes::KIND);
+        }
+
+        let t = Instant::now();
+        let mut footprints = PlacementFootprints::new();
+        let bounds_of = |p: &ol_world::Placement| {
+            let (min, max) = bounds.get(p.model.as_ref()?.as_str())?;
+            Some((Vec3::from_array(*min), Vec3::from_array(*max)))
+        };
+        footprints.set_worldspace(&ext, source.all_placements(&ext), &bounds_of, FOOTPRINT_FEATHER);
+        // Riverbeds and other shapes the files cut into the ground (`ol.terrain.ground_shape`, terrain.md).
+        let shapes = ol_terrain::GroundShapes::from_db(db);
+        for problem in &shapes.problems {
+            eprintln!("{problem}");
+        }
+        let terrain = TerrainBake::new(terrain_source, Arc::new(footprints), layers, shapes, terrain_config());
+        terrain.register(baker);
+        // Any array size: the tiles do not depend on it.
+        let mut finest = terrain.products(&ext, LAYER_ARRAY_MAX_EDGE);
+        finest.retain(|k| k.step == ol_terrain::bake::TILE_STEP);
+        // What fails here fails again in `bake_ground`, which tells it.
+        baker.bake(&finest);
+        Self { source, terrain, bounds: bounded, source_build, tiles: t.elapsed() }
+    }
+
+    /// Registers the world steps and bakes the index of the exterior, then of every interior.
+    pub fn bake_index(&self, baker: &mut Baker, db: &RecordDb, report: &mut ExteriorReport) {
+        let ext = ids::exterior();
+        let t = Instant::now();
+        let records = mw_world::WorldRecords::build(db);
+        let (worldspaces, overrides) = index_plan(&records, &self.source);
+        WorldBake::with_overrides(self.source.clone(), IndexParams::default(), overrides).register(baker);
+        let index = WorldBake::bake_worldspaces(baker, std::slice::from_ref(&ext));
+        report.failures.extend(index.failures().map(|(k, e)| (k.clone(), e.clone())));
+        report.index = t.elapsed();
+
+        let t = Instant::now();
+        let interiors: Vec<WorldspaceId> = worldspaces.into_iter().filter(|ws| *ws != ext).collect();
+        let index = WorldBake::bake_worldspaces(baker, &interiors);
+        report.failures.extend(index.failures().map(|(k, e)| (k.clone(), e.clone())));
+        report.interiors = interiors.len();
+        report.interior_index = t.elapsed();
+        report.door_links = records.door_links.len();
+        report.unresolved_link_ends = unresolved_link_ends(baker, &records, &interiors);
+    }
+
+    /// Bakes the rest of the exterior's ground: the coarser tiles, their colours, the layer arrays for `ground`.
+    pub fn bake_ground(&self, baker: &Baker, ground: &LayerCap, report: &mut ExteriorReport) {
+        let (ext, t) = (ids::exterior(), Instant::now());
+        let edge = self.terrain.layers_edge(baker, LAYER_ARRAY_MAX_EDGE, ground);
+        report.ground_edge = edge;
+        report.terrain_products = self.terrain.products(&ext, edge).len();
+        report.failures.extend(self.terrain.bake(baker, &ext, edge));
+        report.terrain = self.tiles + t.elapsed();
+    }
+
+    /// What the placements were and how long this part took, for the report.
+    pub fn told(&self, report: &mut ExteriorReport) {
+        let stats = self.source.stats();
+        (report.placements, report.grounded, report.far_proxy_activators) = (stats.placements, stats.grounded, stats.far_proxy_activators);
+        (report.bounds, report.source_build) = (self.bounds, self.source_build);
+    }
 }
 
 /// The exterior worldspace id (re-exported for hosts).

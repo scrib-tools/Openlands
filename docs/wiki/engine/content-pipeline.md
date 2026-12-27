@@ -84,9 +84,11 @@ It prints a `BakeSummary` and saves the profile manifest.
 policies, nodes: a product that several threads want at once is made by each of them, so what is shared comes first.
 
 **Side by side.** A `Baker` clone is a handle on the same session, for independent chains on threads of their own (`ol_bake`
-`side_by_side_tests.rs`; bake.md "Execution"). `ol_bake/src/chains.rs` `run_chains` runs a named list. `run` lists: ground (first) |
-actors with interactables and lamps | scripts; nav, items and textures after the ground; scene with demand after the textures; catalog
-after textures and actors; all end before the point below; behind it far | rocks, map, water. Models run alone (the summary counts them).
+`side_by_side_tests.rs`; bake.md "Execution"). `ol_bake/src/chains.rs` `run_chains` runs a named list. `run` lists: land (the finest ground tiles, first) |
+actors with interactables and lamps | scripts; after the land solids then nav, index and ground (the coarser rest, `mw_bake::world::Land`);
+items and textures after the ground; scene with demand after index and textures; catalog after textures and actors; all end before the
+point below; behind it far | rocks, map. The waters are solved on a thread of their own from `solids` on, beside all of it, and are
+told after the map. Models run alone (the summary counts them). The chains share the pool in turns of 50 ms (`ol_bake/src/turns.rs`).
 `bake --set bake.chains_at_once=1`: one after another, the same products; the line `side by side, ...` near the end has each chain's
 seconds and start. A chain prints nothing: it returns what to say.
 
@@ -116,7 +118,8 @@ None in the logic crates (Bevy-free by design). Bevy side: `ol_vfs/src/bevy.rs` 
 
 ## Switches and counters
 
-`--cache <dir>`; `--full` looks at every product though nothing changed; `BakeReport`/`StepStats` (`lib.rs:341,359`) count hits, runs and time per step.
+`--verify N [--step S]`: after the bake every Nth product of each step (of S) is made again and compared with the stored one; prints
+each step's own time (`ol_bake/src/sample.rs`). `--cache <dir>`; `--full` looks at every product though nothing changed; `BakeReport`/`StepStats` (`lib.rs:341,359`) count hits, runs and time per step.
 Re-run bake after changing animation slots or sources.
 
 ## Known limits
