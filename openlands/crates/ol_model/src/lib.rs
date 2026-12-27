@@ -228,6 +228,9 @@ pub enum AlphaMode {
     /// Alpha test with this cutoff.
     Mask(f32),
     Blend,
+    /// Tints what is behind it: the background times `base_color` x texture x vertex colour, whatever light falls on
+    /// the surface (coloured glass). Drawn unlit; it adds no light of its own.
+    Multiply,
 }
 
 /// Axis-aligned bounds in model space.

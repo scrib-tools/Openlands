@@ -73,7 +73,7 @@ impl Step for OldPolicyStep {
                     .zip(&textures)
                     .map(|(m, t)| {
                         let tex = t.as_ref().map_or(Vec4::ONE, |t| match m.alpha {
-                            AlphaMode::Blend => old_average(t, None),
+                            AlphaMode::Blend | AlphaMode::Multiply => old_average(t, None),
                             AlphaMode::Mask(c) => old_average(t, Some(c.max(0.01))),
                             AlphaMode::Opaque => old_average(t, Some(0.01)),
                         });

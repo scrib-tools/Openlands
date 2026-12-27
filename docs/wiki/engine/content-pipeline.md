@@ -39,7 +39,8 @@ folder are labelled `<mod id>:<file>`; the bake knows no stat for them and hashe
   exe, else the checkout it was built from), and applies every record file in `RECORD_FOLDERS`. Nothing of them is
   compiled in; dev builds watch them, so an edited or a new file shows in the running game.
 - `mw_nif`: `parse` (`lib.rs:163`) and `convert` (`:171`) NIF to engine-neutral `ol_model::Model` (Y up, meters, properties
-  inherited, controllers to tracks). `mw_bake::to_model` (`importer.rs:207`) adapts it for the bake.
+  inherited, controllers to tracks). Blend factors: add, multiply (a tint, drawn unlit: `Material::tint`, BG-679), all others
+  plain blending (`material.rs` `Mix`). `mw_bake::to_model` (`importer.rs:207`) adapts it for the bake.
 - Damaged videos and textures: `ol_video/src/bink.rs` `check_header` and `ol_texture/src/level_cap.rs` (`level_entries`,
   `check_descriptor`) hold a file's counts and sizes against the file before anything is reserved.
 - A mod's `.glb` at a `.nif`'s path is cooked under the `.nif`'s name (`ol_model/src/steps.rs` `ModelSwaps`, `mw_bake/src/lib.rs`

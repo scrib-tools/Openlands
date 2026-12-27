@@ -62,7 +62,7 @@ impl Translucent {
             match m.alpha_mode {
                 mw_nif::AlphaMode::Blend { additive: true } => t.add += 1,
                 mw_nif::AlphaMode::Blend { additive: false } if m.cutout == mw_nif::Cutout::Candidate => t.candidate += 1,
-                mw_nif::AlphaMode::Blend { additive: false } => t.blend += 1,
+                mw_nif::AlphaMode::Blend { additive: false } | mw_nif::AlphaMode::Multiply { .. } => t.blend += 1,
                 _ => {}
             }
         }

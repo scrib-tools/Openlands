@@ -310,8 +310,9 @@ pub(crate) fn build_l1_keeping(
                             drawn.insert(path.as_str());
                         }
                         // Phase 1: no far textures, so alpha-tested parts (leaf cards) stay out of
-                        // the cluster mesh (tall foliage goes through impostors).
-                        AlphaMode::Mask(_) => {}
+                        // the cluster mesh (tall foliage goes through impostors). A tint has no colour of its own:
+                        // drawn as a blended proxy it would be a lit sheet in front of what it should colour.
+                        AlphaMode::Mask(_) | AlphaMode::Multiply => {}
                     }
                 }
                 submeshes.placed(path.as_str());
@@ -417,7 +418,7 @@ pub fn build_parent(
                         let group = blends.entry(blend_key(emissive, double_sided, mat.and_then(blend_emitter))).or_default();
                         group.add(&v, &i, Affine3A::from_translation(offset), [1.0; 4], child.header.error);
                     }
-                    AlphaMode::Blend | AlphaMode::Mask(_) => {}
+                    AlphaMode::Blend | AlphaMode::Mask(_) | AlphaMode::Multiply => {}
                 }
             }
         }

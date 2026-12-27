@@ -186,6 +186,7 @@ pub fn material_key(m: &Material) -> u64 {
             put_f32(&mut out, cutoff);
         }
         AlphaMode::Blend => out.push(2),
+        AlphaMode::Multiply => out.push(3),
     }
     out.push(u8::from(m.double_sided));
     out.push(u8::from(m.unlit));
@@ -230,7 +231,7 @@ pub fn default_material(m: &Material) -> SceneMaterial {
     let kind = match m.alpha {
         AlphaMode::Opaque => MaterialKind::Opaque,
         AlphaMode::Mask(_) => MaterialKind::AlphaMasked,
-        AlphaMode::Blend => MaterialKind::Blended,
+        AlphaMode::Blend | AlphaMode::Multiply => MaterialKind::Blended,
     };
     SceneMaterial { kind, traits: MaterialTraits { masked: kind == MaterialKind::AlphaMasked, two_sided: m.double_sided, wind: false } }
 }

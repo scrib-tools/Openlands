@@ -18,6 +18,7 @@ Kit(
     ( id: "REMAKE-1", look_for: "set the weather to rain; stand in the street before the left house, then go in and look out of the door and the windows; then once at night from the street", questions: [
       "Does the rain stop at the roof and the awning, with no drop falling in the room?",
       "Do the windows look right, from the street and from the room, and is the glass the right green?",
+      "From the room at noon (camera `new window from inside`): is the street green through the panes, and still bright?",
       "Do the woven wall hangings look right?",
       "Walk through the room in first person, over the stone floor and in through the door: is the jumping gone?",
     ]),

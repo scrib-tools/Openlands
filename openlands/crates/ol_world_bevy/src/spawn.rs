@@ -520,10 +520,12 @@ pub fn standard_material(m: &ol_model::Material, assets: &AssetServer) -> Standa
             ol_model::AlphaMode::Opaque => AlphaMode::Opaque,
             ol_model::AlphaMode::Mask(cutoff) => AlphaMode::Mask(cutoff),
             ol_model::AlphaMode::Blend => AlphaMode::Blend,
+            ol_model::AlphaMode::Multiply => AlphaMode::Multiply,
         },
         double_sided: m.double_sided,
         cull_mode: if m.double_sided { None } else { Some(Face::Back) },
-        unlit: m.unlit,
+        // Bevy multiplies by the surface as it is lit: lit, a pane in a dark room would black out a bright street.
+        unlit: m.unlit || m.alpha == ol_model::AlphaMode::Multiply,
         perceptual_roughness: 0.8,
         ..StandardMaterial::default()
     }
@@ -535,4 +537,22 @@ pub fn model_aabb(bounds: &ol_model::Aabb) -> Aabb {
         return Aabb::from_min_max(Vec3::ZERO, Vec3::ZERO);
     }
     Aabb::from_min_max(Vec3::from_array(bounds.min), Vec3::from_array(bounds.max))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// BG-679: a model's tint multiplies and takes no light, whether or not its importer said unlit; a blend is lit.
+    #[test]
+    fn a_multiplying_material_is_drawn_unlit() {
+        let mut app = bevy_app::App::new();
+        app.add_plugins((bevy_app::TaskPoolPlugin::default(), bevy_asset::AssetPlugin::default()));
+        let assets = app.world().resource::<AssetServer>();
+        let made = |alpha| standard_material(&ol_model::Material { alpha, ..ol_model::Material::default() }, assets);
+        let tint = made(ol_model::AlphaMode::Multiply);
+        assert_eq!((tint.alpha_mode, tint.unlit), (AlphaMode::Multiply, true));
+        let glass = made(ol_model::AlphaMode::Blend);
+        assert_eq!((glass.alpha_mode, glass.unlit), (AlphaMode::Blend, false));
+    }
 }

@@ -248,6 +248,7 @@ fn roles_from_nif_materials() {
             mw_nif::Material { base_texture: tex("rune"), glow_texture: tex("rune_glow"), detail_texture: tex("grime"), ..m() },
             mw_nif::Material { base_texture: tex("flame"), alpha_mode: AlphaMode::Blend { additive: true }, ..m() },
             mw_nif::Material { base_texture: tex("glass"), alpha_mode: AlphaMode::Blend { additive: false }, ..m() },
+            mw_nif::Material { base_texture: tex("stain"), alpha_mode: AlphaMode::Multiply { doubled: false }, emissive: [1.0; 3], ..m() },
             mw_nif::Material {
                 base_texture: tex("leaf"),
                 alpha_mode: AlphaMode::Blend { additive: false },
@@ -272,6 +273,7 @@ fn roles_from_nif_materials() {
             (t("rune"), Role::Albedo, None, false),
             (t("flame"), Role::Effect, None, false),
             (t("glass"), Role::Translucent, None, false),
+            (t("stain"), Role::Translucent, None, false),
             (t("leaf"), Role::Albedo, Some(mw_nif::CUTOUT_CUTOFF), true),
             (t("fence"), Role::Albedo, Some(0.5), false),
             (t("ghost"), Role::Emissive, None, false),

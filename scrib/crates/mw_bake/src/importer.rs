@@ -32,7 +32,7 @@ use std::collections::BTreeSet;
 
 use mw_nif::anim::Target;
 use mw_nif::glam::{Affine3A, Mat4, Vec3};
-use mw_nif::{AlphaMode as NifAlpha, NodeKind, VertexColorMode};
+use mw_nif::{AlphaMode as NifAlpha, NodeKind, VertexColorMode, srgb_to_linear};
 use ol_model::{
     AlphaMode, ImportError, LodPolicy, Material, MeshData, MeshSkin, Model, ModelImporter, MorphKind, MorphTarget, Node, SkinJoint,
 };
@@ -70,6 +70,8 @@ impl NifImporter {
     /// 3: foliage cutouts (`nif.blend = "cutout"` / `"cutout_candidate"`, `mw_nif::Cutout`).
     /// 4: re-key after a v3 cook cached by a build that predated the cutout mapping in
     /// `mw_nif` (leaves stayed blended, so cast no shadows; leafshadow 2026-10-19).
+    /// Still 4 with `AlphaMode::Multiply` (BG-679, 2026-12-27): only a model that authors the factors changes, and
+    /// none of Morrowind's three archives does, so nothing is baked again.
     pub const VERSION: u32 = 4;
 }
 
@@ -242,7 +244,7 @@ pub fn to_model(nif: &mw_nif::Model) -> Model {
             });
             let mut part = Bounds::default();
             part.add_mesh(mesh, &world[i]);
-            n.lod = if matches!(source.alpha_mode, NifAlpha::Blend { .. }) || source.cutout != mw_nif::Cutout::No {
+            n.lod = if matches!(source.alpha_mode, NifAlpha::Blend { .. } | NifAlpha::Multiply { .. }) || source.cutout != mw_nif::Cutout::No {
                 LodPolicy::Keep
             } else if part.radius() < model_radius * DROP_FRACTION {
                 LodPolicy::Drop
@@ -323,10 +325,6 @@ fn smooth_normals(positions: &[[f32; 3]], indices: &[u32]) -> Vec<[f32; 3]> {
 }
 
 /// The NIF's colors are rendered as sRGB (M1); the neutral model is linear.
-fn srgb_to_linear(c: f32) -> f32 {
-    if c <= 0.040_45 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
-}
-
 fn material(m: &mw_nif::Material, index: usize) -> Material {
     let vtx_emissive_unlit = m.vertex_colors == VertexColorMode::Emissive
         && (m.unlit_lighting || m.diffuse == [0.0, 0.0, 0.0]);
@@ -349,11 +347,17 @@ fn material(m: &mw_nif::Material, index: usize) -> Material {
             NifAlpha::Opaque => AlphaMode::Opaque,
             NifAlpha::Mask { cutoff } => AlphaMode::Mask(cutoff),
             NifAlpha::Blend { .. } => AlphaMode::Blend,
+            NifAlpha::Multiply { .. } => AlphaMode::Multiply,
         },
         double_sided: m.double_sided,
         unlit: vtx_emissive_unlit,
         extras: std::collections::BTreeMap::new(),
     };
+    if let Some([r, g, b]) = m.tint() {
+        out.base_color = [r, g, b, 1.0];
+        out.emissive = [0.0; 3];
+        out.unlit = true;
+    }
     let vertex_colors = match m.vertex_colors {
         VertexColorMode::Ignore => "ignore",
         VertexColorMode::Emissive => "emissive",
@@ -463,6 +467,29 @@ mod tests {
         nif.meshes[3].collision = true;
         nif.nodes[6].visible = false;
         nif
+    }
+
+    /// BG-679: a pane that multiplies keeps its tint, without light, glow or fade, through the cook.
+    #[test]
+    fn a_multiplying_pane_is_cooked_as_a_tint() {
+        let mut nif = sample();
+        nif.materials[1] = mw_nif::Material {
+            alpha_mode: NifAlpha::Multiply { doubled: false },
+            diffuse: [0.5, 1.0, 0.0],
+            alpha: 0.4,
+            ..mw_nif::Material::default()
+        };
+        let model = to_model(&nif);
+        let glass = &model.materials[1];
+        assert_eq!((glass.alpha, glass.unlit, glass.emissive), (AlphaMode::Multiply, true, [0.0; 3]));
+        assert!((glass.base_color[0] - 0.214).abs() < 1e-3 && glass.base_color[3] > 0.999, "{:?}", glass.base_color);
+        assert!(!glass.extras.contains_key(extras::BLEND));
+        assert_eq!(model.nodes.iter().find(|n| n.name == "glass").unwrap().lod, LodPolicy::Keep);
+        let cooked = ol_model::cook(&model, &ol_model::CookSettings::default()).unwrap();
+        let ol_model::Cooked::Static(read) = ol_model::Cooked::from_bytes(&cooked.to_bytes()).unwrap() else {
+            panic!("a static model")
+        };
+        assert_eq!(read.materials[1].alpha, AlphaMode::Multiply, "as the game reads it back");
     }
 
     #[test]

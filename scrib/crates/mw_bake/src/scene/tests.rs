@@ -78,6 +78,7 @@ fn materials_follow_the_nif_blend() {
     assert_eq!(kind(&material(AlphaMode::Opaque, &[(extras::DEPTH_WRITE, "false")])), MaterialKind::Blended);
     assert_eq!(kind(&material(AlphaMode::Mask(0.5), &[(extras::DEPTH_TEST, "false")])), MaterialKind::Blended);
     // A promotion does not override the depth switches: those parts still sort as entities.
+    assert_eq!(kind(&material(AlphaMode::Multiply, &[])), MaterialKind::Blended, "a tint sorts, out of the table");
     let candidate = &[(extras::BLEND, "cutout_candidate")][..];
     let no_depth = &[(extras::BLEND, "cutout_candidate"), (extras::DEPTH_WRITE, "false")][..];
     assert_eq!(kind(&textured(AlphaMode::Blend, "textures/leaf.dds", no_depth)), MaterialKind::Blended);
@@ -376,7 +377,8 @@ fn cooker_promotion_rule_is_unchanged() {
          OlAlpha::Mask(cutoff) => AlphaMode::Mask(cutoff),
          OlAlpha::Blend if additive => AlphaMode::Add,
          OlAlpha::Blend if candidate => AlphaMode::Mask(mw_nif::CUTOUT_CUTOFF),
-         OlAlpha::Blend => AlphaMode::Blend,",
+         OlAlpha::Blend => AlphaMode::Blend,
+         OlAlpha::Multiply => AlphaMode::Multiply,",
     ] {
         assert!(
             cooker.contains(&squash(rule)),

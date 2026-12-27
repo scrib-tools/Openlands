@@ -212,6 +212,7 @@ pub(crate) fn runtime_alpha(m: &Material, textures: &AlphaClasses) -> AlphaMode 
         AlphaMode::Blend if additive => AlphaMode::Blend,
         AlphaMode::Blend if candidate => AlphaMode::Mask(mw_nif::CUTOUT_CUTOFF),
         AlphaMode::Blend => AlphaMode::Blend,
+        AlphaMode::Multiply => AlphaMode::Multiply,
     }
 }
 
@@ -224,7 +225,8 @@ pub fn scene_material(m: &Material, textures: &AlphaClasses) -> SceneMaterial {
     // The alpha mode the runtime will use, promotions included, not the one the importer wrote.
     let kind = match runtime_alpha(m, textures) {
         AlphaMode::Blend if extra(extras::BLEND) == Some("additive") => MaterialKind::Additive,
-        AlphaMode::Blend => MaterialKind::Blended,
+        // Sorted among the blended ones; it stays an entity as they do.
+        AlphaMode::Blend | AlphaMode::Multiply => MaterialKind::Blended,
         _ if no_depth => MaterialKind::Blended,
         AlphaMode::Mask(_) => MaterialKind::AlphaMasked,
         AlphaMode::Opaque => MaterialKind::Opaque,

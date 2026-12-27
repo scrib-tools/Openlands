@@ -151,6 +151,7 @@ fn default_material_reading() {
     let m = default_material(&material(AlphaMode::Mask(0.5), true));
     assert_eq!(m, SceneMaterial { kind: MaterialKind::AlphaMasked, traits: MaterialTraits { masked: true, two_sided: true, wind: false } });
     assert_eq!(default_material(&material(AlphaMode::Blend, false)).kind, MaterialKind::Blended);
+    assert_eq!(default_material(&material(AlphaMode::Multiply, false)).kind, MaterialKind::Blended);
     assert_eq!(default_material(&material(AlphaMode::Opaque, false)).traits, MaterialTraits::default());
 }
 

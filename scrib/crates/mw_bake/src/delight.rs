@@ -137,7 +137,7 @@ pub fn roles_of(model: &str, nif: &mw_nif::Model) -> Vec<TextureUse> {
         };
         let role = if effect_model || particle_materials.contains(&i) || m.alpha_mode == (AlphaMode::Blend { additive: true }) {
             Role::Effect
-        } else if matches!(m.alpha_mode, AlphaMode::Blend { .. }) && !candidate {
+        } else if matches!(m.alpha_mode, AlphaMode::Blend { .. } | AlphaMode::Multiply { .. }) && !candidate {
             Role::Translucent
         } else if m.unlit_lighting
             || m.vertex_colors == VertexColorMode::Emissive
@@ -332,7 +332,7 @@ pub fn roles_of_model(model: &ol_model::Model) -> Vec<TextureUse> {
     materials
         .filter_map(|m| {
             let role = match m.alpha {
-                ol_model::AlphaMode::Blend => Role::Translucent,
+                ol_model::AlphaMode::Blend | ol_model::AlphaMode::Multiply => Role::Translucent,
                 _ if m.unlit || m.emissive.iter().sum::<f32>() > 0.0 => Role::Emissive,
                 _ => Role::Albedo,
             };

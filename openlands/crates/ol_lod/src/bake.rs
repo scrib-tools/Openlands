@@ -86,7 +86,7 @@ impl FarBake {
     fn mean_key(&self, m: &Material) -> Option<ProductKey> {
         self.textures.as_ref()?;
         let kind = match m.alpha {
-            AlphaMode::Blend => MeanKind::Blended,
+            AlphaMode::Blend | AlphaMode::Multiply => MeanKind::Blended,
             alpha => MeanKind::passing(cutoff(alpha).max(0.01)),
         };
         Some(kind.key(m.base_color_texture.as_deref()?))
@@ -224,7 +224,7 @@ pub struct PolicyProduct {
 fn cutoff(alpha: AlphaMode) -> f32 {
     match alpha {
         AlphaMode::Mask(c) => c,
-        AlphaMode::Blend => 0.5,
+        AlphaMode::Blend | AlphaMode::Multiply => 0.5,
         AlphaMode::Opaque => 0.0,
     }
 }

@@ -45,6 +45,8 @@ fn variant_fields_split() {
     let blend = Material { alpha: AlphaMode::Blend, ..material("textures/tx_glass.dds") };
     let additive = signature(&with_extra(blend.clone(), extras::BLEND, "additive"), &facts);
     assert_eq!(additive.fields["alpha"], "additive");
+    let tint = signature(&Material { alpha: AlphaMode::Multiply, unlit: true, ..blend.clone() }, &facts);
+    assert_eq!((tint.fields["alpha"].as_str(), tint.fields["foliage"].as_str()), ("multiply", "false"));
     let glass = signature(&with_extra(blend.clone(), extras::BLEND, "cutout_candidate"), &facts);
     assert_eq!(glass.fields["alpha"], "blend", "a soft candidate stays blended");
     let leaf = Material { base_color_texture: Some("textures/tx_leaf.dds".into()), ..blend };

@@ -234,6 +234,7 @@ fn surface<'a>(m: &'a ol_model::Material, vfs: &ol_vfs::Vfs, companions: &'a Tex
         OlAlpha::Blend if additive => AlphaMode::Add,
         OlAlpha::Blend if candidate => AlphaMode::Mask(mw_nif::CUTOUT_CUTOFF),
         OlAlpha::Blend => AlphaMode::Blend,
+        OlAlpha::Multiply => AlphaMode::Multiply,
     };
     Surface {
         base_color: Color::linear_rgba(red, green, blue, alpha),
@@ -445,6 +446,12 @@ fn make_materials(
             handle
         })
         .collect()
+}
+
+/// [`cooked_material`] without textures or an asset server.
+#[cfg(test)]
+pub(crate) fn cooked_surface_for_test(m: &ol_model::Material, vfs: &ol_vfs::Vfs) -> StandardMaterial {
+    surface(m, vfs, &TextureCompanions::default()).to_material(|_, _, _| None)
 }
 
 #[cfg(test)]

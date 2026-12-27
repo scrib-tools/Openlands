@@ -223,7 +223,9 @@ impl Default for HumanMaterials {
                     ol_model::AlphaMode::Opaque => AlphaMode::Opaque,
                     ol_model::AlphaMode::Mask(cutoff) => AlphaMode::Mask(cutoff),
                     ol_model::AlphaMode::Blend => AlphaMode::Blend,
+                    ol_model::AlphaMode::Multiply => AlphaMode::Multiply,
                 },
+                unlit: m.alpha == ol_model::AlphaMode::Multiply,
                 double_sided: m.double_sided,
                 cull_mode: if m.double_sided { None } else { StandardMaterial::default().cull_mode },
                 ..StandardMaterial::default()

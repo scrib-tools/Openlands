@@ -12,7 +12,7 @@
 //!   variant-selecting `StandardMaterial` state, before the runtime's class folding (a signature
 //!   may split finer than the pipelines, never coarser): the runtime alpha mode (cutout candidates
 //!   resolved by the texture bake's alpha classes, as `scene.cells` does, [`crate::scene`]),
-//!   additive, two-sided, unlit, foliage (diffuse transmission), and whether the base texture has a
+//!   additive, multiply, two-sided, unlit, foliage (diffuse transmission), and whether the base texture has a
 //!   normal-map or depth (parallax) companion in the texture cook's index. Runtime A/B switches
 //!   (`--off leafmask`, `--off flatnormal`, presets without parallax) are not keys: the
 //!   representative loads through the live material path, so it picks them up.
@@ -114,6 +114,7 @@ fn signature(m: &Material, textures: &TextureFacts) -> MaterialSignature {
         AlphaMode::Mask(_) => "mask",
         AlphaMode::Blend if blend == Some("additive") => "additive",
         AlphaMode::Blend => "blend",
+        AlphaMode::Multiply => "multiply",
     };
     // `mw_assets::cooked::surface`: the leaf rule; `Surface::to_material`: unlit maps nothing.
     let foliage = matches!(blend, Some("cutout" | "cutout_candidate")) && matches!(alpha, AlphaMode::Mask(_));

@@ -24,7 +24,7 @@ pub mod particles;
 pub mod skin;
 
 pub use kf::{KeyframeFile, load_kf};
-pub use material::{AlphaMode, CUTOUT_CUTOFF, Cutout, Material, VertexColorMode, texture_path};
+pub use material::{AlphaMode, CUTOUT_CUTOFF, Cutout, Material, VertexColorMode, srgb_to_linear, texture_path};
 /// The math types in this crate's API (glam, as used by `tes3`).
 pub use tes3::nif::glam;
 

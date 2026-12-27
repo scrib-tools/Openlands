@@ -42,6 +42,7 @@ inherited, root transforms dropped (as M1 renders).
 | base texture | `base_color_texture` (VFS path as named; the runtime resolves `.dds`/`.ktx2` alternates) |
 | alpha test / blend | `Mask(cutoff)` / `Blend` |
 | additive blend | `Blend` + extra `nif.blend = additive` |
+| factors that multiply (destination colour + zero, zero + source colour, or both = doubled) | `Multiply`, `unlit`, `base_color` = diffuse + emissive at most white (doubled: x 4.67, so that mid grey changes nothing), alpha 1, no emissive (`mw_nif::Material::tint`) |
 | stencil draw-both | `double_sided` |
 | glow map | extra `nif.glow_texture` |
 | vertex color mode, depth test/write off | extras `nif.vertex_colors`, `nif.depth_test`, `nif.depth_write` |

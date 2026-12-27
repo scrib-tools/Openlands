@@ -800,3 +800,38 @@ fn back_to_back_blended_sheet_survives_and_drops_are_unrepresented() {
     assert_eq!(l1.header.unrepresented, vec!["meshes/sparks.nif".to_owned()]);
     assert_eq!(NodeBlob::from_bytes(&l1.to_bytes()).unwrap(), l1);
 }
+
+/// BG-679: a multiplying part has no colour of its own, so no far proxy draws it, in no level; the wall it sits in stays,
+/// and a model that is nothing but a tint is not handed to the far field at all.
+#[test]
+fn a_tint_gets_no_far_proxy() {
+    use ol_model::AlphaMode;
+
+    let tint = Material { name: "tint".into(), alpha: AlphaMode::Multiply, unlit: true, ..Material::default() };
+    let wall = Material { name: "wall".into(), ..Material::default() };
+    let (mut a, mut b) = (Node::new("a"), Node::new("b"));
+    a.mesh = Some(0);
+    b.mesh = Some(1);
+    let house = Model { nodes: vec![a.clone(), b], meshes: vec![wall_mesh(0), wall_mesh(1)], materials: vec![wall, tint.clone()] };
+    let (house, pane) = (Arc::new(cook_static(&house)), Arc::new(cook_static(&Model { nodes: vec![a], meshes: vec![wall_mesh(0)], materials: vec![tint] })));
+    let cell = IVec3::new(0, 0, 0);
+    let origin = Partition::STREAMING.cell_origin(cell).to_f64();
+    let place = |n: u32, model: &str| {
+        let mut p = placement(n, origin + DVec3::new(40.0, 0.0, 40.0), PlacementClass::Custom(2));
+        p.placement.flags = PlacementFlags::FAR_PROXY;
+        p.placement.model = Some(VfsPath::new(model).expect("path"));
+        p.radius = 12.0;
+        p
+    };
+    let models = |m: &VfsPath| {
+        let cooked = if m.as_str().contains("pane") { &pane } else { &house };
+        Some(FarModel { policy: FarPolicy::Merge, summary: ModelSummary::of(cooked), cooked: Some(cooked.clone()), albedo: Vec::new() })
+    };
+    let settings = FarBakeSettings::default();
+    let placed = [place(1, "meshes/house.nif"), place(2, "meshes/pane.nif")];
+    let l1 = build_l1(Partition::STREAMING, cell, &placed, &models, &DefaultFarSource, &settings).unwrap();
+    assert!(l1.mesh.as_ref().expect("the wall").materials.iter().all(|m| m.alpha == AlphaMode::Opaque));
+    assert_eq!(l1.header.unrepresented, vec!["meshes/pane.nif".to_owned()]);
+    let l2 = build_parent(NodeKey::of_cell(cell).parent().expect("L2"), Partition::STREAMING, vec![l1], &settings).expect("builds");
+    assert!(l2.mesh.is_none_or(|m| m.materials.iter().all(|m| m.alpha == AlphaMode::Opaque)));
+}

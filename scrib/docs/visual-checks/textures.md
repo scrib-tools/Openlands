@@ -39,5 +39,7 @@ Open visual checks: texture streaming (TX-3). Older TX- checks (TX-lab, TX-5, TX
 - Owner 2026-12-27: (1) yes; (2) yes and no: too dark inside, more than one window if possible, blue sheen in the shade, no eye adaptation, at night no light spills out (BG-675, 676, 677); (3) yes, "maybe a little bit too bright and clean but I guess it's a taste thing"; the glass should be green; the folding screen's cloth (BG-678); (4) yes, but the first-person camera is jumpy and the arms pop in (BG-529, BG-644).
 - Second look, ready 2026-12-27: rain and hours on the panel (Insert), green glass, two more windows (over the bed, left side; two wall hangings gone for them); the five others are our own shorter ones, clear of the bench.
   Ask: (5) Does the rain stop at the roof and the awning, with no drop falling in the room? (6) Do the three windows sit right, from the street and from the room? (7) Is the glass the right green? (8) Do the hangings look right? Ran in the rain (log: `weather Rain (forced)`, kit 6 rows).
-  Known: from the room the glass hardly tints the bright street (BG-679); in rain the street's haze also stands in the room.
+  Third look, ready to bake 2026-12-27 (BG-679): the panes have a tint layer. First bake the profile `hlaalu-house` into its own store again (one model and one texture are new), with a dev build of today. Fixed: 11:00, clear.
+  Ask: (9) Camera `new window from inside`: is the street green through the panes, and still bright (not black)? (10) Camera `new street`: do the windows look as they did before, green with a dark room behind?
+  Known: in rain the street's haze also stands in the room.
 - Status: shape and outside passed; the light inside not; second look awaiting owner.

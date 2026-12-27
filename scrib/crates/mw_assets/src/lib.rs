@@ -24,6 +24,8 @@ pub mod map_ab;
 pub mod particles;
 #[cfg(test)]
 mod particles_shader_tests;
+#[cfg(test)]
+mod tint_gpu_tests;
 
 use std::sync::Arc;
 
@@ -345,7 +347,8 @@ fn bevy_mesh(mesh: &mw_nif::Mesh, with_colors: bool) -> Mesh {
     out
 }
 
-fn standard_material(m: &mw_nif::Material, vfs: &Vfs, load_context: &mut LoadContext<'_>) -> StandardMaterial {
+/// The surface a NIF material describes, on the runtime path (the cooked one: `cooked::surface`).
+fn nif_surface<'a>(m: &'a mw_nif::Material, vfs: &Vfs) -> Surface<'a> {
     let vtx_emissive_unlit = m.vertex_colors == VertexColorMode::Emissive
         && (m.unlit_lighting || m.diffuse == [0.0, 0.0, 0.0]);
     let [r, g, b] = if vtx_emissive_unlit {
@@ -365,9 +368,11 @@ fn standard_material(m: &mw_nif::Material, vfs: &Vfs, load_context: &mut LoadCon
         NifAlpha::Mask { cutoff } => AlphaMode::Mask(cutoff),
         NifAlpha::Blend { additive: true } => AlphaMode::Add,
         NifAlpha::Blend { additive: false } => AlphaMode::Blend,
+        NifAlpha::Multiply { .. } => AlphaMode::Multiply,
     };
-    let surface = Surface {
-        base_color: Color::srgba(r, g, b, m.alpha),
+    let tint = m.tint();
+    Surface {
+        base_color: tint.map_or(Color::srgba(r, g, b, m.alpha), |[r, g, b]| Color::linear_rgb(r, g, b)),
         base_texture: m.base_texture.as_deref(),
         base_clamp: m.base_clamp,
         glow_texture: m.glow_texture.as_deref(),
@@ -381,9 +386,12 @@ fn standard_material(m: &mw_nif::Material, vfs: &Vfs, load_context: &mut LoadCon
         alpha_mode,
         double_sided: m.double_sided,
         unlit: vtx_emissive_unlit,
-    };
+    }
+}
+
+fn standard_material(m: &mw_nif::Material, vfs: &Vfs, load_context: &mut LoadContext<'_>) -> StandardMaterial {
     let source = load_context.path().to_string();
-    surface.to_material(|path, clamp, srgb| {
+    nif_surface(m, vfs).to_material(|path, clamp, srgb| {
         let resolved = resolve_texture(path, vfs, &source)?;
         Some(load_context.load_builder().with_settings(move |s| image_settings_clamped(s, clamp, srgb)).load(resolved))
     })
@@ -535,6 +543,10 @@ impl Surface<'_> {
     /// `texture` resolves a VFS texture reference (with `(clamp_s, clamp_t)` and whether it holds
     /// sRGB colour, false for normal maps) and starts loading it.
     pub fn to_material(&self, mut texture: impl FnMut(&str, [bool; 2], bool) -> Option<Handle<Image>>) -> StandardMaterial {
+        // Bevy multiplies the background by the surface *as it is lit* (`pbr_functions.wesl` `premultiply_alpha`): lit, a
+        // pane in a dark room blacks out the bright street behind it, and one in the sun brightens it. What glass
+        // lets through does not depend on the light on it, so a tint is drawn unlit (BG-679).
+        let unlit = self.unlit || self.alpha_mode == AlphaMode::Multiply;
         let mut material = StandardMaterial {
             base_color: self.base_color,
             base_color_texture: self.base_texture.and_then(|p| texture(p, self.base_clamp, true)),
@@ -545,23 +557,23 @@ impl Surface<'_> {
             double_sided: self.double_sided,
             cull_mode: if self.double_sided { None } else { Some(bevy::render::render_resource::Face::Back) },
             alpha_mode: self.alpha_mode,
-            unlit: self.unlit,
+            unlit,
             ..StandardMaterial::default()
         };
-        if self.foliage && !self.unlit && foliage_transmission() {
+        if self.foliage && !unlit && foliage_transmission() {
             material.diffuse_transmission = LEAF_DIFFUSE_TRANSMISSION;
             material.thickness = LEAF_THICKNESS;
         }
         // Unlit surfaces skip lighting, so a normal map would only cost a fetch. Bevy uses it only
         // on meshes with tangents; `flip_normal_map_y` stays false (the cook wrote OpenGL Y), and
         // BC5 reconstructs Z (`TWO_COMPONENT_NORMAL_MAP`).
-        if !self.unlit {
+        if !unlit {
             material.normal_map_texture = self.normal_texture.and_then(|p| texture(p, self.base_clamp, false));
         }
         // Parallax occlusion from the depth companion (Bevy's `depth_map`; it needs tangents, as
         // the normal map, which the same `_nh` companion gives the mesh): the preset's method and
         // layers, none on Low (not even loaded).
-        if !self.unlit
+        if !unlit
             && let Some(parallax) = parallax()
             && let Some(depth) = self.depth_texture.and_then(|p| texture(p, self.base_clamp, false))
         {
@@ -571,7 +583,7 @@ impl Surface<'_> {
         // roughness and B metallic, `occlusion_texture` R) replaces the 2002 defaults: Bevy
         // multiplies factor × texture, so both factors go to 1.0, and reflectance to 0.5 (F0 0.04,
         // the dielectric standard the PBR packs author for). One image serves both slots.
-        if !self.unlit
+        if !unlit
             && let Some(companion) = self.orm
             && let Some(orm) = texture(&companion.file, self.base_clamp, false)
         {
@@ -591,7 +603,7 @@ impl Surface<'_> {
         // and the color is scaled to read as "fully lit" at the scene
         // exposure. A glow map replaces both. Unlit surfaces bypass PBR lighting.
         // The terms come from the surface's emitter class with `render.emitters` on `classes` ([`emitters`]).
-        if !self.unlit {
+        if !unlit {
             let emissive = self.emissive;
             let lit = Some((material.base_color, material.reflectance));
             let tag = |source, colour, texture: Option<&str>| emitters::Tag { source, colour, texture: texture.map(str::to_owned), lit };
@@ -680,6 +692,45 @@ mod tests {
         assert!(wall.diffuse_transmission.abs() < f32::EPSILON && wall.thickness.abs() < f32::EPSILON);
         let unlit = surface(true, AlphaMode::Mask(mw_nif::CUTOUT_CUTOFF), true).to_material(|_, _, _| None);
         assert!(unlit.diffuse_transmission.abs() < f32::EPSILON);
+    }
+
+    /// BG-679: a NIF that multiplies is drawn so on both paths, by its colour alone: unlit, no emission, and neither
+    /// the light on it nor its alpha decide how much it lets through. A plain pane stays a lit blend.
+    #[test]
+    fn a_multiplying_nif_tints_alike_from_the_file_and_from_the_bake() {
+        let vfs = Vfs::builder().build();
+        let pane = |alpha_mode| mw_nif::Material { alpha_mode, diffuse: [0.5, 1.0, 0.0], alpha: 0.4, ..mw_nif::Material::default() };
+        let made = |m: &mw_nif::Material| nif_surface(m, &vfs).to_material(|_, _, _| None);
+        let baked = |m: &mw_nif::Material| {
+            let nif = Model {
+                nodes: vec![mw_nif::Node {
+                    name: "pane".into(),
+                    parent: None,
+                    transform: mw_nif::coords::Trs::IDENTITY,
+                    kind: NodeKind::Geometry,
+                    visible: true,
+                    mesh: Some(0),
+                }],
+                meshes: vec![mw_nif::Mesh::default()],
+                materials: vec![m.clone()],
+                ..Model::default()
+            };
+            cooked::cooked_surface_for_test(&mw_bake::to_model(&nif).materials[0], &vfs)
+        };
+        let tint = pane(NifAlpha::Multiply { doubled: false });
+        for drawn in [made(&tint), baked(&tint)] {
+            assert_eq!(drawn.alpha_mode, AlphaMode::Multiply);
+            assert!(drawn.unlit, "lit, a pane in a dark room blacks out the street");
+            assert_eq!(drawn.emissive, LinearRgba::BLACK);
+            let c = drawn.base_color.to_linear();
+            assert!((c.red - 0.214).abs() < 1e-3 && (c.green - 1.0).abs() < 1e-3 && c.blue < 1e-6 && c.alpha > 0.999, "{c:?}");
+            assert!(self_lit(&drawn).is_none());
+        }
+        let glass = pane(NifAlpha::Blend { additive: false });
+        for drawn in [made(&glass), baked(&glass)] {
+            assert_eq!((drawn.alpha_mode, drawn.unlit), (AlphaMode::Blend, false));
+            assert!((drawn.base_color.alpha() - 0.4).abs() < 1e-6);
+        }
     }
 
     /// A seeded reference is answered from the bake's class: no file, no decode (the VFS is

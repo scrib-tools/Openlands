@@ -22,6 +22,32 @@ pub enum AlphaMode {
     Mask { cutoff: f32 },
     /// Alpha blending; `additive` when the destination factor is one.
     Blend { additive: bool },
+    /// What is behind, multiplied by this surface's colour ([`Material::tint`]): coloured glass, stains, baked
+    /// shade. `doubled` when both factors multiply (`2 x source x destination`: mid grey changes nothing).
+    Multiply { doubled: bool },
+}
+
+/// How an authored blend mixes the surface with what is behind it, from its two factors.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Mix {
+    /// Source alpha over the destination, and every pair no other arm names.
+    Over,
+    /// Destination factor `One`.
+    Add,
+    /// `source x destination`, or twice that.
+    Multiply { doubled: bool },
+}
+
+impl Mix {
+    fn from_factors(source: AlphaBlendFunction, destination: AlphaBlendFunction) -> Self {
+        use AlphaBlendFunction::{DstColor, One, SrcColor, Zero};
+        match (source, destination) {
+            (_, One) => Self::Add,
+            (DstColor, Zero) | (Zero, SrcColor) => Self::Multiply { doubled: false },
+            (DstColor, SrcColor) => Self::Multiply { doubled: true },
+            _ => Self::Over,
+        }
+    }
 }
 
 /// What vertex colors mean for this surface.
@@ -109,6 +135,7 @@ impl Material {
             AlphaMode::Opaque => [0, 0],
             AlphaMode::Mask { cutoff } => [1, cutoff.to_bits()],
             AlphaMode::Blend { additive } => [2, u32::from(additive)],
+            AlphaMode::Multiply { doubled } => [3, u32::from(doubled)],
         };
         self.diffuse
             .iter()
@@ -182,18 +209,18 @@ pub enum Cutout {
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct AuthoredAlpha {
     pub blending: bool,
-    pub additive: bool,
+    pub mix: Mix,
     pub testing: bool,
     pub test: AlphaTestFunction,
     pub test_ref: u8,
 }
 
 impl AuthoredAlpha {
-    /// The state `alpha`'s flags author (additive: destination factor `One`).
+    /// The state `alpha`'s flags author.
     pub(crate) fn from_property(alpha: &NiAlphaProperty) -> Self {
         Self {
             blending: alpha.alpha_blending(),
-            additive: alpha.dst_blend_mode() == AlphaBlendFunction::One,
+            mix: Mix::from_factors(alpha.src_blend_mode(), alpha.dst_blend_mode()),
             testing: alpha.alpha_testing(),
             test: alpha.test_mode(),
             test_ref: alpha.test_ref,
@@ -202,6 +229,9 @@ impl AuthoredAlpha {
 
     /// How to draw it, and whether that is a cutout promoted from a blend
     /// (see [`Cutout`]).
+    ///
+    /// A multiplying surface stays one whatever else it authors: its colour is a tint, so drawn opaque or
+    /// alpha-tested it would hide what it should colour.
     ///
     /// Alpha testing that does real work (`ref > 0`) wins: no sorting, and
     /// it keeps depth. Morrowind's foliage, hair and banners author blend +
@@ -216,12 +246,15 @@ impl AuthoredAlpha {
     /// which knows the controllers.
     pub fn resolve(self, material_alpha: f32, textured: bool) -> (AlphaMode, Cutout) {
         let passes_above = matches!(self.test, AlphaTestFunction::Greater | AlphaTestFunction::GreaterEqual);
-        if self.testing && self.test_ref > 0 {
+        let additive = self.mix == Mix::Add;
+        if self.blending && let Mix::Multiply { doubled } = self.mix {
+            (AlphaMode::Multiply { doubled }, Cutout::No)
+        } else if self.testing && self.test_ref > 0 {
             (AlphaMode::Mask { cutoff: f32::from(self.test_ref) / 255.0 }, Cutout::No)
         } else if !self.blending {
             (AlphaMode::Opaque, Cutout::No)
-        } else if self.additive || !textured || material_alpha < 1.0 || (self.testing && !passes_above) {
-            (AlphaMode::Blend { additive: self.additive }, Cutout::No)
+        } else if additive || !textured || material_alpha < 1.0 || (self.testing && !passes_above) {
+            (AlphaMode::Blend { additive }, Cutout::No)
         } else if self.testing {
             (AlphaMode::Mask { cutoff: CUTOUT_CUTOFF }, Cutout::Promoted)
         } else {
@@ -230,7 +263,31 @@ impl AuthoredAlpha {
     }
 }
 
+/// An sRGB channel as linear light.
+pub fn srgb_to_linear(c: f32) -> f32 {
+    if c <= 0.040_45 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+}
+
 impl Material {
+    /// The colour a multiplying surface ([`AlphaMode::Multiply`]) lets through, linear, still to be multiplied by
+    /// the base texture and the vertex colours; `None` for every other surface.
+    ///
+    /// It is the surface fully lit (`emissive + diffuse`, at most white, as the fixed-function pipeline clamps it),
+    /// never as the scene lights it: a pane passes the same share of the light behind it in a dark room and in the
+    /// sun. The factors ignore the source's alpha, so [`Material::alpha`] has no part in it. A doubled product was
+    /// doubled on the gamma-coded screen, where mid grey (0.5) left things as they are: that is the scale here.
+    pub fn tint(&self) -> Option<[f32; 3]> {
+        let AlphaMode::Multiply { doubled } = self.alpha_mode else { return None };
+        let scale = if doubled { 1.0 / srgb_to_linear(0.5) } else { 1.0 };
+        let lit = match (self.vertex_colors, self.unlit_lighting) {
+            // The vertex colours are the light.
+            (VertexColorMode::Emissive, _) => [1.0; 3],
+            (_, true) => self.emissive,
+            (_, false) => [0, 1, 2].map(|c| self.diffuse[c] + self.emissive[c]),
+        };
+        Some(lit.map(|c| scale * srgb_to_linear(c.clamp(0.0, 1.0))))
+    }
+
     /// Undoes a cutout promotion: back to the authored blend.
     pub fn restore_blend(&mut self) {
         if self.cutout != Cutout::No {
@@ -349,7 +406,7 @@ mod tests {
     }
 
     fn authored(blending: bool, additive: bool, testing: bool, test: AlphaTestFunction, test_ref: u8) -> AuthoredAlpha {
-        AuthoredAlpha { blending, additive, testing, test, test_ref }
+        AuthoredAlpha { blending, mix: if additive { Mix::Add } else { Mix::Over }, testing, test, test_ref }
     }
 
     #[test]
@@ -392,13 +449,67 @@ mod tests {
         };
         // `tx_smokealpha00` smoke and Ghostfence: src-alpha / inv-src-alpha, no test.
         let smoke = property(0x00ED);
-        assert!(smoke.blending && !smoke.additive && !smoke.testing);
+        assert!(smoke.blending && smoke.mix == Mix::Over && !smoke.testing);
         assert_eq!(smoke.resolve(1.0, true).0, AlphaMode::Blend { additive: false });
         assert_eq!(smoke.resolve(0.5, true), (AlphaMode::Blend { additive: false }, Cutout::No));
         // Flames: src-alpha / one.
         let flame = property(0x000D);
-        assert!(flame.blending && flame.additive && !flame.testing);
+        assert!(flame.blending && flame.mix == Mix::Add && !flame.testing);
         assert_eq!(flame.resolve(1.0, true), (AlphaMode::Blend { additive: true }, Cutout::No));
+    }
+
+    /// Flags as a NIF writes them: blending on, the factors by their numbers, optionally a test `GREATER`.
+    fn from_factors(source: u16, destination: u16, test: bool, test_ref: u8) -> AuthoredAlpha {
+        let mut alpha = NiAlphaProperty::default();
+        alpha.base.flags = 1 | source << 1 | destination << 5 | if test { 1 << 9 | 4 << 10 } else { 0 };
+        alpha.test_ref = test_ref;
+        AuthoredAlpha::from_property(&alpha)
+    }
+
+    #[test]
+    fn factors_that_multiply_make_a_tint_and_only_those() {
+        const FACTORS: u16 = 11;
+        let (one, zero, src_color, dst_color) = (0, 1, 2, 4);
+        for source in 0..FACTORS {
+            for destination in 0..FACTORS {
+                let (mode, cutout) = from_factors(source, destination, false, 0).resolve(1.0, true);
+                let expected = match (source, destination) {
+                    (_, d) if d == one => (AlphaMode::Blend { additive: true }, Cutout::No),
+                    p if p == (dst_color, zero) || p == (zero, src_color) => (AlphaMode::Multiply { doubled: false }, Cutout::No),
+                    p if p == (dst_color, src_color) => (AlphaMode::Multiply { doubled: true }, Cutout::No),
+                    // As before: whatever else is authored blends by its alpha.
+                    _ => (AlphaMode::Blend { additive: false }, Cutout::Candidate),
+                };
+                assert_eq!((mode, cutout), expected, "source factor {source}, destination factor {destination}");
+            }
+        }
+        // The flags of the remade house's panes, and a tint stays one with a test, a fade or no texture.
+        assert_eq!(1 | dst_color << 1 | zero << 5, 0x29);
+        let tint = (AlphaMode::Multiply { doubled: false }, Cutout::No);
+        assert_eq!(from_factors(dst_color, zero, true, 128).resolve(1.0, true), tint);
+        assert_eq!(from_factors(dst_color, zero, true, 0).resolve(0.5, false), tint);
+        // Blending off: the factors say nothing.
+        let mut off = from_factors(dst_color, zero, false, 0);
+        off.blending = false;
+        assert_eq!(off.resolve(1.0, true).0, AlphaMode::Opaque);
+    }
+
+    #[test]
+    fn a_tint_is_the_colour_fully_lit() {
+        let glass = Material { alpha_mode: AlphaMode::Multiply { doubled: false }, diffuse: [0.5, 1.0, 0.0], alpha: 0.3, ..Material::default() };
+        let near = |m: &Material, want: [f32; 3]| {
+            let got = m.tint().expect("a multiplying surface has a tint");
+            assert!(got.iter().zip(want).all(|(g, w)| (g - w).abs() < 1e-3), "{got:?}, not {want:?}");
+        };
+        near(&glass, [0.214, 1.0, 0.0]);
+        // The usual way to author one that no lamp dims: black and self-lit.
+        near(&Material { diffuse: [0.0; 3], emissive: [1.0; 3], ..glass.clone() }, [1.0; 3]);
+        near(&Material { emissive: [1.0; 3], ..glass.clone() }, [1.0; 3]);
+        near(&Material { emissive: [0.5; 3], unlit_lighting: true, ..glass.clone() }, [0.214; 3]);
+        near(&Material { diffuse: [0.0; 3], vertex_colors: VertexColorMode::Emissive, ..glass.clone() }, [1.0; 3]);
+        // Doubled: mid grey leaves what is behind as it is.
+        near(&Material { alpha_mode: AlphaMode::Multiply { doubled: true }, diffuse: [0.5; 3], ..glass.clone() }, [1.0; 3]);
+        assert_eq!(Material { alpha_mode: AlphaMode::Blend { additive: false }, ..glass }.tint(), None);
     }
 
     #[test]

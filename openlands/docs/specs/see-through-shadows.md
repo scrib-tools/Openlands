@@ -28,6 +28,9 @@ Two slices; the first stays as the gate of the second.
 
 Readers of the shadow maps to keep in step: `shadows.wesl`, `shadow_sampling.wesl`, `pbr_functions.wesl`, `volumetric_fog.wesl`, the terrain's and the water's shaders.
 
+**Panes that multiply** (`AlphaMode::Multiply`, BG-679): the shadow pass's discard has no arm for them, so whatever their alpha they are solid casters, as the
+blended pane over them is today. Slice 1 must let them cast nothing; in slice 2 their colour is the tint, without the opacity. The remade house's windows have both layers.
+
 **Known limits.** One pane depth per texel: a thing between two panes is tinted by both. Light through glass is not bounced on by the floor (probe GI, no outdoor zone).
 Soft-edged blended things other than glass (hair, gauze, some leaves) lose the faint rim of their shadow in slice 1; the look has to say if that shows.
 

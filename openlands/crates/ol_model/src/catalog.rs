@@ -177,6 +177,7 @@ pub fn default_signature(m: &Material) -> MaterialSignature {
         AlphaMode::Opaque => "opaque",
         AlphaMode::Mask(_) => "mask",
         AlphaMode::Blend => "blend",
+        AlphaMode::Multiply => "multiply",
     };
     MaterialSignature::new("standard").with("alpha", alpha).with("two_sided", m.double_sided).with("unlit", m.unlit)
 }
