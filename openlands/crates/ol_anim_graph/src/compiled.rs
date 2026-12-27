@@ -692,7 +692,7 @@ pub struct CompiledGraph {
 // tunables: const (capacity of a stack scratch array)
 pub const LEAN_COUNTER_MAX: usize = 8;
 
-const MAGIC: &[u8; 4] = b"SFAG";
+const MAGIC: &[u8; 4] = b"OLAG";
 /// Version of the compiled graph format: raised with every change of a type in it (`format_tests.rs` fails otherwise).
 pub const GRAPH_FORMAT: u32 = 25;
 

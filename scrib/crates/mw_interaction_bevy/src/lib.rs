@@ -79,7 +79,7 @@
 //!   its material's flat colour), its worldspace root as parent and that worldspace's content layer.
 //!
 //! - **Defs from data** ([`data`], `IN48c`): the furniture, door and light hooks resolve their code
-//!   defs through the shell's `InteractionData` (`sf.interact.*` records over [`PackVocabulary`]),
+//!   defs through the shell's `InteractionData` (`ol.interact.*` records over [`PackVocabulary`]),
 //!   with the sit and snuff switches still winning; the host rebuilds it at load
 //!   ([`data::insert_records`]) and on a dev record reload ([`data::rebuild`]), and each change
 //!   re-indexes the residents whose def changed.

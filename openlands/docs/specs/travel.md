@@ -87,7 +87,7 @@ Crates: `ol_travel` (Bevy-free: `ol_ids`, `ol_coords`, `ol_world`, `ol_records`,
 the plan.
 
 ```rust
-pub struct TravelNetwork {                 // record `sf.travel.network` (the record key is its id), mod-patchable; adapters may synthesize them at load
+pub struct TravelNetwork {                 // record `ol.travel.network` (the record key is its id), mod-patchable; adapters may synthesize them at load
     pub kind: RecordId,                    // opaque tag ("caravan", "ferry"...): data profiles key on it, code never matches it
     pub stops: Vec<Stop>,
     pub routes: Vec<TravelRoute>,
@@ -231,7 +231,7 @@ in the rules the adapter registers (classic fare and hours formula vs route time
 
 ## Saves
 
-Section `sf/travel` v1 (serde, host-owned), only mutable state; networks are records and are not saved:
+Section `ol/travel` v1 (serde, host-owned), only mutable state; networks are records and are not saved:
 
 - operator slots: `SavedSlot { stop, actor, status }` (only those that differ from the load-time record; `TravelBook::mark_loaded` after binding actors);
 - active rides: `Vec<RideState>` (Stage 4+; Stage 1 never saves one: it resolves in one tick), `next_ride_id`;
@@ -240,7 +240,7 @@ Section `sf/travel` v1 (serde, host-owned), only mutable state; networks are rec
 Discovery is not stored here (map's `MapReveal` or the adapter's discovery source is the one truth). Load: a slot
 whose stop no longer exists (mod removed) is dropped with a log line; a ride on a removed route arrives at its
 target stop if it exists, else at its origin. Unknown fields are ignored (forward compatible); version bumps
-migrate as `sf/clock` does.
+migrate as `ol/clock` does.
 
 ## Co-op
 
@@ -261,7 +261,7 @@ host-owned**; clients never move a vehicle or a teleport target.
 
 Budgets (host, release): `TravelBook` build at load < 1 ms for 2,000 routes (a 10x-scale world); `destinations`
 < 20 µs per call; instant plan < 50 µs; per-tick ride update < 2 µs per active ride, off-ring rides are one add;
-replacement check < 5 µs per vacant stop per tick (vacant stops are few); `sf/travel` save < 16 KiB typical. Frame
+replacement check < 5 µs per vacant stop per tick (vacant stops are few); `ol/travel` save < 16 KiB typical. Frame
 cost of Stage 1 outside a trip: zero (no per-frame system). Measured in TV1/TV4 tests (`#[ignore = "measurement"]`).
 
 Tunables (tunables.md; prefix `travel.` to add to `docs/SYSTEMS.md`); a game sets its own defaults by base-mod record:
@@ -337,7 +337,7 @@ Exact (TV1, TV10, TV14, TV26; synthetic networks, no game data):
 - operator: `Vacant` -> no spawn while any view sample sees the board point or is within the distance -> spawn
   after the delay once out of view; a vacant stop still receives arrivals; orphan check counts on a crafted network;
 - nearest place: exterior metric and tie by id; interior through door hops; hop limit refuses;
-- `sf/travel` round trip: slots, anchors, (Stage 4) a mid-ride `RideState`; removed stop or route on load.
+- `ol/travel` round trip: slots, anchors, (Stage 4) a mid-ride `RideState`; removed stop or route on load.
 
 Measurement (`#[ignore = "measurement: ..."]`): `TravelBook` build and `destinations` µs at 2,000 routes.
 Game log check (TV26): `travel: orphan stop` count = 0 on the game's data; TV5 logs counts per kind.

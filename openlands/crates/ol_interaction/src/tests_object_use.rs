@@ -10,25 +10,25 @@ use crate::object_use::{
 };
 
 const RON: &str = r#"[
-    define(kind: "sf.anim.hand_pose", id: "wrap_cyl", value: (skeletons: { "humanoid": (joints: { "finger1": (0.0, 0.0, 60.0) }) })),
-    define(kind: "sf.anim.hand_pose", id: "hook_handle", value: (skeletons: { "humanoid": (clip: "pose.hook") })),
-    define(kind: "sf.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
+    define(kind: "ol.anim.hand_pose", id: "wrap_cyl", value: (skeletons: { "humanoid": (joints: { "finger1": (0.0, 0.0, 60.0) }) })),
+    define(kind: "ol.anim.hand_pose", id: "hook_handle", value: (skeletons: { "humanoid": (clip: "pose.hook") })),
+    define(kind: "ol.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
         right: (t: (0.0, 0.08, 0.0)), points: { "mouth": (bone: "head", t: (0.0, 0.0, 0.1)) })),
-    define(kind: "sf.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "base": "bottom", "body": "centre" })),
-    define(kind: "sf.interact.prop_class", id: "chair", value: (keypoints: { "back_top": "top-0.02", "seat": [0.0, 0.45, 0.0] })),
-    define(kind: "sf.interact.use", id: "cup.drink", value: (
+    define(kind: "ol.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "base": "bottom", "body": "centre" })),
+    define(kind: "ol.interact.prop_class", id: "chair", value: (keypoints: { "back_top": "top-0.02", "seat": [0.0, 0.45, 0.0] })),
+    define(kind: "ol.interact.use", id: "cup.drink", value: (
         hands: either,
         grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.04), r: (0.0, 90.0, 0.0)), pose: "wrap_cyl", curl: 1.0) },
         keep: [(keypoint: "opening", toward: "bone:mouth", during: "tilt")],
         clips: "use.drink.cup",
     )),
-    define(kind: "sf.interact.use", id: "cup.carry", value: (
+    define(kind: "ol.interact.use", id: "cup.carry", value: (
         grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.04)), pose: "wrap_cyl", curl: 0.9, pivot: "body", twist: 180.0) },
         keep: [(axis: "up", toward: "world_up", within: 15.0)],
         clips: "use.carry.cup",
         then: "cup.drink",
     )),
-    define(kind: "sf.interact.use", id: "chair.pull_out", value: (
+    define(kind: "ol.interact.use", id: "chair.pull_out", value: (
         hands: both,
         grips: {
             "left": (at: "back_top", palm: (t: (-0.18, 0.0, 0.0), r: (0.0, 0.0, -90.0)), pose: "hook_handle", curl: 0.8),
@@ -43,32 +43,32 @@ const RON: &str = r#"[
 
 const TOML: &str = r#"
 [[define]]
-kind = "sf.anim.hand_pose"
+kind = "ol.anim.hand_pose"
 id = "wrap_cyl"
 value = { skeletons = { humanoid = { joints = { finger1 = [0, 0, 60] } } } }
 
 [[define]]
-kind = "sf.anim.hand_pose"
+kind = "ol.anim.hand_pose"
 id = "hook_handle"
 value = { skeletons = { humanoid = { clip = "pose.hook" } } }
 
 [[define]]
-kind = "sf.anim.hand_frame"
+kind = "ol.anim.hand_frame"
 id = "humanoid"
 value = { left_bone = "hand_l", right_bone = "hand_r", right = { t = [0, 0.08, 0] }, points = { mouth = { bone = "head", t = [0, 0, 0.1] } } }
 
 [[define]]
-kind = "sf.interact.prop_class"
+kind = "ol.interact.prop_class"
 id = "cup"
 value = { keypoints = { opening = "top", base = "bottom", body = "centre" } }
 
 [[define]]
-kind = "sf.interact.prop_class"
+kind = "ol.interact.prop_class"
 id = "chair"
 value = { keypoints = { back_top = "top-0.02", seat = [0.0, 0.45, 0.0] } }
 
 [[define]]
-kind = "sf.interact.use"
+kind = "ol.interact.use"
 id = "cup.drink"
 [define.value]
 hands = "either"
@@ -77,7 +77,7 @@ keep = [{ keypoint = "opening", toward = "bone:mouth", during = "tilt" }]
 clips = "use.drink.cup"
 
 [[define]]
-kind = "sf.interact.use"
+kind = "ol.interact.use"
 id = "cup.carry"
 [define.value]
 grips.main = { at = "body", palm = { t = [0.0, 0.0, -0.04] }, pose = "wrap_cyl", curl = 0.9, pivot = "body", twist = 180 }
@@ -86,7 +86,7 @@ clips = "use.carry.cup"
 then = "cup.drink"
 
 [[define]]
-kind = "sf.interact.use"
+kind = "ol.interact.use"
 id = "chair.pull_out"
 [define.value]
 hands = "both"
@@ -161,7 +161,7 @@ fn use_data_round_trips_through_ron() {
 #[test]
 fn a_mod_layer_patches_one_grip_field_and_keeps_the_rest() {
     let patch = r#"[
-        patch(kind: "sf.interact.use", id: "cup.drink", set: { "grips.main.palm.t": (0.0, 0.01, -0.05), "grips.main.curl": 0.5 }),
+        patch(kind: "ol.interact.use", id: "cup.drink", set: { "grips.main.palm.t": (0.0, 0.01, -0.05), "grips.main.curl": 0.5 }),
     ]"#;
     let base = table(&db_with(&[("base", RON, RecordFormat::Ron)]));
     let patched = table(&db_with(&[("base", RON, RecordFormat::Ron), ("my_mod", patch, RecordFormat::Ron)]));
@@ -177,8 +177,8 @@ fn a_mod_layer_patches_one_grip_field_and_keeps_the_rest() {
 #[test]
 fn a_mod_patches_which_joins_settle() {
     let files = |more| {
-        let base = r#"[define(kind: "sf.interact.clip_family", id: "seat", value: (settle: (exit: true))),
-            define(kind: "sf.interact.mannerism", id: "shiver", value: (clip: "life.shiver", channels: [pose]))]"#;
+        let base = r#"[define(kind: "ol.interact.clip_family", id: "seat", value: (settle: (exit: true))),
+            define(kind: "ol.interact.mannerism", id: "shiver", value: (clip: "life.shiver", channels: [pose]))]"#;
         db_with(&[("base", RON, RecordFormat::Ron), ("families", base, RecordFormat::Ron), ("my_mod", more, RecordFormat::Ron)])
     };
     let cup = |db: &RecordDb| table(db).get(&RecordId::new("cup.drink")).unwrap().settle;
@@ -189,10 +189,10 @@ fn a_mod_patches_which_joins_settle() {
     assert_eq!(poses.get("seat.chair").settle, PoseSettle { exit: true, ..PoseSettle::default() }, "its kind's");
     assert_eq!(poses.get("bed.lie").settle, PoseSettle::default());
     let db = files(
-        r#"[patch(kind: "sf.interact.use", id: "cup.drink", set: { "settle.enter": false }),
-        patch(kind: "sf.interact.mannerism", id: "shiver", set: { "settle.leave": false }),
-        patch(kind: "sf.interact.clip_family", id: "seat", set: { "settle.hold": false }),
-        define(kind: "sf.interact.clip_family", id: "seat.throne", value: (settle: (enter: true)))]"#,
+        r#"[patch(kind: "ol.interact.use", id: "cup.drink", set: { "settle.enter": false }),
+        patch(kind: "ol.interact.mannerism", id: "shiver", set: { "settle.leave": false }),
+        patch(kind: "ol.interact.clip_family", id: "seat", set: { "settle.hold": false }),
+        define(kind: "ol.interact.clip_family", id: "seat.throne", value: (settle: (enter: true)))]"#,
     );
     let poses = PoseFamilies::from_db(&db);
     assert_eq!((cup(&db), shiver(&db)), (ClipSettle { enter: false, leave: true }, ClipSettle { enter: true, leave: false }));
@@ -235,11 +235,11 @@ fn bounds_expressions_follow_the_model_size() {
 #[test]
 fn bad_rows_are_skipped_with_one_issue_each_and_the_rest_applies() {
     let bad = r#"[
-        define(kind: "sf.interact.prop_class", id: "bucket", value: (keypoints: { "rim": "rim_top" }, up: "sideways")),
-        define(kind: "sf.interact.use", id: "cup.spill", value: (grips: { "main": (at: "lip") }, clips: "use.spill.cup")),
-        define(kind: "sf.interact.use", id: "cup.toast", value: (hands: both, grips: { "main": (at: "body") }, clips: "use.toast.cup")),
-        define(kind: "sf.interact.use", id: "vase.carry", value: (grips: { "main": (at: "centre") }, clips: "use.carry.vase")),
-        define(kind: "sf.interact.use", id: "cup.sip", value: (
+        define(kind: "ol.interact.prop_class", id: "bucket", value: (keypoints: { "rim": "rim_top" }, up: "sideways")),
+        define(kind: "ol.interact.use", id: "cup.spill", value: (grips: { "main": (at: "lip") }, clips: "use.spill.cup")),
+        define(kind: "ol.interact.use", id: "cup.toast", value: (hands: both, grips: { "main": (at: "body") }, clips: "use.toast.cup")),
+        define(kind: "ol.interact.use", id: "vase.carry", value: (grips: { "main": (at: "centre") }, clips: "use.carry.vase")),
+        define(kind: "ol.interact.use", id: "cup.sip", value: (
             grips: { "main": (at: "body", pose: "claw", curl: 1.5) },
             keep: [(axis: "up", keypoint: "opening", toward: "world_up"), (axis: "up", toward: "the_moon")],
             then: "cup.gulp",
@@ -279,15 +279,15 @@ fn bad_rows_are_skipped_with_one_issue_each_and_the_rest_applies() {
 #[test]
 fn a_use_takes_its_carry_class_gates_and_its_layer() {
     let extra = r#"[
-        define(kind: "sf.interact.carry_class", id: "two_hand", value: (speed_mul: 0.7, can_sprint: false, can_roll: false)),
-        define(kind: "sf.interact.carry_class", id: "silly", value: (speed_mul: 3.0)),
-        define(kind: "sf.interact.use", id: "chair.carry", value: (
+        define(kind: "ol.interact.carry_class", id: "two_hand", value: (speed_mul: 0.7, can_sprint: false, can_roll: false)),
+        define(kind: "ol.interact.carry_class", id: "silly", value: (speed_mul: 3.0)),
+        define(kind: "ol.interact.use", id: "chair.carry", value: (
             hands: both,
             grips: { "left": (at: "back_top"), "right": (at: "back_top") },
             carry_class: "two_hand",
             clips: "use.carry.chair",
         )),
-        define(kind: "sf.interact.use", id: "chair.shove", value: (
+        define(kind: "ol.interact.use", id: "chair.shove", value: (
             hands: both, grips: { "left": (at: "seat"), "right": (at: "seat") }, carry_class: "nope", layer: full, clips: "use.shove.chair",
         )),
     ]"#;
@@ -311,13 +311,13 @@ fn a_use_takes_its_carry_class_gates_and_its_layer() {
 #[test]
 fn on_leave_names_an_existing_use() {
     let extra = r#"[
-        define(kind: "sf.interact.use", id: "chair.push_in", value: (
+        define(kind: "ol.interact.use", id: "chair.push_in", value: (
             hands: both,
             grips: { "left": (at: "back_top"), "right": (at: "back_top") },
             prop_motion: slide(axis: "z", distance: 0.4),
             clips: "use.push_in.chair",
         )),
-        define(kind: "sf.interact.use", id: "chair.pull_out", value: (
+        define(kind: "ol.interact.use", id: "chair.pull_out", value: (
             hands: both,
             grips: { "left": (at: "back_top"), "right": (at: "back_top") },
             prop_motion: slide(axis: "-z", distance: 0.4),
@@ -325,7 +325,7 @@ fn on_leave_names_an_existing_use() {
             on_leave: "chair.push_in",
             clips: "use.pull_out.chair",
         )),
-        define(kind: "sf.interact.use", id: "chair.tip", value: (
+        define(kind: "ol.interact.use", id: "chair.tip", value: (
             hands: both,
             grips: { "left": (at: "back_top"), "right": (at: "back_top") },
             on_leave: "chair.fly",
@@ -345,13 +345,13 @@ fn on_leave_names_an_existing_use() {
 #[test]
 fn an_approach_spot_is_data_in_the_seat_frame() {
     let extra = r#"[
-        define(kind: "sf.interact.use", id: "chair.pull_out", value: (
+        define(kind: "ol.interact.use", id: "chair.pull_out", value: (
             hands: both,
             grips: { "left": (at: "back_top"), "right": (at: "back_top") },
             approach: (at: (0.0, 0.0, -0.85), yaw: 90.0),
             clips: "use.pull_out.chair",
         )),
-        define(kind: "sf.interact.use", id: "chair.tip", value: (
+        define(kind: "ol.interact.use", id: "chair.tip", value: (
             hands: both,
             grips: { "left": (at: "back_top"), "right": (at: "back_top") },
             approach: (at: (0.0, 0.0, inf), yaw: 0.0),
@@ -375,10 +375,10 @@ fn an_approach_spot_is_data_in_the_seat_frame() {
 #[test]
 fn a_class_mass_is_data_a_mod_patches_it_and_a_bad_one_is_ignored_with_one_issue() {
     let extra = r#"[
-        define(kind: "sf.interact.prop_class", id: "stool", value: (keypoints: { "seat": "top" }, mass_kg: 4.0)),
-        define(kind: "sf.interact.prop_class", id: "crate", value: (keypoints: { "top": "top" }, mass_kg: -2.0)),
+        define(kind: "ol.interact.prop_class", id: "stool", value: (keypoints: { "seat": "top" }, mass_kg: 4.0)),
+        define(kind: "ol.interact.prop_class", id: "crate", value: (keypoints: { "top": "top" }, mass_kg: -2.0)),
     ]"#;
-    let over = r#"[ patch(kind: "sf.interact.prop_class", id: "stool", set: { "mass_kg": 6.5 }) ]"#;
+    let over = r#"[ patch(kind: "ol.interact.prop_class", id: "stool", set: { "mass_kg": 6.5 }) ]"#;
     let db = db_with(&[("base", RON, RecordFormat::Ron), ("mod", extra, RecordFormat::Ron)]);
     let (t, issues) = ObjectUseTable::from_db(&db, &Vocabulary::default());
     let kinds: Vec<(&str, &str, Problem)> = issues.iter().map(|i| (i.record.as_str(), i.field.as_str(), i.kind.clone())).collect();

@@ -23,14 +23,14 @@ use ol_rpg::recall::{FactRef, KnownView, RecallSource};
 use smallvec::SmallVec;
 
 /// `ol_records` kind of the fact kinds.
-pub const FACT_KIND_KIND: &str = "sf.ai.fact_kind";
+pub const FACT_KIND_KIND: &str = "ol.ai.fact_kind";
 
 /// A deed in the [`MemoryStore`]; never used twice.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct FactId(pub u64);
 
-/// An `sf.ai.fact_kind` record (the kind is its id).
+/// An `ol.ai.fact_kind` record (the kind is its id).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FactKind {
@@ -133,7 +133,7 @@ pub struct MemoryRules<'a> {
 /// Something somebody did.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Deed {
-    /// An `sf.ai.fact_kind`.
+    /// An `ol.ai.fact_kind`.
     pub kind: RecordId,
     /// Who did it ([`ActorKey::player`] for a player).
     pub subject: ActorKey,

@@ -89,7 +89,7 @@ fn display_the_shipped_rows_are_the_frameworks_and_read_as_a_choice() {
     );
     let file = store.to_machine();
     assert_eq!(
-        file["sf"]["window_mode"].as_str(),
+        file["ol"]["window_mode"].as_str(),
         Some("windowed"),
         "under the framework, per machine: {file}"
     );

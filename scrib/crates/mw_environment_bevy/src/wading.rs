@@ -1,6 +1,6 @@
 //! Whose feet the engine follows through water (`ol_water_fx_bevy::WadingPlugin`; openlands `docs/specs/particles.md` "Who asks"):
 //! every frame, after the poses, the drawn feet of everybody near the eye, each with the height of the water there. The rules are the
-//! field `wade` of the record `sf.fx.water` (`base/records/water_fx.ron`, a saved file from the next frame on). Presentation only.
+//! field `wade` of the record `ol.fx.water` (`base/records/water_fx.ron`, a saved file from the next frame on). Presentation only.
 //!
 //! Nobody is looked at while `fx.enabled` or `fx.wading.enabled` (off in the game) is off, where there is no water, and without `wade`.
 //! Who walks on the water, flies or is asleep to the world ([`Dormant`]) has no feet here, nor have a first-person view's own arms.

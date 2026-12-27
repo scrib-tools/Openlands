@@ -11,7 +11,7 @@ m1.DATA = OUT / time.strftime('gone-%m%d-%H%M%S')
 
 def saves():
     """Every save with a hash of its bytes: one more, one less or one changed shows."""
-    return {str(p.relative_to(m1.DATA)): hashlib.sha256(p.read_bytes()).hexdigest() for p in m1.DATA.glob('saves/**/*.sfsave*')}
+    return {str(p.relative_to(m1.DATA)): hashlib.sha256(p.read_bytes()).hexdigest() for p in m1.DATA.glob('saves/**/*.olsave*')}
 
 
 def back_at_the_menu(what, before):

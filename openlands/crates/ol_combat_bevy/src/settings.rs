@@ -6,8 +6,8 @@
 //! ([`SLOW_WINDUPS_KEY`], [`WIDE_PARRY_KEY`], [`EARLY_BUFFER_KEY`]; off by default). The wide
 //! perfect-dodge toggle joins them when perfect dodge exists (C26). The enemy bar toggles
 //! ([`ENEMY_BARS_KEY`], on; [`POISE_KEY`], off; group `hud`, C30) feed [`CombatHudSettings`]
-//! through [`hud_from_settings`]. Owner `sf`: values are kept
-//! in the profile's `[settings.sf]`, never in a save.
+//! through [`hud_from_settings`]. Owner `ol`: values are kept
+//! in the profile's `[settings.ol]`, never in a save.
 //!
 //! [`CombatSettingsPlugin`] adds the rows to the registry and the settings store once every
 //! plugin is built (`cleanup`, as the game's advanced page), then [`difficulty_from_settings`]
@@ -31,17 +31,17 @@ use crate::bars::CombatHudSettings;
 /// The options page the rows sit on (`set-page-gameplay`).
 pub const PAGE: &str = "gameplay";
 /// The difficulty choice (option ids: the table's row ids).
-pub const DIFFICULTY_KEY: &str = "sf.combat_difficulty";
+pub const DIFFICULTY_KEY: &str = "ol.combat_difficulty";
 /// Assist: enemy windups aimed at this player play slower.
-pub const SLOW_WINDUPS_KEY: &str = "sf.combat_assist_slow_windups";
+pub const SLOW_WINDUPS_KEY: &str = "ol.combat_assist_slow_windups";
 /// Assist: a wider parry window.
-pub const WIDE_PARRY_KEY: &str = "sf.combat_assist_wide_parry";
+pub const WIDE_PARRY_KEY: &str = "ol.combat_assist_wide_parry";
 /// Assist: a press just before a move accepts input is kept.
-pub const EARLY_BUFFER_KEY: &str = "sf.combat_assist_early_buffer";
+pub const EARLY_BUFFER_KEY: &str = "ol.combat_assist_early_buffer";
 /// HUD: the enemy target and boss bars (C30, combat-hud.md; default on).
-pub const ENEMY_BARS_KEY: &str = "sf.combat_hud_enemy_bars";
+pub const ENEMY_BARS_KEY: &str = "ol.combat_hud_enemy_bars";
 /// HUD: the poise (stance) meter under the enemy bars (C30; default off).
-pub const POISE_KEY: &str = "sf.combat_hud_poise";
+pub const POISE_KEY: &str = "ol.combat_hud_poise";
 
 /// The difficulty table and assist strengths the settings pick from. Defaults: the shipped table
 /// and the `combat.assist.*` tunables' defaults.
@@ -102,9 +102,9 @@ pub fn records(table: &DifficultyTable) -> String {
 pub fn registry(table: &DifficultyTable) -> UiRegistry {
     let mut db = RecordDb::new();
     ol_ui::register_kinds(&mut db).expect("UI record kinds register");
-    // The source names the owner: `sf` (ol_ui's framework owner) keeps the values in
-    // `[settings.sf]` beside the framework's built-ins, as the `sf.` keys say.
-    let base = db.add_source("sf", &[]);
+    // The source names the owner: `ol` (ol_ui's framework owner) keeps the values in
+    // `[settings.ol]` beside the framework's built-ins, as the `ol.` keys say.
+    let base = db.add_source("ol", &[]);
     let outcome = ol_records::apply_record_file(&mut db, base, &records(table), RecordFormat::Toml).expect("combat settings records");
     assert!(outcome.errors.is_empty(), "combat settings: {:?}", outcome.errors);
     let (registry, conflicts) = UiRegistry::build(&db);

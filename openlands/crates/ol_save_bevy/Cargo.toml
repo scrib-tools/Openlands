@@ -40,14 +40,14 @@ ol_save.workspace = true
 thiserror.workspace = true
 # Section types (save.md "What is saved"): the character body (ActionState, Locomotion), `GRID_CELL`,
 # records, the placement overlay, RPG state, the sky clock, the stats sheet, weather and wind; the
-# AI directive stacks (`sf/ai`, Bevy-free `ol_ai`); effects (`sf/effects`, the character's `effects`).
+# AI directive stacks (`ol/ai`, Bevy-free `ol_ai`); effects (`ol/effects`, the character's `effects`).
 ol_action.workspace = true
 ol_ai.workspace = true
 ol_controller.workspace = true
 ol_coords.workspace = true
-# `sf/crime`: `CrimeSave` (shape and version owned by `ol_crime::save`).
+# `ol/crime`: `CrimeSave` (shape and version owned by `ol_crime::save`).
 ol_crime.workspace = true
-# `sf/effects` and the character's `effects` (Bevy-free `ol_effects`).
+# `ol/effects` and the character's `effects` (Bevy-free `ol_effects`).
 ol_effects.workspace = true
 ol_records.workspace = true
 ol_rpg.workspace = true

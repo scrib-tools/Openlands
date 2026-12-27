@@ -258,7 +258,7 @@ fn a_v1_overlay_loads_with_no_deltas() {
         placed: Vec<(u32, codec::PlacementRepr)>,
     }
     let v1 = V1 {
-        header: codec::Header::with_version(*b"SFWO", 1),
+        header: codec::Header::with_version(*b"OLWO", 1),
         removed: vec![7],
         spawned: Vec::new(),
         next_spawn: 3,
@@ -271,7 +271,7 @@ fn a_v1_overlay_loads_with_no_deltas() {
     assert_eq!(o.state(PlacementId(8), "door"), Some(&[1][..]));
     assert_eq!(o.deltas().count(), 0);
     // A version this build never wrote is refused.
-    let v9 = V1 { header: codec::Header::with_version(*b"SFWO", 9), ..v1 };
+    let v9 = V1 { header: codec::Header::with_version(*b"OLWO", 9), ..v1 };
     assert!(PlacementOverlay::from_bytes(&postcard::to_stdvec(&v9).unwrap()).is_err());
 }
 

@@ -48,7 +48,7 @@ a console and BRP for agents.
   help), `console` (backquote; game commands, other lines run as MWScript), `remote` (BRP, feature `remote` inside
   `dev`, never release), `pipeline_watch` (logs pipelines still compiling; a draw with a pending pipeline is skipped),
   `ready`, `perf`.
-- **Names from files**: `sf.console.alias` records give commands other names (`scrib/base/records/console_aliases.ron`:
+- **Names from files**: `ol.console.alias` records give commands other names (`scrib/base/records/console_aliases.ron`:
   `coe`, `twf`, `tfow`, `tgm`, `tai` (`ai.run`: nobody thinks); any mod adds one line; an on/off tunable needs only `runs: "toggle <name>"`), live on save in dev builds (`mw_exterior_bevy/src/console_names.rs`). `set x to y` works;
   a name that is no variable goes to MWScript whole.
 - **Click-select** (console open, left click below the panel and off any panel with `overlay::BlocksPick`: the F3, features and scene panels): asks the pickers registered with `add_console_picker`
@@ -112,7 +112,7 @@ F3 cycles off / compact / full (top right); console/BRP `flip perfpanel`. Number
 - **Full** adds: top `diag.panel.top_passes` GPU passes and top 3 `stage/main/*` as bars (share of the frame), views
   (`views/*`: camera, cascades, lamp faces, culled, items, batch sets), point+spot lights total/shadowed, `encode/*`
   (encoders, command buffers, submits + ms, poll; CW-5b), entities, sparklines of submit ms and views drawn, the preset
-  (`sf.graphics_preset`, `custom (high; shadows custom, post low)`), every tunable set above the preset. Streaming n/a.
+  (`ol.graphics_preset`, `custom (high; shadows custom, post low)`), every tunable set above the preset. Streaming n/a.
 - **bound by**: the busiest of GPU/render/main if at least `diag.panel.bound_ratio` (0.85) of the frame, else "none".
   GPU "n/a" unless `diag.panel.gpu_timers` (env `SCRIB_PANEL_GPU_TIMERS=1`, startup only) or the GI's timer.
 - **Look**: sizes authored at 1080p; `diag.panel.scale` 0 = auto (physical height / 1080, at least `diag.panel.min_scale`
@@ -167,13 +167,13 @@ command line, code, console. A mod's value for a tunable that a later plugin reg
 next line (`ol_tunables/src/presets.rs` `apply_mod_values`); one still not in effect after start-up is a warning.
 
 **Graphics presets, live** (tunables T5b; `mw_exterior_bevy/src/quality_presets.rs`, `ol_tunables/src/presets.rs`):
-levels `extremely_low`, `low`, `medium`, `high`, `ultra` of `sf.graphics_preset`, which sets the groups `sg.view_distance`,
+levels `extremely_low`, `low`, `medium`, `high`, `ultra` of `ol.graphics_preset`, which sets the groups `sg.view_distance`,
 `sg.shadows`, `sg.lighting`, `sg.post`, `sg.textures`, `sg.effects`, `sg.water`, `sg.sky` (values: the builtin mod's
 `scrib/base/records/graphics_presets.ron`, table in the index `tunables --md` writes). Start level
 `--quality <level>` (`extremely-low` too; `SCRIB_QUALITY`; beats the menu's saved levels). Switch while running:
 **Esc > Options > Graphics** (overall + one row per group, live behind the menu, saved per machine in
 `<user data>/machine.toml`, T5d; overlay note says what changed); console `preset` (list), `preset ultra`, `preset shadows low`, or
-`set sf.graphics_preset ultra` / `set sg.shadows low`; BRP `sf.tunables/set`; `--set sf.graphics_preset=ultra` at start.
+`set ol.graphics_preset ultra` / `set sg.shadows low`; BRP `ol.tunables/set`; `--set ol.graphics_preset=ultra` at start.
 A level writes the `Preset` layer, so console/`--set`/`--off` values stay above it and the driver reads `custom`; `reset
 <name>` goes back. A tunable set by a mod after the preset's (the person's folder is last) stays in effect at every level
 and the driver keeps its name. Not live: `texture.max_size_px`, `far.handoff_scale`, `render.gi.probes` (`Restart`: stored, the

@@ -8,9 +8,9 @@
 // 2. One candle loses "take": the base game defines no layer for it (every vanilla def is generated in code),
 //    so this file `define`s the layer first, then a `patch` removes the verb (a `patch` alone would be an error).
 [
-  define(kind: "sf.interact.verb", id: "read_sign", value: (label: "Read", priority: 1, runs: None)),
-  define(kind: "sf.interact.def", id: "example/signpost", value: (verbs: { "read_sign": Some((priority: Some(1))) })),
-  define(kind: "sf.interact.bind", id: "example/signposts", value: (match: (prefix: Some("furn_de_signpost_")), def: "example/signpost")),
-  define(kind: "sf.interact.def", id: "light_com_candle_01_64", value: ()),
-  patch(kind: "sf.interact.def", id: "light_com_candle_01_64", set: { "verbs.take": None }),
+  define(kind: "ol.interact.verb", id: "read_sign", value: (label: "Read", priority: 1, runs: None)),
+  define(kind: "ol.interact.def", id: "example/signpost", value: (verbs: { "read_sign": Some((priority: Some(1))) })),
+  define(kind: "ol.interact.bind", id: "example/signposts", value: (match: (prefix: Some("furn_de_signpost_")), def: "example/signpost")),
+  define(kind: "ol.interact.def", id: "light_com_candle_01_64", value: ()),
+  patch(kind: "ol.interact.def", id: "light_com_candle_01_64", set: { "verbs.take": None }),
 ]

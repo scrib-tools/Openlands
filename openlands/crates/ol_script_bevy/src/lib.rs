@@ -8,7 +8,7 @@
 //! - Engine → script facts: [`Activated`] (the activation pipeline, answered by
 //!   [`ActivationOutcome`]) and [`ScriptFact`] (any other fact, for the slot it names).
 //! - World access: resources moved into the slot (`access.rs`), read by API modules through
-//!   [`with_resource`]; `@sf/world` (L2 subset, `world.rs`) over [`ScriptPlacements`].
+//!   [`with_resource`]; `@ol/world` (L2 subset, `world.rs`) over [`ScriptPlacements`].
 //! - Per-context time, calls, errors and memory go to `ol_diag` counters (`script/...`); faults
 //!   and notices surface as [`ScriptDiagnostics`] messages and in [`Scripts::recent`].
 
@@ -152,7 +152,7 @@ impl Default for Scripts {
 }
 
 impl Scripts {
-    /// Wraps a runtime and registers `@sf/world` (which installs the slot guard in every context
+    /// Wraps a runtime and registers `@ol/world` (which installs the slot guard in every context
     /// started afterwards) and [`ScriptPlacements`] as a slot resource.
     pub fn new(mut runtime: ScriptRuntime) -> Self {
         let access = SlotAccess::default();

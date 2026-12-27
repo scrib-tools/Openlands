@@ -1,4 +1,4 @@
-//! Native record kinds (`sf.body_part`, `sf.wearable`) and the character
+//! Native record kinds (`ol.body_part`, `ol.wearable`) and the character
 //! recipe. Adapters convert their own records into these at load; mods
 //! patch them like any record.
 
@@ -73,7 +73,7 @@ pub struct BodyPart {
 }
 
 impl BodyPart {
-    pub const KIND: &'static str = "sf.body_part";
+    pub const KIND: &'static str = "ol.body_part";
 
     /// Whether geometry under a node path (root first, or any order: every
     /// name is checked) belongs to the part ([`Self::node_filter`]).
@@ -114,7 +114,7 @@ pub struct Wearable {
 }
 
 impl Wearable {
-    pub const KIND: &'static str = "sf.wearable";
+    pub const KIND: &'static str = "ol.wearable";
 
     /// Slots the item fills (gameplay can refuse or swap items that share
     /// slots, as biped-slot games do; resolution itself just layers them).

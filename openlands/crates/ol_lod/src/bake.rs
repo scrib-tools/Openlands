@@ -397,7 +397,7 @@ impl Step for NodeStep {
     fn version(&self) -> u32 {
         // 5 (B5a): L1 and L2 carry `AlphaMode::Blend` proxy submeshes; L3 drops them.
         // 6: back-to-back blended faces folded (double-sided), bfloat16 emissive key,
-        // `NodeHeader::unrepresented` (node format `SFNODE2`). 7: boundless placements count.
+        // `NodeHeader::unrepresented` (node format `OLNODE2`). 7: boundless placements count.
         // 8 (E1c): blended groups split by emitter class, kept in the proxy material's `extras`.
         8
     }
@@ -480,7 +480,7 @@ impl Step for DirStep {
         DIR_STEP_LOD
     }
     fn version(&self) -> u32 {
-        // 2: headers carry `unrepresented` (`SFFARD2`); nodes with only that count as non-empty.
+        // 2: headers carry `unrepresented` (`OLFARD2`); nodes with only that count as non-empty.
         2
     }
     fn plan(&self, subject: &str, cx: &mut PlanCx) -> Result<(), BakeError> {

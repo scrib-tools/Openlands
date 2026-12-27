@@ -480,7 +480,7 @@ fn main() {
     if args.bake_only {
         return;
     }
-    let mut extensions: BTreeMap<String, String> = BTreeMap::from([(MeshCookStep::ID.to_owned(), "sfmesh".to_owned())]);
+    let mut extensions: BTreeMap<String, String> = BTreeMap::from([(MeshCookStep::ID.to_owned(), "olmesh".to_owned())]);
     extensions.extend(baked_extensions());
 
     let mut app = App::new();

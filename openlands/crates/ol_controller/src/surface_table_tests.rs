@@ -18,7 +18,7 @@ fn records(files: &[&str]) -> RecordDb {
 }
 
 fn words(list: &[(&str, &str)]) -> RecordDb {
-    let define = |(id, surface): &(&str, &str)| format!("define(kind: \"sf.surface.texture\", id: {id:?}, value: (surface: {surface:?})),");
+    let define = |(id, surface): &(&str, &str)| format!("define(kind: \"ol.surface.texture\", id: {id:?}, value: (surface: {surface:?})),");
     records(&[&format!("[{}]", list.iter().map(define).collect::<String>())])
 }
 
@@ -57,13 +57,13 @@ fn an_odd_keyword_does_no_harm() {
 #[test]
 fn a_mod_patches_adds_and_deletes_words() {
     let base = r#"[
-        define(kind: "sf.surface.texture", id: "tx_zorp", value: (surface: "clonk")),
-        define(kind: "sf.surface.texture", id: "tx_goo", value: (surface: "splat")),
+        define(kind: "ol.surface.texture", id: "tx_zorp", value: (surface: "clonk")),
+        define(kind: "ol.surface.texture", id: "tx_goo", value: (surface: "splat")),
     ]"#;
     let mods = r#"[
-        patch(kind: "sf.surface.texture", id: "TX_Zorp", set: { "surface": "boing" }),
-        delete(kind: "sf.surface.texture", id: "tx_goo"),
-        define(kind: "sf.surface.texture", id: "tx_frob", value: (surface: "ding")),
+        patch(kind: "ol.surface.texture", id: "TX_Zorp", set: { "surface": "boing" }),
+        delete(kind: "ol.surface.texture", id: "tx_goo"),
+        define(kind: "ol.surface.texture", id: "tx_frob", value: (surface: "ding")),
     ]"#;
     let textures = ["tx_zorp_01", "tx_goo", "tx_frob"];
     assert_eq!(surfaces_of(&records(&[base]), &textures), ["clonk", "splat", "default"]);

@@ -6,7 +6,7 @@ use super::*;
 
 /// Four made-up kinds, the first word for word the example of `cloth.md`. Every value a guess.
 const KINDS: &str = r#"[
-  define(kind: "sf.cloth.kind", id: "pennon", value: (
+  define(kind: "ol.cloth.kind", id: "pennon", value: (
     size_m: (1.5, 1.0),        // width, drop. Left out: the cloth is a piece of a model, its size comes from there
     held: (edges: [Left]),     // Left | Right | Top | Bottom; points: [(u, v)] for corners and lashings
     weight_kg_m2: 0.12,        // Guess
@@ -17,14 +17,14 @@ const KINDS: &str = r#"[
     touch: true,
     wind_height_m: 5,
   )),
-  define(kind: "sf.cloth.kind", id: "hanging", value: (
+  define(kind: "ol.cloth.kind", id: "hanging", value: (
     size_m: (0.8, 2.0), held: (edges: [Top]), weight_kg_m2: 0.4, air_grip: 1.2, flutter_deg: 20, wind_height_m: 3,
   )),
-  define(kind: "sf.cloth.kind", id: "wall", value: (
+  define(kind: "ol.cloth.kind", id: "wall", value: (
     size_m: (3.0, 2.0), held: (edges: [Left, Right, Top, Bottom]), weight_kg_m2: 0.6, air_grip: 1.2, flutter_deg: 25, billow: 0.1,
     wind_height_m: 1.5,
   )),
-  define(kind: "sf.cloth.kind", id: "three_corners", value: (
+  define(kind: "ol.cloth.kind", id: "three_corners", value: (
     size_m: (4.0, 3.0), held: (points: [(0, 0), (1, 0), (0, 1)]), weight_kg_m2: 0.5, air_grip: 1.2, flutter_deg: 25, billow: 0.1,
     wind_height_m: 6,
   )),

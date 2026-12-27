@@ -176,10 +176,10 @@ fn dump(f: &SaveFile, only: Option<&SectionKey>, out_path: Option<&str>, decoder
     if only.is_none() {
         match f.meta() {
             Ok(m) => {
-                let _ = writeln!(t, "== sf/meta\n{m:#?}");
+                let _ = writeln!(t, "== ol/meta\n{m:#?}");
             }
             Err(e) => {
-                let _ = writeln!(t, "== sf/meta: {e}");
+                let _ = writeln!(t, "== ol/meta: {e}");
             }
         }
     }

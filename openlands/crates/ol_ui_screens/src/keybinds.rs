@@ -312,32 +312,32 @@ pub(crate) fn spawn_keybinds(
 ) {
     for root in &roots {
         let c = &mut commands;
-        let screen = kit::full_screen(c, root, "sf-keybinds", labels.keybinds.clone(), &colors);
+        let screen = kit::full_screen(c, root, "ol-keybinds", labels.keybinds.clone(), &colors);
 
         let table = Node { flex_direction: FlexDirection::Column, row_gap: text_px(GAP[1]), min_height: Val::Px(0.0), ..share(1.0) };
-        let table = c.spawn((part("sf-keybinds-table"), table, ChildOf(screen.body))).id();
+        let table = c.spawn((part("ol-keybinds-table"), table, ChildOf(screen.body))).id();
         // Outside the list, so the heads stay while it scrolls.
-        let header = c.spawn((part("sf-keybinds-header"), Node { align_items: AlignItems::End, ..table_line() }, ChildOf(table))).id();
-        c.spawn((part("sf-keybinds-header-label"), share(SHARES[0]), ChildOf(header)));
+        let header = c.spawn((part("ol-keybinds-header"), Node { align_items: AlignItems::End, ..table_line() }, ChildOf(table))).id();
+        c.spawn((part("ol-keybinds-header-label"), share(SHARES[0]), ChildOf(header)));
         let headings = [&labels.kbm, &labels.gamepad].map(|text| {
-            let head = c.spawn((part("sf-keybinds-column"), slots_share(1), ChildOf(header))).id();
+            let head = c.spawn((part("ol-keybinds-column"), slots_share(1), ChildOf(header))).id();
             // As far in as the words of a cell.
-            c.spawn((kit::small_text("sf-keybinds-heading", text.clone(), &colors), ChildOf(head))).insert(cell_node(1.0));
+            c.spawn((kit::small_text("ol-keybinds-heading", text.clone(), &colors), ChildOf(head))).insert(cell_node(1.0));
             head
         });
-        c.spawn((part("sf-keybinds-header-press"), share(SHARES[2]), ChildOf(header)));
-        c.spawn((part("sf-keybinds-header-reset"), share(SHARES[3]), ChildOf(header)));
-        let rows = kit::list(c, table, "sf-keybinds-rows", 1.0);
+        c.spawn((part("ol-keybinds-header-press"), share(SHARES[2]), ChildOf(header)));
+        c.spawn((part("ol-keybinds-header-reset"), share(SHARES[3]), ChildOf(header)));
+        let rows = kit::list(c, table, "ol-keybinds-rows", 1.0);
 
         let foot = Node { flex_shrink: 0.0, align_items: AlignItems::Center, column_gap: text_px(GAP[2]), ..Node::default() };
-        let foot = c.spawn((part("sf-keybinds-foot"), foot, ChildOf(table))).id();
-        let (reset_all, _) = spawn_framed_button(c, Some(foot), "sf-keybinds-reset-all", labels.reset_all.clone(), &colors);
+        let foot = c.spawn((part("ol-keybinds-foot"), foot, ChildOf(table))).id();
+        let (reset_all, _) = spawn_framed_button(c, Some(foot), "ol-keybinds-reset-all", labels.reset_all.clone(), &colors);
         c.entity(reset_all).insert(KeybindCell(KeybindCellKind::ResetAll));
-        let status = c.spawn((kit::small_text("sf-keybinds-status", "", &colors), ChildOf(foot))).id();
+        let status = c.spawn((kit::small_text("ol-keybinds-status", "", &colors), ChildOf(foot))).id();
 
         let all = Val::Percent(100.0);
         let whole = Node { position_type: PositionType::Absolute, left: Val::Px(0.0), top: Val::Px(0.0), width: all, height: all, display: Display::None, ..Node::default() };
-        let dim = c.spawn((part("sf-question-dim"), whole, BackgroundColor(colors.scrim), ZIndex(9), ChildOf(root))).id();
+        let dim = c.spawn((part("ol-question-dim"), whole, BackgroundColor(colors.scrim), ZIndex(9), ChildOf(root))).id();
         let ask = centred_window(Node {
             display: Display::None,
             flex_direction: FlexDirection::Column,
@@ -349,11 +349,11 @@ pub(crate) fn spawn_keybinds(
             ..Node::default()
         });
         let question_box = format!("{} {}", role::WINDOW, role::QUESTION);
-        let overlay = c.spawn((panel_as("sf-keybinds-overlay", &question_box, ask.0, &colors), ask.1, ZIndex(10), ChildOf(root))).id();
-        let text = (part("sf-keybinds-overlay-text"), Text::default(), colors.font(1.0), TextColor(colors.text), breaks_words());
+        let overlay = c.spawn((panel_as("ol-keybinds-overlay", &question_box, ask.0, &colors), ask.1, ZIndex(10), ChildOf(root))).id();
+        let text = (part("ol-keybinds-overlay-text"), Text::default(), colors.font(1.0), TextColor(colors.text), breaks_words());
         let overlay_text = c.spawn((text, ChildOf(overlay))).id();
         let choices = Node { flex_wrap: FlexWrap::Wrap, column_gap: text_px(GAP[1]), row_gap: text_px(GAP[1]), ..Node::default() };
-        let choices = c.spawn((part("sf-keybinds-choices"), choices, ChildOf(overlay))).id();
+        let choices = c.spawn((part("ol-keybinds-choices"), choices, ChildOf(overlay))).id();
         let choice_buttons = CHOICES
             .iter()
             .map(|choice| {
@@ -364,12 +364,12 @@ pub(crate) fn spawn_keybinds(
                     None => &labels.cancel,
                 };
                 let cell = KeybindCell(KeybindCellKind::Choice(*choice));
-                c.spawn((framed_button("sf-keybinds-choice", text.clone(), &colors), cell, ChildOf(choices))).id()
+                c.spawn((framed_button("ol-keybinds-choice", text.clone(), &colors), cell, ChildOf(choices))).id()
             })
             .collect();
-        let answers = [("sf-keybinds-yes", &labels.yes, true), ("sf-keybinds-no", &labels.no, false)]
+        let answers = [("ol-keybinds-yes", &labels.yes, true), ("ol-keybinds-no", &labels.no, false)]
             .map(|(name, text, yes)| (name, text.clone(), KeybindCell(KeybindCellKind::Answer(yes))));
-        let names = ["sf-keybinds-confirm", "sf-keybinds-confirm-text", "sf-keybinds-confirm-choices"];
+        let names = ["ol-keybinds-confirm", "ol-keybinds-confirm-text", "ol-keybinds-confirm-choices"];
         let question = Question::spawn(c, root, names, answers, &colors);
         c.entity(root).insert(KeybindsParts {
             rows: KeyedChildren::new(rows),
@@ -466,8 +466,8 @@ pub(crate) fn sync_keybinds(
             let colors = &*colors;
             let list = parts.rows.parent();
             parts.rows.sync(&mut commands, lines, |commands, line| match line {
-                Line::Heading(_, words) => kit::group(commands, list, "sf-keybinds-group", words.clone(), colors),
-                Line::Row(_) => commands.spawn((part("sf-keybinds-row"), table_line(), ChildOf(list))).id(),
+                Line::Heading(_, words) => kit::group(commands, list, "ol-keybinds-group", words.clone(), colors),
+                Line::Row(_) => commands.spawn((part("ol-keybinds-row"), table_line(), ChildOf(list))).id(),
             });
             parts.shown.retain(|a, _| parts.order.contains(a));
             for row in rows {
@@ -484,13 +484,13 @@ pub(crate) fn sync_keybinds(
                 // Changed row: redraw its content in place (the row entity stays).
                 commands.entity(entity).despawn_related::<Children>();
                 commands.entity(entity).insert(classes(
-                    "sf-keybinds-row",
+                    "ol-keybinds-row",
                     &[("conflicted", row.conflicted), ("modified", row.modified)],
                 ));
                 let name = action_name(&row.action, &keymap.0, localizer.as_deref());
                 // Two actions on one input: a sign too, not the colour alone.
                 let name = if row.conflicted { format!("{name}  !") } else { name };
-                let name = (part("sf-keybinds-label"), Text::new(name), colors.font(1.0), TextColor(colors.text), breaks_words());
+                let name = (part("ol-keybinds-label"), Text::new(name), colors.font(1.0), TextColor(colors.text), breaks_words());
                 commands.spawn((name, share(SHARES[0]), ChildOf(entity)));
                 let mut cells = Vec::new();
                 for device in [Device::Kbm, Device::Gamepad] {
@@ -499,20 +499,20 @@ pub(crate) fn sync_keybinds(
                     if count == 0 {
                         continue;
                     }
-                    let room = commands.spawn((part("sf-keybinds-column"), slots_share(count), ChildOf(entity))).id();
+                    let room = commands.spawn((part("ol-keybinds-column"), slots_share(count), ChildOf(entity))).id();
                     for slot in 0..count {
                         let Some(input) = slots.get(slot) else {
                             // A slot other rows have: its room stays, so the columns are the same.
-                            commands.spawn((part("sf-keybinds-spacer"), cell_node(1.0), ChildOf(room)));
+                            commands.spawn((part("ol-keybinds-spacer"), cell_node(1.0), ChildOf(room)));
                             cells.push(None);
                             continue;
                         };
                         let text = slot_text(input.as_ref(), &keymap.0, family.0, &labels);
                         let slot = SlotRef { action: row.action.clone(), device, slot };
                         let cell = commands
-                            .spawn((button("sf-keybinds-slot", text, colors), KeybindCell(KeybindCellKind::Slot(slot)), ChildOf(room)))
+                            .spawn((button("ol-keybinds-slot", text, colors), KeybindCell(KeybindCellKind::Slot(slot)), ChildOf(room)))
                             .insert(cell_node(1.0))
-                            .insert(classes("sf-keybinds-slot", &[(device.name(), true), ("unbound", input.is_none())]))
+                            .insert(classes("ol-keybinds-slot", &[(device.name(), true), ("unbound", input.is_none())]))
                             .id();
                         cells.push(Some(cell));
                     }
@@ -521,21 +521,21 @@ pub(crate) fn sync_keybinds(
                 if let Some(mode) = row.press {
                     let cell = KeybindCell(KeybindCellKind::Press(row.action.clone()));
                     let cell = commands
-                        .spawn((button("sf-keybinds-press", press_word(mode, &labels), colors), cell, ChildOf(entity)))
+                        .spawn((button("ol-keybinds-press", press_word(mode, &labels), colors), cell, ChildOf(entity)))
                         .insert(cell_node(SHARES[2]))
-                        .insert(classes("sf-keybinds-press", &[(mode.name(), true)]))
+                        .insert(classes("ol-keybinds-press", &[(mode.name(), true)]))
                         .id();
                     cells.push(Some(cell));
                 } else {
-                    commands.spawn((part("sf-keybinds-spacer"), cell_node(SHARES[2]), ChildOf(entity)));
+                    commands.spawn((part("ol-keybinds-spacer"), cell_node(SHARES[2]), ChildOf(entity)));
                     cells.push(None);
                 }
                 // Always there, so the focus stays on it after a reset; `off` while there is nothing to reset.
                 let cell = KeybindCell(KeybindCellKind::Reset(row.action.clone()));
                 let cell = commands
-                    .spawn((button("sf-keybinds-reset", labels.reset.clone(), colors), cell, ChildOf(entity)))
+                    .spawn((button("ol-keybinds-reset", labels.reset.clone(), colors), cell, ChildOf(entity)))
                     .insert(cell_node(SHARES[3]))
-                    .insert(classes("sf-keybinds-reset", &[("off", !row.modified)]))
+                    .insert(classes("ol-keybinds-reset", &[("off", !row.modified)]))
                     .id();
                 cells.push(Some(cell));
                 parts
@@ -549,7 +549,7 @@ pub(crate) fn sync_keybinds(
         if parts.reset_shown != Some(can_reset) {
             parts.reset_shown = Some(can_reset);
             set_disabled(&mut commands, parts.reset_all, !can_reset);
-            let class = classes("sf-keybinds-reset-all", &[(role::FRAMED, true), ("disabled", !can_reset)]);
+            let class = classes("ol-keybinds-reset-all", &[(role::FRAMED, true), ("disabled", !can_reset)]);
             commands.entity(parts.reset_all).insert(class);
         }
 

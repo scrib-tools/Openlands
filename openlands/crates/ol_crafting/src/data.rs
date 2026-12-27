@@ -8,15 +8,15 @@ use ol_effects::Tag;
 use ol_records::{RecordDb, RecordError, RecordId};
 
 /// What a thing is; the record's id is the item's.
-pub const TRAITS_RECORD: &str = "sf.craft.traits";
+pub const TRAITS_RECORD: &str = "ol.craft.traits";
 /// Where things are thrown together.
-pub const WAY_RECORD: &str = "sf.craft.way";
+pub const WAY_RECORD: &str = "ol.craft.way";
 /// What can come out.
-pub const OUTCOME_RECORD: &str = "sf.craft.outcome";
+pub const OUTCOME_RECORD: &str = "ol.craft.outcome";
 /// What a made thing can do.
-pub const POWER_RECORD: &str = "sf.craft.power";
+pub const POWER_RECORD: &str = "ol.craft.power";
 /// A page of the notebook that lies in the world.
-pub const PAGE_RECORD: &str = "sf.craft.page";
+pub const PAGE_RECORD: &str = "ol.craft.page";
 
 /// Registers the five kinds.
 pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {

@@ -1,6 +1,6 @@
-//! BRP: `sf.scenekit/press` `{ "row": "<id>", "value": <bool | number | text | null> }` changes a
+//! BRP: `ol.scenekit/press` `{ "row": "<id>", "value": <bool | number | text | null> }` changes a
 //! row as a panel click does ([`crate::press`]) and answers its confirmation;
-//! `sf.scenekit/open` `{ "open": bool }` opens or closes the panel. Agents drive and verify a scene
+//! `ol.scenekit/open` `{ "open": bool }` opens or closes the panel. Agents drive and verify a scene
 //! this way without the owner's window.
 
 use bevy_app::App;
@@ -9,9 +9,9 @@ use bevy_remote::{BrpError, BrpResult, RemoteMethodSystemId, RemoteMethods};
 use serde_json::Value;
 
 /// The press method's name.
-pub const PRESS: &str = "sf.scenekit/press";
+pub const PRESS: &str = "ol.scenekit/press";
 /// The open method's name.
-pub const OPEN: &str = "sf.scenekit/open";
+pub const OPEN: &str = "ol.scenekit/open";
 
 fn invalid(message: impl Into<String>) -> BrpError {
     BrpError { code: bevy_remote::error_codes::INVALID_PARAMS, message: message.into(), data: None }

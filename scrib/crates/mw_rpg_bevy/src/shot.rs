@@ -15,10 +15,10 @@
 //!   the count again whatever else changed it. Without a place (a level's partner) the quiver is all there is. [`write_launchers`] keeps its
 //!   `Launcher` (how its full shot flies), which its brain draws and aims by, while both switches, launcher and ammunition are there.
 //! - **Launch, land**: the engine's ([`ol_shots_bevy::flight`]); it asks [`shoot`] what leaves. How that flies: the
-//!   `sf.combat.projectile` record named after the ammunition, else after its type. What it is worth is fixed as it leaves
+//!   `ol.combat.projectile` record named after the ammunition, else after its type. What it is worth is fixed as it leaves
 //!   ([`mw_combat::ranged`]). A peaceful walker it struck becomes a fighter a tick later, a creature as soon as its rig's sheet is built
 //!   (`mw_player_bevy::npc_fighters`).
-//! - **Sound**: the `sf.audio.flight` record found as its flight's is. A body hit is hit feel's (`mw_player_bevy::hit_feel`).
+//! - **Sound**: the `ol.audio.flight` record found as its flight's is. A body hit is hit feel's (`mw_player_bevy::hit_feel`).
 //! - **Clear**: another place or a load ends every flight ([`crate::cast::bolts`] sends it), and with them what waits to land.
 
 

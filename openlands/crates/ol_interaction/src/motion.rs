@@ -1,5 +1,5 @@
 //! An object that is used moves, as data (interaction-outcomes.md "As built (motion)"): the `motions` of an
-//! `sf.interact.def`, their validation, and the pose they give an object from its states. Bevy-free; the shell
+//! `ol.interact.def`, their validation, and the pose they give an object from its states. Bevy-free; the shell
 //! (`ol_interaction_bevy::motion`) applies it to what is drawn.
 //!
 //! - A motion runs one way while the object's state tags match its `while`, and back when they no longer do: a `move`,

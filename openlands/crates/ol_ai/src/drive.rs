@@ -28,7 +28,7 @@
 //!   must read `DirectiveDone` in the tick it is emitted or poll `DirectiveStack::status` (events
 //!   aren't saved, ai-as-built.md "AI4").
 //! - [`ArbiterState`] is serde; its save form is [`SavedArbiter`] (the drive by record id, since a
-//!   [`DriveId`] is a load-time index). Not in the `sf/ai` section yet (a later version step).
+//!   [`DriveId`] is a load-time index). Not in the `ol/ai` section yet (a later version step).
 //!
 //! **NaN rule:** a NaN input (unknown, or an input the host didn't fill: a slice shorter than the
 //! vocabulary reads NaN past its end) gives that consideration 0, which vetoes the drive. Every
@@ -47,9 +47,9 @@ use crate::ids::{ConsiderationId, DriveId, InputId};
 use crate::trace::{ConsiderationScore, DriveReason, DriveScore, TraceEntry};
 
 /// Record kind of considerations ([`ConsiderationDef`]); the record id is its name.
-pub const CONSIDERATION_KIND: &str = "sf.ai.consideration";
+pub const CONSIDERATION_KIND: &str = "ol.ai.consideration";
 /// Record kind of drives ([`DriveDef`]); the record id is its name.
-pub const DRIVE_KIND: &str = "sf.ai.drive";
+pub const DRIVE_KIND: &str = "ol.ai.drive";
 
 /// Registers [`CONSIDERATION_KIND`] and [`DRIVE_KIND`]. Call once before loading mods.
 pub fn register_drive_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
@@ -148,7 +148,7 @@ fn piecewise(points: &[(f32, f32)], x: f32) -> f32 {
     a.1 + (b.1 - a.1) * (x - a.0) / (b.0 - a.0)
 }
 
-/// An `sf.ai.consideration` record: one input through bookends and a response curve.
+/// An `ol.ai.consideration` record: one input through bookends and a response curve.
 ///
 /// No per-consideration weight (IAUS keeps every consideration in 0..=1 so the product means
 /// "how true are all of these"; the curve's slope and shift already scale it). Weight is the
@@ -164,11 +164,11 @@ pub struct ConsiderationDef {
     pub curve: Curve,
 }
 
-/// An `sf.ai.drive` record (`Directive`, `Combat`, `Flee`, ...). Every field but the flags is a
+/// An `ol.ai.drive` record (`Directive`, `Combat`, `Flee`, ...). Every field but the flags is a
 /// tunable with no code default.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct DriveDef {
-    /// `sf.ai.consideration` record ids, multiplied (compensated). None: the drive always scores
+    /// `ol.ai.consideration` record ids, multiplied (compensated). None: the drive always scores
     /// its weight.
     pub considerations: Vec<String>,
     /// Multiplies the compensated product: score units, finite and >= 0 (IAUS uses a few fixed
@@ -542,7 +542,7 @@ impl ArbiterState {
     }
 }
 
-/// [`ArbiterState`]'s save form, stable across mod lists (the `sf/ai` section takes it in a later
+/// [`ArbiterState`]'s save form, stable across mod lists (the `ol/ai` section takes it in a later
 /// version step).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SavedArbiter {

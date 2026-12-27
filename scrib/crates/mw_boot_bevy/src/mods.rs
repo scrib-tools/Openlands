@@ -59,7 +59,7 @@ pub fn ui_sheets() -> Vec<(String, String)> {
     UI_SHEETS.get().cloned().unwrap_or_default()
 }
 
-/// The content pack every profile loads (`sf/meta` `content_id`): the Morrowind adapter's name.
+/// The content pack every profile loads (`ol/meta` `content_id`): the Morrowind adapter's name.
 pub const CONTENT_ID: &str = mw_mods::ADAPTER;
 
 /// One mod of a resolved load order: id, version and the blake3 of its manifest.
@@ -71,7 +71,7 @@ pub struct ModIdentity {
 }
 
 /// The identity of the content the last [`load_content`] resolved: what a save records in
-/// `sf/meta` (save.md "What is saved"; mods.md "Profile fingerprint").
+/// `ol/meta` (save.md "What is saved"; mods.md "Profile fingerprint").
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ProfileIdentity {
     pub profile: String,

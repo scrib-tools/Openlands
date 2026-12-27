@@ -9,7 +9,7 @@ use ol_records::{RecordDb, RecordError, RecordId};
 use crate::state::WorldRpg;
 
 /// The record kind of [`QuestSteps`].
-pub const STEPS_RECORD: &str = "sf.quest.steps";
+pub const STEPS_RECORD: &str = "ol.quest.steps";
 
 /// What a player may do about it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -112,7 +112,7 @@ impl<'a> Open<'a> {
     }
 }
 
-/// What a quest asks for, stage by stage (`sf.quest.steps`, the record's id is the quest's). A quest without one shows
+/// What a quest asks for, stage by stage (`ol.quest.steps`, the record's id is the quest's). A quest without one shows
 /// its latest journal entry.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

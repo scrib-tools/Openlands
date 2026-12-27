@@ -144,7 +144,7 @@ right above the version text, only while Continue is focused and `save.thumbnail
 ### 3. Intro videos and loading screen
 
 - Intro list from the adapter (`IntroVideos`: ordered paths), played in `Boot`, each skippable (Confirm, Back,
-  Escape, click); a missing file is skipped silently. Setting `sf.intro_videos`: `first_launch` (default, owner 2026-11-11), `always`, `off`.
+  Escape, click); a missing file is skipped silently. Setting `ol.intro_videos`: `first_launch` (default, owner 2026-11-11), `always`, `off`.
 - A "new game" video (adapter hook) plays in `Loading` for New game, skippable, before the world fades in.
 - Loading screen (`LoadingScreen`, `Layer::Modal`): a splash image from the adapter's list (random pick), a
   progress bar from the streaming burst's resident/requested counts, an optional hint line (Fluent keys).
@@ -152,7 +152,7 @@ right above the version text, only while Continue is focused and `save.thumbnail
   menu opens behind it.
 
 *As built (I1):* `ol_app_bevy::BootHolds` (named holds; none: Boot ends after `PostStartup` as before, else in the
-`PostUpdate` the last is released). `sf.intro_videos` is a framework built-in (`ol_ui::IntroVideos`, page
+`PostUpdate` the last is released). `ol.intro_videos` is a framework built-in (`ol_ui::IntroVideos`, page
 `interface`). Playback is the game's `mw_exterior_bevy/src/intro.rs` (adapter list `IntroVideos`, letterboxed with
 `ol_ui::contain_size`, own UI camera). Rule 0: Bevy has no movie player (`ol_video_bevy`); UE Startup Movies and
 Bethesda play logos skippable, one by one. First-run flag: a marker file `<user dir>/intro_seen` written after the
@@ -166,7 +166,7 @@ first played sequence (UE/Unity keep such flags in the user config; a file of it
 |---|---|---|
 | `apply` | `Live` (consumer applies on change), `Confirm` (staged; Apply/Revert bar, then a keep-or-revert countdown of `keep_seconds`, 15 without one, 0: none), `Restart` (stored; badge "applies after restart") | `Live` |
 | `scope` | `Profile` (`[settings.<owner>]` in the profile), `Machine` (graphics/display, `<user dir>/machine.toml`), `Save` (stored in the save; later) | `Profile` |
-| `enabled_if`, `visible_if` | a small condition list, ANDed: `{ setting = "sf.upscaler", is = "dlss" }`, `{ trait = "dlss" }`, `{ phase = "frontend" }` | always |
+| `enabled_if`, `visible_if` | a small condition list, ANDed: `{ setting = "ol.upscaler", is = "dlss" }`, `{ trait = "dlss" }`, `{ phase = "frontend" }` | always |
 | `disabled_reason` | Fluent key shown on a disabled row | - |
 | `order`, `keywords` | int within group; search words (Fluent key) | load order; - |
 | `reset` | included in "Reset page" | `true` (`false` for language, bindings) |
@@ -174,10 +174,10 @@ first played sequence (UE/Unity keep such flags in the user config; a file of it
 | `options_from` (Choice) | id of a registered provider (`display.monitors`, `display.resolutions`, `ui.locales`) | static `options` |
 | `kind = Action` | a button row that emits `OptionsEvent::Action(id)` (open a sub-screen, run calibration) | - |
 
-- **Platform traits** (`SettingsStore::set_trait`, told by the app; built with `sf.monitor`, the first user: `dlss`, `rt`, `multi_monitor`, `gamepad`)
+- **Platform traits** (`SettingsStore::set_trait`, told by the app; built with `ol.monitor`, the first user: `dlss`, `rt`, `multi_monitor`, `gamepad`)
   feed conditions; no code per setting.
 - **Presets** (new record `ui.setting_preset`; not `ui.preset`, which is the layout preset): `id`, `driver`
-  (the Choice setting showing the levels, e.g. `sf.graphics_preset`), `levels` (`low = { "sf.shadows" = "low",
+  (the Choice setting showing the levels, e.g. `ol.graphics_preset`), `levels` (`low = { "ol.shadows" = "low",
   ... }`). Picking a level writes its values; the driver reads **Custom** whenever current values match no
   level (derived each change, never stored as truth). Mods add keys to a level in load order. *As built (S1b):*
   a mod ships its own `ui.setting_preset` with the same `driver` (ol_records patch keys can't contain the dots of
@@ -224,11 +224,11 @@ row's `StatBar` is the `Slider` (thumb in a travel node inset by its width); `Va
 checkbox, no arrows; disabled rows carry `InteractionDisabled`. Parts: `slider`, `thumb`, `checkbox`; no theme CSS.
 
 *As built (S2b1, 2026-11-11):* rule 0: Bevy has no detail pane (plain nodes; `PointerEnter`/`PointerLeave` for hover);
-CommonUI and most PC ports (Nixxes, Cyberpunk 2.0) show a right-side pane on focus/hover. `sf-options-pane` (right;
+CommonUI and most PC ports (Nixxes, Cyberpunk 2.0) show a right-side pane on focus/hover. `ol-options-pane` (right;
 bottom-by-preset later): label, description, reason (while disabled), restart badge, "Default: <value>"; empty lines hidden.
 Hovered row, else focused (`OptionsScreen::described`); hover never moves focus and alone reaches a disabled row's reason.
 
-### 6. Framework settings shipped (built-in, owner `sf`)
+### 6. Framework settings shipped (built-in, owner `ol`)
 
 Display (`Machine`): window mode (windowed / borderless / exclusive; `Confirm`, 15 s), monitor
 (`options_from`), resolution (`options_from`, windowed/exclusive), vsync, frame cap, UI scale. Audio: as built.
@@ -320,7 +320,7 @@ fullscreen (`onWindowModeChanged`), comes from the display's modes without doubl
 - **Who reads the saved values:** the release start without a given resolution. Dev runs, benches and screenshots follow a row only when it
   changes. Not built: frame cap, UI scale (§6).
 
-*As built (`sf.monitor`, 2026-12-23; decided by the agents, owner to confirm):* the choice of monitor. Compared with OpenMW
+*As built (`ol.monitor`, 2026-12-23; decided by the agents, owner to confirm):* the choice of monitor. Compared with OpenMW
 `5ce1fd460873` `apps/openmw/engine.cpp:732` `createWindow` (`screen`, a number SDL centres or fills; config file only, no row in
 `settingswindow.cpp`) and Godot `1d0a6fe97e8e` `platform/windows/display_server_windows.cpp:2452` `window_set_current_screen` (a number
 too; fullscreen covers the other screen, a window is clamped into it). Both take a number, which is another monitor after a replug.
@@ -389,5 +389,5 @@ Screen flow v3 (§7; 2026-11-23, before S2b-S5 continue):
 ## Owner answers (2026-11-11)
 
 1. Video decoder: pure-Rust Bink first (video.md).
-2. Intro logos: **first launch only** (`sf.intro_videos` = `first_launch` default, `always`, `off`), skippable.
+2. Intro logos: **first launch only** (`ol.intro_videos` = `first_launch` default, `always`, `off`), skippable.
 3. Order: **front end first** (F1-F4, B1), then video (V1-V3, B2, I1), then options (S1-S5), then textured art.

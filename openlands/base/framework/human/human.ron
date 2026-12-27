@@ -5,7 +5,7 @@
     live: ["mouth_open"],
     // Colour (linear red, green, blue) and roughness (0 a mirror, 1 dull) of a surface of the model. Guesses until skin has textures.
     // `light`: how it answers to light while `character.looks.enabled` is on, a name of looks.ron. `hidden`: not drawn. `toned`: a person of a
-    // people (records `sf.human.race`) has their own colour there.
+    // people (records `ol.human.race`) has their own colour there.
     surfaces: [
         ("skin", (color: (0.55, 0.36, 0.27), roughness: 0.55, light: Some("skin"), toned: true)),
         // An eye is two surfaces, one inside the other; the look draws iris and pupil on the outer one.

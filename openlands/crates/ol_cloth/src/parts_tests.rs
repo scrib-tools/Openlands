@@ -20,7 +20,7 @@ fn rules(library: &mut PartsLibrary, text: &str) -> Vec<String> {
 }
 
 fn rule(id: &str, value: &str) -> String {
-    format!("define(kind: \"sf.cloth.parts\", id: \"{id}\", value: ({value})),")
+    format!("define(kind: \"ol.cloth.parts\", id: \"{id}\", value: ({value})),")
 }
 
 #[test]
@@ -34,13 +34,13 @@ fn names_choose_the_rule_and_the_part() {
     .concat();
     assert_eq!(rules(&mut library, &format!("[{text}]")), Vec::<String>::new());
     let kind = |model: &str, name: &str, texture: Option<&str>| Some(library.of(model)?.part(name, texture)?.cloth.as_str().to_owned());
-    assert_eq!(kind("x/ZZ_Pennon_02.sfm", "weave", None).as_deref(), Some("a"));
-    assert_eq!(kind("zz_pennon_02.sfm", "m1", Some("tex\\Rag_Red.dds")).as_deref(), Some("b"));
-    assert_eq!(kind("zz_pennon_02.sfm", "pole", Some("tex/wood_weaver.dds")), None, "whole words; and the first rule alone counts");
-    assert_eq!(kind("zz_drape.sfm", "anything", None).as_deref(), Some("c"));
-    assert_eq!(kind("zz_pennon_stone_1.sfm", "weave", None), None, "a rule that says it has none");
-    assert_eq!(kind("zz_pennons.sfm", "weave", None), None);
-    assert_eq!(kind("zz/pennon/barrel.sfm", "weave", None), None, "the folder does not count");
+    assert_eq!(kind("x/ZZ_Pennon_02.olm", "weave", None).as_deref(), Some("a"));
+    assert_eq!(kind("zz_pennon_02.olm", "m1", Some("tex\\Rag_Red.dds")).as_deref(), Some("b"));
+    assert_eq!(kind("zz_pennon_02.olm", "pole", Some("tex/wood_weaver.dds")), None, "whole words; and the first rule alone counts");
+    assert_eq!(kind("zz_drape.olm", "anything", None).as_deref(), Some("c"));
+    assert_eq!(kind("zz_pennon_stone_1.olm", "weave", None), None, "a rule that says it has none");
+    assert_eq!(kind("zz_pennons.olm", "weave", None), None);
+    assert_eq!(kind("zz/pennon/barrel.olm", "weave", None), None, "the folder does not count");
 }
 
 #[test]

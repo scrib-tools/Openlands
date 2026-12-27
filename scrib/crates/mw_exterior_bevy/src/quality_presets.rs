@@ -1,14 +1,14 @@
 //! Graphics presets as data (tunables slices T4, T5a, T5b; spec
 //! `openlands/docs/specs/tunables.md` "Presets are bundles of tunables"): the levels live in the
-//! builtin mod's `sf.tunable_preset` records (`scrib/base/records/`, `graphics_presets.ron`; a mod
+//! builtin mod's `ol.tunable_preset` records (`scrib/base/records/`, `graphics_presets.ron`; a mod
 //! changes them with its own records), one per UE-style scalability group (`sg.view_distance`,
 //! `sg.shadows`, `sg.lighting`, `sg.post`, `sg.textures`, `sg.effects`, `sg.water`, `sg.sky`) and the
-//! overall `sf.graphics_preset`, whose levels (`extremely_low`, `low`, `medium`, `high`, `ultra`) set
+//! overall `ol.graphics_preset`, whose levels (`extremely_low`, `low`, `medium`, `high`, `ultra`) set
 //! the groups. At startup [`apply`] writes the run's [`Quality`] level at the `Preset` layer; a console
 //! `set` sits above it (`Console` layer), `--off` parts, flags and the env aliases at `CommandLine`.
 //!
 //! **Live switch:** the drivers are tunables (`ol_tunables_bevy::PresetsPlugin`): console
-//! `set sf.graphics_preset ultra`, `set sg.shadows low`, BRP `sf.tunables/set`, `--set`, the
+//! `set ol.graphics_preset ultra`, `set sg.shadows low`, BRP `ol.tunables/set`, `--set`, the
 //! [`preset`](add_console) console command, the options menu's Graphics page
 //! ([`crate::graphics_page`], levels saved per machine, T5d). A driver reads
 //! `custom` when a member differs from every level (a hand-set value stays above the preset).
@@ -42,7 +42,7 @@ use ol_texture_bevy::ol_texture::stream as texture_stream;
 pub use mw_environment_bevy::quality_tunables::{BIND_GROUP_WALK_ONCE, MEMORY_BLOCK_MIB, STAGING_IN_HOST_MEMORY, KEEP_GPU_CLUSTER_BUFFERS, CLOUD_MAP_PER_SAMPLE, DEPTH_ONLY_SKIP_MATERIAL, GI_PROBES, PUDDLES, SHELTER, SINGLE_SUBMIT, TEXTURE_MAX_SIZE};
 pub use mw_game_core::exterior::Quality;
 
-/// The overall driver's name (`sf.graphics_preset`).
+/// The overall driver's name (`ol.graphics_preset`).
 pub const OVERALL: &str = tp::GRAPHICS_PRESET.name();
 
 /// Every tunable the presets write that the render settings (`RenderSettings::insert`: shadows,
@@ -146,7 +146,7 @@ fn off_values() -> [(Part, &'static str, Value); 9] {
     ]
 }
 
-/// The loaded profile's `sf.tunable` records after [`apply`]: warns about the ones still refused once every plugin
+/// The loaded profile's `ol.tunable` records after [`apply`]: warns about the ones still refused once every plugin
 /// registered its tunables, and a record file saved while the game runs (dev builds) brings the `Mod` layer up to
 /// date ([`reload_mod_records`]).
 pub fn follow_mod_records(app: &mut App) {
@@ -155,7 +155,7 @@ pub fn follow_mod_records(app: &mut App) {
         .add_systems(PreUpdate, reload_mod_records.run_if(on_message::<RecordsChanged>).before(TunableSystems::Apply));
 }
 
-/// The `sf.tunable` and preset records of the reloaded profile, live (a mod's `tunables/*.toml`, `records/*.ron`).
+/// The `ol.tunable` and preset records of the reloaded profile, live (a mod's `tunables/*.toml`, `records/*.ron`).
 /// A value from a mod after the preset record's is in effect at every level; else the preset's, and the log says so.
 /// While a record file can't be read the presets stay as they are.
 fn reload_mod_records(
@@ -179,7 +179,7 @@ fn set(tunables: &mut Tunables, name: &str, value: Value, layer: SetBy, note: St
     tunables.set_noted(id, value, layer, Some(note)).unwrap_or_else(|e| panic!("tunable {name}: {e}"));
 }
 
-/// Builds the presets from `db` ([`preset_db`]) and the loaded profile's `sf.tunable` values (at the
+/// Builds the presets from `db` ([`preset_db`]) and the loaded profile's `ol.tunable` values (at the
 /// `Mod` layer), writes `quality`'s level at the `Preset` layer, the `--off` parts and
 /// `--texture-cap <px>` (`texture_cap`, 0: none) at `CommandLine`. After `RenderSettings::insert`
 /// and [`register`] (they register the tunables). Returns the book for `Presets`; problems in the
@@ -293,7 +293,7 @@ pub struct StartValues {
 }
 
 /// The `Restart` tunables' effective values, after the run's `--set` / `--tunables` overrides for
-/// them and for the preset drivers (`--set sf.graphics_preset=ultra` starts with Ultra's texture cap;
+/// them and for the preset drivers (`--set ol.graphics_preset=ultra` starts with Ultra's texture cap;
 /// the other overrides apply in `Plugin::finish`, once every plugin registered its tunables; these
 /// are read before that). A refused override is left to `finish`, which reports it and fails the run.
 pub fn start_values(tunables: &mut Tunables, book: &PresetBook, overrides: &[OverrideSet]) -> StartValues {
@@ -464,7 +464,7 @@ pub fn add_console(app: &mut App) {
         app,
         CommandSpec::new("preset")
             .help(
-                "Graphics presets: `preset` lists the levels, `preset <level>` sets sf.graphics_preset \
+                "Graphics presets: `preset` lists the levels, `preset <level>` sets ol.graphics_preset \
                  (extremely_low, low, medium, high, ultra), `preset <group> <level>` one sg.* group",
             )
             .param(Param::new("level_or_group", ArgKind::Str).optional())
@@ -887,13 +887,13 @@ mod tests {
         let lamps = |app: &App| {
             let t = app.world().resource::<Tunables>();
             let level = |name: &str| t.text(t.id(name).expect(name)).to_owned();
-            (app.world().resource::<ol_sky_bevy::PointShadowBudget>().max, level("sg.shadows"), level("sf.graphics_preset"))
+            (app.world().resource::<ol_sky_bevy::PointShadowBudget>().max, level("sg.shadows"), level("ol.graphics_preset"))
         };
         let at = |max: usize, level: &str| (max, level.to_owned(), level.to_owned());
         assert_eq!(lamps(&app), at(48, "high"));
         save(&mut app, with_mod(&[("shadow.lamp.count", 7)], None), &[]);
         assert_eq!(lamps(&app), at(7, "high"), "the same frame, and the level still reads High");
-        console(&mut app, "sf.graphics_preset", "low");
+        console(&mut app, "ol.graphics_preset", "low");
         assert_eq!(lamps(&app), at(7, "low"));
         let status = preset_status(&app.world().resource::<Presets>().0, app.world().resource::<Tunables>());
         assert!(status.iter().any(|l| l == "sg.shadows: low; above the preset: shadow.lamp.count 7 (mod)"), "{status:#?}");
@@ -1273,7 +1273,7 @@ mod tests {
     }
 
     /// Golden (T5b, presets as data): each of Low..Ultra in the builtin mod's records, flattened
-    /// through `sf.graphics_preset` and its groups, equals the old table key for key (no more, no less).
+    /// through `ol.graphics_preset` and its groups, equals the old table key for key (no more, no less).
     #[test]
     fn shipped_records_equal_the_old_table() {
         let app = app(Quality::High, &Off::default(), &[]);
@@ -1356,8 +1356,8 @@ mod tests {
             let t = app.world().resource::<Tunables>();
             t.text(t.id(name).expect(name)).to_owned()
         };
-        assert_eq!(driver(&app, "sf.graphics_preset"), "low");
-        console(&mut app, "sf.graphics_preset", "ultra");
+        assert_eq!(driver(&app, "ol.graphics_preset"), "low");
+        console(&mut app, "ol.graphics_preset", "ultra");
         let w = app.world();
         assert_eq!(w.resource::<ol_sky_bevy::PointShadowBudget>().max, 48);
         assert_eq!(w.resource::<SkyRenderOptions>().cascades.bounds.len(), 4);
@@ -1365,32 +1365,32 @@ mod tests {
         assert!(w.resource::<ol_surface_bevy::SurfaceSettings>().puddles);
         let b = w.resource::<ol_sky_bevy::PointShadowBudget>();
         assert_eq!((b.fade_start, b.fade_end), (35.0, 45.0), "the Mod layer stays");
-        assert_eq!(driver(&app, "sf.graphics_preset"), "ultra");
+        assert_eq!(driver(&app, "ol.graphics_preset"), "ultra");
         let t = w.resource::<Tunables>();
         let cap = t.var(t.id(TEXTURE_MAX_SIZE.name()).expect("cap"));
         assert_eq!((cap.value(), cap.set_by()), (&Value::Int(0), SetBy::Preset), "stored; read at the next start");
         let applied = app.world_mut().resource_mut::<Messages<ol_tunables_bevy::PresetApplied>>().drain().last().expect("applied");
         assert!(applied.summary.as_ref().is_ok_and(|s| s.contains("applies on restart: ") && s.contains("texture.max_size_px")), "{applied:?}");
         console(&mut app, "shadow.lamp.count", "2");
-        assert_eq!((driver(&app, "sg.shadows"), driver(&app, "sf.graphics_preset"), driver(&app, "sg.water")), ("custom".into(), "custom".into(), "ultra".into()));
+        assert_eq!((driver(&app, "sg.shadows"), driver(&app, "ol.graphics_preset"), driver(&app, "sg.water")), ("custom".into(), "custom".into(), "ultra".into()));
         let status = preset_status(&app.world().resource::<Presets>().0, app.world().resource::<Tunables>());
         assert!(status.iter().any(|l| l == "sg.shadows: custom; above the preset: shadow.lamp.count 2 (console)"), "{status:#?}");
         app.world_mut().write_message(ol_tunables_bevy::PeelTunable { name: "shadow.lamp.count".into(), layer: Some(SetBy::Console) });
         app.update();
-        assert_eq!(driver(&app, "sf.graphics_preset"), "ultra", "back to the level");
+        assert_eq!(driver(&app, "ol.graphics_preset"), "ultra", "back to the level");
         console(&mut app, "sg.shadows", "extremely_low");
         assert_eq!(app.world().resource::<ol_sky_bevy::PointShadowBudget>().max, 0);
-        assert_eq!((driver(&app, "sg.shadows"), driver(&app, "sf.graphics_preset")), ("extremely_low".into(), "custom".into()));
+        assert_eq!((driver(&app, "sg.shadows"), driver(&app, "ol.graphics_preset")), ("extremely_low".into(), "custom".into()));
     }
 
-    /// `--set sf.graphics_preset=ultra` is a start level: the `Restart` keys start with Ultra's values.
+    /// `--set ol.graphics_preset=ultra` is a start level: the `Restart` keys start with Ultra's values.
     #[test]
     fn a_preset_set_on_the_command_line_sets_the_start_values() {
         let mut app = app(Quality::Low, &Off::default(), &[]);
         let book = app.world().resource::<Presets>().0.clone();
         let sets = [OverrideSet {
             origin: "--set".into(),
-            overrides: vec![ol_tunables_bevy::overrides::Override { name: "sf.graphics_preset".into(), value: "ultra".into() }],
+            overrides: vec![ol_tunables_bevy::overrides::Override { name: "ol.graphics_preset".into(), value: "ultra".into() }],
         }];
         let start = start_values(&mut app.world_mut().resource_mut::<Tunables>(), &book, &sets);
         assert_eq!(start, StartValues { texture_cap: None, far_handoff_scale: 1.0, gi: true, texture_stream_floor: None, memory_block_mib: 64 });

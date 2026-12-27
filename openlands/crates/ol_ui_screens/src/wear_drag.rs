@@ -357,7 +357,7 @@ pub(crate) fn sync_wear_ghost(
         }
         let Some(info) = screen.view.row(stack).map(|r| r.info.clone()) else { continue };
         let node = Node { position_type: PositionType::Absolute, left: Val::Px(at.x), top: Val::Px(at.y), width: Val::Px(side), height: Val::Px(side), ..Node::default() };
-        let ghost = commands.spawn((part("sf-wear-drag"), node, GlobalZIndex(ol_ui_bevy::MESSAGE_BOX_Z - 1), Pickable::IGNORE)).id();
+        let ghost = commands.spawn((part("ol-wear-drag"), node, GlobalZIndex(ol_ui_bevy::MESSAGE_BOX_Z - 1), Pickable::IGNORE)).id();
         let icon = info.icon.as_ref().and_then(|icon| images.as_deref_mut()?.resolve(icon, server.as_deref()));
         set_picture(&mut commands, ghost, &mut None, Some(&info), icon, (PictureRank::FocusedCell, bevy_color::Color::WHITE));
         if let Some(grab) = &mut screen.wear.grab {

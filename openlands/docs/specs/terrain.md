@@ -189,7 +189,7 @@ surface stay grounded.
 
 ### Layer shading (2026-12-14)
 
-How a layer is sampled at run time is a record, not part of the bake: kind `sf.terrain.layer_shading`, one record per
+How a layer is sampled at run time is a record, not part of the bake: kind `ol.terrain.layer_shading`, one record per
 layer, id = the layer's record id (case ignored), `anti_tiling: hex | none`, default `hex` (`ol_terrain/src/shading.rs`).
 `hex` is Mikkelsen 2022 hex tiling (up to 3 taps per projection), `none` one plain tap. Canonical: anti-tiling chosen per
 terrain layer, as Unity's terrain layer types (Hex 9 samples per layer down to Simple 3;
@@ -443,7 +443,7 @@ not re-planned: the other state compiles once on its first draw).
 `terrain.blend.enabled` (Live; player switch `TERRAIN_BLEND`, a row in the options menu; off removes the view component: stock pipelines, the A/B arm; on/off recompiles the view's
 mesh pipelines once), `terrain.blend.band_m` (Guess 0.3, 0..2), `terrain.blend.normal_band_m` (Guess 0.6, 0..3),
 `terrain.blend.noise_m` (Guess 0.08, 0..0.5), `terrain.blend.max_distance_m` (Guess 80, 0..500). All but `enabled` ride in a
-new params slot `P_BLEND` (no recompile). Opt-out as data: record kind `sf.terrain.blend_rule` (base mod file
+new params slot `P_BLEND` (no recompile). Opt-out as data: record kind `ol.terrain.blend_rule` (base mod file
 `records/terrain_blend.ron`): rules `{ model: "<glob>", blend: bool, order: i32 }` over the model path, lowest `order` then id first, first match wins;
 without one the minimum height decides for `PlacementClass::Static`, off for every other class. Framework names no game ID; the game's file says which
 models stay out. One more needs: a line in that file.
@@ -547,8 +547,8 @@ From J9 (2026-10-12, industry comparison above):
 
 ## Ground shapes (2026-12-17, built headless, not baked or seen)
 
-`sf.terrain.ground_shape` records (`ol_terrain/src/ground_shapes.rs`) cut beds into the base ground or raise dykes: a course of points (x east, y north, level, width), `side_slope`, `bowl_m`,
-`max_change_m`. `terrain.tile` applies them after `constrain`; only tiles in reach get the extra key `ground_shapes`. Switch: `terrain.ground_shapes` (bake lifetime, from `sf.tunable` records).
+`ol.terrain.ground_shape` records (`ol_terrain/src/ground_shapes.rs`) cut beds into the base ground or raise dykes: a course of points (x east, y north, level, width), `side_slope`, `bowl_m`,
+`max_change_m`. `terrain.tile` applies them after `constrain`; only tiles in reach get the extra key `ground_shapes`. Switch: `terrain.ground_shapes` (bake lifetime, from `ol.tunable` records).
 - **Levels are absolute, the change bounded:** water needs a bed that only falls; on land a mod raised, the bed goes at most `max_change_m` deep. All raises first, then all lowers, so order never matters.
 - **No height stamps here:** a stamp holds final heights (puts the old ground back under a mod) and cannot be edited by hand. The type lives in `ol_terrain`, which `ol_worldgen` already uses.
 - `EncodedHeights::encode_spanning` keeps the uncut tile's step, so unchanged samples keep their bits.

@@ -1,4 +1,4 @@
-# Interactions as data (`sf.interact.*` records, IN48)
+# Interactions as data (`ol.interact.*` records, IN48)
 
 Which objects offer which uses (slots, slotless verbs, priorities, clips, IK points, materials, NPC adverts) comes from
 mod files, merged in load order over the defs the code builds, and hot-reloads in dev builds: a new use of an existing
@@ -19,7 +19,7 @@ Parent spec: [interaction.md](interaction.md) "Definitions"; research: `openland
 
 | Engine | Their way | Ours |
 |---|---|---|
-| UE5 Smart Objects (U: search summaries) | A Smart Object Definition data asset shared by instances: slots, behaviour definitions per slot over the definition's defaults, user tags, activity tags, an object tag query. | `sf.interact.def` = the definition; `SlotKind` = the behaviour (code); `users` = user tags; verbs = activities; `requires` = the object tag query. |
+| UE5 Smart Objects (U: search summaries) | A Smart Object Definition data asset shared by instances: slots, behaviour definitions per slot over the definition's defaults, user tags, activity tags, an object tag query. | `ol.interact.def` = the definition; `SlotKind` = the behaviour (code); `users` = user tags; verbs = activities; `requires` = the object tag query. |
 | Bethesda CK (U) | FURN marker entries on the base record: marker keyword (who may use it), entry directions, interaction point; `AnimFurn*` keywords pick the animations. Load order: last plugin wins the whole record; merge tools rebuild field-level merges. | Data keyed by the base record; slots with `users`, `entrances`, `local`, `clips`; field-level merge built in (`ol_records`). |
 | OpenMW (U) | Lua activation handlers per object or per record type; the per-object handler can stop the type handlers. | Binding precedence: exact record over model, prefix, class. |
 | The Sims (U) | Objects advertise the needs their uses satisfy; the Sim picks by score. | `adverts` stay a def field the AI reads. |
@@ -31,7 +31,7 @@ Parent spec: [interaction.md](interaction.md) "Definitions"; research: `openland
 `ol_calendar::register_kinds` and `ol_ai::register_perception_kinds` are; the adapter calls it from its
 `ContentAdapter::register_kinds`, so the kind registry knows them before record files apply):
 
-- **`sf.interact.def`** (`DefData`): one def layer, record id = its key. Every field optional; an absent field leaves
+- **`ol.interact.def`** (`DefData`): one def layer, record id = its key. Every field optional; an absent field leaves
   the code default's value. Names, never hashes: tags, verbs, families and clip families are strings (`"sit"`), turned
   into `TagId::of` / `ClipFamily` at resolve time (today's `TagId` serialises as its FNV hash, `def.rs:28`).
   ```ron
@@ -59,7 +59,7 @@ Parent spec: [interaction.md](interaction.md) "Definitions"; research: `openland
   rejects a dotted key (`patch.rs:208`), so such an entry could never be patched; the validator skips it with a
   `DataIssue`. Tags inside filters are list values, not keys, so a dotted state tag (`door.open`) stays legal there.
   `carry` and `destructible` can be replaced, not removed, by a layer (a removal is a `replace: true` layer).
-- **`sf.interact.bind`** (`BindData`): `(match: (record: Some("..."), model: None, prefix: None, class: None), def:
+- **`ol.interact.bind`** (`BindData`): `(match: (record: Some("..."), model: None, prefix: None, class: None), def:
   "<def id>")`, record id = the binding's own name. A def whose record id equals an object's base record id applies
   without a binding (the common case: patch one object).
 
@@ -70,7 +70,7 @@ so a re-bake that changes a bench's places shifts keys with it (documented for m
 bench's slots by key, never count on how many it has). A data slot's key is its map key. `overlay` returns the resolved def's slot keys in
 slot order beside it (`ResolvedDef { def, slot_keys }`): a data slot's key can't be derived back from the def.
 
-**Verb vocabulary** (`sf.interact.verb`, `VerbData`: `label`, `priority`, `runs: Option<String>`): the names the
+**Verb vocabulary** (`ol.interact.verb`, `VerbData`: `label`, `priority`, `runs: Option<String>`): the names the
 validator accepts and the prompt shows. The pack defines its verbs in its base data file; a mod adds a verb with a
 label. A verb with no code handler (`runs` names none the adapter knows) is still offered and its use is approved:
 the `Activated` reaches the script slot (interaction.md "Activation contract"), so a script reacts to it; nothing else
@@ -87,7 +87,7 @@ enters R0, before it sends `IndexChange::Insert`:
 `resolve(facts, code_default: Option<&InteractableDef>) -> Resolved` with `facts = ObjectFacts { record: RecordId,
 model: Option<String>, class: TagId }` (the adapter's opaque class tag: the framework never names a record class).
 
-1. **Layer**: the `sf.interact.def` whose id is `facts.record`; else the binding of the most specific matching
+1. **Layer**: the `ol.interact.def` whose id is `facts.record`; else the binding of the most specific matching
    `match`: `record` > `model` (exact, lowercase VFS path) > `prefix` (longest record-id prefix wins) > `class`; equal
    specificity: the later source in load order (the binding's `RecordDb::entry::<BindData>(id).last_touched_by()`,
    `store.rs:66`), then the binding id (stable).
@@ -112,7 +112,7 @@ makes any placement the hook sees interactable.
 ## Validation
 
 At `rebuild` every layer and binding is checked against the `Vocabulary` the adapter registers (verb names from
-`sf.interact.verb`, known state and user tags, pose families, clip families, material tags) and the code's `SlotKind`
+`ol.interact.verb`, known state and user tags, pose families, clip families, material tags) and the code's `SlotKind`
 variants (serde already rejects an unknown variant or field: a file:line `FileError` at load, `file.rs:35-47`). A
 semantic issue (unknown verb, tag, family, clip family; a `.` in a verb, slot or need key; a binding naming a missing
 def; a `match` with no key) is a
@@ -152,10 +152,10 @@ hit (cached). No per-frame work.
 ```ron
 // my_mod/records/interact.ron: let people read the signposts, drop "take" from one candle.
 [
-  define(kind: "sf.interact.verb", id: "read_sign", value: (label: "Read", priority: 1, runs: None)),
-  define(kind: "sf.interact.def", id: "my_mod/signpost", value: (verbs: { "read_sign": Some((priority: 1)) })),
-  define(kind: "sf.interact.bind", id: "my_mod/signposts", value: (match: (prefix: Some("signpost_")), def: "my_mod/signpost")),
-  patch(kind: "sf.interact.def", id: "candle_01", set: { "verbs.take": None }),
+  define(kind: "ol.interact.verb", id: "read_sign", value: (label: "Read", priority: 1, runs: None)),
+  define(kind: "ol.interact.def", id: "my_mod/signpost", value: (verbs: { "read_sign": Some((priority: 1)) })),
+  define(kind: "ol.interact.bind", id: "my_mod/signposts", value: (match: (prefix: Some("signpost_")), def: "my_mod/signpost")),
+  patch(kind: "ol.interact.def", id: "candle_01", set: { "verbs.take": None }),
 ]
 ```
 In a dev build, save the file: objects in the loaded cells pick it up. A typo in a verb name is a warning naming the
@@ -170,7 +170,7 @@ adapter page lists which records the base data defines and gives the pack's own 
 | IN48a | core: `ol_interaction::data` (`DefData`, `BindData`, `VerbData`, `ObjectFacts`, `Vocabulary`, `slot_keys`, `overlay`, `Bindings::resolve`, `DataIssue`, `register_kinds`), Bevy-free | `ol_interaction/src/{data.rs,lib.rs,tests_data.rs}` | a chair default + a layer adding `read` and removing `sit_0` -> verbs `[.., read]`, slot `sit_0` gone, others unchanged, `slot_keys` match; `replace` -> the layer alone; an empty replace -> `None`; bench keys `sit_0..sit_4`; binding precedence record > model > longest prefix > class, ties by load order; unknown verb, unknown family and a dotted key -> one `DataIssue` each, entry skipped, the rest applied; `DefData` RON round trip with names; a `patch` `set: {"verbs.read": ..}` on a layer defined without `verbs` applies (plain default map) |
 | IN48b | shell: `InteractionData` (`rebuild`, `resolve` cache), `InteractionDataChanged` | `ol_interaction_bevy/src/{data.rs,lib.rs,tests_data.rs}` | a `RecordDb` from two RON record files (base defines, mod patches `verbs.read`) resolves the merged layer; a third file with an unknown verb logs one issue and keeps the rest; rebuild with a changed file sends one `InteractionDataChanged`, an unchanged one none; `#[ignore = "measurement: ..."]` rebuild time over 1,000 layers |
 | IN48c | game hooks: furniture, door and light hooks resolve through `InteractionData` (facts: base id, model path, class tag), data-only defs for the furniture hook's classes, re-insert residents on `InteractionDataChanged` (prefix rule above); with the sit switch off a `Resolved::Data` def keeps its non-`Pose` uses (its `Pose` slots go in `disabled`, indices stable; code defs keep today's `bare_of`); the dev `RecordsChanged` calls `rebuild` | `mw_interaction_bevy/src/{data.rs,index.rs,door.rs,light.rs,lib.rs,tests_data.rs}`, `mw_exterior_bevy/src/exterior.rs` (host: load + reload) | headless: a synthetic static with no code def + a layer -> indexed, offers its verb, still offered with sit off; a door layer removing `close` -> `open` only; a changed layer + `InteractionDataChanged` re-inserts the resident once, an unchanged placement not at all; a layer removing `sit_0` under a sitter on `sit_1` ends that hold (Remove + Insert), a field change on `sit_0` keeps it |
-| IN48d | the pack's vocabulary: built in code from its ported activation table (every offered verb and its prompt) plus its base data's `sf.interact.verb` records (verbs no row names), mods adding or relabelling verbs; the kinds registered by the pack's content adapter; the prompt shows a data label when one is defined, else the row's prompt, else `?` (the adapter section names the files). Prompt strings become `Cow<'static, str>` (today `&'static str`: `mw_player_bevy/src/lib.rs:843-869` `FocusTarget::verb`, `PromptExtras`, `Activatable`), so row words stay borrowed and only data labels allocate | `mw_interaction/src/{data.rs,lib.rs}`, `mw_interaction_bevy/src/input.rs`, `mw_player_bevy/src/{lib.rs,hud.rs}` (the string type only), `mw_mods/src/lib.rs` (`register_kinds` line, `scrib/base/records/` entry), `mw_mods/Cargo.toml` (+ `ol_interaction`, Bevy-free; `cargo deny check`, `cargo hakari generate --diff`), `scrib/base/records/interaction.ron` | every verb const of the pack's code has a label in the vocabulary; the prompt words of the IN47d tests are unchanged; a mod verb's label shows on the prompt; a mod relabel of a row verb shows the new label |
+| IN48d | the pack's vocabulary: built in code from its ported activation table (every offered verb and its prompt) plus its base data's `ol.interact.verb` records (verbs no row names), mods adding or relabelling verbs; the kinds registered by the pack's content adapter; the prompt shows a data label when one is defined, else the row's prompt, else `?` (the adapter section names the files). Prompt strings become `Cow<'static, str>` (today `&'static str`: `mw_player_bevy/src/lib.rs:843-869` `FocusTarget::verb`, `PromptExtras`, `Activatable`), so row words stay borrowed and only data labels allocate | `mw_interaction/src/{data.rs,lib.rs}`, `mw_interaction_bevy/src/input.rs`, `mw_player_bevy/src/{lib.rs,hud.rs}` (the string type only), `mw_mods/src/lib.rs` (`register_kinds` line, `scrib/base/records/` entry), `mw_mods/Cargo.toml` (+ `ol_interaction`, Bevy-free; `cargo deny check`, `cargo hakari generate --diff`), `scrib/base/records/interaction.ron` | every verb const of the pack's code has a label in the vocabulary; the prompt words of the IN47d tests are unchanged; a mod verb's label shows on the prompt; a mod relabel of a row verb shows the new label |
 | IN48e | example mod + modder page: the pack's example file (this page's file with real record ids) and the adapter section's record list | the example file, `scrib/docs/specs/interaction-adapter.md` | the example parses and validates with zero issues over the real record db (skip without data) |
 | IN48f | reachability over the pack's real content: a temp mod dir with one record file adds a labelled verb to a real object with no def today (the adapter section names the cell and how the test picks the object); its focus offers it with its label | `mw_interaction_bevy/src/tests_reach.rs` | skips with a message without Morrowind data; the verb is offered, the file removed + rebuild -> not offered, no rebuild of the game |
 
@@ -194,7 +194,7 @@ destructible, so a layer that only makes an object breakable still makes a def. 
 vocabulary gets the key `#<hash>_<n>`.
 
 **As built (IN48b, 2026-11-29).** `ol_interaction_bevy::data` (3 tests + 1 measurement, `tests_data.rs`). The
-plugin registers `InteractionData` (layers, `Bindings`, the vocabulary = the adapter's base + `sf.interact.verb`
+plugin registers `InteractionData` (layers, `Bindings`, the vocabulary = the adapter's base + `ol.interact.verb`
 records, issues, cache, `generation`) and `InteractionDataChanged`. `rebuild(&db, &base) -> bool` compiles every layer
 and fills each issue's `source`. A change in layers, bindings or vocabulary clears the cache and bumps `generation`.
 `rebuild_interaction_data(world, ..)` sends one message per change. `resolve(&mut self, facts, code) -> Resolved
@@ -232,5 +232,5 @@ Tradehouse the first `STAT` that is no census furniture and that the hook leaves
 gets `read_sign` "Read" from a record file written to a temp mod dir; `data::rebuild` over a db re-read from disk
 indexes it and the focus prompt shows "Read"; the file deleted + rebuild removes it. Same app, no restart.
 
-**Out of IN48:** new slot kinds or verb effects (code); jobs (IN42 adds its `sf.interact.job` kind through the same
+**Out of IN48:** new slot kinds or verb effects (code); jobs (IN42 adds its `ol.interact.job` kind through the same
 `register_kinds` and `Vocabulary`); a mod manager UI for issues (the mod report lists them).

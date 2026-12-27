@@ -25,8 +25,8 @@ pub(super) const ME: UserKey = UserKey::Player(PlayerKey(1));
 const TOP: f32 = 3.0;
 
 const RECORDS: &str = r#"[
-    define(kind: "sf.interact.verb", id: "scale", value: (label: "Scale")),
-    define(kind: "sf.interact.def", id: "loft_steps", value: (slots: { "way": (
+    define(kind: "ol.interact.verb", id: "scale", value: (label: "Scale")),
+    define(kind: "ol.interact.def", id: "loft_steps", value: (slots: { "way": (
         kind: Ladder((chain: [(0.0, 0.0, 0.3), (0.0, 3.0, 0.3)], rung_spacing: 0.3)), verb: "scale",
         entrances: [(side: Bottom, approach: (0.0, 0.0, 0.8)), (side: Top, approach: (0.0, 3.0, -0.6))],
     ) })),

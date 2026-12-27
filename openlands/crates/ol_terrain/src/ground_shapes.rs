@@ -28,7 +28,7 @@ use ol_world::WorldspaceId;
 use crate::tile::{HeightTile, TILE_QUADS, TILE_SAMPLES, TileCoord, sample_meters};
 
 /// Record kind of a ground shape.
-pub const KIND: &str = "sf.terrain.ground_shape";
+pub const KIND: &str = "ol.terrain.ground_shape";
 
 /// Version of the formula, part of a touched tile's key.
 const FORMULA: u8 = 1; // tunables: const (format)
@@ -162,7 +162,7 @@ pub struct GroundShapes {
 }
 
 impl GroundShapes {
-    /// The [`KIND`] records of `db`; none when its `sf.tunable` records switch [`GROUND_SHAPES`] off. The bake has no
+    /// The [`KIND`] records of `db`; none when its `ol.tunable` records switch [`GROUND_SHAPES`] off. The bake has no
     /// other settings store, and whoever reads the source's heights beside the bake must get the same answer.
     pub fn from_db(db: &RecordDb) -> Self {
         if !switched_on(db) {

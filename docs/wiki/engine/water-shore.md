@@ -33,7 +33,7 @@ render-only (no collider until G5/G6).
 
 **Swash sand look on sand layers** (C4, `shore-sim.md`, `ol_terrain_bevy/src/sand_maps.rs`, `shaders/terrain_sand*.wesl`):
 a terrain layer whose surface type is `sand` (`TerrainLayer.surface` → `LayerShading::surface = SurfaceLook::Sand` in the
-live `sf.terrain.layer_shading` records, filled by `mw_environment_bevy::terrain_shading`; layer flag `LAYER_SAND`)
+live `ol.terrain.layer_shading` records, filled by `mw_environment_bevy::terrain_shading`; layer flag `LAYER_SAND`)
 is shaded by Swash's sand maths ported verbatim (`terrain_sand.wesl`: grain and shell synthesis, wind/wave ripples from
 the baked ripple envelope, draining film, Hapke moist albedo, Oren-Nayar diffuse and GGX specular). Six tiling maps
 (grain colour/shape 2048² 0.5 m tile, detail colour/shape 2048² 2.6 m tile, noise 1024², ripple 512²) are made with the

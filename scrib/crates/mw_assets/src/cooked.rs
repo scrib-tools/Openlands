@@ -1,7 +1,7 @@
-//! Cooked models (`.sfmesh` bake products) as entities.
+//! Cooked models (`.olmesh` bake products) as entities.
 //!
 //! Spawn a placed model as `CookedModelRoot` with a handle from
-//! `baked://mesh.cook/<path>.sfmesh`. Once the asset loads, its LOD chain
+//! `baked://mesh.cook/<path>.olmesh`. Once the asset loads, its LOD chain
 //! becomes child entities, one per level and material, each with a
 //! `VisibilityRange` from the level's error (bake.md, "Runtime
 //! distance"); Bevy crossfades between levels. Materials map exactly like
@@ -17,9 +17,9 @@ use bevy::camera::visibility::VisibilityRange;
 use bevy::prelude::*;
 use bevy::world_serialization::WorldAssetRoot;
 use mw_bake::extras;
-use ol_model::{AlphaMode as SfAlpha, LodScreen, lod_ranges};
+use ol_model::{AlphaMode as OlAlpha, LodScreen, lod_ranges};
 use ol_model::steps::MeshCookStep;
-use ol_model_bevy::{CookedModelAsset, SfMeshLoaderSettings};
+use ol_model_bevy::{CookedModelAsset, OlMeshLoaderSettings};
 use ol_sky_bevy::{NoRayTracing, RayTracingMesh};
 
 use crate::{SharedVfs, Surface, image_settings_clamped, resolve_texture};
@@ -33,13 +33,13 @@ pub const RAY_TRACING_LOD: usize = 0;
 /// the `baked://` source: Bevy vertex compression on, GPU-only meshes, and
 /// with `ray_tracing_lod`, ray-tracing variants built from that level.
 pub fn load(server: &AssetServer, model: &str, ray_tracing_lod: Option<usize>) -> Handle<CookedModelAsset> {
-    let path = ol_model_bevy::baked_path(MeshCookStep::ID, model, Some(mw_bake::SFMESH_EXT));
+    let path = ol_model_bevy::baked_path(MeshCookStep::ID, model, Some(mw_bake::OLMESH_EXT));
     if ray_tracing_lod.is_none() {
         return server.load(path);
     }
     server
         .load_builder()
-        .with_settings(move |s: &mut SfMeshLoaderSettings| s.ray_tracing_lod = ray_tracing_lod)
+        .with_settings(move |s: &mut OlMeshLoaderSettings| s.ray_tracing_lod = ray_tracing_lod)
         .load(path)
 }
 
@@ -228,12 +228,12 @@ fn surface<'a>(m: &'a ol_model::Material, vfs: &ol_vfs::Vfs, companions: &'a Tex
     };
     let orm = m.base_color_texture.as_deref().and_then(|base| companions.orm_of(base));
     let alpha_mode = match m.alpha {
-        SfAlpha::Opaque => AlphaMode::Opaque,
-        SfAlpha::Mask(_) if blended => AlphaMode::Blend,
-        SfAlpha::Mask(cutoff) => AlphaMode::Mask(cutoff),
-        SfAlpha::Blend if additive => AlphaMode::Add,
-        SfAlpha::Blend if candidate => AlphaMode::Mask(mw_nif::CUTOUT_CUTOFF),
-        SfAlpha::Blend => AlphaMode::Blend,
+        OlAlpha::Opaque => AlphaMode::Opaque,
+        OlAlpha::Mask(_) if blended => AlphaMode::Blend,
+        OlAlpha::Mask(cutoff) => AlphaMode::Mask(cutoff),
+        OlAlpha::Blend if additive => AlphaMode::Add,
+        OlAlpha::Blend if candidate => AlphaMode::Mask(mw_nif::CUTOUT_CUTOFF),
+        OlAlpha::Blend => AlphaMode::Blend,
     };
     Surface {
         base_color: Color::linear_rgba(red, green, blue, alpha),

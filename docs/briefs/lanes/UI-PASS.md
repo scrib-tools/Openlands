@@ -94,6 +94,6 @@ From a picture an agent may state faults one can point at (cut, overlapping, ano
 
 ## `combat`: hits one can feel
 The owner: "the cave fight felt very hard without changing my stats. It also lacks feedback: we don't have a lot of info to know when we actually hit (FX, sound?)". Branch `claude/ui-hits` from `origin/ci/batch18`, into `claude/ui` like the others, READY 13:30. Your shot host waits.
-1. Find out what plays today when a blow lands, is guarded, or misses: sound, stop, shake, particles, the struck body, the foe's bar; in both views, and whether each really reaches the game (`HitMaterial`, `sf.combat.hit_feel`; ledger `combat-feel.md`). A table: built, on, heard or seen by whom.
+1. Find out what plays today when a blow lands, is guarded, or misses: sound, stop, shake, particles, the struck body, the foe's bar; in both views, and whether each really reaches the game (`HitMaterial`, `ol.combat.hit_feel`; ledger `combat-feel.md`). A table: built, on, heard or seen by whom.
 2. Then all of it for every hit: a clear sound by what is struck and with what, apart from guarded and missed; a burst by material (blood, sparks, wood, dust) at the point struck, through `ol_fx`, a record per material; the struck one flinches (`combat.flinch.enabled` on by default now); the foe's health bar moves and shows what was taken. One live switch for each, on in this branch, because the owner asked for it.
 3. WITHDRAWN by the owner, 25th 11:35: no fight is tuned; Morrowind's rules decide (top of `combat.md`).

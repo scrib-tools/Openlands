@@ -3,7 +3,7 @@
 //!
 //! - **State:** [`MapRevealRes`] holds the core's [`MapReveal`] (host state, saved) and is the
 //!   [`DiscoverySource`] travel reads. The game inserts the data once as [`MapBookRes`] (built from
-//!   the `sf.map.*` records) and may insert a [`MapRaster`] (the baked `map.regions`); without one a
+//!   the `ol.map.*` records) and may insert a [`MapRaster`] (the baked `map.regions`); without one a
 //!   `Region` shape reveals nothing.
 //! - **In:** [`MapCommandMsg`] wraps [`MapCommand`] (the orphan rule forbids a `Message` impl on the
 //!   core type); the game's systems write it. [`MapExplorers`] holds where each player stands, one
@@ -14,7 +14,7 @@
 //!   (the error, or for a pin added the id it got); every new discovery is one
 //!   [`PlaceDiscoveredMsg`].
 //! - **Tunables:** [`TUNABLES`] (`map.*`) bound into [`MapSettings`], live where the def says so.
-//! - **Save:** [`map_section`], the `sf/map` provider, and [`forget_map`], its reset (module [`save`]).
+//! - **Save:** [`map_section`], the `ol/map` provider, and [`forget_map`], its reset (module [`save`]).
 
 use std::collections::BTreeMap;
 

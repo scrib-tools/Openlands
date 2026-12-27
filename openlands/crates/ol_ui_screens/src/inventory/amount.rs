@@ -68,7 +68,7 @@ impl SplitDialog {
             display: Display::None,
             ..centred.clone()
         };
-        let root = commands.spawn((part_as("sf-inventory-split-dim", "sf-question-dim"), back, BackgroundColor(colors.scrim), ZIndex(15), ChildOf(screen))).id();
+        let root = commands.spawn((part_as("ol-inventory-split-dim", "ol-question-dim"), back, BackgroundColor(colors.scrim), ZIndex(15), ChildOf(screen))).id();
         let window = Node {
             width: text_px(WIDTH),
             max_width: WINDOW_MAX_WIDTH,
@@ -76,48 +76,48 @@ impl SplitDialog {
             flex_direction: FlexDirection::Column,
             ..Node::default()
         };
-        let window = commands.spawn((part_as("sf-inventory-split", role::WINDOW), window, BackgroundColor(colors.panel.with_alpha(1.0)), ChildOf(root))).id();
+        let window = commands.spawn((part_as("ol-inventory-split", role::WINDOW), window, BackgroundColor(colors.panel.with_alpha(1.0)), ChildOf(root))).id();
         // The edge is the box's own, not the padding of a theme's window: the same under every theme. Its ground is solid:
         // a theme's window lets the words behind it through.
         let body = Node { flex_direction: FlexDirection::Column, min_height: Val::Px(0.0), row_gap: text_px(GAP[2]), padding: UiRect::all(text_px(GAP[2])), ..Node::default() };
-        let body = commands.spawn((part("sf-inventory-split-body"), body, BackgroundColor(colors.panel.with_alpha(1.0)), ChildOf(window))).id();
+        let body = commands.spawn((part("ol-inventory-split-body"), body, BackgroundColor(colors.panel.with_alpha(1.0)), ChildOf(window))).id();
 
         // A name of many lines on a small screen scrolls; the rest keeps its size.
         let words = Node { flex_direction: FlexDirection::Column, row_gap: text_px(GAP[0]), min_height: Val::Px(0.0), overflow: Overflow::scroll_y(), ..Node::default() };
-        let words = commands.spawn((part("sf-inventory-split-words"), words, ScrollArea, ChildOf(body))).id();
+        let words = commands.spawn((part("ol-inventory-split-words"), words, ScrollArea, ChildOf(body))).id();
         let middle = breaks_words().with_justify(Justify::Center);
         let fixed = Node { flex_shrink: 0.0, ..Node::default() };
-        let item = commands.spawn((kit::title_text("sf-inventory-split-item", "", colors), ChildOf(words))).insert((middle, Node { display: Display::None, ..fixed.clone() })).id();
-        let title = commands.spawn((kit::small_text("sf-inventory-split-title", title, colors), ChildOf(words))).insert((middle, fixed)).id();
+        let item = commands.spawn((kit::title_text("ol-inventory-split-item", "", colors), ChildOf(words))).insert((middle, Node { display: Display::None, ..fixed.clone() })).id();
+        let title = commands.spawn((kit::small_text("ol-inventory-split-title", title, colors), ChildOf(words))).insert((middle, fixed)).id();
 
         let line = Node { flex_shrink: 0.0, column_gap: text_px(GAP[1]), ..centred.clone() };
-        let numbers = commands.spawn((part("sf-inventory-split-numbers"), line.clone(), ChildOf(body))).id();
+        let numbers = commands.spawn((part("ol-inventory-split-numbers"), line.clone(), ChildOf(body))).id();
         let place = commands.spawn((Node { flex_shrink: 0.0, ..Node::default() }, ChildOf(numbers))).id();
         // The total in zeros, unseen: another digit moves nothing.
         let large = || (colors.font(NUMBER), TextColor(colors.text), TextLayout::linebreak(LineBreak::NoWrap));
-        let class = UiClass("sf-inventory-split-room sf-inventory-split-count".to_owned());
-        let widest = commands.spawn((part_with("sf-inventory-split-room", class), Text::new(""), large(), Visibility::Hidden, ChildOf(place))).id();
+        let class = UiClass("ol-inventory-split-room ol-inventory-split-count".to_owned());
+        let widest = commands.spawn((part_with("ol-inventory-split-room", class), Text::new(""), large(), Visibility::Hidden, ChildOf(place))).id();
         let right = Node { position_type: PositionType::Absolute, right: Val::Px(0.0), top: Val::Px(0.0), ..Node::default() };
-        let number = commands.spawn((part("sf-inventory-split-count"), Text::new(""), large(), right, ChildOf(place))).id();
-        let total = commands.spawn((label("sf-inventory-split-total", "", colors), ChildOf(numbers))).id();
+        let number = commands.spawn((part("ol-inventory-split-count"), Text::new(""), large(), right, ChildOf(place))).id();
+        let total = commands.spawn((label("ol-inventory-split-total", "", colors), ChildOf(numbers))).id();
 
         let [less, more, yes, no] = buttons;
-        let bar = commands.spawn((part("sf-inventory-split-steps"), line.clone(), ChildOf(body))).id();
+        let bar = commands.spawn((part("ol-inventory-split-steps"), line.clone(), ChildOf(body))).id();
         let step = |commands: &mut Commands, name, sign, does: B| {
             let (e, _) = spawn_button(commands, Some(bar), name, sign, colors);
             commands.entity(e).insert((Node { width: text_px(STEP), height: text_px(STEP), flex_shrink: 0.0, ..centred.clone() }, does));
         };
-        step(commands, "sf-inventory-split-less", "-", less);
+        step(commands, "ol-inventory-split-less", "-", less);
         let value = (SliderRange::new(1.0, 1.0), SliderStep(1.0), SliderValue(1.0));
         let nothing = StatBar { current: 0.0, max: 1.0, kind: String::new() };
-        let (slider, thumb) = spawn_slider(commands, bar, ["sf-inventory-split-bar", "sf-inventory-split-thumb"], nothing, value, colors);
+        let (slider, thumb) = spawn_slider(commands, bar, ["ol-inventory-split-bar", "ol-inventory-split-thumb"], nothing, value, colors);
         commands.entity(slider).observe(on_count_slider).entry::<Node>().and_modify(|mut n| {
             (n.width, n.flex_grow, n.flex_basis, n.min_width) = (Val::Auto, 1.0, Val::Px(0.0), Val::Px(0.0));
         });
-        step(commands, "sf-inventory-split-more", "+", more);
+        step(commands, "ol-inventory-split-more", "+", more);
 
-        let row = commands.spawn((part("sf-inventory-split-buttons"), line, ChildOf(body))).id();
-        let [ok, _] = [("sf-inventory-split-ok", &labels.ok, yes), ("sf-inventory-split-cancel", &labels.cancel, no)].map(|(name, text, does)| {
+        let row = commands.spawn((part("ol-inventory-split-buttons"), line, ChildOf(body))).id();
+        let [ok, _] = [("ol-inventory-split-ok", &labels.ok, yes), ("ol-inventory-split-cancel", &labels.cancel, no)].map(|(name, text, does)| {
             let (e, _) = spawn_framed_button(commands, Some(row), name, text.clone(), colors);
             // Half of the line each.
             let half = Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_height: text_px(STEP), ..centred.clone() };

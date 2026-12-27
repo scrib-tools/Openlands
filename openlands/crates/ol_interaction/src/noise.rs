@@ -49,7 +49,7 @@ pub enum NoiseCase {
     Bash,
     LockPick,
     Fire,
-    /// A use's own noise (`sf.interact.outcome`).
+    /// A use's own noise (`ol.interact.outcome`).
     Use,
 }
 

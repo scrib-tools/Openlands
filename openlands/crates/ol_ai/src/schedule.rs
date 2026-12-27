@@ -1,6 +1,6 @@
 //! `AI11a`: schedules as content (`docs/specs/ai-schedules.md`). Pure, Bevy-free, host-only.
 //!
-//! - [`ScheduleDef`] (`sf.ai.schedule`, [`SCHEDULE_KIND`]): time windows, each `days` (every day,
+//! - [`ScheduleDef`] (`ol.ai.schedule`, [`SCHEDULE_KIND`]): time windows, each `days` (every day,
 //!   or weekday names of the calendar), `from`/`to` as `"HH:MM"` minutes of the **calendar** day
 //!   (not `GameTime`'s 1,440-minute bookkeeping day: a calendar day need not be 24 h), a
 //!   [`PlaceRef`] and a [`WindowAct`]. A window with `to < from` crosses midnight and belongs to
@@ -41,7 +41,7 @@ use crate::doing::DoNear;
 use crate::logical::{LogicalEnv, RouteRef};
 
 /// `ol_records` kind of schedules.
-pub const SCHEDULE_KIND: &str = "sf.ai.schedule";
+pub const SCHEDULE_KIND: &str = "ol.ai.schedule";
 
 /// Registers [`SCHEDULE_KIND`] and what a `Do` window resolves through ([`crate::place`]'s kinds). Call once before
 /// loading mods.
@@ -213,7 +213,7 @@ impl TryFrom<WindowRaw> for WindowDef {
     }
 }
 
-/// A schedule record (`sf.ai.schedule`).
+/// A schedule record (`ol.ai.schedule`).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ScheduleDef {
     pub windows: Vec<WindowDef>,

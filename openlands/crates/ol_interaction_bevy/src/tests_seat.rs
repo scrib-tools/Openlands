@@ -954,15 +954,15 @@ mod lead {
     use crate::{SeatLead, home, rebuild_object_use_data};
 
     const USES: &str = r#"[
-        define(kind: "sf.interact.prop_class", id: "chair", value: (keypoints: { "back_top": "top-0.02" })),
-        define(kind: "sf.interact.use", id: "chair.pull_out", value: (
+        define(kind: "ol.interact.prop_class", id: "chair", value: (keypoints: { "back_top": "top-0.02" })),
+        define(kind: "ol.interact.use", id: "chair.pull_out", value: (
             grips: { "main": (at: "back_top") },
             prop_motion: slide(axis: "-z", distance: 0.4),
             then: "slot:sit",
             on_leave: "chair.push_in",
             clips: "use.pull_out.chair",
         )),
-        define(kind: "sf.interact.use", id: "chair.push_in", value: (
+        define(kind: "ol.interact.use", id: "chair.push_in", value: (
             grips: { "main": (at: "back_top") },
             prop_motion: slide(axis: "z", distance: 0.4),
             clips: "use.push_in.chair",

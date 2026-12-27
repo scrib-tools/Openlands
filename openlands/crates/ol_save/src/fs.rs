@@ -160,7 +160,7 @@ pub struct Written {
     pub durable: bool,
 }
 
-/// `<path>.<suffix>` (`x.sfsave.tmp`).
+/// `<path>.<suffix>` (`x.olsave.tmp`).
 pub fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     let mut s = path.as_os_str().to_owned();
     s.push(".");

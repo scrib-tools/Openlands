@@ -20,7 +20,7 @@ and creature graphs are built in code, shipped as RON, and compiled at bake time
   `Transform` only when it changed (`:671-690`); frozen characters' bones are never visited.
 - **Post-pose overrides** (IN35, 2026-12-03; `ol_anim_bevy/src/pose_override.rs`): a `PoseOverride` on the animator
   entity slerps listed joints' local rotations over the evaluated pose by weight (Apply, before `write_bones`). The
-  held-prop host fills it with the grips' finger poses (`sf.anim.hand_pose` records; no graph layer, any skeleton).
+  held-prop host fills it with the grips' finger poses (`ol.anim.hand_pose` records; no graph layer, any skeleton).
 - **LOD tiers** (`ol_anim_bevy/src/lod.rs:12-56`): A0 every frame, full graph and ops; A1 every frame, LOD1 joint
   mask; A2 every `A2_INTERVAL` (2) frames, LOD2 mask; A3 clocks, events and root motion only (pose frozen,
   `posed = lod < 3`, `ol_anim_graph/src/instance.rs:929`). Thresholds in reference pixels at 1440 px:
@@ -88,9 +88,9 @@ and creature graphs are built in code, shipped as RON, and compiled at bake time
   `stand` (turn clip to idle), `fidget` and the walkers' uses, seats and gestures (`SlotRequest::settle_in`, `settle_out`) *settle*: the
   further apart the poses, the longer the blend, up to `anim.join.settle_max_s`, so no joint goes much over `anim.join.settle_mps`;
   shorter when the body is cut in mid-move (`JoinTuning::settle`). Only on a body whose `Mover::settles` is set (`walkers.rs`) and with
-  no gait on either side; the player's times are exact. Per clip it is data: `settle: (enter, leave)` of a `sf.interact.use` or
-  `sf.interact.mannerism` record, `settle: (enter, hold, exit, leave)` of a `sf.interact.clip_family` record (`seat`, `seat.chair`;
-  `scrib/base/records/interaction.ron`), e.g. `patch(kind: "sf.interact.use", id: "cup.pick_up", set: { "settle.leave": false })`.
+  no gait on either side; the player's times are exact. Per clip it is data: `settle: (enter, leave)` of a `ol.interact.use` or
+  `ol.interact.mannerism` record, `settle: (enter, hold, exit, leave)` of a `ol.interact.clip_family` record (`seat`, `seat.chair`;
+  `scrib/base/records/interaction.ron`), e.g. `patch(kind: "ol.interact.use", id: "cup.pick_up", set: { "settle.leave": false })`.
   Seats without a clip and urgent exits are always on time. The movement machine a full-body montage hid catches up unseen (`unseen`).
   Tunables `anim.join.*` (`AnimJoins`, bound by `walkers::add_join_tunables`). Other transitions (hits, deaths, landings, stances) still
   carry their own `Inertialize(t)`. Measure: `joins_measure_tests` (ignored).

@@ -24,14 +24,14 @@
 }
 
 /* ---------------------------------------------------------------- buttons
-   Every button gets `.sf-button` (ol_ui_css), so these rules are the one button look; reuse
+   Every button gets `.ol-button` (ol_ui_css), so these rules are the one button look; reuse
    them for new screens and style a part class only where it differs. Morrowind's buttons are
    text that changes colour, ini [FontColor] normal / over / pressed: `:hover` and the pad or
    keyboard focus (`:focus-visible`) take "over", the press (`:active`) takes "pressed".
-   `.sf-button` alone is the bare text button (topics, tabs, rows); a framed one (Goodbye, OK,
-   Back: `.sf-framed`) adds the `menu_button_frame` art below. */
+   `.ol-button` alone is the bare text button (topics, tabs, rows); a framed one (Goodbye, OK,
+   Back: `.ol-framed`) adds the `menu_button_frame` art below. */
 
-.sf-button {
+.ol-button {
     color: var(--mw-normal);
     background-color: transparent;
     border: 0px;
@@ -52,25 +52,25 @@
 /* ---------------------------------------------------------------- frames by role
    The framework's role classes (ui.md "Role classes") take OpenMW's skin per role. The frame
    images come from frames.css, generated at start from the install's `menu_*` pieces
-   (mw_boot_bevy ui_frames.rs): `.sf-window` the thick frame (`MW_Window` / `MW_Dialog`),
-   `.sf-box` the thin one (`MW_Box`), `.sf-framed` the button frame (`MW_Button`). These rules
+   (mw_boot_bevy ui_frames.rs): `.ol-window` the thick frame (`MW_Window` / `MW_Dialog`),
+   `.ol-box` the thin one (`MW_Box`), `.ol-framed` the button frame (`MW_Button`). These rules
    are what's inside: windows are `BlackBG` at menu transparency (the colour draws under the
    frame image), boxes are clear over it, and the padding keeps content off the frame. Without
    the pieces (no install) the windows stay black and unframed. */
 
-.sf-window {
+.ol-window {
     background-color: var(--mw-panel);
     padding: 8px;
 }
 
-.sf-box {
+.ol-box {
     background-color: transparent;
     padding: 4px;
 }
 
 /* `MW_Button`: 136x24 minimum, label centred. */
-.sf-framed,
-#sf-message-box-button {
+.ol-framed,
+#ol-message-box-button {
     min-width: 136px;
     min-height: 24px;
     padding: 3px 12px;
@@ -79,27 +79,27 @@
 }
 
 /* The keyboard on the screen: ten letters in a row. */
-.sf-type-key.letter {
+.ol-type-key.letter {
     min-width: 2.2rem;
 }
 
 /* Popups over other parts stay readable: opaque (`MW_DialogNoTransp`) or panel black. */
-.sf-question,
-.sf-dialogue-submenu-panel,
-.sf-main-menu-confirm,
-.sf-options-confirm,
-.sf-pause-confirm,
-.sf-saveload-confirm,
-.sf-service-confirm {
+.ol-question,
+.ol-dialogue-submenu-panel,
+.ol-main-menu-confirm,
+.ol-options-confirm,
+.ol-pause-confirm,
+.ol-saveload-confirm,
+.ol-service-confirm {
     background-color: rgb(0, 0, 0);
 }
 
-.sf-tooltip {
+.ol-tooltip {
     background-color: var(--mw-panel);
 }
 
 /* Worn or held: OpenMW's equipped frame behind the icon (mwgui/itemwidget.cpp:171-190 @ 4e718b5). */
-.sf-inventory-cell.equipped {
+.ol-inventory-cell.equipped {
     background-image: url("ol_ui_content://textures/menu_icon_equip.dds");
     -bevy-image-mode: stretch;
     -bevy-image-visual-box: border-box;
@@ -107,12 +107,12 @@
 
 /* The loading bar's fill is absolute (the sweep moves it): keep it off the 2 px frame's top and
    bottom (its ends may still touch the side edges at 0 / 100 %). */
-.sf-loading-bar {
+.ol-loading-bar {
     height: 12px;
     padding: 0px;
 }
 
-.sf-loading-bar-fill {
+.ol-loading-bar-fill {
     top: 2px;
     bottom: 2px;
     height: auto;
@@ -130,12 +130,12 @@
    (Continue, or a missing file) are text centred in the same 128 px column. The version text is
    bottom-right in OpenMW's 280x50 box, right-aligned, black shadow. */
 
-.sf-main-menu.classic {
+.ol-main-menu.classic {
     justify-content: flex-end;
     padding-bottom: 24px;
 }
 
-.classic .sf-main-menu-entries {
+.classic .ol-main-menu-entries {
     background-color: transparent;
     padding: 0px;
     row-gap: 0px;
@@ -143,25 +143,25 @@
     align-items: center;
 }
 
-.classic .sf-main-menu-entry {
+.classic .ol-main-menu-entry {
     width: 6.4rem;
     justify-content: center;
     align-items: center;
 }
 
-.classic .sf-main-menu-entry.image {
+.classic .ol-main-menu-entry.image {
     width: 128px;
     height: 64px;
     padding: 0px;
     margin-top: -16px;
 }
 
-.classic .sf-main-menu-entry-image {
+.classic .ol-main-menu-entry-image {
     width: 128px;
     height: 64px;
 }
 
-.classic .sf-main-menu-version {
+.classic .ol-main-menu-version {
     right: 0px;
     bottom: 0px;
     width: 14rem;
@@ -198,18 +198,18 @@
     --menu-back-high: rgb(38, 35, 34);
 }
 
-.sf-main-menu.modern {
+.ol-main-menu.modern {
     align-items: flex-start;
     justify-content: flex-end;
     padding: 0px 0px var(--menu-bottom) var(--menu-side);
     background-image: linear-gradient(to top, var(--menu-back-low), var(--menu-back-high));
 }
 
-.modern .sf-main-menu-scrim {
+.modern .ol-main-menu-scrim {
     background-image: linear-gradient(to right, var(--menu-scrim) 0vh, var(--menu-scrim) 69vh, var(--menu-scrim-3) 84vh, var(--menu-scrim-2) 104vh, var(--menu-scrim-1) 126vh, var(--menu-clear) 150vh);
 }
 
-.modern .sf-main-menu-entries {
+.modern .ol-main-menu-entries {
     background-color: transparent;
     padding: 0px;
     row-gap: 0px;
@@ -217,7 +217,7 @@
     align-items: stretch;
 }
 
-.modern .sf-main-menu-entry {
+.modern .ol-main-menu-entry {
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
@@ -228,35 +228,35 @@
 }
 
 /* The mouse moves the focus, so only the focused entry is lit: a pointer left on another one lights nothing. */
-.modern .sf-main-menu-entry:hover,
-.modern .sf-main-menu-entry:focus-visible {
+.modern .ol-main-menu-entry:hover,
+.modern .ol-main-menu-entry:focus-visible {
     color: var(--menu-quiet);
 }
 
-.modern .sf-main-menu-entry.focused,
-.modern .sf-main-menu-entry.focused:hover,
-.modern .sf-main-menu-entry.focused:focus-visible {
+.modern .ol-main-menu-entry.focused,
+.modern .ol-main-menu-entry.focused:hover,
+.modern .ol-main-menu-entry.focused:focus-visible {
     color: var(--menu-focus);
 }
 
-.modern .sf-main-menu-marker {
+.modern .ol-main-menu-marker {
     width: 0.4vh;
     background-color: var(--menu-mark);
 }
 
-.modern .sf-main-menu-detail {
+.modern .ol-main-menu-detail {
     color: var(--menu-quiet);
     font-size: var(--menu-detail-size);
 }
 
-.modern .sf-main-menu-picture {
+.modern .ol-main-menu-picture {
     right: var(--menu-side);
     bottom: var(--menu-picture-bottom);
     width: var(--menu-picture-width);
     height: var(--menu-picture-height);
 }
 
-.modern .sf-main-menu-version {
+.modern .ol-main-menu-version {
     right: var(--menu-side);
     bottom: var(--menu-bottom);
     color: var(--menu-quiet);
@@ -267,71 +267,71 @@
 /* ---------------------------------------------------------------- pause menu
    The same column as the modern main menu's, over the stopped game: large entries, and under a gap the smaller windows aside. */
 
-.sf-pause {
+.ol-pause {
     background-color: var(--mw-panel);
 }
 
-.sf-pause-entry {
+.ol-pause-entry {
     color: var(--menu-quiet);
     font-size: 1.5rem;
     padding: 4px 0px 4px 14px;
 }
 
-.sf-pause-entry.aside {
+.ol-pause-entry.aside {
     font-size: 1rem;
 }
 
-.sf-pause-entry:hover,
-.sf-pause-entry:focus-visible {
+.ol-pause-entry:hover,
+.ol-pause-entry:focus-visible {
     color: var(--menu-focus);
 }
 
-.sf-pause-entry.disabled {
+.ol-pause-entry.disabled {
     color: var(--mw-dead);
 }
 
-.sf-dialogue-speaker {
+.ol-dialogue-speaker {
     color: var(--mw-header);
 }
 
 /* How much the speaker likes you: a thin bar in the text's own colour, framed as the quiet style does, its number beside it. */
-.sf-dialogue-standing-bar {
+.ol-dialogue-standing-bar {
     width: 160px;
     height: 8px;
     border: 1px;
     border-color: var(--quiet-muted);
 }
 
-.sf-dialogue-standing-bar .sf-bar-fill {
+.ol-dialogue-standing-bar .ol-bar-fill {
     background-color: var(--mw-normal);
 }
 
-.sf-dialogue-standing-number {
+.ol-dialogue-standing-number {
     color: var(--mw-normal);
 }
 
-.sf-dialogue-log {
+.ol-dialogue-log {
     padding: 8px;
 }
 
-.sf-dialogue-heading {
+.ol-dialogue-heading {
     color: var(--mw-header);
 }
 
-.sf-dialogue-text,
-.sf-dialogue-chosen {
+.ol-dialogue-text,
+.ol-dialogue-chosen {
     color: var(--mw-normal);
 }
 
-.sf-dialogue-link {
+.ol-dialogue-link {
     color: var(--mw-link);
 }
 
-.sf-dialogue-notice {
+.ol-dialogue-notice {
     color: var(--mw-notify);
 }
 
-.sf-dialogue-choice {
+.ol-dialogue-choice {
     color: var(--mw-answer);
 
     &:hover {
@@ -347,7 +347,7 @@
     }
 }
 
-.sf-dialogue-goodbye {
+.ol-dialogue-goodbye {
     justify-content: center;
 }
 
@@ -356,18 +356,18 @@
    art and the inks. tx_menubook is 705x390 with 70 clear at each side and its text 30 further in (OpenMW `files/data/mygui/openmw_journal.layout`,
    commit c47a48e2), so the art's edges are padding here. scroll.dds: `openmw_scroll.layout`, 512x372, text from (60, 84). */
 
-.sf-journal,
-.sf-reading {
+.ol-journal,
+.ol-reading {
     background-color: rgba(4, 4, 6, 0.92);
 }
 
-.sf-journal-head {
+.ol-journal-head {
     color: var(--mw-normal);
 }
 
-.sf-journal-spread,
-.sf-reading-book,
-.sf-reading-scroll {
+.ol-journal-spread,
+.ol-reading-book,
+.ol-reading-scroll {
     background-color: transparent;
     -bevy-image-mode: stretch;
     -bevy-image-visual-box: border-box;
@@ -375,20 +375,20 @@
     font-size: 2.2vh;
 }
 
-.sf-journal-spread,
-.sf-reading-book {
+.ol-journal-spread,
+.ol-reading-book {
     width: 146vh;
     padding: 3vh 14.5vh 1vh 14.5vh;
     background-image: url("ol_ui_content://textures/tx_menubook.dds");
 }
 
-.sf-reading-scroll {
+.ol-reading-scroll {
     width: 108vh;
     padding: 24vh 9vh 2vh 12vh;
     background-image: url("ol_ui_content://textures/scroll.dds");
 }
 
-.sf-reader-scroll {
+.ol-reader-scroll {
     width: 615px;
     height: 352px;
     flex-shrink: 0;
@@ -396,11 +396,11 @@
     background-color: transparent;
 }
 
-.sf-reader-pages {
+.ol-reader-pages {
     column-gap: 37.5px;
 }
 
-.sf-reader-page {
+.ol-reader-page {
     width: 360px;
     height: 480px;
     flex-shrink: 0;
@@ -409,25 +409,25 @@
     color: var(--mw-journal-topic);
 }
 
-.sf-journal-block.heading {
+.ol-journal-block.heading {
     color: var(--mw-answer);
 }
 
-.sf-journal-hit {
+.ol-journal-hit {
     color: var(--mw-journal-link);
 }
 
-.sf-reader-controls {
+.ol-reader-controls {
     height: 48px;
     justify-content: center;
     column-gap: 48px;
     color: var(--mw-journal-topic);
 }
 
-.sf-reader-prev,
-.sf-reader-next,
-.sf-reader-take,
-.sf-reader-close {
+.ol-reader-prev,
+.ol-reader-next,
+.ol-reader-take,
+.ol-reader-close {
     color: var(--mw-journal-link);
 
     &:hover {
@@ -444,66 +444,66 @@
 }
 
 /* A step that still needs a pick; the open tab keeps the "selected" colour. */
-.sf-chargen-tab.missing {
+.ol-chargen-tab.missing {
     color: var(--mw-negative);
 }
 
-.sf-row.selected,
-.sf-tab.selected,
-.sf-chargen-tab.selected,
-.sf-chargen-option.picked,
-.sf-chargen-choice.picked,
-.sf-craft-item.matches,
-.sf-compose-option.marked,
-.sf-compose-entry.open,
-.sf-journal-tab.selected,
-.sf-journal-filter.selected,
-.sf-journal-row.selected {
+.ol-row.selected,
+.ol-tab.selected,
+.ol-chargen-tab.selected,
+.ol-chargen-option.picked,
+.ol-chargen-choice.picked,
+.ol-craft-item.matches,
+.ol-compose-option.marked,
+.ol-compose-entry.open,
+.ol-journal-tab.selected,
+.ol-journal-filter.selected,
+.ol-journal-row.selected {
     color: var(--mw-normal-pressed);
 }
 
 /* The focus looks the same wherever it stands, also on the chosen row. */
-.sf-row:focus-visible,
-.sf-tab:focus-visible {
+.ol-row:focus-visible,
+.ol-tab:focus-visible {
     color: var(--mw-normal-over);
 }
 
-.sf-journal-tab.disabled {
+.ol-journal-tab.disabled {
     color: var(--mw-disabled);
 }
 
 /* The journal as an open book on a page of the world: the page's paper is the ground and the framework gives the sizes, so only
    the inks are here. After the panel's colours above, which are for a dark ground. */
-.sf-reading-page,
-.sf-reader-leaf,
-.sf-reader-leaf-scroll,
-.sf-journal-open {
+.ol-reading-page,
+.ol-reader-leaf,
+.ol-reader-leaf-scroll,
+.ol-journal-open {
     background-color: transparent;
     color: var(--mw-journal-topic);
 }
 
 /* The mark of a long list is light, for dark grounds; on paper it is ink. */
-.sf-journal-open .sf-scroll-mark {
+.ol-journal-open .ol-scroll-mark {
     background-color: var(--mw-journal-link);
 }
 
-.sf-journal-open .sf-button {
+.ol-journal-open .ol-button {
     color: var(--mw-journal-link);
 }
 
-.sf-journal-open .sf-button:hover,
-.sf-journal-open .sf-button:focus-visible {
+.ol-journal-open .ol-button:hover,
+.ol-journal-open .ol-button:focus-visible {
     color: var(--mw-journal-link-over);
 }
 
-.sf-journal-open .sf-button:active,
-.sf-journal-open .sf-journal-row.selected,
-.sf-journal-open .sf-journal-ribbon.selected {
+.ol-journal-open .ol-button:active,
+.ol-journal-open .ol-journal-row.selected,
+.ol-journal-open .ol-journal-ribbon.selected {
     color: var(--mw-journal-link-pressed);
 }
 
 /* A row nothing would come of now (a spell that cannot be cast): quiet, and still lit by the mouse and the focus. */
-.sf-sheet-row.muted {
+.ol-sheet-row.muted {
     color: var(--mw-disabled);
 
     &:hover,
@@ -514,22 +514,22 @@
 
 /* ---------------------------------------------------------------- message boxes */
 
-#sf-message-box {
+#ol-message-box {
     background-color: transparent;
 }
 
 /* The panel and its buttons carry no class: frames.css frames them by `#name` (thick, button). */
-#sf-message-box-panel {
+#ol-message-box-panel {
     background-color: var(--mw-panel);
 }
 
-#sf-message-box-text {
+#ol-message-box-text {
     color: var(--mw-normal);
 }
 
 /* The two steps beside a value and beside an amount: bare signs, so the value has the room. */
-.sf-compose-step,
-.sf-craft-step {
+.ol-compose-step,
+.ol-craft-step {
     min-width: 40px;
 }
 
@@ -537,115 +537,115 @@
    Vanilla's corner: three thin framed bars bottom left (health, magicka, fatigue, the ini
    `color_health/magic/fatigue`), no labels (the labels stay in the tree for other themes). */
 
-.sf-hud-bar-label {
+.ol-hud-bar-label {
     display: none;
 }
 
-.sf-hud-bar {
+.ol-hud-bar {
     width: 96px;
     height: 8px;
     border: 1px;
     border-color: var(--mw-frame-thin);
 }
 
-.sf-hud-bar.health .sf-bar-fill {
+.ol-hud-bar.health .ol-bar-fill {
     background-color: var(--mw-health);
 }
 
-.sf-hud-bar.magicka .sf-bar-fill {
+.ol-hud-bar.magicka .ol-bar-fill {
     background-color: var(--mw-magic);
 }
 
-.sf-hud-bar.fatigue .sf-bar-fill {
+.ol-hud-bar.fatigue .ol-bar-fill {
     background-color: var(--mw-fatigue);
 }
 
 /* Breath (swimming.md SW-9), shown only while short of breath: vanilla's drowning bar has no ini
    colour; OpenMW's track is 0.235 0.745 0.745 (files/data/mygui/openmw_progress.skin.xml
    MW_Progress_Drowning_Full_Small, commit 37080728). */
-.sf-hud-bar.breath .sf-bar-fill {
+.ol-hud-bar.breath .ol-bar-fill {
     background-color: rgb(60, 190, 190);
 }
 
-#sf-hud-compass-heading,
-#sf-hud-prompt-text {
+#ol-hud-compass-heading,
+#ol-hud-prompt-text {
     color: var(--mw-normal);
 }
 
 /* Text over the open world has no ground of its own: a shadow holds it on a pale sky. */
-.sf-hud-mark,
-#sf-hud-quest-name,
-#sf-hud-quest-step,
-#sf-hud-compass-heading,
-#sf-hud-prompt-text,
-#sf-hud-prompt-secondary,
-#sf-hud-prompt .sf-glyph,
-.sf-hud-prompt-row,
-#sf-hud-replies-rows,
-.sf-hud-part #sf-hud-text {
+.ol-hud-mark,
+#ol-hud-quest-name,
+#ol-hud-quest-step,
+#ol-hud-compass-heading,
+#ol-hud-prompt-text,
+#ol-hud-prompt-secondary,
+#ol-hud-prompt .ol-glyph,
+.ol-hud-prompt-row,
+#ol-hud-replies-rows,
+.ol-hud-part #ol-hud-text {
     text-shadow: 1px 1px black;
 }
 
 /* Room for the mark of the picked one, in every row, so none moves. */
-.sf-hud-prompt-row {
+.ol-hud-prompt-row {
     padding-left: 12px;
     padding-right: 12px;
 }
 
 /* The row a release of the key picks: the focus. */
-.sf-hud-prompt-row.highlight {
+.ol-hud-prompt-row.highlight {
     color: var(--quiet-accent);
     background-image: linear-gradient(to right, var(--quiet-accent) 0px, var(--quiet-accent) 3px, transparent 3px, transparent 100%);
 }
 
-.sf-hud-prompt.owned #sf-hud-prompt-text,
-.sf-hud-prompt.owned #sf-hud-prompt-secondary {
+.ol-hud-prompt.owned #ol-hud-prompt-text,
+.ol-hud-prompt.owned #ol-hud-prompt-secondary {
     color: var(--mw-owned);
 }
 
-#sf-hud-crosshair {
+#ol-hud-crosshair {
     background-color: var(--mw-normal-over);
 }
 
 /* The bow's reticle: its size with nothing drawn, its ring, and the ring at full draw. */
-#sf-hud-reticle {
+#ol-hud-reticle {
     width: 48px;
     height: 48px;
 }
 
-.sf-hud-reticle-ring {
+.ol-hud-reticle-ring {
     border-color: var(--quiet-text);
 }
 
-.sf-hud-reticle-ring.full {
+.ol-hud-reticle-ring.full {
     border-color: var(--quiet-accent);
 }
 
 /* The sneak eye: wide open its size, its outline and its pupil by state. */
-#sf-hud-stealth {
+#ol-hud-stealth {
     width: 34px;
     height: 18px;
 }
 
-.sf-hud-stealth-lid {
+.ol-hud-stealth-lid {
     border-color: var(--quiet-text);
 }
 
-.sf-hud-stealth-lid.hidden {
+.ol-hud-stealth-lid.hidden {
     border-color: var(--quiet-muted);
 }
 
-.sf-hud-stealth-lid.searched,
-.sf-hud-stealth-lid.detected {
+.ol-hud-stealth-lid.searched,
+.ol-hud-stealth-lid.detected {
     border-color: var(--quiet-accent);
 }
 
-.sf-hud-stealth-pupil {
+.ol-hud-stealth-pupil {
     background-color: var(--quiet-text);
 }
 
-.sf-hud-stealth-pupil.searched,
-.sf-hud-stealth-pupil.detected {
+.ol-hud-stealth-pupil.searched,
+.ol-hud-stealth-pupil.detected {
     background-color: var(--quiet-accent);
 }
 
@@ -661,7 +661,7 @@
     --quiet-better: rgb(127, 214, 164);
     --quiet-worse: rgb(255, 147, 132);
     /* The mark of the slot the player is in: colour and width of its edge. Which sides have a width is the kind: the left side
-       alone is a bar, all four a box, the bottom alone an underline (see .sf-wear-mark). */
+       alone is a bar, all four a box, the bottom alone an underline (see .ol-wear-mark). */
     --quiet-mark-color: var(--quiet-accent);
     --quiet-mark-width: 3px;
     --quiet-slot-takes: rgba(240, 180, 92, 0.28);
@@ -669,132 +669,132 @@
     --quiet-slot-aside: rgba(0, 0, 0, 0.2);
 }
 
-.sf-carry-cell {
+.ol-carry-cell {
     background-color: var(--quiet-plate);
 }
 
-.sf-carry-focus {
+.ol-carry-focus {
     border-color: var(--quiet-accent);
 }
 
-.sf-carry-tab {
+.ol-carry-tab {
     border-bottom-width: 2px;
 }
 
 /* During a drag: the slots that take the piece, the one under it, and the others. */
-.sf-wear-slot.takes {
+.ol-wear-slot.takes {
     background-color: var(--quiet-slot-takes);
 }
 
-.sf-wear-slot.takes.over {
+.ol-wear-slot.takes.over {
     background-color: var(--quiet-slot-over);
 }
 
-.sf-wear-slot.aside {
+.ol-wear-slot.aside {
     background-color: var(--quiet-slot-aside);
 }
 
-.sf-wear-mark {
+.ol-wear-mark {
     border-color: var(--quiet-mark-color);
     border-left-width: var(--quiet-mark-width);
 }
 
-.sf-carry-tab-name,
-.sf-carry-tab-word,
-.sf-carry-sort-name,
-.sf-carry-line,
-.sf-carry-verb,
-.sf-carry-weight,
-.sf-carry-money {
+.ol-carry-tab-name,
+.ol-carry-tab-word,
+.ol-carry-sort-name,
+.ol-carry-line,
+.ol-carry-verb,
+.ol-carry-weight,
+.ol-carry-money {
     color: var(--quiet-text);
     font-size: 20px;
 }
 
-.sf-carry-line {
+.ol-carry-line {
     color: var(--quiet-muted);
 }
 
-.sf-carry-count {
+.ol-carry-count {
     color: var(--quiet-text);
     font-size: 17px;
 }
 
-.sf-carry-glyph {
+.ol-carry-glyph {
     color: rgb(20, 20, 26);
     font-size: 17px;
 }
 
 /* The menus' button legend, at the bottom of the screen. */
-.sf-legend {
+.ol-legend {
     background-color: var(--quiet-plate);
 }
 
-.sf-inventory-view-tab-name {
+.ol-inventory-view-tab-name {
     font-size: 36px;
 }
 
 /* The open view's name is light, the other one's quiet. */
-.sf-inventory-view-tab {
+.ol-inventory-view-tab {
     color: var(--quiet-muted);
 }
 
-.sf-inventory-view-tab.selected {
+.ol-inventory-view-tab.selected {
     color: var(--quiet-text);
 }
 
-.sf-carry-name,
-.sf-carry-delta {
+.ol-carry-name,
+.ol-carry-delta {
     color: var(--quiet-text);
     font-size: 36px;
 }
 
-.sf-carry-number {
+.ol-carry-number {
     color: var(--quiet-text);
     font-size: 72px;
 }
 
-.sf-list-change.better,
-.sf-carry-delta.better {
+.ol-list-change.better,
+.ol-carry-delta.better {
     color: var(--quiet-better);
 }
 
-.sf-list-change.worse,
-.sf-carry-delta.worse {
+.ol-list-change.worse,
+.ol-carry-delta.worse {
     color: var(--quiet-worse);
 }
 
 /* The change's direction, without colour too. */
-.sf-carry-arrow {
+.ol-carry-arrow {
     background-image: url("ol_ui_content://framework/ui/icons/up.png");
     -bevy-image-color: var(--quiet-text);
 }
 
-.sf-carry-arrow.down {
+.ol-carry-arrow.down {
     background-image: url("ol_ui_content://framework/ui/icons/down.png");
 }
 
-.sf-carry-arrow.better {
+.ol-carry-arrow.better {
     -bevy-image-color: var(--quiet-better);
 }
 
-.sf-carry-arrow.worse {
+.ol-carry-arrow.worse {
     -bevy-image-color: var(--quiet-worse);
 }
 
 /* loot. The sizes of the shared parts are in the theme `quiet`; here only the colours. The name of the pane in use is light, the other
    one's quiet; what taking would steal is over both. */
-.sf-container .sf-container-pane-title,
-.sf-container-capacity,
-.sf-container-weight,
-.sf-container-empty {
+.ol-container .ol-container-pane-title,
+.ol-container-capacity,
+.ol-container-weight,
+.ol-container-empty {
     color: var(--quiet-muted);
 }
 
-.sf-container .sf-container-pane-title.active {
+.ol-container .ol-container-pane-title.active {
     color: var(--quiet-text);
 }
 
-.sf-container .sf-container-pane-title.owned {
+.ol-container .ol-container-pane-title.owned {
     color: var(--mw-owned);
 }
 
@@ -810,25 +810,25 @@
     --map-plate: rgba(226, 208, 168, 0.8);
 }
 
-.sf-map-cover {
+.ol-map-cover {
     -bevy-image-color: var(--map-cover);
 }
 
-.sf-map-pin {
+.ol-map-pin {
     background-color: var(--map-pin);
     border-color: var(--map-ink);
 }
 
-.sf-map-middle {
+.ol-map-middle {
     border-color: var(--map-ink);
 }
 
-.sf-map-target {
+.ol-map-target {
     border-color: var(--map-ink);
 }
 
 /* A strip of the paper under each name: the painted land may be as dark as the ink. */
-.sf-map-name {
+.ol-map-name {
     color: var(--map-ink);
     background-color: var(--map-plate);
 }
@@ -836,7 +836,7 @@
 /* ---------------------------------------------------------------- rows that cannot be picked
    Last, so it wins over the button colours above. The pad's focus colour stays: it must be seen where it stands. */
 
-.sf-button.disabled {
+.ol-button.disabled {
     color: var(--mw-dead);
 
     &:hover {

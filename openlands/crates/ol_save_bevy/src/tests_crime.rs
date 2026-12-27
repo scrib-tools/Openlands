@@ -1,7 +1,7 @@
-//! `sf/crime` (crime.md "Saves", crime-locks.md "Saves"), through the real section codec: law state
+//! `ol/crime` (crime.md "Saves", crime-locks.md "Saves"), through the real section codec: law state
 //! and the object overlay save and load byte-identically; a save from before the section loads as
-//! content state; an unordered overlay and a newer `sf/crime` are refused, naming the section,
-//! before anything applies. The shape golden is `tests/shapes/sf.crime.v2.json`
+//! content state; an unordered overlay and a newer `ol/crime` are refused, naming the section,
+//! before anything applies. The shape golden is `tests/shapes/ol.crime.v2.json`
 //! (`tests_formats.rs`).
 
 use std::collections::BTreeMap;
@@ -73,7 +73,7 @@ fn crime_state_round_trips_through_the_section_codec() {
     let first = save(&mut a, SaveRequest::quick());
     let f = SaveFile::open(std::fs::read(&first.path).unwrap()).unwrap();
     let key = sections::key(sections::CRIME);
-    assert_eq!(key.to_string(), "sf/crime");
+    assert_eq!(key.to_string(), "ol/crime");
     assert_eq!(f.entry(&key).unwrap().version, sections::CRIME_VERSION);
 
     let (mut b, _) = new_game(dir.path());
@@ -88,7 +88,7 @@ fn crime_state_round_trips_through_the_section_codec() {
 #[test]
 fn a_save_from_before_the_section_loads_as_content_state() {
     let dir = tempfile::tempdir().unwrap();
-    let s2 = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/s2.sfsave");
+    let s2 = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/s2.olsave");
     let f = SaveFile::open(std::fs::read(&s2).unwrap()).unwrap();
     assert!(f.entry(&sections::key(sections::CRIME)).is_none());
     let mut b = app(dir.path(), false);
@@ -102,7 +102,7 @@ fn a_save_from_before_the_section_loads_as_content_state() {
 }
 
 #[test]
-fn an_unordered_overlay_and_a_newer_sf_crime_are_refused_before_anything_applies() {
+fn an_unordered_overlay_and_a_newer_ol_crime_are_refused_before_anything_applies() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let mut bad = law();
@@ -113,7 +113,7 @@ fn an_unordered_overlay_and_a_newer_sf_crime_are_refused_before_anything_applies
     b.world_mut().resource_mut::<Crime>().0 = law();
     let before = state(&b);
     let err = load(&mut b, LoadRequest::path(&unordered.path)).unwrap_err();
-    assert!(err.to_string().contains("sf/crime"), "{err}");
+    assert!(err.to_string().contains("ol/crime"), "{err}");
     assert_eq!(state(&b), before);
 
     let (mut c, _) = new_game(dir.path());
@@ -130,7 +130,7 @@ fn an_unordered_overlay_and_a_newer_sf_crime_are_refused_before_anything_applies
 
 /// A save from before v2 keeps its law; whom the law set on the player is not known in it.
 #[test]
-fn a_v1_sf_crime_loads_with_nobody_known_to_fight() {
+fn a_v1_ol_crime_loads_with_nobody_known_to_fight() {
     use ol_crime::save::legacy::v1;
     let dir = tempfile::tempdir().unwrap();
     let CrimeSave { players, objects } = law();

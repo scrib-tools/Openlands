@@ -62,7 +62,7 @@ and one object).
 records for; left out: the host's default. An error where nothing can be touched (`collide: false`, not `dynamic`).
 
 `tags: ["material.wood", "fuel"]` on an object: what it is to the host's rules, open words with dots from wide to narrow; left
-out: nothing. A game with `ol_reactions_bevy` lets it react as `sf.effects.reaction` says (magic.md "The world reacts").
+out: nothing. A game with `ol_reactions_bevy` lets it react as `ol.effects.reaction` says (magic.md "The world reacts").
 
 ### Repeats (2026-12-24)
 

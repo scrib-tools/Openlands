@@ -8,7 +8,7 @@
 //!   targets of `UseHands`) are `f32` frames relative to the holder's [`UseSpace::origin`], a world point fixed
 //!   when the use starts (the prop's position), so precision never depends on where in the world it runs.
 //! - **Bones** ([`sample_bones`]): the hand bones and the body-point bones of the skeleton family's
-//!   `sf.anim.hand_frame`, from the animator's last model pose drawn at the body's frame. Sampled in `Update`,
+//!   `ol.anim.hand_frame`, from the animator's last model pose drawn at the body's frame. Sampled in `Update`,
 //!   they are the last drawn frame's, so the IK targets the runtime derives are turned back into character space
 //!   with that same frame ([`UseSpace::sampled`]): a target stays where it was **on the body**, and the body's
 //!   own move between frames never drags the hand.
@@ -33,7 +33,7 @@
 //!   hand opens and draws back), the walker standing (`npc_hold::follow_through`), its hand and pose still kept
 //!   ([`crate::performer`]).
 //! - **Fingers** ([`finger_overrides`]): each hand's pose name and weight from `UseHands`, resolved on the
-//!   body's skeleton through the `sf.anim.hand_pose` records into `PoseOverride` joints (the post-pose finger
+//!   body's skeleton through the `ol.anim.hand_pose` records into `PoseOverride` joints (the post-pose finger
 //!   step, `ol_anim_bevy::pose_override`).
 //!
 //! **Systems** ([`HeldHostPlugin`], one for every host: NPC walkers, the player's body). A host writes its
@@ -92,7 +92,7 @@ use ol_interaction_bevy::{HandPoseMiss, HolderBody, HolderBones, PropPlacement, 
 
 use crate::stand_in::StandIn;
 
-/// The skeleton family of the pack's humanoid bodies (`sf.anim.hand_frame` record id in the base mod's
+/// The skeleton family of the pack's humanoid bodies (`ol.anim.hand_frame` record id in the base mod's
 /// `object_use.ron`): a data name.
 pub const HUMANOID_FAMILY: &str = "humanoid";
 

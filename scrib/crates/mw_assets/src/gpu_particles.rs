@@ -33,7 +33,7 @@ pub const GPU_DISTANCE: Def<f32> = def!(float "mw.particles.gpu_distance_m" = 20
     .source(Source::Guess)
     .group(Group::Effects);
 
-/// `mw.particles.stand_ins`: new flames and smoke (`sf.fx.stand_in` records) in place of the models' own, on the GPU path.
+/// `mw.particles.stand_ins`: new flames and smoke (`ol.fx.stand_in` records) in place of the models' own, on the GPU path.
 pub const STAND_INS: Def<bool> = def!(bool "mw.particles.stand_ins" = false)
     .help("mw.particles.gpu: new flames and smoke in place of those in the models, where a record names one (records/fx_stand_ins.ron)")
     .source(Source::Guess)

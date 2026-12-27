@@ -103,7 +103,7 @@ fn a_job_from_the_first_word_to_the_pay() {
     game.goodbye();
 }
 
-/// A load in the running game of a save from before the first quest, which has no `sf/quests` section.
+/// A load in the running game of a save from before the first quest, which has no `ol/quests` section.
 #[test]
 fn a_save_from_before_the_job_forgets_the_followed_quest() {
     let saves = tempfile::tempdir().unwrap();

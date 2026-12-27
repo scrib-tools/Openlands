@@ -7,8 +7,8 @@
 //!
 //! The full screen ([`crate::chargen_screen`]) has no slider: its figure turns by the wheel, a drag and the scroll stick, and goes round.
 //!
-//! Parts: `sf-chargen-figure-column`, `-picture`, `-turn`, `-slider`, `-thumb`, `-stepper`, `-less`, `-more`, `-stepper-value`
-//! (each `sf-chargen-..`).
+//! Parts: `ol-chargen-figure-column`, `-picture`, `-turn`, `-slider`, `-thumb`, `-stepper`, `-less`, `-more`, `-stepper-value`
+//! (each `ol-chargen-..`).
 
 use bevy_ecs::prelude::*;
 use bevy_input::mouse::MouseScrollUnit;
@@ -74,21 +74,21 @@ pub(crate) struct StepperParts {
 /// The column and what is over the steppers.
 pub(crate) fn spawn_figure(commands: &mut Commands, body: Entity, figure: &ChargenFigure, turned: f32, colors: &ScreenColors) -> (Entity, Option<ChargenFigureParts>) {
     let node = Node { flex_grow: SHARE, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), row_gap: text_px(GAP[1]), flex_direction: FlexDirection::Column, overflow: Overflow::scroll_y(), ..Node::default() };
-    let holder = commands.spawn((part("sf-chargen-figure-column"), node, ScrollArea, ChildOf(body))).id();
+    let holder = commands.spawn((part("ol-chargen-figure-column"), node, ScrollArea, ChildOf(body))).id();
     if !figure.title.is_empty() {
-        let title = commands.spawn((kit::small_text("sf-chargen-title", figure.title.clone(), colors), ChildOf(holder))).id();
+        let title = commands.spawn((kit::small_text("ol-chargen-title", figure.title.clone(), colors), ChildOf(holder))).id();
         commands.entity(title).insert(Node { flex_shrink: 0.0, ..Node::default() });
     }
     if !figure.shown {
         return (holder, None);
     }
     let node = Node { flex_grow: 1.0, flex_shrink: 0.0, flex_basis: text_px(PICTURE_HEIGHT), ..Node::default() };
-    let picture = commands.spawn((part("sf-chargen-picture"), Turns, node, ChildOf(holder))).id();
+    let picture = commands.spawn((part("ol-chargen-picture"), Turns, node, ChildOf(holder))).id();
     let node = Node { padding: UiRect::all(text_px(GAP[1])), flex_shrink: 0.0, ..Node::default() };
-    let row = commands.spawn((part("sf-chargen-turn"), node, Button, UiFocusable, Turns, ChargenWindowsPart::Turn, ChildOf(holder))).id();
+    let row = commands.spawn((part("ol-chargen-turn"), node, Button, UiFocusable, Turns, ChargenWindowsPart::Turn, ChildOf(holder))).id();
     let bar = StatBar { current: turned, max: LAST, kind: String::new() };
     let widget = (SliderRange::new(0.0, LAST), SliderStep(PAGE.default_value()), SliderValue(turned));
-    let (slider, thumb) = spawn_slider(commands, row, ["sf-chargen-slider", "sf-chargen-thumb"], bar, widget, colors);
+    let (slider, thumb) = spawn_slider(commands, row, ["ol-chargen-slider", "ol-chargen-thumb"], bar, widget, colors);
     commands.entity(slider).insert(ChargenSlider).entry::<Node>().and_modify(|mut node| node.width = Val::Percent(100.0));
     (holder, Some(ChargenFigureParts { picture, row, slider, thumb }))
 }
@@ -96,13 +96,13 @@ pub(crate) fn spawn_figure(commands: &mut Commands, body: Entity, figure: &Charg
 /// An arrow, the title with the pick, and an arrow; the row takes the focus.
 pub(crate) fn spawn_stepper(commands: &mut Commands, holder: Entity, labels: &ScreenLabels, colors: &ScreenColors) -> StepperParts {
     let node = Node { padding: UiRect::axes(text_px(GAP[1]), text_px(GAP[0])), column_gap: text_px(GAP[1]), min_width: Val::Px(0.0), ..line() };
-    let row = commands.spawn((part("sf-chargen-stepper"), node, Button, UiFocusable, ChildOf(holder))).id();
-    let (less, _) = spawn_button(commands, Some(row), "sf-chargen-less", &labels.prev, colors);
+    let row = commands.spawn((part("ol-chargen-stepper"), node, Button, UiFocusable, ChildOf(holder))).id();
+    let (less, _) = spawn_button(commands, Some(row), "ol-chargen-less", &labels.prev, colors);
     // One text, or the row would break between the title and the pick wherever it likes.
-    let value = commands.spawn((label("sf-chargen-stepper-value", "", colors), ChildOf(row))).id();
+    let value = commands.spawn((label("ol-chargen-stepper-value", "", colors), ChildOf(row))).id();
     let node = Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), ..Node::default() };
     commands.entity(value).insert((node, breaks_words().with_justify(Justify::Center)));
-    let (more, _) = spawn_button(commands, Some(row), "sf-chargen-more", &labels.next, colors);
+    let (more, _) = spawn_button(commands, Some(row), "ol-chargen-more", &labels.next, colors);
     StepperParts { row, less, value, more }
 }
 

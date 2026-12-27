@@ -5,7 +5,7 @@
 //! state, never per frame.
 //!
 //! DQ-23a: facts, rules, the database and selection. DQ-23b: [`DialogueMemory`] (once, cooldown,
-//! recency, writes, the `sf/dialogue` save), which selection reads through [`MemoryView`].
+//! recency, writes, the `ol/dialogue` save), which selection reads through [`MemoryView`].
 
 mod condition;
 mod facts;
@@ -235,7 +235,7 @@ impl RuleDbBuilder {
         &mut self.table
     }
 
-    /// Compiles and inserts a record (`sf.dialogue.rule`).
+    /// Compiles and inserts a record (`ol.dialogue.rule`).
     pub fn insert_def(&mut self, def: &RuleDef, resolver: &dyn FactResolver, tick_hz: f32) -> Result<(), RuleError> {
         let rule = def.compile(&mut self.table, resolver, tick_hz)?;
         self.insert(rule)

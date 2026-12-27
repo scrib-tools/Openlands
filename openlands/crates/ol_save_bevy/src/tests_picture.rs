@@ -89,7 +89,7 @@ fn a_large_picture_is_cropped_to_16_9_scaled_and_coarsened() {
         let dir = tempfile::tempdir().unwrap();
         let mut w = SaveWriter::new(FileKind::World, &SaveMeta::default());
         picture::add(&mut w, p, s);
-        let path = dir.path().join("x.sfsave");
+        let path = dir.path().join("x.olsave");
         std::fs::write(&path, w.finish()).unwrap();
         stored(&path).unwrap()
     };
@@ -131,7 +131,7 @@ fn off_or_without_a_source_nothing_is_asked_and_the_save_is_as_before() {
     let (mut a, _) = new_game(dir.path());
     a.add_plugins(TunablesPlugin);
     let plain = sections(&save(&mut a, SaveRequest::quick()).path);
-    assert!(!plain.contains(&"sf/thumbnail".to_owned()));
+    assert!(!plain.contains(&"ol/thumbnail".to_owned()));
     pictures(&mut a).set_source(true);
     let asks_nothing = |a: &mut App, why: &str| {
         assert_eq!(sections(&save(a, SaveRequest::quick()).path), plain, "{why}");
@@ -295,7 +295,7 @@ fn a_loaded_saves_picture_is_not_in_later_saves() {
     pictures(&mut a).on = false;
     let later = save(&mut a, SaveRequest::slot(SaveReason::Manual)).path;
     assert!(stored(&old).is_some());
-    assert!(!sections(&later).contains(&"sf/thumbnail".to_owned()));
+    assert!(!sections(&later).contains(&"ol/thumbnail".to_owned()));
 }
 
 /// A bad, foreign or oversized picture is no picture, and its save as good as any.
@@ -305,7 +305,7 @@ fn a_bad_picture_is_none_and_its_save_loads() {
     let (mut a, _) = new_game(dir.path());
     let plain = save(&mut a, SaveRequest::quick()).path;
     assert_eq!(stored(&plain), None);
-    assert_eq!(stored(&dir.path().join("none.sfsave")), None);
+    assert_eq!(stored(&dir.path().join("none.olsave")), None);
     let good = encode(&scene(64, 36, 0), picture::Stored { width: 64, color_bits: 8 }).unwrap();
     let huge = encode(&scene(2000, 1125, 0), picture::Stored { width: 2000, color_bits: 2 }).unwrap();
     let cut = good[..good.len() / 2].to_vec();

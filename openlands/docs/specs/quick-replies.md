@@ -32,7 +32,7 @@ content).
   `BarkLine { speaker, listener, concept, rule, line, urgency, tick }` (`barks/mod.rs:63`) and drops it.
 - `Deadline { at_tick, default }` exists on `DialogueSession` (DQ-31b) with `remaining`/`due`.
 - `FollowWho::Listener` follow-ups are not handled by the bark queue (speaker only, `barks/mod.rs:445`).
-- No game code loads `sf.dialogue.rule` records: the Morrowind rule DB holds only compiled INFOs (`mw_rpg::rules`).
+- No game code loads `ol.dialogue.rule` records: the Morrowind rule DB holds only compiled INFOs (`mw_rpg::rules`).
   Built-in pack data follows the `mw_ai::lamp_rounds` pattern (`include_str!` of `scrib/data/...ron`).
 - Morrowind greetings play as barks on `bark.greet` (DQ-25b, `mw_rpg_bevy/src/dialogue/barks.rs`).
 

@@ -70,7 +70,7 @@ From `Morrowind.bsa` (checked by listing the archive):
   `ImagePlugin`'s default sampler (linear), no mips. Measured 3.7 ms (release, owner's install, all 4 sets). Rule 0: Bevy's `TextureSlicer` takes one image; no crate
   packs pieces (bevy_flair parses `sliced`); MyGUI composes 8 sub-widgets at runtime, Unity/UE atlas 9-slices.
 - **Frames by role (as built, L1b):** `FrameSet.roles` adds selectors to each generated rule: thick =
-  `.sf-window` + `#sf-message-box-panel`, thin = `.sf-box`, button = `.sf-framed` + `#sf-message-box-button` (the
+  `.ol-window` + `#ol-message-box-panel`, thin = `.ol-box`, button = `.ol-framed` + `#ol-message-box-button` (the
   message box lives in `ol_ui_bevy`, no `UiClass`). theme.css styles the inside: windows `--mw-panel` (Bevy draws
   `BackgroundColor` at z 0.00 under `ImageNode` at 0.04, so both show), padding 8; boxes clear, 4; framed 136x24 min.
   Bronze CSS borders gone except the HUD bars (their class is rewritten by the bar sync: follow-up). No captions yet.
@@ -105,12 +105,12 @@ Framework: `openlands/docs/specs/menus.md` and `video.md`; research
   exitgame,return}` art, `_over` for `:hover`/`:focus-visible`, `_pressed` for `:active`, with the localized
   label hidden (art carries the text) only when the art exists; Continue uses `menu_return`. Frames come from the
   `ui.frames` bake above (needs `-bevy-image-mode: sliced` through bevy_flair: verify in that slice).
-- **Graphics page** (menus.md S4): the `Quality` preset (Low..Ultra) becomes the `sf.graphics_preset` driver with
+- **Graphics page** (menus.md S4): the `Quality` preset (Low..Ultra) becomes the `ol.graphics_preset` driver with
   levels as `ui.setting_preset` data; a curated subset of `Off` parts (`mw_game_core/src/perf.rs`) become
   per-feature settings (shadows, soft/contact shadows, SSAO, bloom, GI, clouds, froxel fog, far field, actors'
   shadows); upscaler and RT from `RenderSettings`. All `Restart` first, made `Live` one by one later.
-  *As built (tunables T5d, 2026-11-16):* `mw_exterior_bevy/src/graphics_page.rs`: the overall `sf.graphics_preset` and
-  the 8 `sg.*` groups as `ui.setting` rows (levels in `sf.tunable_preset` records, `graphics_presets.ron`), live behind
+  *As built (tunables T5d, 2026-11-16):* `mw_exterior_bevy/src/graphics_page.rs`: the overall `ol.graphics_preset` and
+  the 8 `sg.*` groups as `ui.setting` rows (levels in `ol.tunable_preset` records, `graphics_presets.ron`), live behind
   the pause menu, saved per machine; per-feature rows (the `Off` subset, upscaler, RT) not yet.
 - **Vanilla page layout** (owner 2026-11-11): with the vanilla/classic option the options screen mirrors OpenMW's
   settings window categories and their option sets (map: `docs/research/openmw-settings-window-2026-11-11.md`: Prefs, Audio, Controls, Video [Video, Detail Level, Water, Lights, Shadows], Scripts, Language); the

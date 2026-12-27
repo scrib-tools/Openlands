@@ -2,57 +2,57 @@
    what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* The person stands behind the screen; the boxes of the layout have the ground (`ui.talk_layout` records). */
-.sf-dialogue {
+.ol-dialogue {
     background-color: transparent;
 }
 
-.sf-dialogue-box.framed,
-.sf-dialogue-box.dark {
+.ol-dialogue-box.framed,
+.ol-dialogue-box.dark {
     background-color: var(--quiet-ground);
 }
 
-.sf-dialogue-box.framed {
+.ol-dialogue-box.framed {
     border: 1px;
     border-color: var(--quiet-line);
 }
 
-.sf-dialogue-log {
+.ol-dialogue-log {
     padding: 0px;
 }
 
 /* Heard before: quiet. New: as light as text. */
-.sf-dialogue-topic,
-.sf-dialogue-chosen {
+.ol-dialogue-topic,
+.ol-dialogue-chosen {
     color: var(--quiet-muted);
 }
 
-.sf-dialogue-topic.new {
+.ol-dialogue-topic.new {
     color: var(--mw-normal);
 }
 
-.sf-dialogue-choice {
+.ol-dialogue-choice {
     color: var(--mw-normal);
 }
 
-.sf-dialogue-topic:focus-visible,
-.sf-dialogue-choice:focus-visible {
+.ol-dialogue-topic:focus-visible,
+.ol-dialogue-choice:focus-visible {
     color: var(--quiet-accent);
 }
 
 /* Out of reach: its odds step back with its name. */
-.sf-dialogue-submenu-option.disabled .sf-row-value {
+.ol-dialogue-submenu-option.disabled .ol-row-value {
     color: var(--mw-dead);
 }
 
 /* What they offer (persuasion, barter, ...) and the way out each stand apart from what one can ask (owner 2026-12-26). */
-.sf-dialogue-actions {
+.ol-dialogue-actions {
     padding-bottom: 8px;
     margin-bottom: 8px;
     border-bottom-width: 1px;
     border-color: var(--quiet-line);
 }
 
-.sf-dialogue-goodbye {
+.ol-dialogue-goodbye {
     justify-content: space-between;
     margin-top: 8px;
     border-top-width: 1px;
@@ -60,35 +60,35 @@
     color: var(--mw-header);
 }
 
-.sf-dialogue-goodbye:hover {
+.ol-dialogue-goodbye:hover {
     color: var(--mw-normal-over);
 }
 
-.sf-dialogue-goodbye:focus-visible {
+.ol-dialogue-goodbye:focus-visible {
     color: var(--quiet-accent);
 }
 
-.sf-dialogue-goodbye.disabled {
+.ol-dialogue-goodbye.disabled {
     color: var(--mw-dead);
 }
 
-.sf-dialogue-notice {
+.ol-dialogue-notice {
     color: var(--mw-notify);
 }
 
 /* Quick replies: the chosen one on a plate, the others and one out of reach step back. */
-.sf-hud-replies-row.picked {
+.ol-hud-replies-row.picked {
     background-color: var(--quiet-hover);
 }
 
-.sf-hud-replies-row.passed,
-.sf-hud-replies-row.passed .sf-glyph,
-.sf-hud-replies-row.passed .sf-hud-replies-label {
+.ol-hud-replies-row.passed,
+.ol-hud-replies-row.passed .ol-glyph,
+.ol-hud-replies-row.passed .ol-hud-replies-label {
     color: var(--quiet-muted);
 }
 
-.sf-hud-replies-row.disabled,
-.sf-hud-replies-row.disabled .sf-glyph,
-.sf-hud-replies-row.disabled .sf-hud-replies-label {
+.ol-hud-replies-row.disabled,
+.ol-hud-replies-row.disabled .ol-glyph,
+.ol-hud-replies-row.disabled .ol-hud-replies-label {
     color: var(--mw-dead);
 }

@@ -103,7 +103,7 @@ fn add_benches(app: &mut App) {
     defs.0.insert(RecordId::new("furn_stool_01"), def("furn_stool_01", vec![seat(0.0)]));
 }
 
-const SIGN_READS: &str = r#"[define(kind: "sf.interact.def", id: "furn_de_signpost_01", value: (verbs: { "read": () }))]"#;
+const SIGN_READS: &str = r#"[define(kind: "ol.interact.def", id: "furn_de_signpost_01", value: (verbs: { "read": () }))]"#;
 
 #[test]
 fn a_def_less_static_with_a_layer_is_indexed_with_its_verb_also_with_sitting_off() {
@@ -151,7 +151,7 @@ fn a_layer_arriving_after_activation_reaches_the_loaded_placement_and_leaves_wit
 fn a_data_seat_keeps_its_other_uses_with_sitting_off() {
     let mut app = data_app();
     add_benches(&mut app);
-    assert!(rebuild(&mut app, r#"[define(kind: "sf.interact.def", id: "furn_stool_01", value: (verbs: { "read": () }))]"#));
+    assert!(rebuild(&mut app, r#"[define(kind: "ol.interact.def", id: "furn_stool_01", value: (verbs: { "read": () }))]"#));
     set_sit(&mut app, false);
     app.update();
     let stool = placement(STOOL, "furn_stool_01", DVec3::ZERO, Quat::IDENTITY);
@@ -166,7 +166,7 @@ fn a_data_seat_keeps_its_other_uses_with_sitting_off() {
 fn a_door_layer_removing_close_leaves_open() {
     let mut app = data_app();
     app.init_resource::<ol_physics_bevy::KinematicPlacements>().init_resource::<ol_world_bevy::WorldOverlay>();
-    assert!(rebuild(&mut app, r#"[define(kind: "sf.interact.def", id: "in_door_01", value: (verbs: { "close": None }))]"#));
+    assert!(rebuild(&mut app, r#"[define(kind: "ol.interact.def", id: "in_door_01", value: (verbs: { "close": None }))]"#));
     let hook = DoorHook(Arc::new(Nothing));
     let door = crate::tests_door::door();
     crate::tests_door::residency(&mut app, &hook, &door, true);
@@ -187,7 +187,7 @@ fn a_changed_layer_re_indexes_its_resident_once_and_no_other() {
     residency(&mut app, &bench, true);
     residency(&mut app, &stool, true);
     tick(&mut app, 1);
-    let layer = |p: i16| format!(r#"[define(kind: "sf.interact.def", id: "furn_bench_01", value: (verbs: {{ "read": (priority: {p}) }}))]"#);
+    let layer = |p: i16| format!(r#"[define(kind: "ol.interact.def", id: "furn_bench_01", value: (verbs: {{ "read": (priority: {p}) }}))]"#);
     assert!(rebuild(&mut app, &layer(1)));
     assert_eq!(seen_for(&app, BENCH).len(), 2, "activation + the layer");
     assert!(rebuild(&mut app, &layer(4)));
@@ -222,14 +222,14 @@ fn a_removed_seat_ends_the_hold_on_the_next_one_and_a_field_change_keeps_it() {
     assert!(holder(&app, 1), "the player sits on sit_1");
 
     // A field change on sit_0: same keys, a plain re-insert, the hold stays.
-    let higher = r#"[define(kind: "sf.interact.def", id: "furn_bench_01", value: (slots: { "sit_0": Some((kind: Pose(family: "seat"), verb: "sit", band: 0.6)) }))]"#;
+    let higher = r#"[define(kind: "ol.interact.def", id: "furn_bench_01", value: (slots: { "sit_0": Some((kind: Pose(family: "seat"), verb: "sit", band: 0.6)) }))]"#;
     assert!(rebuild(&mut app, higher));
     let seen = seen_for(&app, BENCH);
     assert!(matches!(seen.as_slice(), [_, IndexChange::Insert { def, .. }] if (def.slots[0].band - 0.6).abs() < 1e-6), "{seen:?}");
     assert!(holder(&app, 1), "kept");
 
     // sit_0 removed: sit_1 moves to index 0, so the hook removes first and every hold ends.
-    assert!(rebuild(&mut app, r#"[define(kind: "sf.interact.def", id: "furn_bench_01", value: (slots: { "sit_0": None }))]"#));
+    assert!(rebuild(&mut app, r#"[define(kind: "ol.interact.def", id: "furn_bench_01", value: (slots: { "sit_0": None }))]"#));
     let seen = seen_for(&app, BENCH);
     assert!(
         matches!(
@@ -244,9 +244,9 @@ fn a_removed_seat_ends_the_hold_on_the_next_one_and_a_field_change_keeps_it() {
 // IN48d: the pack's vocabulary and data labels on the prompt.
 
 const LABELS: &str = r#"[
-    define(kind: "sf.interact.verb", id: "read_sign", value: (label: "Read the sign", priority: 1)),
-    define(kind: "sf.interact.def", id: "furn_de_signpost_01", value: (verbs: { "read_sign": () })),
-    define(kind: "sf.interact.verb", id: "sit", value: (label: "Take a seat")),
+    define(kind: "ol.interact.verb", id: "read_sign", value: (label: "Read the sign", priority: 1)),
+    define(kind: "ol.interact.def", id: "furn_de_signpost_01", value: (verbs: { "read_sign": () })),
+    define(kind: "ol.interact.verb", id: "sit", value: (label: "Take a seat")),
 ]"#;
 
 /// The focused target's prompt verb after aiming at `id` (resident, its record loaded).
@@ -352,8 +352,8 @@ fn the_hold_list_names_each_action_once() {
 fn the_rebuild_also_builds_the_object_use_table() {
     let mut app = data_app();
     let text = r#"[
-        define(kind: "sf.interact.prop_class", id: "cup", value: (keypoints: { "body": "centre" })),
-        define(kind: "sf.interact.use", id: "cup.carry", value: (grips: { "main": (at: "body", curl: 0.7) }, clips: "use.carry.cup")),
+        define(kind: "ol.interact.prop_class", id: "cup", value: (keypoints: { "body": "centre" })),
+        define(kind: "ol.interact.use", id: "cup.carry", value: (grips: { "main": (at: "body", curl: 0.7) }, clips: "use.carry.cup")),
     ]"#;
     rebuild(&mut app, text);
     let data = app.world().resource::<ol_interaction_bevy::ObjectUseData>();

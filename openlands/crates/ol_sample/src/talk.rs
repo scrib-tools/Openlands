@@ -1,4 +1,4 @@
-//! Talking: what people say is the engine's dialogue rules (`sf.dialogue.rule` in `records/people.ron`), run by its session and
+//! Talking: what people say is the engine's dialogue rules (`ol.dialogue.rule` in `records/people.ron`), run by its session and
 //! shown in its window. The sample answers what a line may depend on ([`Says`]) and carries out what it does ([`Host::settle`]).
 //! What was said, which facts are set and how far each job is (`jobs.rs`) is [`Story`], plain data keyed by stable ids once saved ([`StorySave`]).
 

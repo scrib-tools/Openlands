@@ -222,7 +222,7 @@ pub struct TerrainLayer {
     pub tiling_m: f32,
     pub triplanar: bool,
     /// Detail displacement amplitude the adapter declares, meters (0 = none declared). The run time
-    /// resolves a layer's amplitude as its `sf.terrain.layer_shading` record's `displacement_m`, else
+    /// resolves a layer's amplitude as its `ol.terrain.layer_shading` record's `displacement_m`, else
     /// this when above 0, else the `terrain.detail.displacement_m` tunable (`terrain.md` "Layer shading").
     pub displacement_m: f32,
     /// Surface type record (footsteps, deformation material, grass rule).

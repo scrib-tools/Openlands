@@ -20,7 +20,7 @@
 //! - GPU: Bevy's `RenderDiagnosticsPlugin` (`render/<pass>/elapsed_gpu`), only when it runs
 //!   (`diag.panel.gpu_timers`, or the GI's timer); the GPU frame is the sum of the top-level timed
 //!   passes (partial: untimed passes are missing);
-//! - lights, entities, the graphics preset (`sf.graphics_preset`; when `custom`, the groups that differ)
+//! - lights, entities, the graphics preset (`ol.graphics_preset`; when `custom`, the groups that differ)
 //!   and the tunables set above the preset: read at refresh from the world.
 //!
 //! Cost: the two gauge plugins are added to every interactive run and the panel owns them. Hidden
@@ -726,7 +726,7 @@ fn snapshot(state: &PanelState, tunables: &Tunables) -> Snapshot {
     }
 }
 
-/// The overall graphics preset's level (`sf.graphics_preset`); when it reads `custom`, the most common
+/// The overall graphics preset's level (`ol.graphics_preset`); when it reads `custom`, the most common
 /// group level and the `sg.*` groups that differ from it (`custom (high; shadows custom, post low)`).
 pub(crate) fn preset_label(tunables: &Tunables) -> Option<String> {
     use ol_tunables_bevy::ol_tunables::presets::{CUSTOM, DRIVERS, GRAPHICS_PRESET};

@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::rules::splitmix64;
 
 /// The record kind of [`Questionnaire`].
-pub const QUESTIONS_RECORD: &str = "sf.chargen.questionnaire";
+pub const QUESTIONS_RECORD: &str = "ol.chargen.questionnaire";
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -201,7 +201,7 @@ mod tests {
     use super::*;
 
     const FILE: &str = r#"[
-        define(kind: "sf.chargen.questionnaire", id: "pets", value: (
+        define(kind: "ol.chargen.questionnaire", id: "pets", value: (
             questions: Asked([
                 (text: "It rains.", answers: ["Purr", "Dig", "Sing"], voice: Some("rain")),
                 (text: "It is dark.", answers: ["Prowl", "Bark", "Sleep"]),

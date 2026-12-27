@@ -1,6 +1,6 @@
 //! Which of Morrowind's places are of which kind (LF-3; openlands ai-schedules.md "Doing something at a place"): the areas
 //! a `Do` window looks for something to do in, from rules that are records ([`PLACE_RULE_KIND`], the builtin mod's in
-//! `scrib/base/records/places.ron`). What a kind of place offers is the framework's `sf.ai.place`.
+//! `scrib/base/records/places.ron`). What a kind of place offers is the framework's `ol.ai.place`.
 //!
 //! - **Interiors** ([`PlaceAt::Interior`]): the first rule by [`PlaceRule::order`] (ties by id) that fits the cell gives the whole
 //!   cell its kind. It fits by who is placed in it, by the furniture it holds and by whether it belongs to a town (its name up
@@ -30,7 +30,7 @@ pub const PLACE_RULE_KIND: &str = "mw.ai.place_rule";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PlaceRule {
-    /// The `sf.ai.place` record.
+    /// The `ol.ai.place` record.
     pub place: RecordId,
     pub at: PlaceAt,
     /// Lower first; ties by the rule's id.

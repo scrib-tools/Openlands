@@ -17,7 +17,7 @@ use ol_world::WorldspaceId;
 
 use super::*;
 
-const PENNON: &str = r#"[define(kind: "sf.cloth.kind", id: "pennon", value: (size_m: (1.5, 1.0), held: (edges: [Left]), weight_kg_m2: 0.12,
+const PENNON: &str = r#"[define(kind: "ol.cloth.kind", id: "pennon", value: (size_m: (1.5, 1.0), held: (edges: [Left]), weight_kg_m2: 0.12,
     air_grip: 0.2, flutter_deg: 30, light_through: 0.3, touch: true, wind_height_m: 5))]"#;
 /// The flag's middle hangs this far before the camera, in a wind along its sheet.
 const AWAY_M: f32 = 4.0;

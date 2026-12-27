@@ -2,7 +2,7 @@
 //! one) and the pause menu's Journal entry ([`JournalOpen`], the way in on a pad). The action lives on the use context, so
 //! the same key closes the open journal; Back closes it too, through the screen stack. It opens at its newest spread.
 //!
-//! With `journal.hand.enabled` on it opens as a book in the player's hands ([`JOURNAL_PAGE`] on the `sf.interact.page` record
+//! With `journal.hand.enabled` on it opens as a book in the player's hands ([`JOURNAL_PAGE`] on the `ol.interact.page` record
 //! [`JOURNAL`], `ol_held_page_bevy`), and time runs on. Where the hands can't hold one, and with the switch off, it is the
 //! window ([`JOURNAL`]), which pauses the game.
 

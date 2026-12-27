@@ -1,10 +1,10 @@
 // Where a drop meets the ground, a roof, a thing: a crown of water that opens, tears and falls back, and the droplets it throws. Played around the eye
 // by the rain (`effects` of `mw_precip/rain`, `weather/extra-presets.ron`), as much as it rains; the rates here are a cloudburst's.
 // `Landing`: where what falls from the sky lands within `half_m` of the eye, most of it near; under a roof nothing is born.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked;
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked;
 // a real one is about 25 mm wide and gone in 20 ms (fire-2026-12-26.md): nobody would see it from a standing eye (BG-576).
 [
-  define(kind: "sf.fx.effect", id: "rain_splash", value: (
+  define(kind: "ol.fx.effect", id: "rain_splash", value: (
     max_distance_m: 60.0,
     emitters: [
       // The crown (`coronet`): a thin wall on a round foot (`size_m`), along the surface's normal. `tall`: how high its jets get, in widths

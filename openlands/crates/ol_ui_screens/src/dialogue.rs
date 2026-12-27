@@ -236,13 +236,13 @@ fn standing_bar(standing: Option<Standing>) -> StatBar {
 fn spawn_standing(commands: &mut Commands, parent: Entity, colors: &ScreenColors) -> StandingParts {
     let row = commands
         .spawn((
-            part("sf-dialogue-standing"),
+            part("ol-dialogue-standing"),
             Node { display: Display::None, ..line() },
             ChildOf(parent),
         ))
         .id();
-    let bar = spawn_bar_in(commands, row, "sf-dialogue-standing-bar", standing_bar(None), colors.text, colors);
-    let number = commands.spawn((label("sf-dialogue-standing-number", "", colors), ChildOf(row))).id();
+    let bar = spawn_bar_in(commands, row, "ol-dialogue-standing-bar", standing_bar(None), colors.text, colors);
+    let number = commands.spawn((label("ol-dialogue-standing-number", "", colors), ChildOf(row))).id();
     commands.entity(row).insert_recursive::<Children>(Pickable::IGNORE);
     StandingParts { row, bar, number }
 }
@@ -258,13 +258,13 @@ struct SubmenuParts {
 
 /// Spawns `action`'s options as a page of the right column, where the topics stood: a row each, its value at the right.
 fn spawn_submenu(commands: &mut Commands, parent: Entity, action: &DialogueAction, colors: &ScreenColors) -> SubmenuParts {
-    let page = commands.spawn((part("sf-dialogue-submenu"), Node { flex_shrink: 0.0, ..stacked(0.0) }, ChildOf(parent))).id();
+    let page = commands.spawn((part("ol-dialogue-submenu"), Node { flex_shrink: 0.0, ..stacked(0.0) }, ChildOf(parent))).id();
     let mut options = Vec::with_capacity(action.submenu.len());
     for option in &action.submenu {
-        let line = row(commands, page, "sf-dialogue-submenu-option", option.label.clone(), option.value.clone(), colors);
+        let line = row(commands, page, "ol-dialogue-submenu-option", option.label.clone(), option.value.clone(), colors);
         commands.entity(line.button).insert((
             DialogueTarget(DialogueFocus::SubAction(option.id.clone())),
-            classes("sf-dialogue-submenu-option", &[(role::ROW, true), ("disabled", !option.enabled)]),
+            classes("ol-dialogue-submenu-option", &[(role::ROW, true), ("disabled", !option.enabled)]),
         ));
         set_disabled(commands, line.button, !option.enabled);
         if !option.enabled {
@@ -292,7 +292,7 @@ pub(crate) fn spawn_dialogue(
     roots: Query<(Entity, &DialogueScreen), Added<DialogueScreen>>,
 ) {
     for (root, screen) in &roots {
-        let frame = full_screen(&mut commands, root, "sf-dialogue", screen.view.speaker(), &colors);
+        let frame = full_screen(&mut commands, root, "ol-dialogue", screen.view.speaker(), &colors);
         // The person stands behind it, so the screen has no ground of its own: the boxes of the layout do (`talk_layout.rs`), over
         // all the screen but the line of keys. Until they are there the parts wait in the body.
         commands.entity(root).remove::<BackgroundColor>();
@@ -302,12 +302,12 @@ pub(crate) fn spawn_dialogue(
         commands.entity(frame.head).insert((head, ChildOf(frame.body)));
         let standing = spawn_standing(&mut commands, frame.head, &colors);
         let log = Node { row_gap: text_px(GAP[2]), ..scrolled() };
-        let log = commands.spawn((part("sf-dialogue-log"), log, ScrollArea, ChildOf(frame.body))).id();
+        let log = commands.spawn((part("ol-dialogue-log"), log, ScrollArea, ChildOf(frame.body))).id();
         // All but Goodbye scrolls together, so large words leave the topics their room.
         let list = Node { row_gap: text_px(GAP[2]), ..scrolled() };
-        let said = commands.spawn((part("sf-dialogue-list"), list, ScrollArea, ScrollPosition::default(), ChildOf(frame.body))).id();
+        let said = commands.spawn((part("ol-dialogue-list"), list, ScrollArea, ScrollPosition::default(), ChildOf(frame.body))).id();
         // The buttons: a line of words over what one can say, as the pages of a screen.
-        let actions = tabs(&mut commands, said, "sf-dialogue-actions");
+        let actions = tabs(&mut commands, said, "ol-dialogue-actions");
         commands.entity(actions).entry::<Node>().and_modify(|mut node| {
             node.flex_shrink = 0.0;
             // Its words begin where the rows' do: a tab has one gap before them, a row two.
@@ -316,10 +316,10 @@ pub(crate) fn spawn_dialogue(
         let group = |commands: &mut Commands, name: &'static str| {
             commands.spawn((part(name), Node { flex_shrink: 0.0, ..stacked(0.0) }, ChildOf(said))).id()
         };
-        let choices = group(&mut commands, "sf-dialogue-choices");
-        let options = group(&mut commands, "sf-dialogue-options");
-        let topics = group(&mut commands, "sf-dialogue-topics");
-        let goodbye = row(&mut commands, frame.body, "sf-dialogue-goodbye", labels.goodbye.clone(), "", &colors).button;
+        let choices = group(&mut commands, "ol-dialogue-choices");
+        let options = group(&mut commands, "ol-dialogue-options");
+        let topics = group(&mut commands, "ol-dialogue-topics");
+        let goodbye = row(&mut commands, frame.body, "ol-dialogue-goodbye", labels.goodbye.clone(), "", &colors).button;
         commands.entity(goodbye).insert(DialogueTarget(DialogueFocus::Goodbye));
         commands.entity(root).insert(DialogueParts {
             speaker: frame.title,
@@ -372,13 +372,13 @@ fn spawn_entry_content(
         EntryKind::Line(line) => {
             if let Some(heading) = &line.heading {
                 commands.spawn((
-                    small("sf-dialogue-heading", heading.clone(), colors.muted, colors),
+                    small("ol-dialogue-heading", heading.clone(), colors.muted, colors),
                     ChildOf(parent),
                 ));
             }
             let text = commands
                 .spawn((
-                    part("sf-dialogue-text"),
+                    part("ol-dialogue-text"),
                     Text::new(""),
                     breaks_words(),
                     colors.font(1.0),
@@ -403,8 +403,8 @@ fn spawn_entry_content(
                         };
                         span.insert((
                             part_with(
-                                "sf-dialogue-link",
-                                classes("sf-dialogue-link", &[(state, true)]),
+                                "ol-dialogue-link",
+                                classes("ol-dialogue-link", &[(state, true)]),
                             ),
                             TextColor(link_color(topic_link.state, colors)),
                             DialogueTarget(DialogueFocus::Link {
@@ -422,27 +422,27 @@ fn spawn_entry_content(
         }
         EntryKind::Chosen { label: chosen } => {
             commands.spawn((
-                label_in("sf-dialogue-chosen", chosen.clone(), colors.muted, colors),
+                label_in("ol-dialogue-chosen", chosen.clone(), colors.muted, colors),
                 breaks_words(),
                 ChildOf(parent),
             ));
         }
         EntryKind::JournalUpdated { .. } => {
             commands.spawn((
-                small("sf-dialogue-notice", labels.journal_updated.clone(), colors.new, colors),
+                small("ol-dialogue-notice", labels.journal_updated.clone(), colors.new, colors),
                 ChildOf(parent),
             ));
         }
         EntryKind::Notice { text } => {
             commands.spawn((
-                small("sf-dialogue-notice", text.clone(), colors.new, colors),
+                small("ol-dialogue-notice", text.clone(), colors.new, colors),
                 ChildOf(parent),
             ));
         }
         EntryKind::Interjection { skill, text } => {
             commands.spawn((
                 label_in(
-                    "sf-dialogue-interjection",
+                    "ol-dialogue-interjection",
                     interjection_line(&labels.interjection, skill, text),
                     colors.link,
                     colors,
@@ -513,7 +513,7 @@ pub(crate) fn sync_dialogue(
             }
             commands
                 .entity(root_entity)
-                .insert(classes("sf-dialogue", &[(role::SCREEN, true), (view.mode().as_str(), true)]));
+                .insert(classes("ol-dialogue", &[(role::SCREEN, true), (view.mode().as_str(), true)]));
             // Only what can be said now stands there.
             let talking = view.mode() == DialogueMode::Talking;
             let submenu = view.submenu().is_some();
@@ -537,7 +537,7 @@ pub(crate) fn sync_dialogue(
                 .sync(&mut commands, ids.iter().copied(), |commands, id| {
                     commands
                         .spawn((
-                            part("sf-dialogue-entry"),
+                            part("ol-dialogue-entry"),
                             Node {
                                 flex_shrink: 0.0,
                                 ..stacked(GAP[0])
@@ -560,7 +560,7 @@ pub(crate) fn sync_dialogue(
                     parts.links.retain(|(id, _), _| *id != entry.id);
                 }
                 commands.entity(node).insert(classes(
-                    "sf-dialogue-entry",
+                    "ol-dialogue-entry",
                     &[(entry_class(&entry.kind), true)],
                 ));
                 spawn_entry_content(
@@ -581,7 +581,7 @@ pub(crate) fn sync_dialogue(
             parts
                 .actions
                 .sync(&mut commands, action_ids.iter().cloned(), |commands, id| {
-                    let button = tab(commands, actions_line, "sf-dialogue-action", "", false, colors);
+                    let button = tab(commands, actions_line, "ol-dialogue-action", "", false, colors);
                     // A long word breaks inside the column.
                     commands.entity(button).queue(|mut tab: EntityWorldMut| {
                         if let Some(mut node) = tab.get_mut::<Node>() {
@@ -612,7 +612,7 @@ pub(crate) fn sync_dialogue(
                     continue;
                 }
                 commands.entity(button).insert(classes(
-                    "sf-dialogue-action",
+                    "ol-dialogue-action",
                     &[(role::TAB, true), ("disabled", !live), ("submenu", has_submenu), ("selected", open)],
                 ));
                 set_disabled(&mut commands, button, !live);
@@ -637,7 +637,7 @@ pub(crate) fn sync_dialogue(
             parts
                 .topics
                 .sync(&mut commands, order.iter().cloned(), |commands, topic| {
-                    let row = row(commands, list, "sf-dialogue-topic", "", "", colors).button;
+                    let row = row(commands, list, "ol-dialogue-topic", "", "", colors).button;
                     commands
                         .entity(row)
                         .insert(DialogueTarget(DialogueFocus::Topic(topic.clone())));
@@ -661,7 +661,7 @@ pub(crate) fn sync_dialogue(
                 }
                 parts.topic_shown.insert(topic.clone(), (row_version, row));
                 commands.entity(row).insert(classes(
-                    "sf-dialogue-topic",
+                    "ol-dialogue-topic",
                     &[(role::ROW, true), ("new", data.new), ("disabled", !data.enabled)],
                 ));
                 set_disabled(&mut commands, row, !data.enabled);
@@ -681,7 +681,7 @@ pub(crate) fn sync_dialogue(
             parts
                 .choices
                 .sync(&mut commands, choices, |commands, (i, text)| {
-                    let row = row(commands, list, "sf-dialogue-choice", format!("{}. {text}", i + 1), "", colors).button;
+                    let row = row(commands, list, "ol-dialogue-choice", format!("{}. {text}", i + 1), "", colors).button;
                     commands
                         .entity(row)
                         .insert(DialogueTarget(DialogueFocus::Choice(*i)));
@@ -702,9 +702,9 @@ pub(crate) fn sync_dialogue(
                 .options
                 .sync(&mut commands, options, |commands, (i, text, enabled)| {
                     let color = if *enabled { colors.text } else { colors.muted };
-                    let row = row(commands, list, "sf-dialogue-option", format!("{}. {text}", i + 1), "", colors).button;
+                    let row = row(commands, list, "ol-dialogue-option", format!("{}. {text}", i + 1), "", colors).button;
                     commands.entity(row).insert(classes(
-                        "sf-dialogue-option",
+                        "ol-dialogue-option",
                         &[(role::ROW, true), ("disabled", !*enabled)],
                     ));
                     set_disabled(commands, row, !*enabled);
@@ -716,7 +716,7 @@ pub(crate) fn sync_dialogue(
                 });
             set_disabled(&mut commands, parts.goodbye, !view.can_goodbye());
             commands.entity(parts.goodbye).insert(classes(
-                "sf-dialogue-goodbye",
+                "ol-dialogue-goodbye",
                 &[(role::ROW, true), ("disabled", !view.can_goodbye())],
             ));
         }

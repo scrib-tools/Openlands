@@ -1,5 +1,5 @@
 //! Generic travel (travel.md): data-driven networks of stops and routes, pure price and time rules the
-//! adapter registers, instant travel as a ride skipped at boarding, ride maths and the `sf/travel` save
+//! adapter registers, instant travel as a ride skipped at boarding, ride maths and the `ol/travel` save
 //! section. Bevy-free; nothing names a game.
 //!
 //! Networks are records ([`NETWORK_KIND`]; a later definition of an id replaces it, so a mod can change

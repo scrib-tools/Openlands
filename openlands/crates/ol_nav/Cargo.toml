@@ -22,7 +22,7 @@ serde.workspace = true
 ol_coords.workspace = true
 # `ActorKey` in the query service's `RequestId` (no `bevy` feature: stays Bevy-free).
 ol_ids.workspace = true
-# The walking agents (`sf.nav.agent`, agents.rs); in the tree already through `ol_world`.
+# The walking agents (`ol.nav.agent`, agents.rs); in the tree already through `ol_world`.
 ol_records.workspace = true
 # Declared tunables (traverse times, NV11b); Bevy-free.
 ol_tunables.workspace = true

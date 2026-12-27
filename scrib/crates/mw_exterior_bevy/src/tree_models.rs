@@ -154,7 +154,7 @@ impl TreeKindsLoad {
 /// The model from the bake: its cooked form or, of one that moves, its rest pose.
 async fn parts(server: &AssetServer, vfs: &Vfs, ask: &TreeAsk) -> Result<TreeParts, String> {
     let path = VfsPath::new(&ask.model).map_err(|e| e.to_string())?;
-    let model = match cooked(server, MeshCookStep::ID, &path, Some(mw_bake::SFMESH_EXT)).await? {
+    let model = match cooked(server, MeshCookStep::ID, &path, Some(mw_bake::OLMESH_EXT)).await? {
         Ok(model) => model,
         Err(why) => match cooked(server, MeshRestStep::ID, &path, None).await {
             Ok(Ok(rest)) => rest,

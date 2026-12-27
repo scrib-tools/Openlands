@@ -88,19 +88,19 @@ fn spawn_part(
     server: Option<&AssetServer>,
 ) -> ShownPart {
     // A dot ends a class in a selector.
-    let class = UiClass(format!("sf-hud-part {}", id.replace('.', "-")));
+    let class = UiClass(format!("ol-hud-part {}", id.replace('.', "-")));
     // Its insets are the layout's: such a part always has an anchor (`ol_ui::hud_layout::place_of`).
     // A mark or bar shows once it is up (`hud.rs`).
     let display = if matches!(shows, HudShows::Bar(_) | HudShows::Mark(_)) { Display::None } else { Display::Flex };
     let node = Node { position_type: PositionType::Absolute, display, ..Node::default() };
-    let node = commands.spawn((part_with("sf-hud-part", class), HudPart::new(id.to_owned()), node, Pickable::IGNORE, ChildOf(root))).id();
+    let node = commands.spawn((part_with("ol-hud-part", class), HudPart::new(id.to_owned()), node, Pickable::IGNORE, ChildOf(root))).id();
     let content = match shows {
         HudShows::Bar(bar) => spawn_bar_row(commands, bar, colors),
         HudShows::Mark(mark) => spawn_mark(commands, mark, colors),
-        HudShows::Text(key) => commands.spawn((label("sf-hud-text", name(key, words), colors), Pickable::IGNORE)).id(),
+        HudShows::Text(key) => commands.spawn((label("ol-hud-text", name(key, words), colors), Pickable::IGNORE)).id(),
         HudShows::Image(path) => {
             let image = server.map(|server| server.load(asset_url(CONTENT_SOURCE, path))).unwrap_or_default();
-            commands.spawn((part("sf-hud-image"), ImageNode::new(image), Pickable::IGNORE)).id()
+            commands.spawn((part("ol-hud-image"), ImageNode::new(image), Pickable::IGNORE)).id()
         }
     };
     commands.entity(content).insert(ChildOf(node));

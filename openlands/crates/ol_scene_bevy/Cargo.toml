@@ -17,7 +17,7 @@ doctest = false
 [dependencies]
 # App, Plugin, schedules.
 bevy_app = { workspace = true, features = ["std"] }
-# Asset, AssetApp, AssetLoader: the `.sfscene` cell table.
+# Asset, AssetApp, AssetLoader: the `.olscene` cell table.
 bevy_asset.workspace = true
 # RenderLayers: a batch draws only in its own worldspace (`sync_batch_layers`).
 bevy_camera.workspace = true
@@ -41,7 +41,7 @@ log.workspace = true
 # WorldPos: the render frame a batch slot is placed in (B4a).
 ol_coords.workspace = true
 ol_diag_bevy.workspace = true
-# CookedModelAsset (a chain product is an `.sfmesh`), baked_path.
+# CookedModelAsset (a chain product is an `.olmesh`), baked_path.
 ol_model_bevy.workspace = true
 ol_scene.workspace = true
 # The texture streamer the scene's demand feeds (`texture_demand`).

@@ -26,7 +26,7 @@ when something supplies it, the names of the places the player discovered, the p
   on the open map: `show` hands it to `MapScreen.params`. The picture waits until it is back; `MapReveal` and saves are not touched, and
   names still wait for discovery.
 - **Places**: `mw_world::map::MapWorld` makes one place per name of the exterior cells (all cells of a town, their box as footprint;
-  unnamed cells and interiors are none); `sf.map.place` records join them and win. `map_ui.rs` `index_places` builds `MapBookRes`
+  unnamed cells and interiors are none); `ol.map.place` records join them and win. `map_ui.rs` `index_places` builds `MapBookRes`
   from them once, on the first frame. `follow` writes the player into `MapExplorers` outside and removes them indoors or under the free
   camera; `apply_map` (`FixedUpdate`) stamps the reveal grid and discovers a place when the player stands in its footprint. `ShowMap`
   in a dialogue result discovers by name prefix.
@@ -39,7 +39,7 @@ when something supplies it, the names of the places the player discovered, the p
   hands") for the page record `map` (`object_use.ron`, beside its use `map.read`) and puts the same screen on that page's camera.
   The arrow shows the player's look, not the camera's own way (the camera faces the sheet). Weapon drawn, something carried, swimming, falling, another object use, no body: the whole screen, as with the switch off. A second menu over it puts it away (`Ended::Covered`). The screen takes the mouse
   only from what it is drawn on (`map_screen.rs` `is_on`). Nobody has seen it yet (2026-12-23).
-- **Saves**: section `sf/map` (`ol_map/src/save.rs`; registered in `mw_saves_bevy` `register`): per player the grid, places, applied
+- **Saves**: section `ol/map` (`ol_map/src/save.rs`; registered in `mw_saves_bevy` `register`): per player the grid, places, applied
   records, pins, last stamp. `forget_map` (`on_load_reset`) empties `MapRevealRes`, `MapExplorers`, `MapMarks` before a load and before
   New Game (`apply_baseline` runs the same hooks). After a load indoors `recall` puts the arrow at the last stamp, up to
   `map.reveal.step_m` from the door. A save without the section loads an empty map.
@@ -57,7 +57,7 @@ Write `ol_map_bevy::MapMarks.target = Some(MapSpot { layer, at })`; `None` hides
 - From a fade's cut until the body is moved, `PlayerPlace` is the new worldspace with the **old** position (a cellar's few metres are
   land near the origin): `follow` waits until the fade is over. Any other reader of `PlayerPlace` that remembers places must too.
 - The theme's `:root` text colour is light and inherited: it wins over a Rust fallback colour. A text on the map needs its own rule
-  (`.sf-map-name`), and the notice has a dark plate.
+  (`.ol-map-name`), and the notice has a dark plate.
 - `MapRevealRes` is marked changed only when something was stamped, discovered or asked: `is_changed` is a valid trigger.
 - Two spellings of a district in the data ("Town, East", "Town, West") are two places: grouping is by the whole name.
 - A test's gamepad needs the button's analog value too, or the action never fires; a pin needs the map laid out, so a camera.

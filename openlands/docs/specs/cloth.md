@@ -30,7 +30,7 @@ they are ([physics](physics.md) "Cloth").
 and its distance from the sheet in a vertex attribute. So a made grid and a piece of any model go the same way, and the simulation's grid need
 not match the mesh.
 
-**The record** (`sf.cloth.kind`, a text file): size (for a made mesh), how it is held, weight per area (kg/m²), stiffness, flutter, billow (for tight
+**The record** (`ol.cloth.kind`, a text file): size (for a made mesh), how it is held, weight per area (kg/m²), stiffness, flutter, billow (for tight
 cloth), light through it, how the air grips it, whether touch may move it, height above the ground for the wind's profile. `Guess` values say so.
 
 **How it is held** decides the far shape:
@@ -172,7 +172,7 @@ that names which model parts are cloth: 7b-1 the record and the geometry (built,
 **Example** (four kinds in `ol_cloth/src/tests.rs`; none is shipped before slice 4):
 
 ```ron
-[define(kind: "sf.cloth.kind", id: "pennon", value: (
+[define(kind: "ol.cloth.kind", id: "pennon", value: (
   size_m: (1.5, 1.0),        // width, drop. Left out: the cloth is a piece of a model, its size comes from there
   held: (edges: [Left]),     // Left | Right | Top | Bottom; points: [(u, v)] for corners and lashings
   weight_kg_m2: 0.12,        // Guess
@@ -342,7 +342,7 @@ frame. The seam's look and the cost in the game: not measured, not seen.
 
 Bevy-free; 7b-2 below reads it.
 
-- **Record `sf.cloth.parts`** (`parts.rs`, registered by `register_kinds`): `models: (words, starts)` by the model's file name, any case; `parts`, a list of `materials` (the
+- **Record `ol.cloth.parts`** (`parts.rs`, registered by `register_kinds`): `models: (words, starts)` by the model's file name, any case; `parts`, a list of `materials` (the
   material's name or its texture's file name; left out = every part), `cloth` (a kind), `top` (default up), `front`; `order`. The lowest `order` counts, then the first id; empty `parts` = no
   cloth. `PartsLibrary::refill` keeps the last good version of a refused rule.
 - **`sheets(part, rule, kind, rest, smallest, settings)`** (`piece.rs`): splits a part into its connected pieces (corners within 0.1 mm are one), lays each on its sheet, keeps of

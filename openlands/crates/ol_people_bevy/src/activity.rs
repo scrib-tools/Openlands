@@ -1,6 +1,6 @@
 //! An NPC runs an activity (activity model 2, `docs/roadmaps/life.md` section 3; openlands
 //! `interaction-activities.md`): the walker host of the life [`Runner`] under a serving `DirectiveKind::Custom(id)` whose
-//! `id` is an `sf.interact.activity` record, or a `DirectiveKind::Do` whose brain chose one ([`crate::doing`]). It wants the activity's base (the slot of its slot role, as the base record of that slot's pose family or its kind) and
+//! `id` is an `ol.interact.activity` record, or a `DirectiveKind::Do` whose brain chose one ([`crate::doing`]). It wants the activity's base (the slot of its slot role, as the base record of that slot's pose family or its kind) and
 //! the activity as one `must` rider over it, every role bound. The runner gives jobs; this host carries each out through
 //! the paths every other use takes and reports back ([`JobEvent`]).
 //!

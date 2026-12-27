@@ -19,7 +19,7 @@ pub use questions::{Asking, QUESTIONS_RECORD, Question, QuestionSource, Question
 pub use walk::{ChargenWalk, WalkStep};
 
 /// The record kind of [`ChargenFlow`].
-pub const FLOW_RECORD: &str = "sf.chargen.flow";
+pub const FLOW_RECORD: &str = "ol.chargen.flow";
 
 /// The steps of a new character, in tab order.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -426,7 +426,7 @@ mod tests {
     use super::*;
 
     const FILE: &str = r#"[
-        define(kind: "sf.chargen.flow", id: "made_up", value: (steps: [
+        define(kind: "ol.chargen.flow", id: "made_up", value: (steps: [
             (id: "moniker", title: "t-moniker", kind: text, source: Some(Host("nom")), required: true),
             (id: "keepsake", title: "t-keep", kind: pick_one, source: Some(Options("keepsakes")), default: Some("locket"), required: true),
             (id: "hat", title: "t-hat", kind: pick_one),

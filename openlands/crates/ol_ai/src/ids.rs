@@ -1,6 +1,6 @@
 //! Small `Copy` ids the trace and the later slices share (ai.md "Data model").
 //!
-//! Content names things by string (`sf.ai.method`, `sf.ai.drive`, `sf.ai.consideration` records);
+//! Content names things by string (`ol.ai.method`, `ol.ai.drive`, `ol.ai.consideration` records);
 //! names resolve to these indices **once, at load**, through registries the owning slice builds
 //! (AI2: tasks, methods, operators; AI7: drives, considerations); [`DirectiveId`] is the exception, a
 //! per-actor instance sequence the directive stack issues (AI4). Nothing in a tick

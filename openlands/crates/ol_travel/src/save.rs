@@ -1,4 +1,4 @@
-//! Save section `sf/travel` v1 (travel.md "Saves"): only mutable state; networks are records.
+//! Save section `ol/travel` v1 (travel.md "Saves"): only mutable state; networks are records.
 //!
 //! Serde types only; the save provider wiring lives with the host. Unknown fields are ignored on load
 //! (forward compatible); a section written by a newer version is refused.
@@ -11,8 +11,8 @@ use crate::model::{OperatorStatus, Pose, RecallAnchor, StopKey};
 use crate::ride::RideState;
 
 /// The section's name.
-pub const SECTION: &str = "sf/travel";
-/// Its version; bumps migrate as `sf/clock` does.
+pub const SECTION: &str = "ol/travel";
+/// Its version; bumps migrate as `ol/clock` does.
 pub const SAVE_VERSION: u32 = 1;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -42,9 +42,9 @@ pub struct TravelSave {
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
 pub enum SaveError {
-    #[error("sf/travel version {0} is newer than this build's {SAVE_VERSION}")]
+    #[error("ol/travel version {0} is newer than this build's {SAVE_VERSION}")]
     Newer(u32),
-    #[error("sf/travel version 0 does not exist")]
+    #[error("ol/travel version 0 does not exist")]
     Zero,
 }
 

@@ -1,4 +1,4 @@
-//! How a spell book is laid out: [`BookSection`] records (`sf.effects.book_section`), read against the content's
+//! How a spell book is laid out: [`BookSection`] records (`ol.effects.book_section`), read against the content's
 //! [`SourceTable`], with the items cast by hand beside it. One more group is one more row in a file.
 
 use serde::{Deserialize, Serialize};
@@ -7,7 +7,7 @@ use ol_records::{RecordDb, RecordError, RecordId};
 use crate::{SourceClass, SourceTable};
 
 /// The record kind.
-pub const BOOK_SECTION_RECORD: &str = "sf.effects.book_section";
+pub const BOOK_SECTION_RECORD: &str = "ol.effects.book_section";
 
 /// What casting an item by hand takes from its owner.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

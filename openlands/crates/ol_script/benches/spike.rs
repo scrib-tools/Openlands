@@ -134,7 +134,7 @@ fn memory_and_start() {
         "Empty context, Luau heap after full GC",
         kib,
         "KiB",
-        "sandbox + `@sf/core,events,timers` installed",
+        "sandbox + `@ol/core,events,timers` installed",
     );
     let bare = Lua::new_with(StdLib::ALL_SAFE, LuaOptions::default()).unwrap();
     bare.gc_collect().unwrap();
@@ -147,8 +147,8 @@ fn memory_and_start() {
         "reference",
     );
 
-    let main = "local ev = require('@sf/events') local timers = require('@sf/timers')\n\
-                local s = sf.storage() s.count = 0\n\
+    let main = "local ev = require('@ol/events') local timers = require('@ol/timers')\n\
+                local s = ol.storage() s.count = 0\n\
                 timers.register('t', function() end)\n\
                 for i = 1, 20 do ev.on('tick', function(dt) s.count += 1 end) end";
     let files: Vec<(String, String)> = (0..50)
@@ -403,7 +403,7 @@ fn numeric() {
 }
 
 fn state_io() {
-    let main = "local s = sf.storage() s.items = {}\n\
+    let main = "local s = ol.storage() s.items = {}\n\
                 for i = 1, 20000 do s.items[i] = { id = 'item_' .. i, count = i, pos = vector.create(i, 2, 3), tags = { 'a', 'b' } } end";
     let mut rt = one_mod(main);
     let t = Instant::now();

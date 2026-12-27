@@ -1,4 +1,4 @@
-//! What the models of the world are made of, by the names of their textures (records `sf.surface.texture`, [`SurfaceTable`]): the
+//! What the models of the world are made of, by the names of their textures (records `ol.surface.texture`, [`SurfaceTable`]): the
 //! bake keeps the names beside each collision mesh (`collision.surface`), [`shape`] gives them their words as a model loads.
 //! Loaded again (a dev build's saved records), the words count at once, for the models there are too.
 

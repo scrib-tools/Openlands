@@ -71,7 +71,7 @@ fn pbr_main_pass_cost_per_shader_feature() {
 fn run_as_fresh_exe(name: &str) {
     let exe = std::env::current_exe().expect("test exe");
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_nanos();
-    let copy = std::env::temp_dir().join(format!("sf-pipecost-{stamp}{}", std::env::consts::EXE_SUFFIX));
+    let copy = std::env::temp_dir().join(format!("ol-pipecost-{stamp}{}", std::env::consts::EXE_SUFFIX));
     std::fs::copy(&exe, &copy).expect("copy the test exe");
     println!("pipecost: cold run as {} (fresh exe name: the NVIDIA driver cache, kept per exe name, starts empty)", copy.display());
     let status = std::process::Command::new(&copy)

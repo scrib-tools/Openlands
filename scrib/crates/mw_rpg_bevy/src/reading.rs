@@ -61,7 +61,7 @@ use crate::window_work::{WindowWork, came};
 pub const READING: &str = "reading";
 /// The reading screen's id on a page in the hands.
 pub const READING_PAGE: &str = "reading_page";
-/// The page records (`sf.interact.page`) of a book and of a note or scroll.
+/// The page records (`ol.interact.page`) of a book and of a note or scroll.
 pub const BOOK_PAGE: &str = "book";
 pub const NOTE_PAGE: &str = "note";
 
@@ -252,7 +252,7 @@ fn open_text(
         info!("read: {} ({} letters, in the hands)", ask.item, text.len());
         opened.write(BookOpened(ask.item.clone()));
         let fill = Node { width: Val::Percent(100.0), height: Val::Percent(100.0), ..Node::default() };
-        let root = (UiScreenRoot(READING_PAGE.into()), UiTargetCamera(page.camera), OpenText(ask), part("sf-reading-page"), fill, children![reader]);
+        let root = (UiScreenRoot(READING_PAGE.into()), UiTargetCamera(page.camera), OpenText(ask), part("ol-reading-page"), fill, children![reader]);
         let screen = commands.spawn(root).id();
         commands.queue(move |world: &mut World| lift(world, screen, at));
         push(&mut stack, &registry, READING_PAGE);

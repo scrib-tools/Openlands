@@ -175,7 +175,7 @@ fn has_uses(defs: &InteractionDefs, target: PlacementId) -> bool {
 /// `owned` is said where a take would be a theft for this player ([`FocusState::owned`]) and there is something to take:
 /// the target itself (it offers a verb of [`commit_rules`]) or what a container holds ([`ContainerRecords`]); using an
 /// owned door or bed is no theft. Then [`PromptExtras`]: the secondary's word, its ring, the open list's rows, state tags
-/// ([`prompt_extras`]). Every word is [`verb_label`]'s: a data label (`sf.interact.verb`, `IN48d`)
+/// ([`prompt_extras`]). Every word is [`verb_label`]'s: a data label (`ol.interact.verb`, `IN48d`)
 /// when the vocabulary defines another than the row's, else the row's prompt.
 #[allow(clippy::needless_pass_by_value)] // system parameters
 pub(crate) fn prompt(

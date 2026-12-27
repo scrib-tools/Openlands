@@ -1,4 +1,4 @@
-// Hot air that bends the picture behind it (`sf.heat.source`, openlands/docs/specs/heat-haze.md): one record per kind of hot air. One
+// Hot air that bends the picture behind it (`ol.heat.source`, openlands/docs/specs/heat-haze.md): one record per kind of hot air. One
 // more kind is one more record. A dev build shows a saved file at once. Drawn while `heat.enabled` is on; every number is a Guess until the
 // owner looked (visual check HAZE-1).
 //
@@ -9,13 +9,13 @@
 //
 // Who has one: a level's `heat: [(source: "campfire", at: ...)]`, and the lights of the world named below (`mw.light.heat`).
 [
-  define(kind: "sf.heat.source", id: "campfire", value: Plume(radius_m: 0.35, from_m: 0.7, height_m: 1.6, strength: 0.15)),
-  define(kind: "sf.heat.source", id: "torch", value: Plume(radius_m: 0.1, from_m: 0.25, height_m: 0.6, strength: 0.15)),
-  define(kind: "sf.heat.source", id: "lava", value: Layer(depth_m: 0.5, bend_mrad: 6.0, path_m: 10.0)),
+  define(kind: "ol.heat.source", id: "campfire", value: Plume(radius_m: 0.35, from_m: 0.7, height_m: 1.6, strength: 0.15)),
+  define(kind: "ol.heat.source", id: "torch", value: Plume(radius_m: 0.1, from_m: 0.25, height_m: 0.6, strength: 0.15)),
+  define(kind: "ol.heat.source", id: "lava", value: Layer(depth_m: 0.5, bend_mrad: 6.0, path_m: 10.0)),
 
   // The placed lights that are hot, by the light's own id: `source` a plume above, `size` times its metres (1 unless said). A light without a
   // row has no haze, whatever its FIRE flag says (candles and lanterns have that too); one without the flag has none even with a row. These
-  // are the fires one can stand at (`sf.interact.landmark` in mannerisms.ron). The plume's foot is the light's own place in its model.
+  // are the fires one can stand at (`ol.interact.landmark` in mannerisms.ron). The plume's foot is the light's own place in its model.
   define(kind: "mw.light.heat", id: "furn_de_firepit_f", value: (source: "campfire")),
   define(kind: "mw.light.heat", id: "furn_de_firepit_f_01", value: (source: "campfire")),
   define(kind: "mw.light.heat", id: "furn_de_firepit_f_01_400", value: (source: "campfire")),

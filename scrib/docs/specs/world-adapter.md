@@ -288,7 +288,7 @@ affects which region's fingerprint changes.
 - **`TerrainLayer`s**: one per live `LTEX` (id = LTEX id) plus `@default`;
   `albedo_height` = the texture through the VFS (`.dds` preferred when a VFS
   is given), `tiling_m` = 7.3152 (one repeat per texel, as vanilla),
-  no normal/ARM yet, `surface` = `sf.surface:<name>` from `SURFACE_RULES`
+  no normal/ARM yet, `surface` = `ol.surface:<name>` from `SURFACE_RULES`
   (keyword table on id + file name: snow, ice, ash, sand, mud, stone, grass,
   rock, dirt). Scaffold `TerrainLayerDef`: `ol_terrain::bake::TerrainLayer`
   (kind `terrain.layer`) is still in progress behind `ol_terrain`'s `bake`
@@ -393,7 +393,7 @@ openlands specs.
    are small in bytes); a grid partition for interiors over ~256 m is a
    one-line change in `WorldRecords::build` if streaming tests ask for it.
 2. Texture-grid offset: settled (OpenMW source + screenshots, above).
-3. `CellEnvironment` and `sf.surface` kinds await their framework owners.
+3. `CellEnvironment` and `ol.surface` kinds await their framework owners.
 4. Grounding of lights/activators on posts and walls: the AABB rule grounds
    anything touching the surface; the constrain step only keeps terrain
    under footprints at the source surface, so over-grounding is harmless.

@@ -6,7 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use ol_records::{RecordDb, RecordError, RecordId};
 
 /// Record kind of the sources of hot air.
-pub const KIND: &str = "sf.heat.source";
+pub const KIND: &str = "ol.heat.source";
 
 /// Registers [`KIND`] with `db`.
 pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {

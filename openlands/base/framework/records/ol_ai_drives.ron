@@ -16,27 +16,27 @@
 // Momentum and commit are 0: a won Notice pushes a `Reaction` directive and the stack serves it from the next
 // decision on, so the drive needs no stickiness of its own.
 [
-  define(kind: "sf.ai.consideration", id: "directive.has", value: (input: "directive.has", range: (0.0, 1.0),
+  define(kind: "ol.ai.consideration", id: "directive.has", value: (input: "directive.has", range: (0.0, 1.0),
     curve: Polynomial(slope: 1.0, exponent: 1.0, x_shift: 0.0, y_shift: 0.0))),
-  define(kind: "sf.ai.consideration", id: "notice.severity", value: (input: "notice.severity", range: (0.0, 1.0),
+  define(kind: "ol.ai.consideration", id: "notice.severity", value: (input: "notice.severity", range: (0.0, 1.0),
     curve: Polynomial(slope: 1.0, exponent: 1.0, x_shift: 0.0, y_shift: 0.0))),
   // The rung's ladder index (Ignore 0, Glance 1, Bark 2, Investigate 3, ...): 0 up to Bark, 1 from Investigate on.
-  define(kind: "sf.ai.consideration", id: "notice.heavy", value: (input: "notice.rung", range: (2.0, 3.0),
+  define(kind: "ol.ai.consideration", id: "notice.heavy", value: (input: "notice.rung", range: (2.0, 3.0),
     curve: Polynomial(slope: 1.0, exponent: 1.0, x_shift: 0.0, y_shift: 0.0))),
 
-  define(kind: "sf.ai.consideration", id: "combat.target", value: (input: "combat.target", range: (0.0, 0.05),
+  define(kind: "ol.ai.consideration", id: "combat.target", value: (input: "combat.target", range: (0.0, 0.05),
     curve: Polynomial(slope: 1.0, exponent: 1.0, x_shift: 0.0, y_shift: 0.0))),
-  define(kind: "sf.ai.consideration", id: "combat.willing", value: (input: "combat.willing", range: (0.0, 1.0),
+  define(kind: "ol.ai.consideration", id: "combat.willing", value: (input: "combat.willing", range: (0.0, 1.0),
     curve: Polynomial(slope: 1.0, exponent: 1.0, x_shift: 0.0, y_shift: 0.0))),
-  define(kind: "sf.ai.consideration", id: "morale.flee", value: (input: "morale.flee", range: (0.0, 1.0),
+  define(kind: "ol.ai.consideration", id: "morale.flee", value: (input: "morale.flee", range: (0.0, 1.0),
     curve: Polynomial(slope: 1.0, exponent: 1.0, x_shift: 0.0, y_shift: 0.0))),
 
-  define(kind: "sf.ai.drive", id: "directive", value: (considerations: ["directive.has"], weight: 1.0, momentum: 0.0,
+  define(kind: "ol.ai.drive", id: "directive", value: (considerations: ["directive.has"], weight: 1.0, momentum: 0.0,
     commit_ticks: 0, floor: Some(1.0), directive: true)),
-  define(kind: "sf.ai.drive", id: "notice", value: (considerations: ["notice.severity", "notice.heavy"], weight: 2.0,
+  define(kind: "ol.ai.drive", id: "notice", value: (considerations: ["notice.severity", "notice.heavy"], weight: 2.0,
     momentum: 0.0, commit_ticks: 0)),
-  define(kind: "sf.ai.drive", id: "combat", value: (considerations: ["combat.target", "combat.willing"], weight: 5.0,
+  define(kind: "ol.ai.drive", id: "combat", value: (considerations: ["combat.target", "combat.willing"], weight: 5.0,
     momentum: 0.0, commit_ticks: 0)),
-  define(kind: "sf.ai.drive", id: "flee", value: (considerations: ["morale.flee"], weight: 5.0, momentum: 0.0,
+  define(kind: "ol.ai.drive", id: "flee", value: (considerations: ["morale.flee"], weight: 5.0, momentum: 0.0,
     commit_ticks: 0)),
 ]

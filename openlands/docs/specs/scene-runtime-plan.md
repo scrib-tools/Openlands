@@ -118,9 +118,9 @@ returns an **owned `Vec<u8>`** (audit §C) and a chain needs every level's subme
 budget (review B3).
 
 **Decision: a bake step `scene.chains`, subject `<model>/<material>`, product = an `ol_model`
-`.sfmesh` with one LOD level per chain level, one submesh each** (that level's submeshes of the
+`.olmesh` with one LOD level per chain level, one submesh each** (that level's submeshes of the
 material, concatenated and rebased by `chain_layout`). The runtime loads it through the existing
-`baked://` source and `SfMeshLoader` on the asset pool (`ol_model_bevy/src/source.rs:115`,
+`baked://` source and `OlMeshLoader` on the asset pool (`ol_model_bevy/src/source.rs:115`,
 `loader.rs:112-147`), and `CookedModelAsset::meshes[level]` is the level's `Handle<Mesh>`
 (`loader.rs:149-198`); `materials[0]` is its material. **No new asset type, no new loader, no new
 dependency**, no runtime concat, and the table's level records and the uploaded geometry come from
@@ -150,8 +150,8 @@ product fails only its own subject; §5.3 handles it at runtime.
 ### 4.1 `product.rs` (always compiled)
 
 ```rust
-pub const CELLS_STEP: &str = "scene.cells";      pub const CELLS_EXT: &str = "sfscene";
-pub const CHAINS_STEP: &str = "scene.chains";    pub const CHAINS_EXT: &str = "sfmesh";
+pub const CELLS_STEP: &str = "scene.cells";      pub const CELLS_EXT: &str = "olscene";
+pub const CHAINS_STEP: &str = "scene.chains";    pub const CHAINS_EXT: &str = "olmesh";
 pub fn cell_subject(ws: &str, cell: IVec3) -> String;          // `<ws>/<x>,<y>,<z>`
 pub fn parse_cell_subject(s: &str) -> Option<(String, IVec3)>;
 pub fn chain_subject(model: &str, material: u32) -> String;     // `<model>/<material>`
@@ -413,7 +413,7 @@ pub struct SceneCellCx<'a> { pub worldspace: &'a WorldspaceId, pub cell: IVec3,
 /// `acquire` -> the *fetch* waits on the returned table handle -> `covered` -> `ready` until
 /// true (the chain assets) -> `upload` -> `release`. An abandoned load ends at `release` too.
 pub trait CellScene: Send + Sync + 'static {
-    /// Starts the `.sfscene` load and **returns its handle**, which streaming parks beside
+    /// Starts the `.olscene` load and **returns its handle**, which streaming parks beside
     /// `Work::near` so `poll_fetches`' `settled` closure holds the fetch until the table
     /// resolves. `None` means "no table for this cell" (gate 1 is then a no-op).
     fn acquire(&self, world: &World, ws: &WorldspaceId, cell: IVec3) -> Option<UntypedHandle>;
@@ -467,7 +467,7 @@ their table instances must stay inactive — which is exactly promotion: `plan_i
 configurations, no double draw.
 ### 5.2 Readiness and upload budgeting
 
-`ready` is true when the `.sfscene` asset reached `Loaded` or `Failed` **and** (if loaded) every
+`ready` is true when the `.olscene` asset reached `Loaded` or `Failed` **and** (if loaded) every
 chain's `CookedModelAsset` reached `Loaded` or `Failed`
 (`AssetServer::get_recursive_dependency_load_state`, as `ol_lod_bevy/src/runtime.rs:226-233`); a
 failed chain fails the cell (§5.3), so reveal-at-once holds and a cell never publishes half its
@@ -529,7 +529,7 @@ wait. The precombine has exactly this problem and solves it in `poll_fetches`' `
 `NotLoaded`/`Loading`; the handle is started in `start_fetch` (`:713-723`) and parked in `Work::near`.
 So:
 
-- **Gate 1 — the table, in Fetch.** `CellScene::acquire` returns the `.sfscene` handle; streaming
+- **Gate 1 — the table, in Fetch.** `CellScene::acquire` returns the `.olscene` handle; streaming
   parks it beside `Work::near` and `settled` requires it out of `NotLoaded`/`Loading` too. *Now*
   `covered` is consulted on a resolved table and every row of the table above is true.
 - **Gate 2 — the chains, in Assets.** `CellScene::ready` keeps its place at `:523-526`
@@ -609,8 +609,8 @@ pub struct ChainAssets { pub product: Handle<CookedModelAsset>, pub levels: Vec<
 (template `ol_lod_bevy/src/assets.rs:41-66`); the view borrows its bytes, so the asset must own the
 `Vec` (audit §C). `ol_scene_bevy::baked_extensions()` copies `ol_lod_bevy::baked_extensions()`
 (`ol_lod_bevy/src/lib.rs:129-131`) and joins the map at
-`scrib/crates/mw_exterior_bevy/src/exterior.rs:205-207`; `CHAINS_STEP → "sfmesh"` makes
-`SfMeshLoader` pick chain products up.
+`scrib/crates/mw_exterior_bevy/src/exterior.rs:205-207`; `CHAINS_STEP → "olmesh"` makes
+`OlMeshLoader` pick chain products up.
 
 **Batch entities.** Per `BatchId`, one entity with
 `GpuBatchedMesh3d { mesh, max_capacity: config.batch_capacity, ranges }` (gs 2a) +

@@ -13,7 +13,7 @@
 //! non-interactive overlay, as a HUD element is). It carries [`loading_z`], the bottom of the
 //! Modal band: over the HUD and every menu, under any modal pushed meanwhile (a message box).
 //!
-//! Parts: `sf-loading`, `-backdrop`, `-image`, `-footer`, `-hint`, `-bar`, `-bar-fill` (with
+//! Parts: `ol-loading`, `-backdrop`, `-image`, `-footer`, `-hint`, `-bar`, `-bar-fill` (with
 //! `indeterminate` as a class while the progress is unknown).
 
 use bevy_asset::{Assets, Handle};
@@ -116,7 +116,7 @@ pub(crate) fn spawn_loading(
 ) {
     for root in &roots {
         commands.entity(root).insert((
-            part("sf-loading"),
+            part("ol-loading"),
             Node {
                 flex_direction: FlexDirection::Column,
                 justify_content: JustifyContent::FlexEnd,
@@ -132,7 +132,7 @@ pub(crate) fn spawn_loading(
         // First child: drawn behind the footer.
         let backdrop = commands
             .spawn((
-                part("sf-loading-backdrop"),
+                part("ol-loading-backdrop"),
                 Node {
                     overflow: Overflow::clip(),
                     ..full()
@@ -142,7 +142,7 @@ pub(crate) fn spawn_loading(
             .id();
         let image = commands
             .spawn((
-                part("sf-loading-image"),
+                part("ol-loading-image"),
                 Node {
                     position_type: PositionType::Absolute,
                     // Until the image's size is known (no placeholder flash).
@@ -154,7 +154,7 @@ pub(crate) fn spawn_loading(
             .id();
         let footer = commands
             .spawn((
-                part_as("sf-loading-footer", role::WINDOW),
+                part_as("ol-loading-footer", role::WINDOW),
                 Node {
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::Center,
@@ -167,7 +167,7 @@ pub(crate) fn spawn_loading(
             .id();
         let hint = commands
             .spawn((
-                label("sf-loading-hint", "", &colors),
+                label("ol-loading-hint", "", &colors),
                 Node {
                     display: Display::None,
                     ..Node::default()
@@ -177,7 +177,7 @@ pub(crate) fn spawn_loading(
             .id();
         let bar = commands
             .spawn((
-                part_as("sf-loading-bar", role::BOX),
+                part_as("ol-loading-bar", role::BOX),
                 Node {
                     width: Val::Percent(100.0),
                     height: Val::Px(10.0),
@@ -190,7 +190,7 @@ pub(crate) fn spawn_loading(
             .id();
         let fill = commands
             .spawn((
-                part("sf-loading-bar-fill"),
+                part("ol-loading-bar-fill"),
                 Node {
                     position_type: PositionType::Absolute,
                     top: Val::Px(0.0),
@@ -262,7 +262,7 @@ pub(crate) fn sync_loading(
             }
             if first || was.progress.is_none() != model.progress.is_none() {
                 commands.entity(parts.fill).insert(classes(
-                    "sf-loading-bar-fill",
+                    "ol-loading-bar-fill",
                     &[("indeterminate", model.progress.is_none())],
                 ));
             }
@@ -375,16 +375,16 @@ mod tests {
             .query::<&UiPart>()
             .iter(app.world())
             .map(|p| p.0)
-            .filter(|n| n.starts_with("sf-loading"))
+            .filter(|n| n.starts_with("ol-loading"))
             .collect();
         for name in [
-            "sf-loading",
-            "sf-loading-backdrop",
-            "sf-loading-image",
-            "sf-loading-footer",
-            "sf-loading-hint",
-            "sf-loading-bar",
-            "sf-loading-bar-fill",
+            "ol-loading",
+            "ol-loading-backdrop",
+            "ol-loading-image",
+            "ol-loading-footer",
+            "ol-loading-hint",
+            "ol-loading-bar",
+            "ol-loading-bar-fill",
         ] {
             assert!(names.contains(&name), "{name} missing: {names:?}");
         }

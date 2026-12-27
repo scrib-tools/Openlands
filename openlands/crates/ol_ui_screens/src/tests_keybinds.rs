@@ -25,8 +25,8 @@ fn grouped(ui: &mut Ui, record: &str) {
 
 /// The lines of the list from top to bottom: a heading's words, or a row's name after "- ".
 fn lines(ui: &Ui, root: Entity) -> Vec<String> {
-    let list = with_class(ui, root, "sf-keybinds-rows")[0];
-    let line = |e: Entity| match with_class(ui, e, "sf-keybinds-label").first() {
+    let list = with_class(ui, root, "ol-keybinds-rows")[0];
+    let line = |e: Entity| match with_class(ui, e, "ol-keybinds-label").first() {
         Some(name) => format!("- {}", ui.text_of(*name)),
         None => ui.text_of(e),
     };
@@ -66,7 +66,7 @@ fn keybinds_mark_a_shared_input_and_name_a_needed_one() {
     let (confirm, back) = (ol_ui_bevy::UiAction::Confirm.id(), ol_ui_bevy::UiAction::Back.id());
     let name = |ui: &Ui, action: &ActionRef| {
         let row = ui.world().get::<KeybindsParts>(root).unwrap().row(action).unwrap();
-        ui.text_of(with_class(ui, row, "sf-keybinds-label")[0])
+        ui.text_of(with_class(ui, row, "ol-keybinds-label")[0])
     };
     assert_eq!(name(&ui, &confirm), "Confirm");
     ui.world_mut().resource_mut::<UiKeymap>().0.set(&confirm, Device::Gamepad, &["pad:East"]).unwrap();
@@ -77,7 +77,7 @@ fn keybinds_mark_a_shared_input_and_name_a_needed_one() {
     ui.tap(GamepadButton::DPadRight);
     ui.tap(GamepadButton::DPadRight);
     ui.tap(GamepadButton::West);
-    let status = with_class(&ui, root, "sf-keybinds-status")[0];
+    let status = with_class(&ui, root, "ol-keybinds-status")[0];
     assert_eq!(ui.text_of(status), "Nav up needs at least one key or button.");
     assert_eq!(ui.world().resource::<UiKeymap>().0.bound(&ol_ui_bevy::UiAction::NavUp.id(), Device::Gamepad), ["pad:DPadUp"]);
 }
@@ -135,7 +135,7 @@ fn reset_all_asks_first() {
 fn a_key_capture_dims_the_list() {
     let mut ui = Ui::new();
     let root = open_keybinds(&mut ui);
-    let up = |ui: &Ui| with_class(ui, root, "sf-question-dim").into_iter().filter(|e| shown(ui, *e)).count();
+    let up = |ui: &Ui| with_class(ui, root, "ol-question-dim").into_iter().filter(|e| shown(ui, *e)).count();
     assert_eq!(up(&ui), 0);
     let cell = ui.focus().unwrap();
     ui.world_mut().trigger(Activate { entity: cell });
@@ -165,8 +165,8 @@ fn every_focused_row_is_whole_on_the_smallest_window() {
     let mut ui = Ui::sized(SMALL, |_| {});
     let root = ui.open("keybinds", KeybindsScreen::new(None));
     ui.frames(3);
-    let list = with_class(&ui, root, "sf-keybinds-rows")[0];
-    let is_row = |e: &Entity| ui.class_of(*e).split_whitespace().any(|c| c == "sf-keybinds-row");
+    let list = with_class(&ui, root, "ol-keybinds-rows")[0];
+    let is_row = |e: &Entity| ui.class_of(*e).split_whitespace().any(|c| c == "ol-keybinds-row");
     let rows: Vec<Entity> = ui.world().get::<Children>(list).unwrap().iter().filter(is_row).collect();
     for button in [GamepadButton::DPadDown, GamepadButton::DPadUp] {
         let mut order: Vec<Entity> = rows.clone();
@@ -177,7 +177,7 @@ fn every_focused_row_is_whole_on_the_smallest_window() {
             ui.frames(3);
         }
         for (i, row) in order.iter().enumerate() {
-            assert!(with_class(&ui, *row, "sf-keybinds-slot").contains(&ui.focus().unwrap()), "{button:?}: row {i} has no focus");
+            assert!(with_class(&ui, *row, "ol-keybinds-slot").contains(&ui.focus().unwrap()), "{button:?}: row {i} has no focus");
             assert!(whole(&ui, ui.focus().unwrap(), list), "{button:?}: row {i}");
             ui.tap(button);
             ui.frames(3);
@@ -194,7 +194,7 @@ fn every_focused_option_is_whole_on_the_smallest_window() {
     let open = demo::sizes::MENUS.iter().find(|c| c.name == "options page").unwrap().open;
     let root = open(ui.world_mut(), false);
     ui.frames(4);
-    let list = with_class(&ui, root, "sf-options-rows")[0];
+    let list = with_class(&ui, root, "ol-options-rows")[0];
     // A disabled row takes no focus.
     let enabled = |k: &String| !ui.class_of(options_parts(&ui, root).row(k).unwrap()).contains("disabled");
     let keys: Vec<String> = options_parts(&ui, root).row_keys().into_iter().filter(enabled).collect();

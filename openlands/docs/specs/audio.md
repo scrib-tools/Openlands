@@ -79,12 +79,12 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
   inverse. Mute is separate from the
   level, so unmuting restores it. `ol_audio_bevy::AudioVolumes` holds the settings and writes the
   mixer when they change (so `AudioMixer` volumes are owned by it, not set directly).
-  **Settings model**: `ol_ui` ships the matching entries as built-in settings (owner `sf`, page
-  `audio`, group `volume`): `sf.audio_<bus>_volume` (float 0..1, default 1, step 0.05: 20 gamepad
-  presses) and `sf.audio_<bus>_muted` (bool), labels `set-audio-<bus>-volume`/`-muted` from the
-  content's strings. They persist like every setting (`[settings.sf]` in the profile, non-defaults
+  **Settings model**: `ol_ui` ships the matching entries as built-in settings (owner `ol`, page
+  `audio`, group `volume`): `ol.audio_<bus>_volume` (float 0..1, default 1, step 0.05: 20 gamepad
+  presses) and `ol.audio_<bus>_muted` (bool), labels `set-audio-<bus>-volume`/`-muted` from the
+  content's strings. They persist like every setting (`[settings.ol]` in the profile, non-defaults
   only, saved on leaving the menus by `ol_ui_bevy`). A record with the same id retunes one (a pack's
-  music default of 0.7) and its value stays in `[settings.sf]`. The `settings` cargo feature's
+  music default of 0.7) and its value stays in `[settings.ol]`. The `settings` cargo feature's
   `SettingsAudioPlugin` copies the store into `AudioVolumes` on change, so a slider is heard within
   the frame; behind a feature (like `weather`) so audio builds without the UI stack.
   **Ducking** (`DuckRule { trigger, target, depth_db, attack_s, release_s }`, the Wwise
@@ -101,7 +101,7 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
   repeat across bags); `min_hold_s` stops mood flicker. A mood without a playable track changes nothing. Pure: the plugin
   plays `MusicCommand::{Start, Stop}`, sets gains from `voices()`, and reports a drained sink with `finished`. Music runs
   on real time (plays in menus).
-- **Moods** (`ol_audio::MusicMoods`, records `sf.audio.music`, id = the mood's name): `folders` and `tracks` it plays, `when`
+- **Moods** (`ol_audio::MusicMoods`, records `ol.audio.music`, id = the mood's name): `folders` and `tracks` it plays, `when`
   it applies (`Always`, `Fighting`, `Dead`), `priority`, `once` (one track, then the next mood that applies; again once it
   stopped applying). Of the moods that apply and have a track, the highest priority is wanted; none: silence. `Fighting`
   applies until `audio.music.battle_hold_s` (5 s) after the last enemy stopped, so a fight's short breaks do not switch the
@@ -123,7 +123,7 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
   after it); one switch for lines and tracks; the crossfade.
   A line whose end a script waits for is a `PlayLine` (2026-12-23): no distance and no cap culls it, so out of earshot it plays silent
   for its length; a voice that never ends counts for its file's length and `audio.script.overtime_s`, or `audio.script.line_max_s`.
-- **Footsteps** (`ol_audio::StepRows`, records `sf.audio.step`): by event, ground and footwear, [step-sounds.md](step-sounds.md).
+- **Footsteps** (`ol_audio::StepRows`, records `ol.audio.step`): by event, ground and footwear, [step-sounds.md](step-sounds.md).
   `StrideTimer` is the fallback for rigs without step events: a step per stride of ground travel (the first at half a stride),
   alternating feet; the host resets it when airborne or still.
 - **Impacts** (2026-10-22; `ol_audio::ImpactAudio`, `ImpactMap`): physics contact reports become
@@ -149,11 +149,11 @@ music with crossfades. Volumes follow a bus mixer. Nothing here is gameplay.
   `ContactSound` messages (positions in the listener's frame) -> `PlaySoundScaled` hits at the
   contact point and `SlideVoice` loops that follow it; the `physics` feature's
   `PhysicsAudioPlugin` writes them from `PhysicsEvents`. Pitch by speed and mass waits for content.
-  As data (2026-12-23): record `sf.audio.impact`, one per surface by its name: `hits: [(from N·s, cue)]`, `slide`, `against:
+  As data (2026-12-23): record `ol.audio.impact`, one per surface by its name: `hits: [(from N·s, cue)]`, `slide`, `against:
   {surface: (hits, slide)}`; `default` speaks for every surface without one. `ImpactMap::load` makes the map, the host gives each
   name its id. Limbs (`Layer::RAGDOLL`, `POWERED`) are silent, and so is what touches them. Switch `audio.impact.enabled` (off; a game turns it on in its own tunables):
   off, the bridge reports nothing. The numbers above are the tunables `audio.impact.*`.
-- **Flights** (2026-12-24; `ol_audio::FlightSounds`, record `sf.audio.flight`): a projectile's release, loop and hit on the world, by
+- **Flights** (2026-12-24; `ol_audio::FlightSounds`, record `ol.audio.flight`): a projectile's release, loop and hit on the world, by
   surface; as built in combat-delivery.md "Sounds of a shot". Tunable `audio.flight.max_loops` (12, Guess): the nearest are heard.
 - **Streaming vs decoded**: `bevy_audio` keeps the encoded bytes in the asset and decodes while
   playing (mp3/wav), so a 5 MB music track costs 5 MB of RAM, not its PCM size. True disk streaming
@@ -220,5 +220,5 @@ distance gain, ambience beds through a door, music start/fade, contacts (scaled 
 that follows and stops), volumes to the mixer, speech ducking
 music and releasing; with `settings`: built-in settings exist for every menu bus, a store change
 reaches the mixer within the frame. `ol_ui`: built-ins registered, retunable, persisted under
-`[settings.sf]`. Agents cannot hear: audible checks
+`[settings.ol]`. Agents cannot hear: audible checks
 are owner passes (docs/visual-checks.md).

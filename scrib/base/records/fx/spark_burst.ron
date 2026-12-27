@@ -1,7 +1,7 @@
-// A burst of sparks (`sf.fx.effect`, openlands/docs/specs/particles.md "File"): one shot, then it is over. Copy this file under
+// A burst of sparks (`ol.fx.effect`, openlands/docs/specs/particles.md "File"): one shot, then it is over. Copy this file under
 // another name and `id` for one more effect; a dev build takes a saved file while it runs. Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "spark_burst", value: (
+  define(kind: "ol.fx.effect", id: "spark_burst", value: (
     // Asked for farther than this from the eye, it does not start (metres).
     max_distance_m: 40.0,
     emitters: [

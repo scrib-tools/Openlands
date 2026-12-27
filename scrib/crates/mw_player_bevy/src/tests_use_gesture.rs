@@ -160,11 +160,11 @@ mod held {
 
     const BENCH: PlacementId = PlacementId(8);
     const RECORDS: &str = r#"[
-        define(kind: "sf.interact.verb", id: "hum", value: (label: "Hum")),
-        define(kind: "sf.interact.verb", id: "hush", value: (label: "Hush")),
-        define(kind: "sf.interact.def", id: "bench", value: (verbs: { "hum": (), "hush": () })),
-        define(kind: "sf.interact.outcome", id: "hum", value: (verb: "hum", adds: { "humming": UntilRemoved }, held: ())),
-        define(kind: "sf.interact.outcome", id: "hush", value: (verb: "hush", removes: ["humming"])),
+        define(kind: "ol.interact.verb", id: "hum", value: (label: "Hum")),
+        define(kind: "ol.interact.verb", id: "hush", value: (label: "Hush")),
+        define(kind: "ol.interact.def", id: "bench", value: (verbs: { "hum": (), "hush": () })),
+        define(kind: "ol.interact.outcome", id: "hum", value: (verb: "hum", adds: { "humming": UntilRemoved }, held: ())),
+        define(kind: "ol.interact.outcome", id: "hush", value: (verb: "hush", removes: ["humming"])),
     ]"#;
 
     /// The player plays the bench with `clip`; the ask is the game's own (`mw_rpg_bevy::use_outcome`), made here.

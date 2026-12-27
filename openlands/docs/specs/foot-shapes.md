@@ -33,7 +33,7 @@ Code opened on 2026-12-25, at these commits. The talks on Batman: Arkham Origins
 How clear the prints are, and whether mud takes them: `docs/reviews/sheet-foot-shapes-2026-12-25.html`, no answer yet. Every option needs slices 1 to 3.
 
 ## Design
-**The file.** Record `sf.surface.print`: `half_m` (half length, half width at body scale 1), `relief_m` (how much cover stays between the toes or treads) and `parts`, a list of ellipses, boxes and capsules in the
+**The file.** Record `ol.surface.print`: `half_m` (half length, half width at body scale 1), `relief_m` (how much cover stays between the toes or treads) and `parts`, a list of ellipses, boxes and capsules in the
 right foot's own frame (along -1..1, across -1..1). At load the parts become a 64 x 64 picture of two channels: distance to the outline (parts melted together, a little wider), and the pressed pattern.
 
 **The fine ring** (`ol_surface/src/print.rs` with its CPU twin, `ol_surface_bevy/src/prints.rs`, `prints.wgsl`): 1024 texels of 1/64 m around the camera (16 m), a torus like the trail ring. R depression, G lip, B cover left

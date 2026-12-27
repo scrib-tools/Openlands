@@ -2,7 +2,7 @@
 //! rows, and the plan a purchase runs. Bevy-free; the host owns one [`TravelDesk`], supplies the facts of the moment
 //! ([`DeskCall`]) and executes the plan's effects in order.
 //!
-//! Every quote goes through the `sf.travel.gates` profile of the desk ([`ProfileGate`]): an absent operator, a script's
+//! Every quote goes through the `ol.travel.gates` profile of the desk ([`ProfileGate`]): an absent operator, a script's
 //! travel ban or hunting enemies refuse a row only when the profile record says so.
 
 use std::collections::BTreeMap;

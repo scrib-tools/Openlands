@@ -37,7 +37,7 @@ picked line), recall in Classic (Morrowind has fame only, MA13).
   (`rules/mod.rs:47`, checked at `:555`); `RuleFired { rule, ctx, tick }` (`memory.rs:93`) carries no event value and is
   built as a struct literal at 6 sites plus tests (`barks/mod.rs:514`, `exchange.rs:566`, `replies.rs:340,372`, `walk.rs:405`,
   `mw_rpg_bevy/src/dialogue/checks.rs:170`, tests). Saved as `DialogueMemorySave.once: Vec<(MemScopeKey, RecordId)>`
-  (`sf/dialogue` v1); `RecordId` is any string folded to lowercase (`ol_records/src/id.rs:14`).
+  (`ol/dialogue` v1); `RecordId` is any string folded to lowercase (`ol_records/src/id.rs:14`).
 - **Players have actor keys:** `ActorKey::player(PlayerKey)` (`ol_ids/src/lib.rs:54`); `DialogueMemory::player_key(PlayerId)`
   (`memory.rs:164`) maps the session id to the persistent key. Memory facts expire (`MemFact.expires`, `memory.rs:66`);
   code-written facts exist beside rule writes (`record_heard`, `memory.rs:271`).
@@ -85,7 +85,7 @@ is a non-goal, not an audit gap.
 pub struct FactRef(pub u64);                 // the owner's fact id (ol_ai FactId); `event.fact` = FactValue::Int
 pub enum RecallVoice { Saw, Heard, Any }
 pub struct KnownView {                       // one holder's view of one fact about the player, data, replicated with a line
-    pub fact: FactRef, pub kind: RecordId,   // `sf.ai.fact_kind` id
+    pub fact: FactRef, pub kind: RecordId,   // `ol.ai.fact_kind` id
     pub hops: u8, pub conf: u8,              // 0 = witnessed; q8 confidence, 255 certain
     pub age_days: u32, pub value: i32,       // whole game days since the deed (`Fact.last_at`); value as heard
     pub teller: Option<ActorKey>,            // who told it (`Known.heard_from`; a boast: ActorKey::player(..));
@@ -133,7 +133,7 @@ pub trait RecallSource {
   greeting a moment later are one meeting, one recall. The name is per player (co-op: each player gets their own). Written
   and read by two new code paths beside `record_heard`: `DialogueMemory::mark_recall(speaker, player, gap_ticks, now)` and
   `recall_live(speaker, player, now) -> bool`; no rule reads the name, so nothing is interned, and it saves as an ordinary
-  memory fact (`sf/dialogue` shape unchanged).
+  memory fact (`ol/dialogue` shape unchanged).
 
 ### Per-fact once (DQ-49b)
 
@@ -145,8 +145,8 @@ pub trait RecallSource {
   `RuleFired` literal listed in "Today", including the one line in `mw_rpg_bevy/src/dialogue/checks.rs:170`. A `once_per:
   fact` rule queried **without** `event.fact` never matches (load warning if its concept is not a recall or `chat.gossip`
   concept).
-- **Save:** the mark is a `RecordId` like any other (`DialogueMemorySave.once`), so `sf/dialogue` keeps shape and version:
-  old saves hold plain rule ids, which mean `per: Rule` exactly as before. The `sf/dialogue` shape golden must stay
+- **Save:** the mark is a `RecordId` like any other (`DialogueMemorySave.once`), so `ol/dialogue` keeps shape and version:
+  old saves hold plain rule ids, which mean `per: Rule` exactly as before. The `ol/dialogue` shape golden must stay
   unchanged (DQ-49b runs `test -p ol_save_bevy`).
 
 ### Honest voice: saw vs heard (DQ-49b)
@@ -254,7 +254,7 @@ Prefix `dialogue.recall.` / `dialogue.tell.`; Net G (gameplay, host). Defaults b
   marks are `<rule>@<fact hex>`; without `event.fact` it never matches; `once_per` absent keeps today's behaviour (one mark
   per rule); `knows_fact` reads the `event.fact` fact when its kind matches, else the best one, and each detail; a `saw` rule never wins for `hops` 2, a `heard` rule never for `hops` 0, so the text differs for hops 0 vs 2;
   `expand` fills `{place}`, `{when}`, `{teller}`, `{value}` and `someone()` for an unknown teller; `check_text` refuses
-  `{bogus}`, an unclosed `{`, `{teller}` in a `saw` line; a recall rule without `voice` fails the load; the `sf/dialogue` shape
+  `{bogus}`, an unclosed `{`, `{teller}` in a `saw` line; a recall rule without `voice` fails the load; the `ol/dialogue` shape
   golden unchanged (`test -p ol_save_bevy`).
 - **DQ-50** (`tests_recall.rs`, fixture town of 3 speakers): a speaker with 3 facts mentions each exactly once over 5
   meetings past `gap_s` (the 4th and 5th fall to the generic greeting); Hated vs Admired pick different lines for the same

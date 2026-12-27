@@ -721,9 +721,9 @@ pub(crate) fn spawn_hud_edit(
         if let Some(first) = layout.parts().keys().next() {
             screen.picked.clone_from(first);
         }
-        commands.entity(root).insert((part("sf-hud-edit"), whole()));
-        let stage = commands.spawn((part("sf-hud-edit-stage"), whole(), ChildOf(root))).id();
-        let lines = commands.spawn((part("sf-hud-edit-grid"), whole(), Pickable::IGNORE, ChildOf(stage))).id();
+        commands.entity(root).insert((part("ol-hud-edit"), whole()));
+        let stage = commands.spawn((part("ol-hud-edit-stage"), whole(), ChildOf(root))).id();
+        let lines = commands.spawn((part("ol-hud-edit-grid"), whole(), Pickable::IGNORE, ChildOf(stage))).id();
         // Only as wide as what it says: the parts in the corners stay in view and under the pointer.
         let edge = Node {
             position_type: PositionType::Absolute,
@@ -733,7 +733,7 @@ pub(crate) fn spawn_hud_edit(
             justify_content: JustifyContent::Center,
             ..Node::default()
         };
-        let edge = commands.spawn((part("sf-hud-edit-edge"), edge, Pickable::IGNORE, ChildOf(root))).id();
+        let edge = commands.spawn((part("ol-hud-edit-edge"), edge, Pickable::IGNORE, ChildOf(root))).id();
         let panel = Node {
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
@@ -741,25 +741,25 @@ pub(crate) fn spawn_hud_edit(
             padding: UiRect::all(Val::Px(8.0)),
             ..Node::default()
         };
-        let panel = commands.spawn((part("sf-hud-edit-panel"), panel, BackgroundColor(colors.panel), ChildOf(edge))).id();
+        let panel = commands.spawn((part("ol-hud-edit-panel"), panel, BackgroundColor(colors.panel), ChildOf(edge))).id();
         let controls = Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: Val::Px(6.0), ..Node::default() };
-        let controls = commands.spawn((part("sf-hud-edit-controls"), controls, ChildOf(panel))).id();
+        let controls = commands.spawn((part("ol-hud-edit-controls"), controls, ChildOf(panel))).id();
         let rows = ROWS.map(|(stop, _)| spawn_row(&mut commands, controls, stop, &labels, &colors)).into();
-        let line = commands.spawn((part("sf-hud-edit-buttons"), Node { row_gap: Val::Px(6.0), flex_wrap: FlexWrap::Wrap, justify_content: JustifyContent::Center, ..Node::default() }, ChildOf(controls))).id();
+        let line = commands.spawn((part("ol-hud-edit-buttons"), Node { row_gap: Val::Px(6.0), flex_wrap: FlexWrap::Wrap, justify_content: JustifyContent::Center, ..Node::default() }, ChildOf(controls))).id();
         let buttons = BUTTONS.map(|(stop, _)| {
-            let (button, _) = spawn_framed_button(&mut commands, Some(line), "sf-hud-edit-button", "", &colors);
+            let (button, _) = spawn_framed_button(&mut commands, Some(line), "ol-hud-edit-button", "", &colors);
             commands.entity(button).insert(HudEditPart::Stop(stop));
             // Not a `column_gap` of the line: the layout adds gaps in another order for the line's width than for its break, and by that
             // rounding error the last button of a line as wide as its buttons took a second one.
             commands.entity(button).entry::<Node>().and_modify(|mut node| node.margin = UiRect::horizontal(Val::Px(4.0)));
             button
         });
-        let hint = commands.spawn((label("sf-hud-edit-hint", "", &colors), Pickable::IGNORE, ChildOf(panel))).id();
+        let hint = commands.spawn((label("ol-hud-edit-hint", "", &colors), Pickable::IGNORE, ChildOf(panel))).id();
         let answers = [
-            ("sf-hud-edit-yes", labels.yes.clone(), HudEditPart::Stop(HudEditStop::Yes)),
-            ("sf-hud-edit-no", labels.no.clone(), HudEditPart::Stop(HudEditStop::No)),
+            ("ol-hud-edit-yes", labels.yes.clone(), HudEditPart::Stop(HudEditStop::Yes)),
+            ("ol-hud-edit-no", labels.no.clone(), HudEditPart::Stop(HudEditStop::No)),
         ];
-        let question = Question::spawn(&mut commands, root, ["sf-hud-edit-confirm", "sf-hud-edit-confirm-text", "sf-hud-edit-confirm-choices"], answers, &colors);
+        let question = Question::spawn(&mut commands, root, ["ol-hud-edit-confirm", "ol-hud-edit-confirm-text", "ol-hud-edit-confirm-choices"], answers, &colors);
         commands.entity(root).insert(HudEditNodes {
             lines,
             stage,
@@ -779,16 +779,16 @@ pub(crate) fn spawn_hud_edit(
 
 fn spawn_row(commands: &mut Commands, controls: Entity, stop: HudEditStop, labels: &ScreenLabels, colors: &ScreenColors) -> RowNodes {
     let line = Node { align_items: AlignItems::Center, column_gap: Val::Px(8.0), ..Node::default() };
-    let line = commands.spawn((part("sf-hud-edit-line"), line, ChildOf(controls))).id();
-    let (button, _) = spawn_button(commands, Some(line), "sf-hud-edit-row", "", colors);
+    let line = commands.spawn((part("ol-hud-edit-line"), line, ChildOf(controls))).id();
+    let (button, _) = spawn_button(commands, Some(line), "ol-hud-edit-row", "", colors);
     let wide = Node { width: Val::Px(NAME_WIDTH), padding: UiRect::axes(Val::Px(8.0), Val::Px(4.0)), flex_shrink: 0.0, ..Node::default() };
     commands.entity(button).insert((HudEditPart::Stop(stop), wide));
-    let (less, _) = spawn_button(commands, Some(line), "sf-hud-edit-less", &labels.prev, colors);
+    let (less, _) = spawn_button(commands, Some(line), "ol-hud-edit-less", &labels.prev, colors);
     commands.entity(less).insert(HudEditPart::Less(stop));
     let value = Node { width: Val::Px(VALUE_WIDTH), justify_content: JustifyContent::Center, flex_shrink: 0.0, ..Node::default() };
-    let value = commands.spawn((part("sf-hud-edit-value-box"), value, Pickable::IGNORE, ChildOf(line))).id();
-    let value = commands.spawn((label("sf-hud-edit-value", "", colors), Pickable::IGNORE, ChildOf(value))).id();
-    let (more, _) = spawn_button(commands, Some(line), "sf-hud-edit-more", &labels.next, colors);
+    let value = commands.spawn((part("ol-hud-edit-value-box"), value, Pickable::IGNORE, ChildOf(line))).id();
+    let value = commands.spawn((label("ol-hud-edit-value", "", colors), Pickable::IGNORE, ChildOf(value))).id();
+    let (more, _) = spawn_button(commands, Some(line), "ol-hud-edit-more", &labels.next, colors);
     commands.entity(more).insert(HudEditPart::More(stop));
     RowNodes { button, arrows: [less, more], value }
 }
@@ -962,7 +962,7 @@ fn hint(screen: &HudEditScreen, part: Option<&HudPartDef>, glyph: &impl Fn(UiAct
 fn spawn_lines(commands: &mut Commands, lines: Entity, size: Vec2, spacing: f32, colors: &ScreenColors) {
     let mut line = |node: Node, middle: bool| {
         let colour = colors.text.with_alpha(if middle { 0.4 } else { 0.12 });
-        commands.spawn((part("sf-hud-edit-grid-line"), Node { position_type: PositionType::Absolute, ..node }, BackgroundColor(colour), Pickable::IGNORE, ChildOf(lines)));
+        commands.spawn((part("ol-hud-edit-grid-line"), Node { position_type: PositionType::Absolute, ..node }, BackgroundColor(colour), Pickable::IGNORE, ChildOf(lines)));
     };
     for (length, across) in [(size.x, true), (size.y, false)] {
         let mut from = 0.0;
@@ -1005,8 +1005,8 @@ fn sync_boxes(
             // Centred, a name higher than the box of a small part stands out of it evenly instead of being squeezed.
             let mut spot = Node { position_type: PositionType::Absolute, border: UiRect::all(Val::Px(2.0)), align_items: AlignItems::Center, ..Node::default() };
             stands(&mut spot);
-            let node = commands.spawn((spot, self::part("sf-hud-edit-box"), HudEditBox(id.clone()), ChildOf(parts.stage))).id();
-            let text = commands.spawn((label("sf-hud-edit-name", "", colors), bevy_text::TextLayout::no_wrap(), Pickable::IGNORE, ChildOf(node))).id();
+            let node = commands.spawn((spot, self::part("ol-hud-edit-box"), HudEditBox(id.clone()), ChildOf(parts.stage))).id();
+            let text = commands.spawn((label("ol-hud-edit-name", "", colors), bevy_text::TextLayout::no_wrap(), Pickable::IGNORE, ChildOf(node))).id();
             (node, text)
         });
         if let Ok(mut old) = nodes.get_mut(node) {
@@ -1018,7 +1018,7 @@ fn sync_boxes(
         let picked = *id == screen.picked;
         let states = [("picked", picked), ("held", picked && screen.holds()), ("fixed", !part.is_some_and(|p| p.can_move)), ("hidden", hidden(&place)), ("empty", !shows)];
         // The class says all that its look depends on, so it is also what tells a change.
-        let class = classes("sf-hud-edit-box", &states);
+        let class = classes("ol-hud-edit-box", &states);
         if parts.says(node, &format!("{} {z}", class.0), true) {
             let quiet = states[2].1 || states[3].1;
             let edge = if picked { colors.accent } else if quiet { colors.muted } else { colors.text };

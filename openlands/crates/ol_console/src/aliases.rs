@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::{Console, did_you_mean, split};
 
 /// Record kind: another name for a command. The id is the name, one word.
-pub const ALIAS_KIND: &str = "sf.console.alias";
+pub const ALIAS_KIND: &str = "ol.console.alias";
 
 /// An [`ALIAS_KIND`] record.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

@@ -11,7 +11,7 @@ use crate::perception::{AwarenessBand, PerceptTarget};
 use crate::sight::{actor_hash, mix64};
 
 /// Record kind of a [`CalloutDef`].
-pub const CALLOUT_KIND: &str = "sf.ai.callout";
+pub const CALLOUT_KIND: &str = "ol.ai.callout";
 
 /// What makes one speak.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]

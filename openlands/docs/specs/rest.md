@@ -61,7 +61,7 @@ in the text), `mw_saves_bevy` `a_rest_that_passed_asks_for_an_autosave`.
 ## Visitors (2026-12-25; way B, chosen by the owner)
 
 Somebody may come by and break off a sleep. Off in the game: `rest.visitors.enabled`.
-- **Record `sf.rpg.visitor`** (`ol_rpg/src/visitors.rs`): `who` (a list of `sf.rpg.loot`, whose items are people or creatures; none: the
+- **Record `ol.rpg.visitor`** (`ol_rpg/src/visitors.rs`): `who` (a list of `ol.rpg.loot`, whose items are people or creatures; none: the
   place's own, which the game answers), `chance` (of a hundred hours), `areas` (the same for
   single areas, by the id the fact `world.region` gives; 0: a safe one), `awake` (also while waiting), `when`, `away` (metres), `hostile`.
   One more visitor is a file.

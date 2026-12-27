@@ -2,30 +2,30 @@
    what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* A step still to be answered is quiet as the others: the note over the buttons names it, and red is for a change for the worse only. */
-.sf-chargen-tab.missing {
+.ol-chargen-tab.missing {
     color: var(--quiet-muted);
 }
 
-.sf-chargen-tab.missing.selected {
+.ol-chargen-tab.missing.selected {
     color: var(--mw-normal-over);
 }
 
-.sf-chargen-tab.missing:focus-visible {
+.ol-chargen-tab.missing:focus-visible {
     color: var(--quiet-accent);
 }
 
 /* No mark at rest, said aloud: the focus and the picked one draw theirs as a gradient, and what is only left out, or `initial`, is not taken
    away again: the bar stayed on each row the focus had left. */
-.sf-chargen-tab,
-.sf-chargen-option,
-.sf-chargen-choice,
-.sf-chargen-link,
-.sf-chargen-row,
-.sf-chargen-way,
-.sf-chargen-suggest,
-.sf-chargen-next,
-.sf-chargen-confirm,
-.sf-chargen-back,
-.sf-chargen-done {
+.ol-chargen-tab,
+.ol-chargen-option,
+.ol-chargen-choice,
+.ol-chargen-link,
+.ol-chargen-row,
+.ol-chargen-way,
+.ol-chargen-suggest,
+.ol-chargen-next,
+.ol-chargen-confirm,
+.ol-chargen-back,
+.ol-chargen-done {
     background-image: linear-gradient(transparent, transparent);
 }

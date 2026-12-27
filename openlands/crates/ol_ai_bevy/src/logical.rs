@@ -39,7 +39,7 @@
 //!   [`AiTierZero::fast_forward_ambient`] wrap that env in [`ol_ai::AmbientEnv`] too (dusk, dawn
 //!   and leave minutes as tier-0 events); the weather's own edges come from `crate::ambient`.
 //!
-//! Host only (tiers are host-authoritative). The store is plain data: `sf/ai` v2 saves every
+//! Host only (tiers are host-authoritative). The store is plain data: `ol/ai` v2 saves every
 //! state with its due instant ([`AiLogical::to_saved`], [`AiLogical::restore`], `MA22b`).
 
 use std::cell::Cell;
@@ -232,7 +232,7 @@ impl AiLogical {
         self.states.iter().filter_map(|(k, s)| s.state.as_ref().map(|s| (*k, s)))
     }
 
-    /// The `sf/ai` form of every state, in key order, each with its due instant as the index
+    /// The `ol/ai` form of every state, in key order, each with its due instant as the index
     /// holds it (a woken state is due at once whatever its `until`).
     pub fn to_saved(&self) -> impl Iterator<Item = (ActorKey, SavedLogical)> + '_ {
         self.states

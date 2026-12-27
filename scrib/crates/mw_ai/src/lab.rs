@@ -22,7 +22,7 @@ pub fn vfs_path(level: &str) -> String {
 pub struct LabSchedule {
     /// The level actor's NPC record id (unique among the level's actors).
     pub actor: String,
-    /// An `sf.ai.schedule` record id (`mw.shop`, `mw.commoner`); its post is the actor's spawn.
+    /// An `ol.ai.schedule` record id (`mw.shop`, `mw.commoner`); its post is the actor's spawn.
     pub pattern: String,
     /// The placed bed's name (`ol_level::Placed::name`), for the pattern's bed window.
     #[serde(default)]
@@ -77,13 +77,13 @@ pub struct LabOwner {
     pub actor: String,
 }
 
-/// A place of the level (`ol_ai::place::Area`): what its kind offers (`sf.ai.place`) is done here.
+/// A place of the level (`ol_ai::place::Area`): what its kind offers (`ol.ai.place`) is done here.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LabArea {
     /// Unique among the level's areas.
     pub name: String,
-    /// The `sf.ai.place` record.
+    /// The `ol.ai.place` record.
     pub kind: String,
     /// Its middle, metres (the level's frame).
     pub at: [f32; 3],

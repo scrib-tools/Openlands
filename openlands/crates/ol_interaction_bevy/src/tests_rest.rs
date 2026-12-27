@@ -26,8 +26,8 @@ impl ScriptSource for MemSource {
 
 /// Handles every use of the scripted bed (its script owns the sleep).
 const BED_SCRIPT: &str = r#"
-local events = require("@sf/events")
-local world = require("@sf/world")
+local events = require("@ol/events")
+local world = require("@ol/world")
 events.on("activated", function(e)
     if world.record(e.target) == "scriptbed" then
         return "handled"

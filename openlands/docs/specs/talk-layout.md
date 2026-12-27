@@ -33,7 +33,7 @@ screen are those of `ol_ui_screens/src/dialogue.rs`, moved and not made anew. Th
 - The engine's own are in `base/framework/records/talk_layouts.ron`. `column` is the default: the person at 29 %, one framed column from 57 % to 95 %.
 - The game hands its records to `TalkLayouts` (`ol_ui_screens/src/talk_layout.rs`). `ui.dialogue.layout` picks one, live: the parts of an open talk change their boxes and
   keep focus and scroll. A pick that is gone gives the first by `order`.
-- Colours and frames are the theme's: `.sf-dialogue-box` with `framed`, `dark` or `bare`.
+- Colours and frames are the theme's: `.ol-dialogue-box` with `framed`, `dark` or `bare`.
 - `CameraTalk::at` turns the shot (and the look in first person) so that the person stands at that share of the width, whatever the field of view.
 
 The numbers are guesses, nobody has seen them (decided by the agents, owner to confirm).
@@ -55,4 +55,4 @@ The order for the column asks for a person who is "seen from the front and lit";
 ## Not built yet
 
 `face_to_face` (words as a subtitle below, topics beside the person) and `band` (face above, one wide frame below);
-the sample's row and scene with all layouts on its panel. The game's frame art on `.sf-dialogue-box.framed` comes with the golden theme.
+the sample's row and scene with all layouts on its panel. The game's frame art on `.ol-dialogue-box.framed` comes with the golden theme.

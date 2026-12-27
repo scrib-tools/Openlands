@@ -560,8 +560,8 @@ pub(crate) fn spawn_chargen_screen(mut commands: Commands, colors: Res<ScreenCol
     for root in &roots {
         // One of its ways stood here ([`ChargenTab::ways`]).
         commands.entity(root).despawn_related::<Children>().remove::<ChargenWindowsParts>();
-        let screen = kit::full_screen(&mut commands, root, "sf-chargen", "", &colors);
-        let tabs = kit::tabs(&mut commands, screen.head, "sf-chargen-tabs");
+        let screen = kit::full_screen(&mut commands, root, "ol-chargen", "", &colors);
+        let tabs = kit::tabs(&mut commands, screen.head, "ol-chargen-tabs");
         commands.entity(tabs).entry::<Node>().and_modify(|mut node| {
             node.width = Val::Percent(100.0);
             node.margin.top = text_px(GAP[1]);
@@ -578,33 +578,33 @@ pub(crate) fn spawn_chargen_screen(mut commands: Commands, colors: Res<ScreenCol
             row_gap: text_px(GAP[2]),
             ..Node::default()
         };
-        let left = commands.spawn((part("sf-chargen-list"), style, ChildOf(screen.body))).id();
-        let entries = kit::list(&mut commands, left, "sf-chargen-entries", 1.0);
+        let left = commands.spawn((part("ol-chargen-list"), style, ChildOf(screen.body))).id();
+        let entries = kit::list(&mut commands, left, "ol-chargen-entries", 1.0);
         commands.entity(entries).insert(Entries);
         let style = Node { flex_direction: FlexDirection::Column, row_gap: text_px(GAP[1]), max_height: Val::Percent(FOOT_MOST), overflow: Overflow::scroll_y(), ..whole() };
-        let foot = commands.spawn((part("sf-chargen-foot"), style, ScrollArea, ChildOf(left))).id();
+        let foot = commands.spawn((part("ol-chargen-foot"), style, ScrollArea, ChildOf(left))).id();
         let style = Node { flex_wrap: FlexWrap::Wrap, column_gap: text_px(GAP[1]), row_gap: text_px(GAP[1]), display: Display::None, ..whole() };
-        let ways = commands.spawn((part("sf-chargen-ways"), style, ChildOf(foot))).id();
-        let note = commands.spawn((kit::small_text("sf-chargen-note", "", &colors), ChildOf(foot))).id();
+        let ways = commands.spawn((part("ol-chargen-ways"), style, ChildOf(foot))).id();
+        let note = commands.spawn((kit::small_text("ol-chargen-note", "", &colors), ChildOf(foot))).id();
         let style = Node { flex_wrap: FlexWrap::Wrap, column_gap: text_px(GAP[1]), row_gap: text_px(GAP[1]), ..whole() };
-        let buttons = commands.spawn((part("sf-chargen-buttons"), style, ChildOf(foot))).id();
+        let buttons = commands.spawn((part("ol-chargen-buttons"), style, ChildOf(foot))).id();
         let button = |commands: &mut Commands, name, entry: ChargenPart| {
             let (button, _) = spawn_framed_button(commands, Some(buttons), name, "", &colors);
             commands.entity(button).insert(entry).entry::<Node>().and_modify(|mut node| node.max_width = Val::Percent(100.0));
             button
         };
-        let next = button(&mut commands, "sf-chargen-next", ChargenPart::Next);
-        let confirm = button(&mut commands, "sf-chargen-confirm", ChargenPart::Confirm);
-        let figure = commands.spawn((part("sf-chargen-figure"), Turns, figure_column(false), ChildOf(screen.body))).observe(on_chargen_drag).id();
-        let column = kit::list(&mut commands, screen.body, "sf-chargen-detail", SHARES[2]);
+        let next = button(&mut commands, "ol-chargen-next", ChargenPart::Next);
+        let confirm = button(&mut commands, "ol-chargen-confirm", ChargenPart::Confirm);
+        let figure = commands.spawn((part("ol-chargen-figure"), Turns, figure_column(false), ChildOf(screen.body))).observe(on_chargen_drag).id();
+        let column = kit::list(&mut commands, screen.body, "ol-chargen-detail", SHARES[2]);
         commands.entity(column).entry::<Node>().and_modify(|mut node| node.row_gap = text_px(GAP[2]));
-        let name = commands.spawn((kit::title_text("sf-chargen-name", "", &colors), ChildOf(column))).insert(whole()).id();
+        let name = commands.spawn((kit::title_text("ol-chargen-name", "", &colors), ChildOf(column))).insert(whole()).id();
         let image = ImageNode { image_mode: NodeImageMode::Stretch, ..ImageNode::default() };
-        let picture = commands.spawn((part("sf-chargen-picture"), image, picture_node(None, 1.0), ChildOf(column))).id();
+        let picture = commands.spawn((part("ol-chargen-picture"), image, picture_node(None, 1.0), ChildOf(column))).id();
         let style = Node { flex_shrink: 0.0, ..kit::reading_width() };
-        let text = commands.spawn((label("sf-chargen-text", "", &colors), ChildOf(column))).insert((style, breaks_words())).id();
+        let text = commands.spawn((label("ol-chargen-text", "", &colors), ChildOf(column))).insert((style, breaks_words())).id();
         let style = Node { flex_wrap: FlexWrap::Wrap, column_gap: text_px(GAP[3]), row_gap: text_px(GAP[2]), ..whole() };
-        let facts = commands.spawn((part("sf-chargen-facts"), style, ChildOf(column))).id();
+        let facts = commands.spawn((part("ol-chargen-facts"), style, ChildOf(column))).id();
         commands.entity(root).insert(ChargenScreenParts {
             question: screen.title,
             tabs: KeyedChildren::new(tabs),
@@ -629,7 +629,7 @@ fn text_field(commands: &mut Commands, value: &str, colors: &ScreenColors) -> En
     text.max_characters = Some(TEXT_MAX);
     commands
         .spawn((
-            part_as("sf-chargen-input", role::BOX),
+            part_as("ol-chargen-input", role::BOX),
             Node { padding: UiRect::all(text_px(GAP[1])), border: UiRect::all(Val::Px(1.0)), margin: UiRect::bottom(text_px(GAP[1])), ..whole() },
             BorderColor::all(colors.muted),
             TextInput,
@@ -655,13 +655,13 @@ fn on_field_press(press: On<PointerPress>, parents: Query<&ChildOf>, roots: Quer
 
 /// A step's name with, small under it, its answer.
 fn spawn_step(commands: &mut Commands, parent: Entity, colors: &ScreenColors) -> Entity {
-    let tab = kit::tab(commands, parent, "sf-chargen-tab", "", false, colors);
+    let tab = kit::tab(commands, parent, "ol-chargen-tab", "", false, colors);
     commands.entity(tab).entry::<Node>().and_modify(|mut node| {
         node.flex_direction = FlexDirection::Column;
         node.align_items = AlignItems::Start;
         node.max_width = Val::Percent(100.0);
     });
-    commands.spawn((kit::small_text("sf-chargen-answer", "", colors), bevy_picking::Pickable::IGNORE, ChildOf(tab)));
+    commands.spawn((kit::small_text("ol-chargen-answer", "", colors), bevy_picking::Pickable::IGNORE, ChildOf(tab)));
     tab
 }
 
@@ -708,16 +708,16 @@ pub(crate) fn set_classes(commands: &mut Commands, entity: Entity, class: UiClas
 fn spawn_facts(commands: &mut Commands, parent: Entity, facts: &[ChargenFacts], colors: &ScreenColors) {
     for group in facts {
         let node = Node { flex_direction: FlexDirection::Column, row_gap: text_px(GAP[0]), max_width: Val::Percent(100.0), ..Node::default() };
-        let holder = commands.spawn((part("sf-chargen-fact"), node, ChildOf(parent))).id();
+        let holder = commands.spawn((part("ol-chargen-fact"), node, ChildOf(parent))).id();
         if !group.title.is_empty() {
-            commands.spawn((kit::small_text("sf-chargen-fact-title", group.title.clone(), colors), ChildOf(holder)));
+            commands.spawn((kit::small_text("ol-chargen-fact-title", group.title.clone(), colors), ChildOf(holder)));
         }
         for (words, value) in &group.lines {
             let node = Node { justify_content: JustifyContent::SpaceBetween, column_gap: text_px(GAP[2]), ..Node::default() };
             let line = commands.spawn((node, ChildOf(holder))).id();
-            commands.spawn((label("sf-chargen-fact-words", words.clone(), colors), ChildOf(line))).insert(breaks_words());
+            commands.spawn((label("ol-chargen-fact-words", words.clone(), colors), ChildOf(line))).insert(breaks_words());
             if !value.is_empty() {
-                commands.spawn((label("sf-row-value", value.clone(), colors), ChildOf(line))).insert(whole());
+                commands.spawn((label("ol-row-value", value.clone(), colors), ChildOf(line))).insert(whole());
             }
         }
     }
@@ -765,7 +765,7 @@ pub(crate) fn sync_chargen_screen(
                 let Some(entity) = parts.tabs.get(&ChargenPart::Tab(i)) else { continue };
                 relabel(&mut commands, entity, tab.title.clone(), colors.text);
                 set_second(&mut commands, entity, tab.answer.clone());
-                set_classes(&mut commands, entity, classes("sf-chargen-tab", &[(role::TAB, true), ("selected", i == open), ("missing", tab.missing)]));
+                set_classes(&mut commands, entity, classes("ol-chargen-tab", &[(role::TAB, true), ("selected", i == open), ("missing", tab.missing)]));
             }
             let body = model.tabs.get(open).map(|t| &t.body);
             let keys: Vec<_> = order.iter().filter(|p| !matches!(p, ChargenPart::Way(_) | ChargenPart::Next | ChargenPart::Confirm)).map(|p| (open, *p, screen.place(*p))).collect();
@@ -779,7 +779,7 @@ pub(crate) fn sync_chargen_screen(
                 }
                 (ChargenPart::Text, Some(ChargenBody::Text { value, .. })) => text_field(commands, value, &colors),
                 (ChargenPart::Suggest, _) => {
-                    let (button, _) = spawn_framed_button(commands, None, "sf-chargen-suggest", "", &colors);
+                    let (button, _) = spawn_framed_button(commands, None, "ol-chargen-suggest", "", &colors);
                     commands.entity(button).insert(*part).entry::<Node>().and_modify(|mut node| {
                         node.align_self = AlignSelf::Start;
                         node.max_width = Val::Percent(100.0);
@@ -787,7 +787,7 @@ pub(crate) fn sync_chargen_screen(
                     button
                 }
                 _ => {
-                    let name = if matches!(part, ChargenPart::Answer(_)) { "sf-chargen-link" } else { "sf-chargen-option" };
+                    let name = if matches!(part, ChargenPart::Answer(_)) { "ol-chargen-link" } else { "ol-chargen-option" };
                     let row = entry_row(commands, list, name, matches!(part, ChargenPart::Answer(_)), &colors);
                     commands.entity(row.button).insert(*part);
                     row.button
@@ -811,7 +811,7 @@ pub(crate) fn sync_chargen_screen(
                     for (i, option) in options.iter().enumerate() {
                         let Some(entity) = parts.entry(open, ChargenPart::Option(i)) else { continue };
                         relabel(&mut commands, entity, option.name.clone(), colors.text);
-                        set_classes(&mut commands, entity, classes("sf-chargen-option", &[(role::ROW, true), ("selected", *picked == Some(i))]));
+                        set_classes(&mut commands, entity, classes("ol-chargen-option", &[(role::ROW, true), ("selected", *picked == Some(i))]));
                     }
                 }
                 Some(ChargenBody::Review { rows, .. }) => {
@@ -836,7 +836,7 @@ pub(crate) fn sync_chargen_screen(
             commands.entity(holder).entry::<Node>().and_modify(move |mut node| crate::widgets::show(&mut node, any));
             let keys: Vec<_> = (0..ways.len()).map(|i| (open, ChargenPart::Way(i))).collect();
             parts.ways.sync(&mut commands, keys, |commands, (_, part)| {
-                let (button, _) = spawn_framed_button(commands, None, "sf-chargen-way", "", &colors);
+                let (button, _) = spawn_framed_button(commands, None, "ol-chargen-way", "", &colors);
                 commands.entity(button).insert(*part).entry::<Node>().and_modify(|mut node| node.max_width = Val::Percent(100.0));
                 button
             });

@@ -265,7 +265,7 @@ fn a_late_first_entry_takes_the_focus_only_before_the_player_does() {
 
 fn scrims(ui: &mut Ui) -> usize {
     let mut names = ui.world_mut().query::<&Name>();
-    names.iter(ui.world()).filter(|n| n.as_str() == "sf-main-menu-scrim").count()
+    names.iter(ui.world()).filter(|n| n.as_str() == "ol-main-menu-scrim").count()
 }
 
 /// Moves the pointer onto an entry: the move message and hover, as the picking backend writes them.
@@ -297,7 +297,7 @@ fn the_look_decides_what_the_same_model_shows() {
         ui.world_mut().insert_resource(InputFocusVisible(false));
         ui.world_mut().get_mut::<MainMenuScreen>(root).unwrap().model = model(&images, &picture);
         ui.frames(2);
-        assert!(ui.class_of(root).split_whitespace().eq(["sf-main-menu", look.id()]), "{}", ui.class_of(root));
+        assert!(ui.class_of(root).split_whitespace().eq(["ol-main-menu", look.id()]), "{}", ui.class_of(root));
         assert_eq!(scrims(&mut ui), usize::from(modern));
         let entry = |ui: &Ui, id: &str| main_menu_parts(ui, root).entry(id).unwrap();
         let (new, options) = (entry(&ui, "new"), entry(&ui, "options"));

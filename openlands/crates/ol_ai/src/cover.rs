@@ -8,7 +8,7 @@
 //! - **The desk** ([`CoverDesk`]): one search at a time over all fighters, the longest waiting first, and the book ([`CoverBook`]) of
 //!   claimed and closed places.
 //! - **The run** ([`CoverRun`]): one fighter's states in one fight: open, seek, go, hidden, out, and when it leaves for good.
-//! - **Who does it** ([`CoverStyles`]): records `sf.ai.cover` and `sf.ai.cover_of`, as `sf.ai.temperament` and its rows.
+//! - **Who does it** ([`CoverStyles`]): records `ol.ai.cover` and `ol.ai.cover_of`, as `ol.ai.temperament` and its rows.
 //!
 //! Places are [`WorldPos`], times ticks of the perception clock, dice the actor's own hash: the same input gives the same place.
 

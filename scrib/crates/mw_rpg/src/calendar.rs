@@ -1,6 +1,6 @@
 //! Morrowind's `MWScript` calendar globals (`GameHour`, `Day`, `Month`, `Year`, `DaysPassed`) read
 //! off the one game clock (clock.md "Calendar (C3)", "Morrowind"): the month table is content, the
-//! builtin mod's `sf.calendar` record `main` (`mw_mods` `records/calendar.ron`), seen through the
+//! builtin mod's `ol.calendar` record `main` (`mw_mods` `records/calendar.ron`), seen through the
 //! framework's [`CalendarView`].
 //!
 //! Mirrors `OpenMW` (GPL-3.0) at commit `ca5e2576bfeb8fa64b53fdc8a31fefc360decc2f`,

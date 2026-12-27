@@ -180,7 +180,7 @@ fn a_mouse_turns_the_picture_and_presses_the_arrows() {
     // Where things stand: picture over steppers, the list right of them, one text under it, the other beside it.
     let x = |ui: &Ui, part| place(ui, entry(ui, root, part)).0;
     assert!(centre.y < middle.y && middle.y < x(&ui, Stepper(1)).y && x(&ui, Stepper(1)).y < x(&ui, Stepper(2)).y);
-    let mut lines: Vec<Vec2> = ui.world_mut().query::<(&Name, &UiGlobalTransform)>().iter(ui.world()).filter(|(n, _)| n.as_str() == "sf-chargen-lines").map(|(_, t)| t.translation).collect();
+    let mut lines: Vec<Vec2> = ui.world_mut().query::<(&Name, &UiGlobalTransform)>().iter(ui.world()).filter(|(n, _)| n.as_str() == "ol-chargen-lines").map(|(_, t)| t.translation).collect();
     lines.sort_by(|a, b| a.x.total_cmp(&b.x));
     let list = x(&ui, Item(0, 0));
     assert!(middle.x < list.x && (lines[0].x - list.x).abs() < 40.0 && lines[0].y > list.y && lines[1].x > list.x + 100.0, "{list} {lines:?}");

@@ -172,7 +172,7 @@ fn a_light_in_the_hand_is_never_swung_by_a_gesture() {
         if !shipped {
             // A row that names no hand: its clip moves the whole body all the same.
             let mut data = ObjectUseData::default();
-            let row = |clip| format!(r#"define(kind: "sf.interact.mannerism", id: "t.{clip}", value: (clip: "life.{clip}", channels: [pose, gaze])),"#);
+            let row = |clip| format!(r#"define(kind: "ol.interact.mannerism", id: "t.{clip}", value: (clip: "life.{clip}", channels: [pose, gaze])),"#);
             data.rebuild(&db(&format!("[{}{}]", row("look_around"), row("cross_arms"))), &Vocabulary::default());
             app.insert_resource(data);
         }

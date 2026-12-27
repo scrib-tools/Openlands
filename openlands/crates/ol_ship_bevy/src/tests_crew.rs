@@ -20,13 +20,13 @@ use super::*;
 use crate::crew::{CrewPlugin, Stations};
 
 const RECORDS: &str = r#"[
-    define(kind: "sf.interact.verb", id: "grab", value: (label: "Grab")),
-    define(kind: "sf.interact.verb", id: "drop", value: (label: "Drop")),
-    define(kind: "sf.interact.def", id: "test/post", value: (verbs: {
+    define(kind: "ol.interact.verb", id: "grab", value: (label: "Grab")),
+    define(kind: "ol.interact.verb", id: "drop", value: (label: "Drop")),
+    define(kind: "ol.interact.def", id: "test/post", value: (verbs: {
         "grab": (requires: (none: ["held"])), "drop": (requires: (all: ["held"])),
     })),
-    define(kind: "sf.interact.outcome", id: "grab", value: (verb: "grab", adds: { "held": UntilRemoved }, held: (until: [Jump, Hit]))),
-    define(kind: "sf.interact.outcome", id: "drop", value: (verb: "drop", removes: ["held"])),
+    define(kind: "ol.interact.outcome", id: "grab", value: (verb: "grab", adds: { "held": UntilRemoved }, held: (until: [Jump, Hit]))),
+    define(kind: "ol.interact.outcome", id: "drop", value: (verb: "drop", removes: ["held"])),
 ]"#;
 
 /// The player's stick, for every tick until changed.

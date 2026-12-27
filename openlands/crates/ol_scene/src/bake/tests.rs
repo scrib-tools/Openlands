@@ -494,7 +494,7 @@ fn tables_are_stored_uncompressed() {
     assert!(!step.compress());
     assert_eq!(step.id(), CELLS_STEP);
     assert_eq!(step.version(), 3, "format v3: the chain source and the model section");
-    assert_eq!(EXTENSION, "sfscene");
+    assert_eq!(EXTENSION, "olscene");
 }
 
 #[test]
@@ -508,7 +508,7 @@ fn chain_subject_round_trips() {
     assert_eq!(parse_chain_subject("m/"), None);
     assert_eq!(parse_chain_subject("nope"), None);
     assert_eq!(CHAINS_STEP, "scene.chains");
-    assert_eq!(crate::product::CHAINS_EXT, "sfmesh");
+    assert_eq!(crate::product::CHAINS_EXT, "olmesh");
 }
 
 /// One triangle of `material`, offset along X, with real meshopt-encoded buffers.
@@ -586,7 +586,7 @@ fn a_chain_level_concatenates_rebases_and_repeats() {
     assert_eq!(product.lods.len(), 2);
     assert_eq!(product.lods[1].submeshes, product.lods[0].submeshes);
     assert_eq!(product.lods[1].error.to_bits(), levels[1].error.to_bits());
-    // The product is an `.sfmesh` and reads back as one.
+    // The product is an `.olmesh` and reads back as one.
     let bytes = Cooked::Static(product.clone()).to_bytes();
     assert_eq!(Cooked::from_bytes(&bytes).unwrap(), Cooked::Static(product));
 }

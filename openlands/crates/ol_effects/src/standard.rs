@@ -54,7 +54,7 @@ pub struct CostEntryIn {
 }
 
 /// One entry's cost: `base_cost · max(1, (min + max) / 2) · max(1, duration) · (1 + area /
-/// area_unit) · scale`. Not a rule of its own: part of `sf.effects.cast` and `sf.effects.item_charge`.
+/// area_unit) · scale`. Not a rule of its own: part of `ol.effects.cast` and `ol.effects.item_charge`.
 pub fn entry_cost(e: &CostEntryIn, k: &CostConsts) -> f32 {
     let magnitude = f32::midpoint(e.magnitude.0, e.magnitude.1).max(1.0);
     let duration = e.duration.max(1.0);
@@ -72,7 +72,7 @@ fn discounted(cost: f32, skill: f32, k: &CostConsts) -> f32 {
     (cost * (1.0 - skill.clamp(0.0, k.skill_cap.max(0.0)) * k.skill_discount)).max(0.0)
 }
 
-/// Input of rule `sf.effects.cast`: everything one cast plan reads.
+/// Input of rule `ol.effects.cast`: everything one cast plan reads.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CastIn {
     /// The source's fixed cost; `None` = the entries' sum.
@@ -92,7 +92,7 @@ pub struct CastIn {
     pub k: CostConsts,
 }
 
-/// Rule `sf.effects.cast` (modern default). Refused, in this order: `Recharging`, `Silenced`,
+/// Rule `ol.effects.cast` (modern default). Refused, in this order: `Recharging`, `Silenced`,
 /// `NoMana` (`mana < cost`). Else `Ready` with `cost` = the base cost lowered by the skill (0 when
 /// `free`), `chance` 1 (never fizzles) and the source's cooldown.
 pub fn cast_rule(i: &CastIn) -> CastPlan {
@@ -109,7 +109,7 @@ pub fn cast_rule(i: &CastIn) -> CastPlan {
     CastPlan::Ready { cost, chance: 1.0, cooldown: i.cooldown }
 }
 
-/// Input of rule `sf.effects.magnitude`.
+/// Input of rule `ol.effects.magnitude`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MagnitudeIn {
     pub min: f32,
@@ -118,12 +118,12 @@ pub struct MagnitudeIn {
     pub roll: f32,
 }
 
-/// Rule `sf.effects.magnitude` (modern default): uniform in `[min, max]`, `min + (max - min) · roll`.
+/// Rule `ol.effects.magnitude` (modern default): uniform in `[min, max]`, `min + (max - min) · roll`.
 pub fn magnitude_rule(i: &MagnitudeIn) -> f32 {
     i.min + (i.max - i.min) * i.roll
 }
 
-/// Input of rule `sf.effects.protect`.
+/// Input of rule `ol.effects.protect`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ProtectIn {
     /// The target's reflect chance, percent.
@@ -138,7 +138,7 @@ pub struct ProtectIn {
     pub rolls: [f32; 2],
 }
 
-/// Rule `sf.effects.protect` (modern default): absorb first (`rolls[0] · 100 < absorb`: the
+/// Rule `ol.effects.protect` (modern default): absorb first (`rolls[0] · 100 < absorb`: the
 /// source is dropped and the target gains its cost), then reflect (`rolls[1] · 100 < reflect`),
 /// else applied. A chance of 0 never triggers, 100 always does.
 pub fn protect_rule(i: &ProtectIn) -> Protection {
@@ -151,7 +151,7 @@ pub fn protect_rule(i: &ProtectIn) -> Protection {
     Protection::Applied
 }
 
-/// Input of rule `sf.effects.resist`.
+/// Input of rule `ol.effects.resist`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ResistIn {
     /// Sum of the target's `resisted_by` stats, percent.
@@ -160,14 +160,14 @@ pub struct ResistIn {
     pub weakness: f32,
 }
 
-/// Rule `sf.effects.resist` (modern default, deterministic): the magnitude multiplier
+/// Rule `ol.effects.resist` (modern default, deterministic): the magnitude multiplier
 /// `1 - min(resist - weakness, 100) / 100`; 0 = fully resisted, a weakness has no end.
 #[allow(clippy::trivially_copy_pass_by_ref, reason = "every rule takes its input by reference (rule-hooks.md)")]
 pub fn resist_rule(i: &ResistIn) -> f32 {
     1.0 - (i.resist - i.weakness).min(100.0) / 100.0
 }
 
-/// Input of rule `sf.effects.item_charge`.
+/// Input of rule `ol.effects.item_charge`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ItemIn {
     /// The record's fixed charge per use; `None` = the entries' sum.
@@ -182,7 +182,7 @@ pub struct ItemIn {
     pub k: CostConsts,
 }
 
-/// Output of rule `sf.effects.item_charge`.
+/// Output of rule `ol.effects.item_charge`.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct ItemCharge {
     /// Charge per use or strike: the base cost lowered by the user's skill.
@@ -191,7 +191,7 @@ pub struct ItemCharge {
     pub max: f32,
 }
 
-/// Rule `sf.effects.item_charge` (modern default): charge per use and maximum charge.
+/// Rule `ol.effects.item_charge` (modern default): charge per use and maximum charge.
 pub fn item_charge_rule(i: &ItemIn) -> ItemCharge {
     let base = base_cost(i.fixed_cost, &i.entries, &i.k);
     ItemCharge { cost: discounted(base, i.skill, &i.k), max: i.fixed_max.unwrap_or(base * i.uses.max(0.0)) }

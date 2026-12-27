@@ -20,7 +20,7 @@ use ol_anim_graph::{CompileSource, compile_str};
 use ol_bake::ProductKey;
 use ol_controller::MoverMode;
 use ol_model::{Cooked, GltfImporter, ModelImporter};
-use ol_model_bevy::{CookedLodMeshes, CookedModelAsset, CookedSkin, SfMeshLoaderSettings, inverse_bindposes, resolve_joints, skinned_submesh_to_mesh, spawn_skinned};
+use ol_model_bevy::{CookedLodMeshes, CookedModelAsset, CookedSkin, OlMeshLoaderSettings, inverse_bindposes, resolve_joints, skinned_submesh_to_mesh, spawn_skinned};
 use ol_records::{RecordDb, RecordId};
 use ol_vfs::{Vfs, VfsPath};
 
@@ -159,7 +159,7 @@ fn make((model, graph, root): &Pair, files: &BTreeMap<String, Arc<[u8]>>) -> Res
     let Cooked::Skinned(cooked) = ol_model::cook(&figure, &ol_model::CookSettings::default()).map_err(|e| in_model(&e))? else {
         return Err(in_model(&"no mesh of it hangs on the skeleton"));
     };
-    let settings = SfMeshLoaderSettings::default();
+    let settings = OlMeshLoaderSettings::default();
     let (mut meshes, mut infos, mut parts) = (Vec::new(), Vec::new(), Vec::new());
     // The full figure only: a few people stand here, and nothing picks a coarser one.
     let full = cooked.model.lods.first().ok_or_else(|| in_model(&"it is empty"))?;

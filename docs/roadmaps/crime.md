@@ -54,7 +54,7 @@ skill loss, one island-wide bounty; witnesses walk to report there too (owner 20
    once, by `ol_ai_bevy`'s event-time query; tests use a fake; `ScaffoldWitnesses` dropped. Until Stage 3 offences are
    ledgered and logged, no bounty.
 8. **Locks are crime's, doors are interaction's** (settles crime.md vs IN33, IN37, DQ-7): crime owns `LockState`
-   (+ `hp`), `TrapState`, `gate_activation`, `LockRules`, `LockRequest`/`LockOutcome`, keys, trespass and the `sf/crime`
+   (+ `hp`), `TrapState`, `gate_activation`, `LockRules`, `LockRequest`/`LockOutcome`, keys, trespass and the `ol/crime`
    overlay. IN33 owns the swing slot (Open/Closed, hinge, queue) and reads "Locked" from the gate. They meet on IN31's
    contract: the crime gate runs before interaction's default and marks Locked/TrapSprung handled; cores never name
    each other. IN37 computes the blow (strength, weapon, contents, impact noise) and sends `LockRequest::Force`; crime
@@ -107,8 +107,8 @@ the prompt shows owned, stolen, tier, trapped; Arrille refuses the stolen goods.
 | A1 | `isOwned`, `isAllowedToUse`, Classic stolen map, services veto | `mw_crime` | LW1, A0 | exact vs OpenMW; **done 2026-11-29** (02df724a) |
 | A5 | `MwLockRules`: `pickLock`/`probeTrap` terms, mastery ranks (Security use kinds mapped 2026-12-20, 3eed9213; keys, traps, Open spell, `Lock`/`Unlock` already built in LW6) | `mw_crime` | LW3, A0 | **done 2026-12-21** (6 exact tests, `mw_crime` tests_locks; the chance is the integer roll's exact odds `min(100, floor(x)+1)`); mastery ranks come with LW11c |
 | LW6 | Host: requests/events, gate before IN31 default, take, veto, `LockChanged` | `scb` | LW1, LW3, IN31 | headless, two players; **done 2026-11-29** (5f058653) |
-| LW7 | `sf/crime` save: lock/trap overlay, ledger | `scb`, `ol_save_bevy` | LW6 | round trip, goldens; **done 2026-12-01** (6d556dde) |
-| LW11a | Challenge kinds as records (`sf.challenge.kind`/`.slot`), solver registry, `roll` kind, `Pick`/`Probe` sessions, `pick`/`probe` verbs, seeds per object; synthetic `level-locks` | `ol_crime`, `scb` | A5, LW6 | kinds-as-data tests, `Busy`, reachability; owner LW-1. **Part 1 done 2026-12-21** (c39610d5: records, catalog, contract, `RollSolver`, `challenges.ron`; 7+1 tests); **part 2 done 2026-12-21** (host sessions: `LockAction::{Pick, Probe}`, `ChallengeSolvers`, wear as `ToolWorn`, skill use, trespass once, `Busy`, free leave; 9 tests `ol_crime_bevy` tests_challenge); left: game wiring (tools, stats, verbs: no readied-tool concept or level lock fields exist yet), `level-locks` |
+| LW7 | `ol/crime` save: lock/trap overlay, ledger | `scb`, `ol_save_bevy` | LW6 | round trip, goldens; **done 2026-12-01** (6d556dde) |
+| LW11a | Challenge kinds as records (`ol.challenge.kind`/`.slot`), solver registry, `roll` kind, `Pick`/`Probe` sessions, `pick`/`probe` verbs, seeds per object; synthetic `level-locks` | `ol_crime`, `scb` | A5, LW6 | kinds-as-data tests, `Busy`, reachability; owner LW-1. **Part 1 done 2026-12-21** (c39610d5: records, catalog, contract, `RollSolver`, `challenges.ron`; 7+1 tests); **part 2 done 2026-12-21** (host sessions: `LockAction::{Pick, Probe}`, `ChallengeSolvers`, wear as `ToolWorn`, skill use, trespass once, `Busy`, free leave; 9 tests `ol_crime_bevy` tests_challenge); left: game wiring (tools, stats, verbs: no readied-tool concept or level lock fields exist yet), `level-locks` |
 | LW8 | `InteractPrompt`: owned, stolen count, tier label, trapped, "Requires a key" | `ui` | LW11a | exact vs rules; owner LW-1 |
 | LW11b | `sweet_spot` solver + view: notches, window from `term01`, jam/snap, host steps the input stream | `ol_crime`, `ol_rpg_ui` | LW11a | same inputs same events; owner LW-2 |
 | LW11c | Mastery: `LockRules::mastery`, automatic steps, a broken pick keeps progress, "sure" on the prompt | `ol_crime`, `scb` | LW11b | exact; owner LW-9 |
@@ -198,7 +198,7 @@ AI43 (`Wanted` spread at gossip speed) and AI44 reputation complete it.
 | Interaction | IN31 activation contract, IN33 doors, IN37 bash blow, IN18 physical noise, IN14 | lock model and gate (IN33), Force settlement (IN37), `use_allowed` (IN16), vandalism row |
 | Dialogue-quests | DQ-15 fine/jail hooks, DQ-31 interrupt, DQ-25 witness barks, journal | `LockState` for DQ-7, `PayFine`/`GoToJail`/`GetPCInJail` targets, crime events |
 | Combat | assault/murder `OffenceAttempt` on hits, sneak-attack multiplier, takedowns (IDs TBD) | witness and stance reactions |
-| Stats, services, save, anim | `Counter`, `DealVeto`, `ol_save_bevy`; Kimodo pick/search/surrender clips | `StolenVeto`, `sf/crime` |
+| Stats, services, save, anim | `Counter`, `DealVeto`, `ol_save_bevy`; Kimodo pick/search/surrender clips | `StolenVeto`, `ol/crime` |
 
 ## 7. Owner questions (each with a recommended answer)
 

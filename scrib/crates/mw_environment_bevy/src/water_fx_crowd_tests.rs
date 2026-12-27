@@ -15,7 +15,7 @@ use ol_world::Worldspace;
 use super::*;
 
 const HZ: f64 = 60.0;
-const RECORDS: &str = r#"[define(kind: "sf.fx.water", id: "default", value: (splash: [(from_j: 1.0, effect: "a_splash")], max_size: 100.0))]"#;
+const RECORDS: &str = r#"[define(kind: "ol.fx.water", id: "default", value: (splash: [(from_j: 1.0, effect: "a_splash")], max_size: 100.0))]"#;
 
 /// The splashes since the last look: how large, where.
 #[derive(Resource, Default)]

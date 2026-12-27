@@ -1,4 +1,4 @@
-//! `sf/overlay`: the placement overlay (streaming.md "Runtime overlay") plus the **blob version
+//! `ol/overlay`: the placement overlay (streaming.md "Runtime overlay") plus the **blob version
 //! table** (save.md "Overlay blobs"): which schema version each system's per-placement state
 //! blobs (`physics`, actor health, container contents) were written at.
 //!
@@ -32,7 +32,7 @@ impl BlobVersions {
     }
 }
 
-/// The stored form of `sf/overlay`.
+/// The stored form of `ol/overlay`.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct OverlaySave {
     #[serde(with = "overlay_bytes")]

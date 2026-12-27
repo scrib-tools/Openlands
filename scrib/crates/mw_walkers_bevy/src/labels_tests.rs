@@ -35,8 +35,8 @@ const BED: PlacementId = PlacementId(0xbed);
 
 /// Two bases under made-up names.
 const BASES: &str = r#"[
-    define(kind: "sf.interact.clip_family", id: "seat", value: (base: (at: slot, parts: (loop: [(clip: "{slot}")])))),
-    define(kind: "sf.interact.clip_family", id: "cot", value: (base: (at: slot, sleeps: true, parts: (loop: [(clip: "{slot}")])))),
+    define(kind: "ol.interact.clip_family", id: "seat", value: (base: (at: slot, parts: (loop: [(clip: "{slot}")])))),
+    define(kind: "ol.interact.clip_family", id: "cot", value: (base: (at: slot, sleeps: true, parts: (loop: [(clip: "{slot}")])))),
 ]"#;
 
 fn world_with_index() -> World {

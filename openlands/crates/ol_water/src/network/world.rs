@@ -19,7 +19,7 @@ use super::{Area, Inflow, NetworkSettings, Outlet, Pool};
 use crate::solids::{TileFn, solid_ground};
 
 /// Record kind of a world's running water.
-pub const KIND: &str = "sf.water.network";
+pub const KIND: &str = "ol.water.network";
 
 /// `water.network.world`: whether the [`KIND`] records run.
 pub const WORLD_WATERS: Def<bool> = def!(bool "water.network.world" = true)

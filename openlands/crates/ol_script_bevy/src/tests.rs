@@ -24,10 +24,10 @@ impl ScriptSource for MemSource {
 }
 
 const ALPHA: &str = r#"
-local core = require("@sf/core")
-local events = require("@sf/events")
-local timers = require("@sf/timers")
-local world = require("@sf/world")
+local core = require("@ol/core")
+local events = require("@ol/events")
+local timers = require("@ol/timers")
+local world = require("@ol/world")
 local s = core.storage()
 s.activations = s.activations or 0
 s.dings = s.dings or 0
@@ -60,7 +60,7 @@ end)
 "#;
 
 const BAD: &str = r#"
-local events = require("@sf/events")
+local events = require("@ol/events")
 events.on("activated", function(e)
     error("boom")
 end)
@@ -238,7 +238,7 @@ fn world_access_fails_outside_a_slot() {
     let policy = *scripts.runtime.policy();
     let ctx = scripts.runtime.context_mut("alpha").unwrap();
     let r: Option<String> =
-        ctx.eval("local w = require('@sf/world'); return w.record(w.player())", &policy);
+        ctx.eval("local w = require('@ol/world'); return w.record(w.player())", &policy);
     assert!(r.is_none());
     assert!(ctx.last_error().is_some_and(|e| e.contains("outside a script slot")), "{:?}", ctx.last_error());
     // The resource went back to the world after the slot.

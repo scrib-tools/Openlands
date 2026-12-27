@@ -1,9 +1,9 @@
 // Specks that drift in murky water, round the eye: more of them than in clear water.
 // Which one plays by how murky the water is: `below` in `water_fx.ron`. It follows the eye; the specks stay where they are, so every
 // stroke moves past them. Under water only (`in_water`): they dim with their depth and the water hides them by their distance.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "water_specks_murky", value: (
+  define(kind: "ol.fx.effect", id: "water_specks_murky", value: (
     max_distance_m: 60.0,
     emitters: [
       // Near: small ones that show each move.

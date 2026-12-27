@@ -30,7 +30,7 @@
 //! puts the focus on its first enabled entry; after that the focus is the player's and stays. `-scrim` lies between whatever is
 //! behind the menu and its text; the theme gives it a colour.
 //!
-//! Parts: `sf-main-menu`, `-background`, `-scrim`, `-title-image`, `-title`, `-entries`, `-entry` (with
+//! Parts: `ol-main-menu`, `-background`, `-scrim`, `-title-image`, `-title`, `-entries`, `-entry` (with
 //! the entry's id, `image` while it shows art, `focused` and `disabled` as classes), `-marker`,
 //! `-entry-image`, `-detail`, `-picture`, `-version`, `-confirm`, `-confirm-text`, `-confirm-choices`, `-yes`, `-no`.
 
@@ -93,7 +93,7 @@ impl MainMenuImages {
 /// One entry as the app lists it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MainMenuEntry {
-    /// Stable id, sent back in [`MainMenuEvent`] and added as a class (`.sf-main-menu-entry.quit`).
+    /// Stable id, sent back in [`MainMenuEvent`] and added as a class (`.ol-main-menu-entry.quit`).
     pub id: String,
     /// Already localized.
     pub label: String,
@@ -419,10 +419,10 @@ impl MainMenuParts {
     }
 }
 
-/// The entry's classes: `sf-main-menu-entry <id> [image] [focused] [disabled]` (an id that is not a
+/// The entry's classes: `ol-main-menu-entry <id> [image] [focused] [disabled]` (an id that is not a
 /// valid class name is left out).
 fn entry_class(id: &str, enabled: bool, image: bool, lit: bool) -> UiClass {
-    let mut out = String::from("sf-main-menu-entry");
+    let mut out = String::from("ol-main-menu-entry");
     if !id.is_empty() && !id.contains(char::is_whitespace) {
         out.push(' ');
         out.push_str(id);
@@ -489,7 +489,7 @@ pub(crate) fn spawn_main_menu(
 ) {
     for (root, screen) in &roots {
         commands.entity(root).insert((
-            part_as("sf-main-menu", screen.look.id()),
+            part_as("ol-main-menu", screen.look.id()),
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::Px(0.0),
@@ -507,7 +507,7 @@ pub(crate) fn spawn_main_menu(
         let background = commands
             .spawn((
                 image_part(
-                    "sf-main-menu-background",
+                    "ol-main-menu-background",
                     Node {
                         position_type: PositionType::Absolute,
                         left: Val::Px(0.0),
@@ -522,7 +522,7 @@ pub(crate) fn spawn_main_menu(
             .id();
         if screen.modern() {
             commands.spawn((
-                part("sf-main-menu-scrim"),
+                part("ol-main-menu-scrim"),
                 Node {
                     position_type: PositionType::Absolute,
                     left: Val::Px(0.0),
@@ -537,7 +537,7 @@ pub(crate) fn spawn_main_menu(
         let title_image = commands
             .spawn((
                 image_part(
-                    "sf-main-menu-title-image",
+                    "ol-main-menu-title-image",
                     Node {
                         max_width: Val::Percent(80.0),
                         max_height: Val::Percent(40.0),
@@ -549,7 +549,7 @@ pub(crate) fn spawn_main_menu(
             .id();
         let title = commands
             .spawn((
-                label("sf-main-menu-title", "", &colors),
+                label("ol-main-menu-title", "", &colors),
                 Node {
                     display: Display::None,
                     ..Node::default()
@@ -561,7 +561,7 @@ pub(crate) fn spawn_main_menu(
         let picture = commands
             .spawn((
                 image_part(
-                    "sf-main-menu-picture",
+                    "ol-main-menu-picture",
                     Node {
                         position_type: PositionType::Absolute,
                         right: Val::Px(8.0),
@@ -577,7 +577,7 @@ pub(crate) fn spawn_main_menu(
         // Out of the column's flow, bottom-right unless the theme says otherwise.
         let version = commands
             .spawn((
-                label("sf-main-menu-version", "", &colors),
+                label("ol-main-menu-version", "", &colors),
                 Node {
                     display: Display::None,
                     position_type: PositionType::Absolute,
@@ -590,7 +590,7 @@ pub(crate) fn spawn_main_menu(
             .id();
         let list = commands
             .spawn((
-                part("sf-main-menu-entries"),
+                part("ol-main-menu-entries"),
                 Node {
                     flex_direction: FlexDirection::Column,
                     align_items: AlignItems::Stretch,
@@ -611,13 +611,13 @@ pub(crate) fn spawn_main_menu(
             &mut commands,
             root,
             [
-                "sf-main-menu-confirm",
-                "sf-main-menu-confirm-text",
-                "sf-main-menu-confirm-choices",
+                "ol-main-menu-confirm",
+                "ol-main-menu-confirm-text",
+                "ol-main-menu-confirm-choices",
             ],
             [
-                ("sf-main-menu-yes", labels.yes.clone(), MainMenuPart::Yes),
-                ("sf-main-menu-no", labels.no.clone(), MainMenuPart::No),
+                ("ol-main-menu-yes", labels.yes.clone(), MainMenuPart::Yes),
+                ("ol-main-menu-no", labels.no.clone(), MainMenuPart::No),
             ],
             &colors,
         );
@@ -794,7 +794,7 @@ pub(crate) fn sync_main_menu(
                     let text = model.entry(id).map(|e| e.label.clone()).unwrap_or_default();
                     let entry = commands
                         .spawn((
-                            button("sf-main-menu-entry", text, colors),
+                            button("ol-main-menu-entry", text, colors),
                             MainMenuPart::Entry(id.clone()),
                             Hovered::default(),
                         ))
@@ -802,14 +802,14 @@ pub(crate) fn sync_main_menu(
                     // After the label (the first child, which `relabel` writes).
                     let image = commands
                         .spawn((
-                            image_part("sf-main-menu-entry-image", Node::default()),
+                            image_part("ol-main-menu-entry-image", Node::default()),
                             ChildOf(entry),
                         ))
                         .id();
                     let marker = commands
                         .spawn((
                             image_part(
-                                "sf-main-menu-marker",
+                                "ol-main-menu-marker",
                                 Node {
                                     position_type: PositionType::Absolute,
                                     left: Val::Px(0.0),
@@ -824,7 +824,7 @@ pub(crate) fn sync_main_menu(
                         .id();
                     let detail = commands
                         .spawn((
-                            label("sf-main-menu-detail", "", colors),
+                            label("ol-main-menu-detail", "", colors),
                             Node {
                                 display: Display::None,
                                 ..Node::default()

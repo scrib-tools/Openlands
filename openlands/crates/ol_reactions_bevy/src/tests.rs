@@ -16,19 +16,19 @@ use ol_world::WorldspaceId;
 use super::*;
 
 pub(crate) const CONTENT: &str = r#"[
-  define(kind: "sf.effects.state", id: "glowing", value: (tag: "state.glowing", lasts_s: 4.0, leaves: "cinder", fx: "sparks", fx_m: 0.5, fx_up: 1.0,
+  define(kind: "ol.effects.state", id: "glowing", value: (tag: "state.glowing", lasts_s: 4.0, leaves: "cinder", fx: "sparks", fx_m: 0.5, fx_up: 1.0,
     gives_off: (tags: ["heat"], reach_m: 0.6, after_s: 1.0, every_s: 0.5))),
-  define(kind: "sf.effects.state", id: "cinder", value: (tag: "state.cinder")),
-  define(kind: "sf.effects.state", id: "ablaze", value: (tag: "state.glowing.body", lasts_s: 3.0, pulse: (spell: "singe", every_s: 1.0))),
-  define(kind: "sf.effects.state", id: "damp", value: (tag: "state.damp", lasts_s: 2.0, patch_m: 1.0)),
-  define(kind: "sf.effects.state", id: "pond", value: (tag: "state.damp.deep", gives_off: (tags: ["water"], every_s: 0.25))),
-  define(kind: "sf.effects.state", id: "glazed", value: (tag: "state.glazed", lasts_s: 2.0, patch_m: 1.5, grip: 0.2)),
-  define(kind: "sf.effects.state", id: "numb", value: (tag: "state.numb", lasts_s: 1.0, pace: 0.5)),
-  define(kind: "sf.effects.reaction", id: "light", value: (on: ["heat"], has: ["fuel"], lacks: ["state"], gives: "glowing")),
-  define(kind: "sf.effects.reaction", id: "singe", value: (on: ["heat"], has: ["body"], lacks: ["state"], gives: "ablaze")),
-  define(kind: "sf.effects.reaction", id: "douse", value: (on: ["water", "weather.rain", "place.water"], takes: ["state.glowing"], gives: "damp")),
-  define(kind: "sf.effects.reaction", id: "glaze", value: (on: ["cold"], has: ["place.ground"], takes: ["state.damp"], gives: "glazed")),
-  define(kind: "sf.effects.reaction", id: "numb", value: (on: ["cold"], has: ["body"], gives: "numb")),
+  define(kind: "ol.effects.state", id: "cinder", value: (tag: "state.cinder")),
+  define(kind: "ol.effects.state", id: "ablaze", value: (tag: "state.glowing.body", lasts_s: 3.0, pulse: (spell: "singe", every_s: 1.0))),
+  define(kind: "ol.effects.state", id: "damp", value: (tag: "state.damp", lasts_s: 2.0, patch_m: 1.0)),
+  define(kind: "ol.effects.state", id: "pond", value: (tag: "state.damp.deep", gives_off: (tags: ["water"], every_s: 0.25))),
+  define(kind: "ol.effects.state", id: "glazed", value: (tag: "state.glazed", lasts_s: 2.0, patch_m: 1.5, grip: 0.2)),
+  define(kind: "ol.effects.state", id: "numb", value: (tag: "state.numb", lasts_s: 1.0, pace: 0.5)),
+  define(kind: "ol.effects.reaction", id: "light", value: (on: ["heat"], has: ["fuel"], lacks: ["state"], gives: "glowing")),
+  define(kind: "ol.effects.reaction", id: "singe", value: (on: ["heat"], has: ["body"], lacks: ["state"], gives: "ablaze")),
+  define(kind: "ol.effects.reaction", id: "douse", value: (on: ["water", "weather.rain", "place.water"], takes: ["state.glowing"], gives: "damp")),
+  define(kind: "ol.effects.reaction", id: "glaze", value: (on: ["cold"], has: ["place.ground"], takes: ["state.damp"], gives: "glazed")),
+  define(kind: "ol.effects.reaction", id: "numb", value: (on: ["cold"], has: ["body"], gives: "numb")),
 ]"#;
 
 const DT: f64 = 1.0 / 60.0;

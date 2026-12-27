@@ -1,5 +1,5 @@
 //! Call-outs of a fight and a search (call-outs.md): feeds [`ol_ai::callout`] from awareness, hostility, blows and deaths, and sends
-//! a [`BarkCue`] for each that is due. Which there are is the host's list of `sf.ai.callout` records ([`AiCallouts`]).
+//! a [`BarkCue`] for each that is due. Which there are is the host's list of `ol.ai.callout` records ([`AiCallouts`]).
 //!
 //! Off (`ai.callouts.enabled`), or with no record, nothing runs. Nobody speaks who is dead, asleep, dormant or running away; about a target only who is
 //! hostile to it or would be on sight ([`AiFightsOnSight`]). Presentation: nothing reads it back, nothing is saved.

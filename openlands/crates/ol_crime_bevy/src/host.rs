@@ -4,7 +4,7 @@
 //! theft offences, and the stolen-goods veto for the game's trade host.
 //!
 //! - **State** (host-owned, net rule 5): [`ObjectLaws`] (each placed object's [`ObjectLaw`]: the
-//!   content base the adapter fills plus what play changed, the sparse overlay `sf/crime` saves,
+//!   content base the adapter fills plus what play changed, the sparse overlay `ol/crime` saves,
 //!   `LW7`) and [`StolenLedgers`] (one [`StolenLedger`] per player). Nothing outside the host
 //!   systems writes them (net rule 2): clients and scripts send [`LockRequest`], [`CrimeCommand`],
 //!   the game's take paths write [`ItemTaken`] after the take.
@@ -98,9 +98,9 @@ pub const COOL_DISTANCE_M: Def<f32> = gp(def!(float "crime.stolen.cool_distance_
     .help("Distance from where a lot was taken past which it is no longer hot, m (0 = off; Modern)"));
 pub const FENCE_PRICE_MULT: Def<f32> = gp(def!(float "crime.fence.fresh_price_mult" = 0.5)
     .range(0.1, 1.0)
-    .help("Price fraction a fence pays for hot goods, unless its sf.crime.fence row names its own"));
+    .help("Price fraction a fence pays for hot goods, unless its ol.crime.fence row names its own"));
 pub const FENCES_ON: Def<bool> = gp(def!(bool "crime.fence.enabled" = false)
-    .help("Merchants with an sf.crime.fence row buy hot goods below their price; off = everybody refuses them"));
+    .help("Merchants with an ol.crime.fence row buy hot goods below their price; off = everybody refuses them"));
 
 /// The host tunables, bound by [`CrimeHostPlugin`].
 pub const HOST_TUNABLES: &[&dyn AnyDef] =
@@ -322,7 +322,7 @@ impl ObjectLaws {
         self.changed.iter().map(|(k, v)| (*k, v))
     }
 
-    /// The `sf/crime` overlay (`LW7`): what changed from each base, plus the loaded entries still
+    /// The `ol/crime` overlay (`LW7`): what changed from each base, plus the loaded entries still
     /// waiting for their cell; ordered by object.
     #[must_use]
     pub fn overlay(&self) -> Vec<ObjectLawSave> {

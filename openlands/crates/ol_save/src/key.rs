@@ -10,7 +10,7 @@ pub const MAX_OWNER_LEN: usize = 64;
 /// Longest name, bytes.
 pub const MAX_NAME_LEN: usize = 128;
 
-/// Identifies a section: its **owner** (`sf` for the framework, the adapter's name, or a mod id)
+/// Identifies a section: its **owner** (`ol` for the framework, the adapter's name, or a mod id)
 /// and an owner-local **name** (`overlay`, `script`, `character/<player key>`). Owners map to
 /// mods, which drives dormancy (S3).
 ///
@@ -122,11 +122,11 @@ mod tests {
 
     #[test]
     fn keys_validate_parse_and_split() {
-        let k = SectionKey::parse("sf/character/00ff").unwrap();
-        assert_eq!((k.owner(), k.name(), k.family(), k.instance()), ("sf", "character/00ff", "character", Some("00ff")));
-        assert_eq!(k.to_string(), "sf/character/00ff");
+        let k = SectionKey::parse("ol/character/00ff").unwrap();
+        assert_eq!((k.owner(), k.name(), k.family(), k.instance()), ("ol", "character/00ff", "character", Some("00ff")));
+        assert_eq!(k.to_string(), "ol/character/00ff");
         assert_eq!(SectionKey::new("better_lanterns", "script").unwrap().family(), "script");
-        for bad in ["", "sf", "/x", "sf/", "sf//x", "sf/x/", "s f/x", "sf/x y"] {
+        for bad in ["", "ol", "/x", "ol/", "ol//x", "ol/x/", "s f/x", "ol/x y"] {
             assert!(SectionKey::parse(bad).is_err(), "{bad:?}");
         }
         assert!(SectionKey::new("a".repeat(MAX_OWNER_LEN + 1), "x").is_err());
@@ -135,11 +135,11 @@ mod tests {
 
     #[test]
     fn keys_order_by_owner_then_name_and_validate_on_decode() {
-        let mut keys = [SectionKey::parse("sf/rpg").unwrap(), SectionKey::parse("mw/globals").unwrap(), SectionKey::parse("sf/clock").unwrap()];
+        let mut keys = [SectionKey::parse("ol/rpg").unwrap(), SectionKey::parse("mw/globals").unwrap(), SectionKey::parse("ol/clock").unwrap()];
         keys.sort();
         let names: Vec<String> = keys.iter().map(ToString::to_string).collect();
-        assert_eq!(names, ["mw/globals", "sf/clock", "sf/rpg"]);
-        let bytes = postcard::to_stdvec(&KeyRepr { owner: "sf".into(), name: "bad name".into() }).unwrap();
+        assert_eq!(names, ["mw/globals", "ol/clock", "ol/rpg"]);
+        let bytes = postcard::to_stdvec(&KeyRepr { owner: "ol".into(), name: "bad name".into() }).unwrap();
         assert!(postcard::from_bytes::<SectionKey>(&bytes).is_err());
     }
 }

@@ -202,7 +202,7 @@ pub trait LevelingModel: Send + Sync {
   per-character content state they need (Morrowind's class) is hidden counters on the sheet (S3).
 - **`UseSkill` flow**: `apply` calls `use_skill`, emits `SkillUsed` with the gain, applies the returned ops; a
   `RaiseSkill` among them calls `raise` and emits `SkillRaised`. The model owns its counters; the core owns order and events.
-- **Which formulas are rules (swappable) and which are content**: see the adapter's table. Event-rate rules (skill gain, level-up offer, rest) are also Luau-overridable once [rule-hooks.md](rule-hooks.md) is built (`sf.stats.*`); per-tick ones stay data-only. Rule of thumb from §1b:
+- **Which formulas are rules (swappable) and which are content**: see the adapter's table. Event-rate rules (skill gain, level-up offer, rest) are also Luau-overridable once [rule-hooks.md](rule-hooks.md) is built (`ol.stats.*`); per-tick ones stay data-only. Rule of thumb from §1b:
   numbers authored records depend on (record init, autocalc, chargen bonuses, faction requirements, effect semantics) are
   content, one implementation; how a character grows and recovers (derived maxima, regen, skill gain, level-up) is a
   feel system behind these three traits.
@@ -265,7 +265,7 @@ Budget: 500 resident actors under 0.05 ms per tick on the target laptop (printed
   sources. Derived caches are recomputed.
 - **Load order**: sheets load with clamping suspended; providers re-add their modifiers; then one recompute clamps (a
   fortified current above the unfortified max survives the load).
-- **Player**: `CharacterSave` gains `stats: Option<SheetSave>`: `sf.character` **v3**; step v2 → v3 sets `None` and
+- **Player**: `CharacterSave` gains `stats: Option<SheetSave>`: `ol.character` **v3**; step v2 → v3 sets `None` and
   the adapter's init hook builds the sheet (the new-game path). Frozen `legacy::v2`, shape golden v3 (built in S4).
 - **NPCs and creatures**: overlay blob `stats` v1 per placement or spawn, only when `changed_since_init` (an
   untouched NPC re-initialises from its record, as OpenMW stores only changed refs), written on unload and into the

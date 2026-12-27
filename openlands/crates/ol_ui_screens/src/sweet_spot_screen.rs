@@ -144,17 +144,17 @@ fn centred(size: [f32; 2], top: f32) -> Node {
 /// The lock: the face with the cylinder and the pick on it.
 fn spawn_face(commands: &mut Commands, root: Entity, colors: &ScreenColors) -> [Entity; 3] {
     let around = Node { flex_grow: 1.0, min_height: Val::Px(0.0), align_items: AlignItems::Center, justify_content: JustifyContent::Center, ..Node::default() };
-    let around = commands.spawn((part("sf-lock-room"), around, ChildOf(root))).id();
+    let around = commands.spawn((part("ol-lock-room"), around, ChildOf(root))).id();
     let side = text_px(FACE);
     let face = Node { width: side, height: side, max_width: FACE_MOST, max_height: FACE_MOST, flex_shrink: 0.0, border_radius: BorderRadius::MAX, ..Node::default() };
-    let face = commands.spawn((part("sf-lock-face"), face, BackgroundColor(colors.panel), ChildOf(around))).id();
+    let face = commands.spawn((part("ol-lock-face"), face, BackgroundColor(colors.panel), ChildOf(around))).id();
     let cylinder = centred([CYLINDER, CYLINDER], (1.0 - CYLINDER) / 2.0);
-    let cylinder = commands.spawn((part("sf-lock-cylinder"), cylinder, BackgroundColor(colors.cell), UiTransform::IDENTITY, ChildOf(face))).id();
+    let cylinder = commands.spawn((part("ol-lock-cylinder"), cylinder, BackgroundColor(colors.cell), UiTransform::IDENTITY, ChildOf(face))).id();
     let slot = centred(SLOT, (1.0 - SLOT[1]) / 2.0);
-    commands.spawn((part("sf-lock-slot"), slot, BackgroundColor(colors.ink), ChildOf(cylinder)));
+    commands.spawn((part("ol-lock-slot"), slot, BackgroundColor(colors.ink), ChildOf(cylinder)));
     // A square as large as the face turns about the middle and carries the pick at its top.
-    let pick = commands.spawn((part("sf-lock-aim"), centred([1.0, 1.0], 0.0), UiTransform::IDENTITY, ChildOf(face))).id();
-    let bar = commands.spawn((part("sf-lock-pick"), centred(PICK, 0.5 - PICK[1]), BackgroundColor(colors.accent), ChildOf(pick))).id();
+    let pick = commands.spawn((part("ol-lock-aim"), centred([1.0, 1.0], 0.0), UiTransform::IDENTITY, ChildOf(face))).id();
+    let bar = commands.spawn((part("ol-lock-pick"), centred(PICK, 0.5 - PICK[1]), BackgroundColor(colors.accent), ChildOf(pick))).id();
     [cylinder, pick, bar]
 }
 
@@ -162,7 +162,7 @@ pub(crate) fn spawn_sweet_spot(mut commands: Commands, colors: Res<ScreenColors>
     for root in &roots {
         let c = &mut commands;
         c.entity(root).insert((
-            part("sf-lock"),
+            part("ol-lock"),
             Node {
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
@@ -179,20 +179,20 @@ pub(crate) fn spawn_sweet_spot(mut commands: Commands, colors: Res<ScreenColors>
             padding: UiRect { left: Val::Vw(EDGE[0]), right: Val::Vw(EDGE[0]), top: text_px(GAP[2]), bottom: text_px(KEYS_ROOM) },
             ..Node::default()
         };
-        let band = c.spawn((part("sf-lock-band"), band, BackgroundColor(colors.scrim), UnderToasts, ChildOf(root))).id();
+        let band = c.spawn((part("ol-lock-band"), band, BackgroundColor(colors.scrim), UnderToasts, ChildOf(root))).id();
         let column = |grow: f32| Node { flex_direction: FlexDirection::Column, flex_grow: grow, min_width: Val::Px(0.0), row_gap: text_px(GAP[1]), ..Node::default() };
         let top = Node { justify_content: JustifyContent::SpaceBetween, column_gap: text_px(GAP[3]), ..Node::default() };
-        let top = c.spawn((part("sf-lock-top"), top, ChildOf(band))).id();
-        let words = c.spawn((part("sf-lock-words"), Node { flex_basis: Val::Px(0.0), ..column(1.0) }, ChildOf(top))).id();
-        let title = c.spawn((kit::title_text("sf-lock-title", "", &colors), ChildOf(words))).id();
-        let tool = c.spawn((label("sf-lock-tool", "", &colors), breaks_words(), ChildOf(words))).id();
-        let uses = c.spawn((kit::small_text("sf-lock-uses", "", &colors), ChildOf(words))).id();
-        let hint = c.spawn((kit::small_text("sf-lock-hint", "", &colors), ChildOf(band))).insert(kit::reading_width()).id();
-        let state = c.spawn((part("sf-lock-state"), Node { flex_shrink: 0.0, width: text_px(BAR[0]), ..column(0.0) }, ChildOf(top))).id();
+        let top = c.spawn((part("ol-lock-top"), top, ChildOf(band))).id();
+        let words = c.spawn((part("ol-lock-words"), Node { flex_basis: Val::Px(0.0), ..column(1.0) }, ChildOf(top))).id();
+        let title = c.spawn((kit::title_text("ol-lock-title", "", &colors), ChildOf(words))).id();
+        let tool = c.spawn((label("ol-lock-tool", "", &colors), breaks_words(), ChildOf(words))).id();
+        let uses = c.spawn((kit::small_text("ol-lock-uses", "", &colors), ChildOf(words))).id();
+        let hint = c.spawn((kit::small_text("ol-lock-hint", "", &colors), ChildOf(band))).insert(kit::reading_width()).id();
+        let state = c.spawn((part("ol-lock-state"), Node { flex_shrink: 0.0, width: text_px(BAR[0]), ..column(0.0) }, ChildOf(top))).id();
         let dots = Node { column_gap: text_px(GAP[1]), min_height: text_px(DOT), margin: UiRect::vertical(text_px(GAP[1])), flex_wrap: FlexWrap::Wrap, ..Node::default() };
-        let notches = c.spawn((part("sf-lock-notches"), dots, ChildOf(state))).id();
-        let strain = c.spawn((kit::small_text("sf-lock-strain", "", &colors), ChildOf(state))).id();
-        let strain_bar = spawn_bar(c, state, "sf-lock-strain-bar", StatBar { current: 0.0, max: 1.0, kind: String::new() }, &colors);
+        let notches = c.spawn((part("ol-lock-notches"), dots, ChildOf(state))).id();
+        let strain = c.spawn((kit::small_text("ol-lock-strain", "", &colors), ChildOf(state))).id();
+        let strain_bar = spawn_bar(c, state, "ol-lock-strain-bar", StatBar { current: 0.0, max: 1.0, kind: String::new() }, &colors);
         c.entity(strain_bar).insert(Node { width: Val::Percent(100.0), height: text_px(BAR[1]), flex_shrink: 0.0, ..Node::default() });
         c.entity(root).insert(SweetSpotParts { title, pick, pick_bar, cylinder, notches, dots: Vec::new(), strain, strain_bar, tool, uses, hint, seen: None });
     }
@@ -249,7 +249,7 @@ pub(crate) fn sync_sweet_spot(
             for i in 0..now.of {
                 let node = Node { width: text_px(DOT), height: text_px(DOT), border: UiRect::all(Val::Px(LINE)), border_radius: BorderRadius::MAX, ..Node::default() };
                 let dot = commands
-                    .spawn((part("sf-lock-notch"), node, BackgroundColor(fill(i < now.done)), BorderColor::all(colors.text), ChildOf(parts.notches)))
+                    .spawn((part("ol-lock-notch"), node, BackgroundColor(fill(i < now.done)), BorderColor::all(colors.text), ChildOf(parts.notches)))
                     .id();
                 parts.dots.push(dot);
             }

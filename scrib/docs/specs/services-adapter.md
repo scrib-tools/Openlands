@@ -319,7 +319,7 @@ through the framework's co-op time rule (services.md "Co-op"): party rest vote, 
 
 ## Saves
 
-Pools are the framework's `sf/services` section. Restocking flags, condition and spells are inventory and sheet
+Pools are the framework's `ol/services` section. Restocking flags, condition and spells are inventory and sheet
 state. The stolen-items map belongs to the crime port's section. Nothing else is new.
 
 ## Performance

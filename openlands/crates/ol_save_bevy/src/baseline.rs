@@ -159,7 +159,7 @@ mod tests {
             sequence: 3,
             play_time: Duration::from_secs(600),
             sim_tick: 36_000,
-            last_path: Some(PathBuf::from("saves/old/0003.sfsave")),
+            last_path: Some(PathBuf::from("saves/old/0003.olsave")),
         };
         world.resource_mut::<Autosave>().elapsed = Duration::from_secs(90);
         // A second capture keeps the first (the front end is entered again after a game).

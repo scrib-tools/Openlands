@@ -21,14 +21,7 @@ use ol_sample::{Content, DevTools, SamplePlugin, ViewPlugin};
 fn user_folder() -> PathBuf {
     let var = |name: &str| std::env::var_os(name).filter(|v| !v.is_empty()).map(PathBuf::from);
     let data = var("APPDATA").or_else(|| var("XDG_DATA_HOME")).or_else(|| Some(var("HOME")?.join(".local/share")));
-    data.map_or_else(|| PathBuf::from("userdata"), |d| {
-        let folder = d.join("ol_sample");
-        // Its name until 2026-12-27: what is in there comes along. No such folder: nothing to do.
-        if !folder.exists() {
-            let _ = std::fs::rename(d.join("sf_sample"), &folder);
-        }
-        folder
-    })
+    data.map_or_else(|| PathBuf::from("userdata"), |d| d.join("ol_sample"))
 }
 
 /// Another number at every start: the clock's.

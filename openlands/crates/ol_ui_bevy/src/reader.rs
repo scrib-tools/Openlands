@@ -10,7 +10,7 @@
 //! - **Scroll**: one long page in a scrolling viewport; prev/next scroll by
 //!   most of a viewport, the mouse wheel by lines.
 //! - Either can **fill** what it is drawn on ([`RichReader::filling`]), such as a page in the world: the
-//!   leaves share its width over a row of buttons. These parts have names of their own (`sf-reader-leaf`,
+//!   leaves share its width over a row of buttons. These parts have names of their own (`ol-reader-leaf`,
 //!   ...), since a theme gives the others their pixels.
 //!
 //! Pages are measured **from the laid-out page body node**, as browsers
@@ -20,7 +20,7 @@
 //! It re-paginates when that size, the scale, the text scale, the theme or
 //! the page view changes, and reopens the page holding the bookmark.
 //!
-//! Every reader part carries a `Name` (`#sf-reader-page`, ...) and a
+//! Every reader part carries a `Name` (`#ol-reader-page`, ...) and a
 //! [`UiPart`], so theme sheets can style it.
 
 use std::sync::Arc;
@@ -286,10 +286,10 @@ impl Boxes {
     fn sized() -> Self {
         let sheet = |width, height| Node { width: Val::Px(width), height: Val::Px(height), padding: UiRect::all(Val::Px(24.0)), ..Node::default() };
         Self {
-            pages: ("sf-reader-pages", Node { column_gap: Val::Px(32.0), ..Node::default() }),
-            page: ("sf-reader-page", sheet(360.0, 480.0)),
-            scroll: ("sf-reader-scroll", Node { overflow: Overflow::scroll_y(), ..sheet(480.0, 560.0) }),
-            controls: ("sf-reader-controls", Node { column_gap: Val::Px(16.0), ..Node::default() }),
+            pages: ("ol-reader-pages", Node { column_gap: Val::Px(32.0), ..Node::default() }),
+            page: ("ol-reader-page", sheet(360.0, 480.0)),
+            scroll: ("ol-reader-scroll", Node { overflow: Overflow::scroll_y(), ..sheet(480.0, 560.0) }),
+            controls: ("ol-reader-controls", Node { column_gap: Val::Px(16.0), ..Node::default() }),
         }
     }
 
@@ -306,10 +306,10 @@ impl Boxes {
             ..Node::default()
         };
         Self {
-            pages: ("sf-reader-open", Node { width: Val::Percent(100.0), ..share }),
-            page: ("sf-reader-leaf", leaf.clone()),
-            scroll: ("sf-reader-leaf-scroll", Node { overflow: Overflow::scroll_y(), ..leaf }),
-            controls: ("sf-reader-foot", controls),
+            pages: ("ol-reader-open", Node { width: Val::Percent(100.0), ..share }),
+            page: ("ol-reader-leaf", leaf.clone()),
+            scroll: ("ol-reader-leaf-scroll", Node { overflow: Overflow::scroll_y(), ..leaf }),
+            controls: ("ol-reader-foot", controls),
         }
     }
 }
@@ -324,7 +324,7 @@ pub(crate) fn spawn_reader_chrome(
         let mut bodies = Vec::new();
         let mut right_page = None;
         let mut viewport = None;
-        commands.entity(entity).insert(part("sf-reader"));
+        commands.entity(entity).insert(part("ol-reader"));
         let boxes = if reader.fills { Boxes::filling() } else { Boxes::sized() };
         if reader.fills {
             let whole = Node { width: Val::Percent(100.0), height: Val::Percent(100.0), flex_direction: FlexDirection::Column, ..Node::default() };
@@ -364,13 +364,13 @@ pub(crate) fn spawn_reader_chrome(
                 ))
                 .id()
         };
-        let prev = button("sf-reader-prev", &labels.prev, ReaderAction::Prev);
-        let next = button("sf-reader-next", &labels.next, ReaderAction::Next);
-        let close = (!reader.turns_only).then(|| button("sf-reader-close", &labels.close, ReaderAction::Close));
+        let prev = button("ol-reader-prev", &labels.prev, ReaderAction::Prev);
+        let next = button("ol-reader-next", &labels.next, ReaderAction::Next);
+        let close = (!reader.turns_only).then(|| button("ol-reader-close", &labels.close, ReaderAction::Close));
         if reader.takeable && !reader.turns_only {
-            button("sf-reader-take", &labels.take, ReaderAction::Take);
+            button("ol-reader-take", &labels.take, ReaderAction::Take);
         }
-        let number = reader.fills.then(|| commands.spawn((part("sf-reader-number"), Text::new(""), ChildOf(controls))).id());
+        let number = reader.fills.then(|| commands.spawn((part("ol-reader-number"), Text::new(""), ChildOf(controls))).id());
         // As they are read: back, where one is, on, take, close.
         if let Some(number) = number {
             commands.entity(controls).insert_children(1, &[number]);
@@ -394,7 +394,7 @@ pub(crate) fn spawn_reader_chrome(
 fn spawn_body(commands: &mut Commands, parent: Entity, reader: Entity, index: usize) -> Entity {
     let body = commands
         .spawn((
-            part("sf-reader-page-body"),
+            part("ol-reader-page-body"),
             Node {
                 width: Val::Percent(100.0),
                 height: Val::Percent(100.0),
@@ -1013,7 +1013,7 @@ pub fn spawn_page(
                     ReaderFragment {
                         block: placed.block,
                     },
-                    part("sf-reader-image"),
+                    part("ol-reader-image"),
                     Node {
                         position_type: PositionType::Absolute,
                         top,

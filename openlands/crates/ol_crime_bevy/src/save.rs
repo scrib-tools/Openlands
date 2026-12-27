@@ -1,4 +1,4 @@
-//! The host side of `sf/crime` (`docs/specs/crime.md` "Saves"). Slice `LW7`; `LW9a` adds the
+//! The host side of `ol/crime` (`docs/specs/crime.md` "Saves"). Slice `LW7`; `LW9a` adds the
 //! crime ledgers and open reports. The game wires `ol_save_bevy::sections::crime(crime_save,
 //! crime_load)`.
 //!
@@ -29,7 +29,7 @@ use crate::walk_report::CrimeReportWalks;
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct HeldLaw(pub BTreeMap<PlayerKey, PlayerLaw>);
 
-/// The `sf/crime` value of the world (`None`: nothing to save).
+/// The `ol/crime` value of the world (`None`: nothing to save).
 #[must_use]
 pub fn crime_save(world: &World) -> Option<CrimeSave> {
     let mut players = world.get_resource::<HeldLaw>().map(|h| h.0.clone()).unwrap_or_default();
@@ -74,7 +74,7 @@ pub fn crime_save(world: &World) -> Option<CrimeSave> {
     (!save.is_empty()).then_some(save)
 }
 
-/// Applies a loaded `sf/crime` (full replace; module docs).
+/// Applies a loaded `ol/crime` (full replace; module docs).
 pub fn crime_load(world: &mut World, save: CrimeSave) {
     let keys: BTreeMap<PlayerKey, PlayerId> = world
         .get_resource::<CrimeView>()

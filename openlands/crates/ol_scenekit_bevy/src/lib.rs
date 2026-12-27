@@ -12,7 +12,7 @@
 //!   seam and the cursor is freed; the world keeps running (owner 2026-12-01) unless the kit asks
 //!   `pause_world`. Closed, both come back as they were.
 //! - **One way to act** ([`press`]): a panel click, a quick key (`Alt+1..9`, panel closed) and the
-//!   BRP method `sf.scenekit/press` all go through it; each change posts the toast
+//!   BRP method `ol.scenekit/press` all go through it; each change posts the toast
 //!   (`<label>: <old> -> <new>`, or the action's own message) for `scenekit.toast_s` and logs
 //!   `[kit] ...`.
 //! - **The scene line** (top-left, one line): title, the open chord, the quick keys, the last

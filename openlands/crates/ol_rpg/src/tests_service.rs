@@ -608,7 +608,7 @@ fn set_stack_attr_clearing_condition_remerges() {
 
 #[test]
 fn world_services_round_trip_golden_and_drop_missing() {
-    assert_eq!(SERVICES_SECTION, "sf/services");
+    assert_eq!(SERVICES_SECTION, "ol/services");
     assert_eq!(SERVICES_VERSION, 1);
     let mut services = WorldServices::default();
     services.purses.insert(MERCHANT, Purse { gold: 500, last_restock: GameTime { day: 2, minute: 30 } });

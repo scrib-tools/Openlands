@@ -61,7 +61,7 @@ fn saved(app: &mut App, loaded: &mut LoadedProfile, broken: &[&str]) {
 fn an_edited_file_reaches_the_bound_resource() {
     let tmp = tempfile::tempdir().unwrap();
     let mods = tmp.path().join("mods");
-    write_mod(&mods, "base", "records/tunables.ron", r#"[define(kind: "sf.tunable", id: "kite.pull_n", value: (value: 4.0))]"#);
+    write_mod(&mods, "base", "records/tunables.ron", r#"[define(kind: "ol.tunable", id: "kite.pull_n", value: (value: 4.0))]"#);
     write_mod(&mods, "mine", "tunables/kite.toml", "kite.pull_n = 6.5 # stronger\n");
     let repo = ModRepository::scan(std::slice::from_ref(&mods), &ADAPTERS);
     let profile = Profile::new("p", ["base", "mine"].map(|m| ModId::new(m).unwrap()));
@@ -101,7 +101,7 @@ fn an_edited_file_reaches_the_bound_resource() {
 
     // The record file of the earlier mod reloads the same way; while it can't be read its values stay.
     let base = mods.join("base/assets/records/tunables.ron");
-    std::fs::write(&base, r#"[define(kind: "sf.tunable", id: "kite.pull_n", value: (value: 5.125))]"#).unwrap();
+    std::fs::write(&base, r#"[define(kind: "ol.tunable", id: "kite.pull_n", value: (value: 5.125))]"#).unwrap();
     saved(&mut app, &mut loaded, &[]);
     assert_eq!(kite(&app), (5.125, 40));
     std::fs::write(&base, "[define(").unwrap();

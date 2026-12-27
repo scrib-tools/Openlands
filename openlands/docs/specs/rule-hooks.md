@@ -3,15 +3,15 @@
 Status: draft 2026-11-08 (rule-hooks spec session, docs only; owner: "Yes, spec the hooks"). Nothing built.
 **Owner 2026-11-08, later: everything starts in Rust; the Luau part comes later.** In force now: the house rule that
 every event-rate formula is a pure Rust `fn(&In) -> Out` over one input struct holding every number it reads ("Declaring
-a rule", minus the registry). Deferred until the owner unparks Luau: `ol_rules` as a crate, `@sf/rules`, R1-R3. Because
+a rule", minus the registry). Deferred until the owner unparks Luau: `ol_rules` as a crate, `@ol/rules`, R1-R3. Because
 the formulas already have this shape, wrapping them later changes no caller.
-Builds on [scripting.md](scripting.md) (contexts, watchdog, `@sf/interfaces`), [stats.md](stats.md) "The rules seam",
+Builds on [scripting.md](scripting.md) (contexts, watchdog, `@ol/interfaces`), [stats.md](stats.md) "The rules seam",
 [combat.md](combat.md) "The rules seam" and ARCHITECTURE §1b (feel systems behind seams). First consumer outside the
 framework: Scrib's ROADMAP 2.7 mechanics (barter, persuasion, services, crafting).
 
 <!-- agent-summary -->
 > **Agent summary.** Every *event-rate* formula behind a feel-system seam is a **rule**: a pure Rust function of one
-> explicit input struct, declared once with an id (`sf.stats.skill_gain`, `mw.barter.price`). Luau mods wrap a rule with
+> explicit input struct, declared once with an id (`ol.stats.skill_gain`, `mw.barter.price`). Luau mods wrap a rule with
 > `rules.wrap(id, function(input, next) ... end)`; wraps chain in load order around the Rust default. No override = the
 > Rust call directly. Rules are pure (no world access, no random unless the input carries a seed), host-only, run
 > synchronously at the call site under the mod's watchdog, and fall back to the inner chain on any failure. Per-tick
@@ -82,7 +82,7 @@ and stay `DerivedModel`/`CombatRules::regen`-style Rust, tunable by data only.
 ### Declaring a rule (Rust, Bevy-free `ol_rules`, no mlua)
 
 ```rust
-/// A rule's stable name: `<owner>.<system>.<what>` (`sf.stats.skill_gain`, `mw.barter.price`).
+/// A rule's stable name: `<owner>.<system>.<what>` (`ol.stats.skill_gain`, `mw.barter.price`).
 pub struct RuleId(&'static str);
 
 pub trait Rule: Send + Sync + 'static {
@@ -98,13 +98,13 @@ pub trait Rule: Send + Sync + 'static {
 pub trait RuleType { fn luau_type() -> &'static str; }
 ```
 
-- The **crate that owns the seam declares the rule** next to the seam (`ol_stats` declares `sf.stats.skill_gain`;
+- The **crate that owns the seam declares the rule** next to the seam (`ol_stats` declares `ol.stats.skill_gain`;
   `mw_rpg` declares `mw.barter.price`). Rules from different owners never share a prefix.
 - **The input is the formula's whole input.** If the default reads a GMST, the GMST's value is a field of the input
   (or of a config struct the default captured at registration, also passed to Luau as `input.config`). A mod sees
   exactly what the default sees; the default is a pure `fn(&In) -> Out` and so is every override.
 - **Outputs are numbers or small records, never ops or world changes.** The seam turns the result into `StatOp`s,
-  combat outcomes or offers in Rust. Example: `SkillUseModel::use_skill` asks `sf.stats.skill_gain` for `gain` and
+  combat outcomes or offers in Rust. Example: `SkillUseModel::use_skill` asks `ol.stats.skill_gain` for `gain` and
   keeps the progress-counter and `RaiseSkill` plumbing itself.
 
 ### Evaluating a rule (the call site)
@@ -128,10 +128,10 @@ impl Rules {
   systems calling rules in parallel cost contention, never deadlock (a rule call can't happen inside a script slot of
   the same state, and rules can't call other rules' chains re-entrantly, below).
 
-### Overriding a rule (Luau, `@sf/rules`)
+### Overriding a rule (Luau, `@ol/rules`)
 
 ```luau
-local rules = require("@sf/rules")
+local rules = require("@ol/rules")
 
 -- Haggling mod: merchants pay 10% more for anything you sell, and never below the item's base value.
 rules.wrap("mw.barter.price", function(input, next)
@@ -148,9 +148,9 @@ end)
   overrides (`base`), one shape.
 - **Registration happens while the context starts** (top level or `on_load`); `wrap` after start is an error. Chains
   are built once after every context started, in load order: the **last-loaded mod is outermost**. Hot reload of a
-  mod rebuilds the chains (as `@sf/interfaces` republishes exports).
+  mod rebuilds the chains (as `@ol/interfaces` republishes exports).
 - `input` is a read-only copy (a table built from `R::In`, `table.freeze`); `next` accepts a modified copy. Values
-  cross states as plain data (`StateValue`), as `@sf/interfaces` does.
+  cross states as plain data (`StateValue`), as `@ol/interfaces` does.
 - **Output validation:** the returned table is decoded into `R::Out`; a missing or ill-typed field is an error (below).
 - An unknown rule id or a `VERSION` the mod doesn't know is a load diagnostic for that mod (the wrap is skipped).
 
@@ -160,9 +160,9 @@ While a rule function runs, its context is in **rule mode** (a flag in the conte
 
 | Available | Not available (raises "not available in a rule") |
 |---|---|
-| `math`, `string`, `table`, `buffer`, `bit32` | `@sf/world`, `@sf/ui`, `@sf/anim`, `@sf/physics` (already: "outside a script slot") |
-| `@sf/core` `api_version`, `mod_id`, `settings` (read), `log` | `@sf/events` `emit`, `@sf/timers`, `@sf/interfaces` calls |
-| `@sf/core` `storage()` **read-only** (state the mod's own handlers wrote) | `math.random`, `sf.random` (use `input.seed` when a rule needs chance) |
+| `math`, `string`, `table`, `buffer`, `bit32` | `@ol/world`, `@ol/ui`, `@ol/anim`, `@ol/physics` (already: "outside a script slot") |
+| `@ol/core` `api_version`, `mod_id`, `settings` (read), `log` | `@ol/events` `emit`, `@ol/timers`, `@ol/interfaces` calls |
+| `@ol/core` `storage()` **read-only** (state the mod's own handlers wrote) | `math.random`, `ol.random` (use `input.seed` when a rule needs chance) |
 
 Randomness: a rule that rolls (hit chance, persuasion success, alchemy failure) gets `seed: u64` in its input,
 derived by the caller from (owner, tick, call kind) as `ol_stats` `Inputs::seed` already is (net rule 4), and the
@@ -239,11 +239,11 @@ Declared by their seam owners when each seam is (re)built; the 2.7 mechanics are
 
 | Id | Owner (seam) | Event | Input (summary) | Output |
 |---|---|---|---|---|
-| `sf.stats.skill_gain` | `ol_stats` (`SkillUseModel::use_skill`) | a skill use | skill key, use kind, scale, base, progress, class use, specialization match, use value, config | `gain` |
-| `sf.stats.level_up_offer` | `ol_stats` (`LevelingModel::offer`) | level-up screen | level, tallies per attribute, picks | gain per attribute, pick count |
-| `sf.stats.rest` | `ol_stats` (`DerivedModel::rest`) | rest or wait | hours, sleep, attributes it reads, pools | restored per pool |
-| `sf.combat.damage` | `ol_combat` (`CombatRules::resolve_contact`) | a contact | attack, move value, strength, absorb, guarded, poise inputs, profile | health and stamina damage (reaction stays Rust) |
-| `sf.combat.cost` | `ol_combat` (`CombatRules::cost`) | a move start, a hit window | base, strength, class | pool deltas |
+| `ol.stats.skill_gain` | `ol_stats` (`SkillUseModel::use_skill`) | a skill use | skill key, use kind, scale, base, progress, class use, specialization match, use value, config | `gain` |
+| `ol.stats.level_up_offer` | `ol_stats` (`LevelingModel::offer`) | level-up screen | level, tallies per attribute, picks | gain per attribute, pick count |
+| `ol.stats.rest` | `ol_stats` (`DerivedModel::rest`) | rest or wait | hours, sleep, attributes it reads, pools | restored per pool |
+| `ol.combat.damage` | `ol_combat` (`CombatRules::resolve_contact`) | a contact | attack, move value, strength, absorb, guarded, poise inputs, profile | health and stamina damage (reaction stays Rust) |
+| `ol.combat.cost` | `ol_combat` (`CombatRules::cost`) | a move start, a hit window | base, strength, class | pool deltas |
 | `mw.barter.price` | `mw_rpg` (`PriceModel`, 2.7) | an offer row | base value, buying, mercantile and personality and luck (both sides), disposition, fatigue terms, GMSTs | price |
 | `mw.barter.haggle` | `mw_rpg` (2.7) | an offer | offered vs asked, both sides' terms, seed | accepted, disposition change |
 | `mw.persuasion` | `mw_rpg` (2.7) | admire, intimidate, taunt, bribe | kind, amount, both sides' terms, disposition, seed | success, disposition change |
@@ -252,7 +252,7 @@ Declared by their seam owners when each seam is (re)built; the 2.7 mechanics are
 | `mw.alchemy.potion` | crafting (2.7, planned crate) | brew, preview | ingredients' effects, alchemy skill, apparatus quality, attributes, seed | effects with magnitude and duration, success |
 | `mw.enchant.result` | crafting (2.7, planned crate) | enchant, preview | effects, soul, item capacity, enchant skill, seed | charge, cost, chance |
 
-`sf.*` rows are framework seams any pack gets; `mw.*` rows are Scrib's and follow its adapter specs once
+`ol.*` rows are framework seams any pack gets; `mw.*` rows are Scrib's and follow its adapter specs once
 written. Not rules (per-tick, data only): `DerivedModel::pool_base`/`derived`/`regen`, `CombatRules::regen` and
 `can_start`, disposition while filtering dialogue (evaluated per INFO; a cached `mw.disposition` per conversation is
 an open question).
@@ -276,7 +276,7 @@ an open question).
 
 Exact (logic): chain order follows load order; `next` with a modified input reaches the default with it; not calling
 `next` replaces; an error, a timeout and an invalid output each fall back to the inner chain with the original input;
-3 faults disable the link only; rule mode refuses `@sf/world`, `emit`, timers, interfaces and `math.random`; `wrap`
+3 faults disable the link only; rule mode refuses `@ol/world`, `emit`, timers, interfaces and `math.random`; `wrap`
 after start errors; unknown id and unknown version are load diagnostics; same input gives the same output twice; hot
 reload rebuilds the chain. Each declared rule: its default against the ported formula's own tests (exact). Measurement
 (`#[ignore = "measurement: ..."]`): `eval` without overrides, one and three links, the 200-item barter refresh.
@@ -287,17 +287,17 @@ reload rebuilds the chain. Each declared rule: its default against the ported fo
 |---|---|---|
 | **R0** | This spec, owner answers | owner |
 | **R1** | `ol_rules` (Bevy-free, no mlua): `RuleId`, `Rule`, `RuleType` (+ derive or macro), `Rules::eval` fast path, `RuleChain` trait, `Rng`, counters | unit tests with a fake chain |
-| **R2** | `ol_script::rules` + `@sf/rules` (`wrap`, `rng`), chain build in load order, rule mode, per-link limits and fallback, `rules.d.luau` | tests in `ol_script` (Luau, no Bevy) |
+| **R2** | `ol_script::rules` + `@ol/rules` (`wrap`, `rng`), chain build in load order, rule mode, per-link limits and fallback, `rules.d.luau` | tests in `ol_script` (Luau, no Bevy) |
 | **R3** | Bevy wiring (`Rules` resource built after script start, rebuilt on reload), console `rules`, `ol_diag` | headless app test |
-| **R4** | First seam: `sf.stats.skill_gain` through `SkillUseModel`, plus an example mod (`mods/examples/fast_learner`) | exact stat tests unchanged without the mod; with it, gain × 2 |
-| **R5** | `sf.combat.damage` / `cost` | combat tests unchanged; an example wrap |
+| **R4** | First seam: `ol.stats.skill_gain` through `SkillUseModel`, plus an example mod (`mods/examples/fast_learner`) | exact stat tests unchanged without the mod; with it, gain × 2 |
+| **R5** | `ol.combat.damage` / `cost` | combat tests unchanged; an example wrap |
 | **R6+** | Each 2.7 mechanic declares its rule in its own slice (house rule from R1 on) | per mechanic |
 
 R1 is useful before Luau unparks: it fixes the shape every 2.7 formula is written in (pure function of one input).
 
 ## Open questions (owner)
 
-1. **Unpark Luau for `@sf/rules` only** (R2-R3) while the rest of the scripting lane stays parked? Recommended: yes,
+1. **Unpark Luau for `@ol/rules` only** (R2-R3) while the rest of the scripting lane stays parked? Recommended: yes,
    because it's small and it's what makes 2.7 moddable.
 2. **Read-only `storage()` inside rules**: lets "prices rise after you sell a lot" mods work, at the cost of rules being
    pure in (input, mod state) rather than input alone. Recommended: yes (mod state is saved and host-side).

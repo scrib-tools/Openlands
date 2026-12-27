@@ -5,7 +5,7 @@
 //!   ([`WordsOverHeadPlugin`]); centred over that point, constant pixel size, under every screen and the HUD. Behind the camera: hidden.
 //!   `Val::Px` is scaled by `UiScale`, the projected point is not: it is divided by it.
 //! - **When**: `PostUpdate` after transform propagation and the camera update, before the UI layout, so the words do not lag a frame.
-//! - **Look**: the theme's, `#sf-words-over-head` ([`NODE`]). A line is never broken: near the edge of the screen it is cut off.
+//! - **Look**: the theme's, `#ol-words-over-head` ([`NODE`]). A line is never broken: near the edge of the screen it is cut off.
 
 use std::marker::PhantomData;
 
@@ -24,7 +24,7 @@ use bevy_ui::{GlobalZIndex, Node, PositionType, UiScale, UiSystems, UiTargetCame
 use crate::UiStyleRoot;
 
 /// The name of the text node, for a theme sheet.
-pub const NODE: &str = "sf-words-over-head";
+pub const NODE: &str = "ol-words-over-head";
 
 /// On a body: what is written over it.
 #[derive(Component, Clone, Debug, PartialEq)]

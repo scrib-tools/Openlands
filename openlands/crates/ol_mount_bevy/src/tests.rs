@@ -22,8 +22,8 @@ use super::*;
 const BEAST: PlacementId = PlacementId(77);
 const ME: UserKey = UserKey::Player(PlayerKey(1));
 const RECORDS: &str = r#"[
-    define(kind: "sf.interact.verb", id: "ride", value: (label: "Ride")),
-    define(kind: "sf.interact.def", id: "mount/strider", value: (verbs: { "ride": Some((requires: Some((none: ["ridden"])))) })),
+    define(kind: "ol.interact.verb", id: "ride", value: (label: "Ride")),
+    define(kind: "ol.interact.def", id: "mount/strider", value: (verbs: { "ride": Some((requires: Some((none: ["ridden"])))) })),
 ]"#;
 
 /// Flat ground with a ditch 2 m wide and 4 m deep at z 40, and no end of the world.

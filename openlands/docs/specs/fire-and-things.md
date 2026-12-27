@@ -7,7 +7,7 @@ its budgets and wind stay the target, its second set of burning states does not.
 
 ## Today (code read 2026-12-25)
 
-- `ol_reactions_bevy`: states and reactions are records (`sf.effects.state`, `sf.effects.reaction`); fire spreads over carriers
+- `ol_reactions_bevy`: states and reactions are records (`ol.effects.state`, `ol.effects.reaction`); fire spreads over carriers
   (`Reacts`), water, frost and rain put it out. In the game only a test level's objects with `tags` and living bodies are
   carriers. Nothing breaks, no lamp goes out, no verb asks for a state, a hand sets nothing alight, no culprit is known.
 - `ol_interaction_bevy`: lamps (`Lights`), breakables (`PropDamage`, `Destroyed`), verbs asking for tags
@@ -47,17 +47,17 @@ A new thin crate, `ol_burning_things_bevy`, depends on both systems, so neither 
 1. **`Thing(PlacementId)`**, a component beside `Reacts`: this carrier is that used object.
 2. **A state's tag is a tag of the object** while it runs (`InteractionStateTags`), so a verb can ask `requires: (none: ["state.burning"])`.
    Never write `lit` this way: `Lights` owns it.
-3. **`harms`**, a new field of `sf.effects.state`: `Some((amount: 2.0, every_s: 1.0, kind: "fire"))` becomes `PropDamage`. The
+3. **`harms`**, a new field of `ol.effects.state`: `Some((amount: 2.0, every_s: 1.0, kind: "fire"))` becomes `PropDamage`. The
    def's `destructible` decides when it breaks. An object without one only burns out, as today.
-4. **`lamp`**, a new field of `sf.effects.state`: tags. What is one of them has that state for as long as its lamp is lit. The one that
+4. **`lamp`**, a new field of `ol.effects.state`: tags. What is one of them has that state for as long as its lamp is lit. The one that
    changed leads, the other follows (`SetLight`, `Told`), so there is no echo; after "start over" and when switched on, the lamp leads.
    Switched off, a lamp is only a lamp. (It was planned as `Some(true)`: then nothing says which state a lamp lit by hand gets.)
-5. **`spills`**, a new field of `sf.effects.state`: `Some((tags: ["element.fire"], reach_m: 1.0))`: when the object is `Destroyed` while
+5. **`spills`**, a new field of `ol.effects.state`: `Some((tags: ["element.fire"], reach_m: 1.0))`: when the object is `Destroyed` while
    the state runs, that is a `Stimulus` where it stood. This is the lit lamp thrown at a crate.
-6. **`meets`**, a new field of `sf.interact.outcome`, carried in `HostEffects`: tags that arrive at the used object. A verb "Light" on a
+6. **`meets`**, a new field of `ol.interact.outcome`, carried in `HostEffects`: tags that arrive at the used object. A verb "Light" on a
    fire pit, "Douse" on a bucket.
 
-7. **What nobody gave a tag** (slice 3): a record `sf.effects.thing` gives tags to every object of the interaction index whose def has
+7. **What nobody gave a tag** (slice 3): a record `ol.effects.thing` gives tags to every object of the interaction index whose def has
    that `material`, or that is a lamp (`lamp: true`). `stand.rs` makes its carrier while the switch is on, on whatever moves the object
    (`Body::on`, the host's `Bodies`), else where the index has it. An object with tags of its own is left alone. A game's lamps show their own
    flame, so their state has no `fx`; rain does not put them out, or each shower would darken the towns.

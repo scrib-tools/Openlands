@@ -9,14 +9,14 @@ use ol_people_bevy::standing;
 
 /// A base with a loop of its own (`crouch`) and one without (`loiter`), clips over them, and a kind of light that is a `glow`.
 const PEER: &str = r#"[
-    define(kind: "sf.interact.clip_family", id: "crouch", value: (base: (at: spot, parts: (loop: [(clip: "crouch.idle")])))),
-    define(kind: "sf.interact.clip_family", id: "loiter", value: (base: (at: spot))),
-    define(kind: "sf.interact.landmark", id: "t_brazier", value: (is: "glow")),
-    define(kind: "sf.interact.activity", id: "t.peer", value: (
+    define(kind: "ol.interact.clip_family", id: "crouch", value: (base: (at: spot, parts: (loop: [(clip: "crouch.idle")])))),
+    define(kind: "ol.interact.clip_family", id: "loiter", value: (base: (at: spot))),
+    define(kind: "ol.interact.landmark", id: "t_brazier", value: (is: "glow")),
+    define(kind: "ol.interact.activity", id: "t.peer", value: (
         bases: ["crouch"], spot: (away_m: (2.0, 3.0)), moves: [(play: "peer.up"), (play: "peer.none"), (rest: (0.5, 0.5))],
     )),
-    define(kind: "sf.interact.activity", id: "t.hum", value: (bases: ["loiter"], moves: [(play: "hum.low", length_s: 1.5)])),
-    define(kind: "sf.interact.activity", id: "t.glow", value: (
+    define(kind: "ol.interact.activity", id: "t.hum", value: (bases: ["loiter"], moves: [(play: "hum.low", length_s: 1.5)])),
+    define(kind: "ol.interact.activity", id: "t.glow", value: (
         bases: ["loiter"], roles: {"it": landmark(is: "glow", within_m: 9.0)}, spot: (before: "it", off_m: 1.2),
         moves: [(play: "peer.up")],
     )),

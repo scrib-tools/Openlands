@@ -1,6 +1,6 @@
 // The print of a clawed foot: a heel pad, three long toes and the points of their claws, the outer toe the shorter. The words: `boot.ron`.
 [
-  define(kind: "sf.surface.print", id: "print/claw", value: (half_m: (0.12, 0.08), relief_m: 0.025, melt: 0.35, parts: [
+  define(kind: "ol.surface.print", id: "print/claw", value: (half_m: (0.12, 0.08), relief_m: 0.025, melt: 0.35, parts: [
     ellipse(at: (-0.55, 0.0), half: (0.4, 0.45)),
     capsule(from: (-0.35, -0.2), to: (0.4, -0.68), radius: 0.17),
     capsule(from: (-0.3, 0.0), to: (0.65, 0.0), radius: 0.19),

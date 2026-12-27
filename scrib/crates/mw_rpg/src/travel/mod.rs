@@ -55,7 +55,7 @@ pub enum Fallback {
 pub struct TravelKind {
     /// The kind's short name: in stop keys and the log; stops merge only within one name.
     pub name: String,
-    /// The `sf.travel.network` record its stops and routes go into, and the network's kind tag. Rows may share one.
+    /// The `ol.travel.network` record its stops and routes go into, and the network's kind tag. Rows may share one.
     pub network: RecordId,
     #[serde(default)]
     pub order: i32,

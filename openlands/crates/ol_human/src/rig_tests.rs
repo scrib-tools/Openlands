@@ -214,9 +214,9 @@ fn a_skeleton_without_a_map_is_an_error() {
 
 /// The real model, once the converter has written it: what the map misses, how the fit comes out, what it costs.
 #[test]
-#[ignore = "measurement: needs target/human/gnm_body.sfhuman"]
+#[ignore = "measurement: needs target/human/gnm_body.olhuman"]
 fn measure_the_real_model_on_the_made_up_skeleton() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../target/human/gnm_body.sfhuman");
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../target/human/gnm_body.olhuman");
     let model = HumanModel::from_bytes(&std::fs::read(path).expect("the converted model")).expect("a model");
     let (joints, (skeleton, map)) = (joint_map(), game());
     let mapped = |name: &str| joints.bones.iter().any(|(j, _)| j == name);

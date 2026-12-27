@@ -11,7 +11,7 @@
 //! - AI4 (directives): [`directive`], the per-actor [`DirectiveStack`] of content orders, the
 //!   adapter's [`StackPolicy`] seam with the modern default [`ModernPolicy`], and the
 //!   [`DirectiveDone`] completion events, all on one logical clock.
-//! - AI5 (saves): [`save`], the `sf/ai` section's shape ([`AiSave`]: per actor, its
+//! - AI5 (saves): [`save`], the `ol/ai` section's shape ([`AiSave`]: per actor, its
 //!   [`SavedStack`]), key and version, and the checks a loaded section must pass.
 //! - AI7 (drives): [`drive`], IAUS utility arbitration: record-built [`Drives`] (considerations
 //!   with response [`Curve`]s over an adapter [`Inputs`] vocabulary), the pure [`arbitrate`]
@@ -41,7 +41,7 @@
 //! - `AI10b` (promotion core): [`promote`], the nearest-first [`PromoteQueue`] under a fixed count
 //!   per tick, [`resolve_promotion`] (unseen placement: spot, back along the route, approaches) on
 //!   the [`PlayerViews`] / [`PromoteEnv`] seams, and [`demote`].
-//! - `AI11a` (schedules as content): [`schedule`], the `sf.ai.schedule` [`ScheduleDef`] (calendar
+//! - `AI11a` (schedules as content): [`schedule`], the `ol.ai.schedule` [`ScheduleDef`] (calendar
 //!   day windows), [`resolve`](schedule::resolve) against the calendar, and the
 //!   [`ResolvedSchedule`] window and edge queries. `AI11b`: the [`ScheduleRules`] seam,
 //!   [`NoSchedules`] and the idempotent [`reconcile`] that pushes a window's directive pair.

@@ -25,7 +25,7 @@ use crate::rules::{
 };
 
 /// The record kind of [`CheckDef`] (RON through `ol_records` / `ol_mods`, mod-patchable by id).
-pub const CHECK_RECORD: &str = "sf.dialogue.check";
+pub const CHECK_RECORD: &str = "ol.dialogue.check";
 
 /// Check memory stores numbers as `round(v * FIXED_SCALE)`.
 // tunables: const (a format: the fixed-point scale of check memory, dialogue-checks.md "Tunables")
@@ -74,7 +74,7 @@ impl Default for Retry {
     }
 }
 
-/// The `sf.dialogue.check` record.
+/// The `ol.dialogue.check` record.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CheckDef {
     pub id: RecordId,

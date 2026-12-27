@@ -116,7 +116,7 @@ fn pause(app: &mut App) -> Entity {
 fn column(app: &mut App) -> Entity {
     let pause = pause(app);
     let world = app.world();
-    world.get::<Children>(pause).unwrap().iter().find(|e| world.get::<Name>(*e).is_some_and(|n| n.as_str() == "sf-pause-column")).unwrap()
+    world.get::<Children>(pause).unwrap().iter().find(|e| world.get::<Name>(*e).is_some_and(|n| n.as_str() == "ol-pause-column")).unwrap()
 }
 
 /// The colour behind the pause menu, the windows' own.

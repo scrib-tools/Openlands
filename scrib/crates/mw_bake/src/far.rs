@@ -25,7 +25,7 @@
 //!   does what a use moves (a record with `motions`: a lever, a button; [`moving_objects`]).
 //! - **Emitter classes** (emitters.md E1c). A blended surface with a NIF emissive colour takes the emitter class
 //!   the near materials give it (`mw_assets::emitters`: [`SOURCE_EMISSIVE`], its base texture, the
-//!   `sf.render.emitter_class` records), so its far proxy follows the class's live terms. Glow-mapped surfaces stay
+//!   `ol.render.emitter_class` records), so its far proxy follows the class's live terms. Glow-mapped surfaces stay
 //!   classic far (the far bake keeps no glow-map average). Which surfaces are in a class is frozen in the bake
 //!   (the classes' `matches` and `sources` are in the fingerprint); brightness, `self_lit` and the switch are live.
 
@@ -77,7 +77,7 @@ pub struct MwFarSource {
     movable_furniture: BTreeSet<String>,
     /// Every record id a use moves (lowercase, [`moving_objects`]).
     moving_objects: BTreeSet<String>,
-    /// The content's emitter classes (`sf.render.emitter_class`).
+    /// The content's emitter classes (`ol.render.emitter_class`).
     emitters: ol_emitters::Classes,
     fingerprint: [u8; 32],
 }
@@ -471,8 +471,8 @@ mod breakable_tests {
                 db.define(source, RecordId::new(id), Static { id: (*id).into(), mesh: format!("x/{id}.nif"), ..Default::default() }).unwrap();
             }
             let ron = r#"[
-                define(kind: "sf.interact.def", id: "t/chair", value: (prop_class: Some("chair"))),
-                define(kind: "sf.interact.bind", id: "t/chairs", value: (match: (prefix: "furn_made_up_chair"), def: "t/chair")),
+                define(kind: "ol.interact.def", id: "t/chair", value: (prop_class: Some("chair"))),
+                define(kind: "ol.interact.bind", id: "t/chairs", value: (match: (prefix: "furn_made_up_chair"), def: "t/chair")),
             ]"#;
             ol_records::apply_record_file(&mut db, source, ron, ol_records::RecordFormat::Ron).unwrap();
             MwFarSource::build(&db)
@@ -496,8 +496,8 @@ mod breakable_tests {
             assert!(ol_records::apply_record_file(&mut db, source, records, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
             MwFarSource::build(&db)
         };
-        let define = |id: &str| format!(r#"define(kind: "sf.interact.def", id: "{id}", value: ({MOTIONS})),"#);
-        let added = r#"define(kind: "sf.interact.bind", id: "t/valves", value: (match: (prefix: "t_valve"), def: "t/turns", adds: true)),"#;
+        let define = |id: &str| format!(r#"define(kind: "ol.interact.def", id: "{id}", value: ({MOTIONS})),"#);
+        let added = r#"define(kind: "ol.interact.bind", id: "t/valves", value: (match: (prefix: "t_valve"), def: "t/turns", adds: true)),"#;
         let plain = source("[]");
         for records in [format!("[{}]", define(VALVE)), format!("[{} {added}]", define("t/turns"))] {
             let source = source(&records);

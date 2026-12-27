@@ -134,7 +134,7 @@ fn the_carry_views_verbs_stand_in_the_line() {
     let root = open_carry(&mut ui, 5);
     let line = line(&mut ui);
     assert!(says(&line, "Take off") && says(&line, "Back"), "{line:?}");
-    assert_eq!(with_class(&ui, root, "sf-carry-verb").len(), 0, "no second line");
+    assert_eq!(with_class(&ui, root, "ol-carry-verb").len(), 0, "no second line");
 }
 
 #[test]

@@ -1,6 +1,6 @@
 # 14 Tools, editor, content pipeline, hot reload, modding, scripting, profiling and debug tools
 
-Date 2026-11-27. Our status: **V** = seen in code this pass (paths under `openlands/crates` as `sf/`,
+Date 2026-11-27. Our status: **V** = seen in code this pass (paths under `openlands/crates` as `ol/`,
 `scrib/crates` as `mw/`), **D** = docs only. Sources marked **U** were read as search summaries only or not at
 all (no page fetches this pass), so treat their details as unverified.
 
@@ -45,28 +45,28 @@ all (no page fetches this pass), so treat their details as unverified.
 
 | Feature | Best in class | Ours | Where | Ev | Gap | Size | Depends |
 |---|---|---|---|---|---|---|---|
-| Layered VFS, manifests, dependency load order, profiles | MO2/OpenMW, Factorio | built | `sf/ol_vfs/src/lib.rs:37`, `sf/ol_mods/src/order.rs:37`; `mods` CLI | V | no archive mods (loose folders only) | S | - |
-| Record database, field-level patches, conflict report | xEdit, TES3Merge | built | `sf/ol_records` `file.rs:65`, `report.rs:62` | V | ESP field merge open (D) | M | mw_records |
+| Layered VFS, manifests, dependency load order, profiles | MO2/OpenMW, Factorio | built | `ol/ol_vfs/src/lib.rs:37`, `ol/ol_mods/src/order.rs:37`; `mods` CLI | V | no archive mods (loose folders only) | S | - |
+| Record database, field-level patches, conflict report | xEdit, TES3Merge | built | `ol/ol_records` `file.rs:65`, `report.rs:62` | V | ESP field merge open (D) | M | mw_records |
 | Importers (NIF, glTF) into the bake | UE Interchange | built | `mw/mw_bake/src/lib.rs:83` | V | glTF mod asset not proven end to end in game; no author docs | M | - |
-| Content-addressed incremental bake | UE DDC, Decima | built | `sf/ol_bake/src/lib.rs:335` | V | local store only; no shared/remote cache | M | - |
+| Content-addressed incremental bake | UE DDC, Decima | built | `ol/ol_bake/src/lib.rs:335` | V | local store only; no shared/remote cache | M | - |
 | First-run setup, in-game bake progress | any shipped PC game | specced | `scrib/docs/specs/setup.md` (draft) | D | players need a CLI today | M | menus |
 | Asset hot reload (textures, sounds) | UE, Decima | partial | `mw/mw_boot_bevy/src/hot_reload.rs` (`dev` only) | V | no "mod author mode" in release | S | - |
 | Record hot reload | CK/REDkit live data | partial | same, `reload_records` | V | placed objects keep old data until cell reload; consumers must opt in | M | streaming |
 | Script hot reload keeping state | OpenMW `reloadlua`, UE Live Coding | partial | same, `reload_changed` | V | `dev` only | S | - |
 | Re-bake changed models during play; CSS reload | UE, Decima | specced | `hot_reload.rs` logs "not wired" | V | mesh/clip edit means quit, bake, relaunch | M | bake, UI |
-| Sandboxed mod scripting (Luau), per-mod limits, `.d.luau` | Factorio, OpenMW Lua | partial | `sf/ol_script` (`type_definitions`, `ContextStats`), `mw/mw_scripts_bevy` | V | parked after L3: no records, input, anim, physics APIs; `[p]` | L | owner go |
+| Sandboxed mod scripting (Luau), per-mod limits, `.d.luau` | Factorio, OpenMW Lua | partial | `ol/ol_script` (`type_definitions`, `ContextStats`), `mw/mw_scripts_bevy` | V | parked after L3: no records, input, anim, physics APIs; `[p]` | L | owner go |
 | Rule hooks (mods override formulas) | CP2077 TweakDB/redscript | specced | `specs/rule-hooks.md` | D | none | M | Luau |
 | Script debugger, per-mod profiler view | OpenMW profiler, REDkit | missing | none found | D | stats exist, nothing shows them; no breakpoints | M | console |
 | Mod API docs, templates, example mods | Factorio API docs | missing | no modding guide found | V | modders would read specs | M | stable API |
 | In-game mod manager and settings pages | Factorio, Creations | specced | `ui.md` screen; `mods.md` non-goal | D | CLI only | M | menus |
 | Mod packaging, portal/download, co-op mod sync | Factorio, mod.io, Workshop | missing | `mods.md` open question 1 | D | all | L | net |
 | World editor (place, move, terrain, lights, save as patch) | REDkit, UE, CK | missing | no editor crate or spec; `ol_devui` named, not built | V | the largest tools gap | XL | records, picking |
-| Greybox test levels as data | every studio | built | `sf/ol_level/src/lib.rs:326`, `levels/*.ron` | V | hand-written RON; no live reload seen | S | - |
+| Greybox test levels as data | every studio | built | `ol/ol_level/src/lib.rs:326`, `levels/*.ron` | V | hand-written RON; no live reload seen | S | - |
 | Worldgen tooling (recipes, preview, painting) | Houdini (FC5), Decima | partial | `ol_worldgen`, `mw_viewers_bevy` worldgen view | V | editor UI and painting "later" (`worldgen.md`) | L | editor |
 | Quest/dialogue authoring (Yarn import, string tables) | REDkit quest graph, KCD tool | specced | `specs/dialogue-authoring.md`; no `ol_dialogue_yarn` crate | V | none built; no validator or graph view | L | quests |
 | Animation graph / VFX / material authoring UI | UE editors | missing | RON files; graph inspector "next" (`animation.md`) | D | all | XL | editor |
 | Asset viewers (model, character, clip browser) | engine asset editors | built | `mw/mw_viewers_bevy` | V | dev CLI, one asset kind per mode | S | - |
-| Console with typed vars, completion, MWScript fallback | UE, Source, CK | built | `sf/ol_console(_bevy)`, `mw_devtools_bevy/src/console.rs` | V | no exec files, saved vars, cheat policy (D) | S | - |
+| Console with typed vars, completion, MWScript fallback | UE, Source, CK | built | `ol/ol_console(_bevy)`, `mw_devtools_bevy/src/console.rs` | V | no exec files, saved vars, cheat policy (D) | S | - |
 | Live tunables, presets, feature switches, A/B | UE cvars, scalability | built | `ol_tunables`, `mw_devtools_bevy` (`scene_ab.rs`, `features_panel*.rs`) | V | file is not watched; no tuning panel with sliders | M | devui |
 | Entity inspector | UE Details, `bevy-inspector-egui` | partial | console selection (`console.rs:133`) | V | read-only; no egui crate for 0.20 (`tunables.md`, D) | M | reflection |
 | Debug draw (AI perception, combat, nav) | UE Gameplay Debugger | partial | `ol_ai_bevy/src/perception_gizmos.rs`, `ol_combat_bevy` | V | per system; no one picker or category menu | M | devui |

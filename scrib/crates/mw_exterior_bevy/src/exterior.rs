@@ -114,7 +114,7 @@ pub struct ExteriorOptions {
     /// The live weather (M6 WE3): records, state and the grid's climates.
     pub weather: Option<mw_environment_bevy::weather::WeatherSetup>,
     /// Quality preset (`--quality`, else `SCRIB_QUALITY`, else High): the start level of
-    /// `sf.graphics_preset`.
+    /// `ol.graphics_preset`.
     pub quality: Quality,
     /// `--quality` or `SCRIB_QUALITY` was given: the level is a `CommandLine` request that
     /// wins over the options menu's saved levels (`graphics_page::apply_start_levels`).
@@ -279,9 +279,9 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     app.register_asset_source(AssetSourceId::Default, vfs_source);
     // The UI theme sheets (`ui_theme.rs`) come from the same VFS.
     mw_boot_bevy::ui_theme::add_source(&mut app, vfs.clone());
-    let mut extensions = BTreeMap::from([(MeshCookStep::ID.to_owned(), mw_bake::SFMESH_EXT.to_owned())]);
+    let mut extensions = BTreeMap::from([(MeshCookStep::ID.to_owned(), mw_bake::OLMESH_EXT.to_owned())]);
     // Creature bodies' `mesh.rig` products load as cooked models too: the catalog warm-up's skinned representatives.
-    extensions.insert(ol_model::steps::MeshRigStep::ID.to_owned(), mw_bake::SFMESH_EXT.to_owned());
+    extensions.insert(ol_model::steps::MeshRigStep::ID.to_owned(), mw_bake::OLMESH_EXT.to_owned());
     extensions.extend(ol_lod_bevy::baked_extensions());
     extensions.extend(ol_scene_bevy::baked_extensions());
     extensions.insert(mw_rpg_bevy::map_ui::TILE_EXT.0.to_owned(), mw_rpg_bevy::map_ui::TILE_EXT.1.to_owned());
@@ -374,8 +374,8 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     app.add_message::<mw_walkers_bevy::physics::HandedBack>().add_systems(Update, forward_delirium_hand_back);
     // Tunables T4/T5a/T5b: the render settings register the shadow, light, GTAO and upscaling tunables
     // (`ol_sky_bevy::ShadowQualityPlugin` binds them live), `quality_presets` the rest and the preset
-    // drivers; the loaded profile's `sf.tunable` records go to the `Mod` layer, the quality level of
-    // its `sf.graphics_preset` records to `Preset`, `--off` parts and `--texture-cap` to `CommandLine`.
+    // drivers; the loaded profile's `ol.tunable` records go to the `Mod` layer, the quality level of
+    // its `ol.graphics_preset` records to `Preset`, `--off` parts and `--texture-cap` to `CommandLine`.
     // Then the options menu's saved levels (T5d, interactive runs) as `User` requests, an explicit
     // `--quality` above them at `CommandLine`. The `Restart` ones (texture cap, far handoff scale,
     // probe GI) are read now, with their `--set`s (and a `--set` of a preset driver). The drivers
@@ -1028,7 +1028,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         app.insert_resource(mw_scripts_bevy::LiveStatics(Arc::new(statics)));
         // IN14c2: every owned ref's change owner (NPC placement key, else faction), once at load.
         mw_interaction_bevy::owner::insert_records(&mut app, db);
-        // IN48c: interactions as data (`sf.interact.*` records) at load; a dev record reload rebuilds them.
+        // IN48c: interactions as data (`ol.interact.*` records) at load; a dev record reload rebuilds them.
         mw_interaction_bevy::data::insert_records(&mut app, db);
     }
     app.add_systems(Update, reload_interaction_data.run_if(resource_exists_and_changed::<mw_boot_bevy::hot_reload::LiveRecords>));

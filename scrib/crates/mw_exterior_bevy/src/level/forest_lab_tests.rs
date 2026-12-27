@@ -130,8 +130,8 @@ fn made_up_tree() -> CookedModel {
 #[test]
 fn the_forest_shows_the_models_the_bake_has() {
     let (files, model) = (Dir::default(), "mesh.cook/meshes/f");
-    files.insert_asset(Path::new(&format!("{model}/one.nif.sfmesh")), Cooked::Static(made_up_tree()).to_bytes());
-    files.insert_asset(Path::new(&format!("{model}/two.nif.sfmesh")), Cooked::Skipped { reason: "it dances".into() }.to_bytes());
+    files.insert_asset(Path::new(&format!("{model}/one.nif.olmesh")), Cooked::Static(made_up_tree()).to_bytes());
+    files.insert_asset(Path::new(&format!("{model}/two.nif.olmesh")), Cooked::Skipped { reason: "it dances".into() }.to_bytes());
     // 2 x 1 texels: one green leaf (BGRA), one hole.
     let leaf = [&[0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 1, 0, 32, 0x28][..], &[0, 200, 0, 255, 0, 200, 0, 0]].concat();
     let vfs = Vfs::builder().mount(MemSource::new("made up").with("textures/leaf.tga", leaf)).build();

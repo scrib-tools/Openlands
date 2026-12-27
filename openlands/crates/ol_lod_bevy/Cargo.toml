@@ -12,7 +12,7 @@ doctest = false
 
 [dependencies]
 bevy_app = { workspace = true, features = ["std"] }
-# Loaders for .sfnode / .sffar / .sfimp, embedded shaders.
+# Loaders for .olnode / .olfar / .olimp, embedded shaders.
 bevy_asset.workspace = true
 # Aabb, NoAutoAabb, RenderLayers, Visibility, VisibilityRange, Camera.
 bevy_camera.workspace = true

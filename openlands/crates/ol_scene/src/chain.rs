@@ -12,8 +12,8 @@
 //! level has none (every level would repeat nothing).
 //!
 //! **The bake owns the geometry; the runtime only holds handles** (v3 decision, 2026-11-09). The
-//! `scene.chains` step emits one `.sfmesh` per chain with one LOD level per chain level
-//! (`crate::bake`, feature `bake`), read at runtime by the existing `SfMeshLoader` — `ol_scene_bevy` builds no
+//! `scene.chains` step emits one `.olmesh` per chain with one LOD level per chain level
+//! (`crate::bake`, feature `bake`), read at runtime by the existing `OlMeshLoader` — `ol_scene_bevy` builds no
 //! chain buffer. Both the `scene.cells` and `scene.chains` steps use [`chain_layout`], so the
 //! ranges in a table always match the geometry baked beside it.
 

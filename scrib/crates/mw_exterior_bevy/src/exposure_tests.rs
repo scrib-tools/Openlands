@@ -190,7 +190,7 @@ fn entering_the_game_and_loading_a_save_are_cuts() {
     lab.app.update();
     assert!(!lab.took_reset(), "once");
     let report = ol_save_bevy::LoadReport { passed_over: Vec::new(),
-        path: "a.sfsave".into(),
+        path: "a.olsave".into(),
         meta: ol_save_bevy::ol_save::SaveMeta::default(),
         migrated: Vec::new(),
         dormant: Vec::new(),

@@ -1,6 +1,6 @@
 //! What a swing that meets a wall, a tree or a rock shows (openlands `docs/specs/particles.md` "Who asks") and sounds like: one effect
-//! per swing, at the contact, out of the surface, and its cues on whoever swung (at arm's length). Which: the surface's `sf.fx.surface`
-//! record (`base/records/surface_fx.ron`) and its `sf.combat.surface_sound` (`blow_sounds.ron`), read from the live records at every
+//! per swing, at the contact, out of the surface, and its cues on whoever swung (at arm's length). Which: the surface's `ol.fx.surface`
+//! record (`base/records/surface_fx.ron`) and its `ol.combat.surface_sound` (`blow_sounds.ron`), read from the live records at every
 //! blow. Presentation only, and nobody looks for a wall while neither is on (`fx.enabled` and `fx.hits.enabled`, `combat.sound.enabled`).
 //!
 //! A blow on a breakable object (`ol_interaction_bevy` `BlowLanded`: a swing, an arrow, a throw) shows the record named by what the object

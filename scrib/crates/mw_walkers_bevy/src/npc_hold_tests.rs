@@ -203,7 +203,7 @@ fn the_chairs_mass_is_its_class_data_and_too_heavy_a_chair_is_refused() {
 
     let (mut app, walker2, ..) = setup();
     let _ = walker;
-    let heavy = r#"[ patch(kind: "sf.interact.prop_class", id: "chair", set: { "mass_kg": 30.0 }) ]"#;
+    let heavy = r#"[ patch(kind: "ol.interact.prop_class", id: "chair", set: { "mass_kg": 30.0 }) ]"#;
     let mut db = RecordDb::new();
     register_kinds(&mut db).expect("kinds");
     let base = db.add_source("mw", &[]);
@@ -234,7 +234,7 @@ fn the_stand_target_is_the_grip_of_the_carrying_hand() {
     let src = db.add_source("mw", &[]);
     apply_record_file(&mut db, src, &OBJECT_USE, RecordFormat::Ron).expect("object_use.ron");
     let test = db.add_source("test", &[]);
-    let left = r#"[ patch(kind: "sf.interact.use", id: "cup.pick_up", set: { "hands": left }) ]"#;
+    let left = r#"[ patch(kind: "ol.interact.use", id: "cup.pick_up", set: { "hands": left }) ]"#;
     let patched = apply_record_file(&mut db, test, left, RecordFormat::Ron).expect("the patch");
     assert!(patched.errors.is_empty(), "{:?}", patched.errors);
     let (table, issues) = ObjectUseTable::from_db(&db, &Vocabulary::default());

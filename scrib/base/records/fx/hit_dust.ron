@@ -1,8 +1,8 @@
 // A blow on something nobody said what it is made of: a puff of pale dust and a few dark crumbs, no colour of its own.
 // The puff goes aside along the wall, not only out of it: seen from behind, who strikes stands before the place.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "hit_dust", value: (
+  define(kind: "ol.fx.effect", id: "hit_dust", value: (
     max_distance_m: 30.0,
     emitters: [
       (

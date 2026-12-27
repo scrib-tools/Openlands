@@ -1,7 +1,7 @@
-//! `sf/services` (services.md "Saves"), through the real section codec: merchant purses save and
+//! `ol/services` (services.md "Saves"), through the real section codec: merchant purses save and
 //! load byte-identically; a save from before the section loads with no purses (every merchant
-//! restocks on its next open); a newer `sf/services` is refused, naming the section, before
-//! anything applies. The shape golden is `tests/shapes/sf.services.v1.json` (`tests_formats.rs`).
+//! restocks on its next open); a newer `ol/services` is refused, naming the section, before
+//! anything applies. The shape golden is `tests/shapes/ol.services.v1.json` (`tests_formats.rs`).
 
 use ol_rpg::service::{Purse, SERVICES_SECTION, WorldServices};
 use ol_rpg::{ActorKey, GameTime};
@@ -96,8 +96,8 @@ fn merchant_purses_round_trip_through_the_section_codec() {
 #[test]
 fn a_save_from_before_the_section_loads_with_no_purses() {
     let dir = tempfile::tempdir().unwrap();
-    // The released S2 golden (written before `sf/services` existed).
-    let s2 = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/s2.sfsave");
+    // The released S2 golden (written before `ol/services` existed).
+    let s2 = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/s2.olsave");
     let f = SaveFile::open(std::fs::read(&s2).unwrap()).unwrap();
     assert!(f.entry(&sections::key(sections::SERVICES)).is_none());
     let mut b = app(dir.path(), false);
@@ -107,7 +107,7 @@ fn a_save_from_before_the_section_loads_with_no_purses() {
     assert!(report.dormant.is_empty(), "{report:?}");
     // Full replace: no purses, so each merchant starts from its base on its next open.
     assert_eq!(b.world().resource::<Services>().0, WorldServices::default());
-    // And a world without purses writes no `sf/services`.
+    // And a world without purses writes no `ol/services`.
     let again = save(&mut b, SaveRequest::quick());
     assert!(
         SaveFile::open(std::fs::read(&again.path).unwrap())
@@ -118,7 +118,7 @@ fn a_save_from_before_the_section_loads_with_no_purses() {
 }
 
 #[test]
-fn a_newer_sf_services_is_refused_before_anything_applies() {
+fn a_newer_ol_services_is_refused_before_anything_applies() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
@@ -144,6 +144,6 @@ fn a_newer_sf_services_is_refused_before_anything_applies() {
             current: sections::SERVICES_VERSION
         })
     );
-    assert!(err.to_string().contains("sf/services"), "{err}");
+    assert!(err.to_string().contains("ol/services"), "{err}");
     assert_eq!(state(&b), before);
 }

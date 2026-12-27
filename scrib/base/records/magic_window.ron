@@ -1,17 +1,17 @@
-// The magic window's groups (`sf.effects.book_section`; openlands `ol_effects/src/page.rs`). One more group is one more
+// The magic window's groups (`ol.effects.book_section`; openlands `ol_effects/src/page.rs`). One more group is one more
 // row here. `title`: a Fluent key or a GMST id. `classes`: which of the known sources (Cast: spells, Power: powers; abilities
 // and diseases are not listed, as in OpenMW). `skill`: only the spells of this school (their first effect's); a group without
 // one takes what no school's group took. `items`: the items cast by hand, by what a cast costs (Charge: a ring or a staff,
 // Piece: a scroll); a group may name both, and spells beside them.
 [
-  define(kind: "sf.effects.book_section", id: "powers", value: (title: "magic-powers", column: 0, order: 0, classes: [Power])),
-  define(kind: "sf.effects.book_section", id: "items", value: (title: "magic-items", column: 0, order: 10, items: [Charge])),
-  define(kind: "sf.effects.book_section", id: "scrolls", value: (title: "magic-scrolls", column: 0, order: 20, items: [Piece])),
-  define(kind: "sf.effects.book_section", id: "alteration", value: (title: "sSkillAlteration", column: 1, order: 0, classes: [Cast], skill: Some("alteration"))),
-  define(kind: "sf.effects.book_section", id: "conjuration", value: (title: "sSkillConjuration", column: 1, order: 10, classes: [Cast], skill: Some("conjuration"))),
-  define(kind: "sf.effects.book_section", id: "destruction", value: (title: "sSkillDestruction", column: 1, order: 20, classes: [Cast], skill: Some("destruction"))),
-  define(kind: "sf.effects.book_section", id: "illusion", value: (title: "sSkillIllusion", column: 2, order: 0, classes: [Cast], skill: Some("illusion"))),
-  define(kind: "sf.effects.book_section", id: "mysticism", value: (title: "sSkillMysticism", column: 2, order: 10, classes: [Cast], skill: Some("mysticism"))),
-  define(kind: "sf.effects.book_section", id: "restoration", value: (title: "sSkillRestoration", column: 2, order: 20, classes: [Cast], skill: Some("restoration"))),
-  define(kind: "sf.effects.book_section", id: "other", value: (title: "magic-other", column: 2, order: 30, classes: [Cast])),
+  define(kind: "ol.effects.book_section", id: "powers", value: (title: "magic-powers", column: 0, order: 0, classes: [Power])),
+  define(kind: "ol.effects.book_section", id: "items", value: (title: "magic-items", column: 0, order: 10, items: [Charge])),
+  define(kind: "ol.effects.book_section", id: "scrolls", value: (title: "magic-scrolls", column: 0, order: 20, items: [Piece])),
+  define(kind: "ol.effects.book_section", id: "alteration", value: (title: "sSkillAlteration", column: 1, order: 0, classes: [Cast], skill: Some("alteration"))),
+  define(kind: "ol.effects.book_section", id: "conjuration", value: (title: "sSkillConjuration", column: 1, order: 10, classes: [Cast], skill: Some("conjuration"))),
+  define(kind: "ol.effects.book_section", id: "destruction", value: (title: "sSkillDestruction", column: 1, order: 20, classes: [Cast], skill: Some("destruction"))),
+  define(kind: "ol.effects.book_section", id: "illusion", value: (title: "sSkillIllusion", column: 2, order: 0, classes: [Cast], skill: Some("illusion"))),
+  define(kind: "ol.effects.book_section", id: "mysticism", value: (title: "sSkillMysticism", column: 2, order: 10, classes: [Cast], skill: Some("mysticism"))),
+  define(kind: "ol.effects.book_section", id: "restoration", value: (title: "sSkillRestoration", column: 2, order: 20, classes: [Cast], skill: Some("restoration"))),
+  define(kind: "ol.effects.book_section", id: "other", value: (title: "magic-other", column: 2, order: 30, classes: [Cast])),
 ]

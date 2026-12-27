@@ -1,5 +1,5 @@
 //! What locks, traps, chests and raised skills sound like (openlands `docs/specs/event-sounds.md`): the game's messages looked up in
-//! the `sf.audio.event` records, again when a dev build reloads them. `audio.event.enabled` (off): nothing of it is heard.
+//! the `ol.audio.event` records, again when a dev build reloads them. `audio.event.enabled` (off): nothing of it is heard.
 //!
 //! The words of an event are this file's, one per message and outcome ([`outcome_word`]); those of a thing are its record's id, then
 //! its kind (`mw_audio::thing_word`). A sound plays where the thing stands.
@@ -50,7 +50,7 @@ fn load(db: &RecordDb, cues: &AudioCues, bank: &AudioBank) -> EventSounds {
     let missing: Vec<&str> =
         sounds.all().into_iter().filter(|c| !cues.0.groups.contains_key(*c) && !bank.0.0.contains_key(*c)).map(RecordId::as_str).collect();
     if !missing.is_empty() {
-        warn!("audio: sf.audio.event names sounds that are not there: {}", missing.join(", "));
+        warn!("audio: ol.audio.event names sounds that are not there: {}", missing.join(", "));
     }
     sounds
 }

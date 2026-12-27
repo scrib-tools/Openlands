@@ -96,9 +96,9 @@ fn a_garment_ends_in_a_clean_line() {
 }
 
 #[test]
-#[ignore = "measurement: the edges of the wardrobe on a converted model, target/human/gnm_body.sfhuman"]
+#[ignore = "measurement: the edges of the wardrobe on a converted model, target/human/gnm_body.olhuman"]
 fn edges_on_a_converted_model() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../target/human/gnm_body.sfhuman");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../target/human/gnm_body.olhuman");
     let Ok(bytes) = std::fs::read(&path) else {
         println!("{} is not there", path.display());
         return;

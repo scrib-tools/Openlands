@@ -6,7 +6,7 @@
 // `who` is placed in it (as in `mw.ai.schedule_rule`), the furniture it `holds` (seat, table, counter, bed, shelf), whether it
 // belongs to a `town`. `Around` is the street around the posts of the NPCs it picks, `reach_m` from the first of them.
 //
-// `sf.ai.place`: the offers of a kind of place, by name: the activity (`activities.ron`), `for` which occasions, and optionally
+// `ol.ai.place`: the offers of a kind of place, by name: the activity (`activities.ron`), `for` which occasions, and optionally
 // `when` (`self.class`, `self.faction`, `self.rank`, `world.hour`), `weight`, `at_once` (NPCs per place), `hours`, `stay_min` (game
 // minutes, a range), `group`. An offer nobody can play or the place has no furniture or thing for is not picked. `about` keeps
 // the NPC at what it did before places offered anything: near its post, with its gestures. An activity several places in range
@@ -24,9 +24,9 @@
   define(kind: "mw.ai.place_rule", id: "mw.stall", value: (place: "street", order: 60, at: Around(who: Serves, reach_m: 25.0))),
 
   // Work without a clip yet (sweep, hammer, read): not offered. `on: true` offers it, played by stand-ins.
-  define(kind: "sf.ai.offer_group", id: "stand_in_work", value: (on: false)),
+  define(kind: "ol.ai.offer_group", id: "stand_in_work", value: (on: false)),
 
-  define(kind: "sf.ai.place", id: "tavern", value: (offers: {
+  define(kind: "ol.ai.place", id: "tavern", value: (offers: {
     "about": (activity: "life.about", for: ["work", "evening"], weight: 2.0, stay_min: (15.0, 45.0)),
     "watch": (activity: "rest.watch", for: ["work", "evening"], weight: 2.0, stay_min: (10.0, 30.0)),
     "warm": (activity: "rest.warm_hands", for: ["work", "evening"], weight: 2.0, at_once: 3, stay_min: (10.0, 25.0)),
@@ -37,7 +37,7 @@
     "drink_standing": (activity: "tavern.drink_standing", for: ["evening"], weight: 2.0),
     "sweep": (activity: "work.sweep", for: ["work"], at_once: 1, stay_min: (10.0, 25.0), group: Some("stand_in_work")),
   })),
-  define(kind: "sf.ai.place", id: "shop", value: (offers: {
+  define(kind: "ol.ai.place", id: "shop", value: (offers: {
     "about": (activity: "life.about", for: ["work", "evening"], weight: 2.0, stay_min: (20.0, 60.0)),
     "watch": (activity: "rest.watch", for: ["work", "evening"], weight: 2.0, stay_min: (10.0, 30.0)),
     "warm": (activity: "rest.warm_hands", for: ["work", "evening"], weight: 1.5, at_once: 2, stay_min: (10.0, 20.0)),
@@ -49,7 +49,7 @@
     "read": (activity: "rest.read", for: ["work", "evening"], weight: 1.0, at_once: 1, stay_min: (15.0, 40.0), group: Some("stand_in_work")),
     "sweep": (activity: "work.sweep", for: ["work"], weight: 1.0, at_once: 1, stay_min: (10.0, 25.0), group: Some("stand_in_work")),
   })),
-  define(kind: "sf.ai.place", id: "smithy", value: (offers: {
+  define(kind: "ol.ai.place", id: "smithy", value: (offers: {
     "about": (activity: "life.about", for: ["work", "evening"], weight: 2.0, stay_min: (20.0, 60.0)),
     "watch": (activity: "rest.watch", for: ["work", "evening"], weight: 1.5, stay_min: (10.0, 25.0)),
     "warm": (activity: "rest.warm_hands", for: ["work", "evening"], weight: 1.5, at_once: 2, stay_min: (10.0, 20.0)),
@@ -59,7 +59,7 @@
     "drink": (activity: "tavern.drink_and_sit", for: ["evening"], weight: 2.0),
     "hammer": (activity: "work.hammer", for: ["work"], when: ["self.class is smith"], weight: 4.0, at_once: 1, stay_min: (20.0, 45.0), group: Some("stand_in_work")),
   })),
-  define(kind: "sf.ai.place", id: "home", value: (offers: {
+  define(kind: "ol.ai.place", id: "home", value: (offers: {
     "about": (activity: "life.about", for: ["work", "evening"], weight: 1.5, stay_min: (10.0, 30.0)),
     "watch": (activity: "rest.watch", for: ["work", "evening"], weight: 1.0, stay_min: (8.0, 20.0)),
     "warm": (activity: "rest.warm_hands", for: ["work", "evening"], weight: 2.0, at_once: 2, stay_min: (10.0, 25.0)),
@@ -70,7 +70,7 @@
     "read": (activity: "rest.read", for: ["evening"], weight: 2.0, at_once: 1, stay_min: (20.0, 60.0), group: Some("stand_in_work")),
     "sweep": (activity: "work.sweep", for: ["work"], weight: 1.0, at_once: 1, stay_min: (10.0, 25.0), group: Some("stand_in_work")),
   })),
-  define(kind: "sf.ai.place", id: "street", value: (offers: {
+  define(kind: "ol.ai.place", id: "street", value: (offers: {
     "about": (activity: "life.about", for: ["work", "evening"], weight: 3.0, stay_min: (15.0, 40.0)),
     "watch": (activity: "rest.watch", for: ["work", "evening"], weight: 3.0, stay_min: (10.0, 30.0)),
     "air": (activity: "rest.take_the_air", for: ["work", "evening"], weight: 2.0, hours: [("06:00", "21:00")], stay_min: (8.0, 20.0)),

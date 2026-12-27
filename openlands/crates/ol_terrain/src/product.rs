@@ -112,7 +112,7 @@ fn predict(v: &[i32], k: usize) -> i32 {
 }
 
 impl TileProduct {
-    const MAGIC: [u8; 4] = *b"SFTT";
+    const MAGIC: [u8; 4] = *b"OLTT";
     pub const FORMAT: u32 = 1;
 
     pub fn to_bytes(&self) -> Vec<u8> {
@@ -168,7 +168,7 @@ pub struct MacroProduct {
 }
 
 impl MacroProduct {
-    const MAGIC: [u8; 4] = *b"SFTM";
+    const MAGIC: [u8; 4] = *b"OLTM";
     pub const FORMAT: u32 = 1;
 
     pub fn to_bytes(&self) -> Vec<u8> {
@@ -217,7 +217,7 @@ pub struct LayerTable {
 }
 
 impl LayerTable {
-    const MAGIC: [u8; 4] = *b"SFTL";
+    const MAGIC: [u8; 4] = *b"OLTL";
     /// 3: `LayerInfo::p90_height` (W6b bury raise).
     pub const FORMAT: u32 = 3;
 
@@ -273,7 +273,7 @@ struct LayerArraysRef<'a> {
 }
 
 impl LayerArrays {
-    const MAGIC: [u8; 4] = *b"SFTA";
+    const MAGIC: [u8; 4] = *b"OLTA";
     /// 4: the embedded table's `LayerInfo::p90_height` (W6b).
     pub const FORMAT: u32 = 4;
     /// Bytes of one 4×4 block in every array (BC7 and BC5 alike).
@@ -424,7 +424,7 @@ pub struct RtProxy {
 }
 
 impl RtProxy {
-    const MAGIC: [u8; 4] = *b"SFTR";
+    const MAGIC: [u8; 4] = *b"OLTR";
     pub const FORMAT: u32 = 1;
 
     pub fn to_bytes(&self) -> Vec<u8> {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the pictures of falling leaves and needles (`texture` of a `sf.fx.effect` with `facing: Tumble`), drawn from formulas.
+"""Makes the pictures of falling leaves and needles (`texture` of a `ol.fx.effect` with `facing: Tumble`), drawn from formulas.
 
     pip install numpy pillow
     python3 leaf_cards.py ../../base/framework/fx      # leaf.png, needles.png

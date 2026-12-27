@@ -407,9 +407,9 @@ mod tests {
         ol_nav::agents::register_kinds(&mut db).unwrap();
         let source = db.add_source("made up", &[]);
         let text = r#"[
-            define(kind: "sf.nav.agent", id: "thin", value: (class: 0, radius: 0.3, height: 1.8, max_climb: 0.4,
+            define(kind: "ol.nav.agent", id: "thin", value: (class: 0, radius: 0.3, height: 1.8, max_climb: 0.4,
                 cell_size: 0.15, cell_height: 0.1, tile_cells: 128, detail_spacing: 0.9, detail_error: 0.2)),
-            define(kind: "sf.nav.agent", id: "ox", value: (class: 6, radius: 1.0, height: 2.0, max_climb: 0.4,
+            define(kind: "ol.nav.agent", id: "ox", value: (class: 6, radius: 1.0, height: 2.0, max_climb: 0.4,
                 cell_size: 0.25, cell_height: 0.1, tile_cells: 64, detail_spacing: 0.9, detail_error: 0.2)),
         ]"#;
         assert!(ol_records::apply_record_file(&mut db, source, text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());

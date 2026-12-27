@@ -12,7 +12,7 @@ pub const KIND: &str = "mw.item.surface";
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ItemSurface {
-    /// The surface's name, as `sf.audio.impact` and a level's objects say it.
+    /// The surface's name, as `ol.audio.impact` and a level's objects say it.
     pub surface: String,
 }
 

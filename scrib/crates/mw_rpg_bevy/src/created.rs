@@ -1,5 +1,5 @@
 //! Records made in play (crafting.md "Created records", CR2): an item, spell or enchantment that no content file
-//! holds. They live in the save's own list ([`RecordOverlay`], section `sf/records`) and are read like any other
+//! holds. They live in the save's own list ([`RecordOverlay`], section `ol/records`) and are read like any other
 //! record, through a small layer over the shared content ([`RecordDb::over`]).
 //!
 //! - **Make one:** [`get_or_create`]. The same value again is the same record, so equal items stack. Only records

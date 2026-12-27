@@ -259,7 +259,7 @@ pub fn pose_clips_to_load<'a>(names: impl IntoIterator<Item = &'a str>, families
 
 /// The pose clip sets of a body whose baked slots are `names`, with each kind's fallback family of `families` (a
 /// stool without clips sits as a chair, a table station leans as a bar's; the builtin mod's
-/// `sf.interact.clip_fallback` records).
+/// `ol.interact.clip_fallback` records).
 #[must_use]
 pub fn pose_clip_sets<'a>(names: impl IntoIterator<Item = &'a str>, families: &ClipFamilies) -> ol_interaction_bevy::SeatClipSets {
     ol_interaction_bevy::SeatClipSets::from_names(names, "").with_fallbacks(families)
@@ -1364,7 +1364,7 @@ pub struct FocusTarget {
     /// The record's display name.
     pub name: String,
     /// The prompt's verb (`None`: the name only, as Morrowind's tooltip). Row words are borrowed,
-    /// a data label (`sf.interact.verb`, `IN48d`) is owned.
+    /// a data label (`ol.interact.verb`, `IN48d`) is owned.
     pub verb: Option<Cow<'static, str>>,
     /// From the player's side (the camera arm subtracted), meters.
     pub distance: f32,

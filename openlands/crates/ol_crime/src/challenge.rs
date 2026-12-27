@@ -2,8 +2,8 @@
 //! holds only the solver of each mechanic. Names no lock: it moves unchanged to `ol_challenge` when
 //! pickpocket is its second user.
 //!
-//! - **Records** ([`register_kinds`]): `sf.challenge.kind` ([`ChallengeKindDef`]: solver, view,
-//!   fallback, named `params`, the `simplified` patch) and `sf.challenge.slot` ([`ChallengeSlotDef`]:
+//! - **Records** ([`register_kinds`]): `ol.challenge.kind` ([`ChallengeKindDef`]: solver, view,
+//!   fallback, named `params`, the `simplified` patch) and `ol.challenge.slot` ([`ChallengeSlotDef`]:
 //!   a use's `default` and `auto` kinds). Defaults in `openlands/base/framework/records/challenges.ron`.
 //! - **Which kind runs** ([`ChallengeCatalog::choose`] then [`ChallengeCatalog::resolve`]): the lock's
 //!   kind, else the tool's, else the slot's `default`; a kind whose solver is not registered (or whose
@@ -29,9 +29,9 @@ use ol_records::{RecordDb, RecordError, RecordId};
 use crate::lock::{roll_percent, splitmix64};
 
 /// Record kind of a challenge kind ([`ChallengeKindDef`]).
-pub const KIND_KIND: &str = "sf.challenge.kind";
+pub const KIND_KIND: &str = "ol.challenge.kind";
 /// Record kind of a challenge slot ([`ChallengeSlotDef`]).
-pub const SLOT_KIND: &str = "sf.challenge.slot";
+pub const SLOT_KIND: &str = "ol.challenge.slot";
 /// The kind and solver every fallback chain ends in.
 pub const ROLL: &str = "roll";
 /// The slots of the lock rules.

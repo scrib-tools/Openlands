@@ -18,7 +18,7 @@ use crate::surface_sheet::SurfaceSheet;
 
 /// Record kind of a [`SurfaceTexture`]; the record id is the keyword.
 // content: code (the id of a record format, not of a record)
-pub const SURFACE_TEXTURE_KIND: &str = "sf.surface.texture";
+pub const SURFACE_TEXTURE_KIND: &str = "ol.surface.texture";
 
 /// The surface of the textures with the record's id in their name ([`crate::texture_stem`]), whatever the case. The longest such id
 /// counts, among equals the first in the alphabet. An id of nothing but spaces is in no name.

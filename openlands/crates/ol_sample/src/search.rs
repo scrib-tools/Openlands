@@ -36,9 +36,9 @@ const SEARCH: &str = "search"; // content: code (the verb this module runs)
 pub struct Search {
     /// What the prompt calls it: a key of `l10n/`, or the words themselves.
     pub name: String,
-    /// The `sf.interact.def` whose verbs it offers.
+    /// The `ol.interact.def` whose verbs it offers.
     pub interact: String,
-    /// The `sf.rpg.loot` list that fills it.
+    /// The `ol.rpg.loot` list that fills it.
     pub loot: String,
 }
 

@@ -19,11 +19,11 @@ use crate::watchdog::Watchdog;
 use crate::{ScriptDiagnostic, ScriptError};
 
 /// Registry table: the context's `storage` (plain data, persisted).
-pub(crate) const STORAGE: &str = "sf.storage";
+pub(crate) const STORAGE: &str = "ol.storage";
 /// Registry table: event name → array of handler functions.
-pub(crate) const HANDLERS: &str = "sf.handlers";
+pub(crate) const HANDLERS: &str = "ol.handlers";
 /// Registry table: timer name → callback.
-pub(crate) const TIMER_CBS: &str = "sf.timer_cbs";
+pub(crate) const TIMER_CBS: &str = "ol.timer_cbs";
 /// Event name of the `on_load` handlers (`core.on_load`).
 pub(crate) const LOAD_EVENT: &str = "load";
 
@@ -373,7 +373,7 @@ impl ScriptContext {
         let methods = lua.create_table()?;
         lua.set_named_registry_value(HANDLE_METHODS, &methods)?;
 
-        // API modules (`@sf/*`, adapter aliases), read-only.
+        // API modules (`@ol/*`, adapter aliases), read-only.
         let registry = lua.create_table()?;
         let cx = InstallCx {
             context: &config.id,
@@ -386,8 +386,8 @@ impl ScriptContext {
         for m in modules {
             let t = m.install(lua, &cx)?;
             t.set_readonly(true);
-            if m.name() == "@sf/core" {
-                g.raw_set("sf", &t)?;
+            if m.name() == "@ol/core" {
+                g.raw_set("ol", &t)?;
             }
             registry.raw_set(m.name(), t)?;
             names.insert(m.name().to_owned());
@@ -875,7 +875,7 @@ impl ScriptContext {
             .unwrap_or_default()
     }
 
-    /// Restores storage (in place: scripts that captured `sf.storage()` keep a valid table),
+    /// Restores storage (in place: scripts that captured `ol.storage()` keep a valid table),
     /// clock and RNG. Hot reload calls this before entry points run, so start code sees its data.
     pub(crate) fn restore_data(&mut self, snap: &ContextSnapshot) -> Result<(), ScriptError> {
         let id = self.config.id.clone();

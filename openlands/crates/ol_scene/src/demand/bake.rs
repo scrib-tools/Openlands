@@ -61,7 +61,7 @@ pub struct BaseTextures;
 
 impl DemandSource for BaseTextures {
     fn fingerprint(&self) -> [u8; 32] {
-        *b"sf_scene.demand.base_textures.v1"
+        *b"ol_scene.demand.base_textures.v1"
     }
 }
 

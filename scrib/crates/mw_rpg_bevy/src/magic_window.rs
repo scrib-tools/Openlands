@@ -1,5 +1,5 @@
 //! The magic window's host (ui-adapter.md U-P6): the spells and powers the player knows as `ol_ui_screens::list_screen`
-//! rows, and the pick of the one the cast press uses. Which groups, in which order: `sf.effects.book_section` records
+//! rows, and the pick of the one the cast press uses. Which groups, in which order: `ol.effects.book_section` records
 //! (`records/magic_window.ron`). The screen's own record: `records/screens.ron`. Opened by the pause menu ([`MagicOpen`]); the
 //! world pauses.
 //!

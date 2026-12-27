@@ -9,7 +9,7 @@
 //! | Step | Subject | Extension | Product |
 //! |---|---|---|---|
 //! | [`CELLS_STEP`] | `<worldspace>/<x>,<y>,<z>` ([`cell_subject`]) | [`CELLS_EXT`] | one cell's [`crate::StaticCellTable`] |
-//! | [`CHAINS_STEP`] | `<model>/<part>` ([`chain_subject`]) | [`CHAINS_EXT`] | one chain's geometry, an `ol_model` `.sfmesh` with one LOD level per chain level |
+//! | [`CHAINS_STEP`] | `<model>/<part>` ([`chain_subject`]) | [`CHAINS_EXT`] | one chain's geometry, an `ol_model` `.olmesh` with one LOD level per chain level |
 //!
 //! A worldspace is named by a `&str` here, not an `ol_world::WorldspaceId`: that type lives in
 //! `ol_world`. A chain's **part** is the material index inside its model
@@ -21,12 +21,12 @@ use glam::IVec3;
 /// The step baking one [`crate::StaticCellTable`] per streaming cell.
 pub const CELLS_STEP: &str = "scene.cells";
 /// File extension of [`CELLS_STEP`] products in `baked://` asset paths.
-pub const CELLS_EXT: &str = "sfscene";
-/// The step baking one chain's geometry (one `.sfmesh` LOD level per chain level).
+pub const CELLS_EXT: &str = "olscene";
+/// The step baking one chain's geometry (one `.olmesh` LOD level per chain level).
 pub const CHAINS_STEP: &str = "scene.chains";
 /// File extension of [`CHAINS_STEP`] products: the `ol_model` container, read by the existing
-/// `.sfmesh` loader (no new asset type, no new loader).
-pub const CHAINS_EXT: &str = "sfmesh";
+/// `.olmesh` loader (no new asset type, no new loader).
+pub const CHAINS_EXT: &str = "olmesh";
 
 /// Subject of a cell's table: `<worldspace>/<x>,<y>,<z>`.
 pub fn cell_subject(worldspace: &str, cell: IVec3) -> String {
@@ -87,7 +87,7 @@ mod tests {
     #[test]
     fn steps_and_extensions_are_stable() {
         // Baked product names: changing one invalidates every cache and every `baked://` path.
-        assert_eq!((CELLS_STEP, CELLS_EXT), ("scene.cells", "sfscene"));
-        assert_eq!((CHAINS_STEP, CHAINS_EXT), ("scene.chains", "sfmesh"));
+        assert_eq!((CELLS_STEP, CELLS_EXT), ("scene.cells", "olscene"));
+        assert_eq!((CHAINS_STEP, CHAINS_EXT), ("scene.chains", "olmesh"));
     }
 }

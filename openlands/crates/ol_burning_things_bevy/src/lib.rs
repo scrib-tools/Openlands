@@ -8,7 +8,7 @@
 //! - **Lamps** (`lamp` of the state): the state is the light. Whichever of the two changed, the other follows; put back to the start or
 //!   switched on, the state follows the lamp. Switched off, a lamp is only a lamp.
 //! - **Breaking** (`spills` of the state): what is destroyed while the state runs gives those tags to whoever is near.
-//! - **Made of** (`stand.rs`): while the reactions are on, an object nobody made a carrier gets one by its def (`sf.effects.thing`).
+//! - **Made of** (`stand.rs`): while the reactions are on, an object nobody made a carrier gets one by its def (`ol.effects.thing`).
 //!
 //! Nothing runs while no message came and no lamp changed.
 

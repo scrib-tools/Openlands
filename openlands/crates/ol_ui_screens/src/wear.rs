@@ -534,13 +534,13 @@ impl WearParts {
 /// Builds the view under `root`; the second entity is what moves in on a switch.
 pub(crate) fn spawn(commands: &mut Commands, root: Entity, labels: &ScreenLabels, colors: &ScreenColors) -> (WearParts, Entity) {
     let full = Node { position_type: PositionType::Absolute, width: Val::Percent(100.0), height: Val::Percent(100.0), ..Node::default() };
-    let page = commands.spawn((part("sf-wear"), full.clone(), BackgroundColor(Color::NONE), ChildOf(root))).id();
+    let page = commands.spawn((part("ol-wear"), full.clone(), BackgroundColor(Color::NONE), ChildOf(root))).id();
     let wrapper = page;
     let root = page;
     // The body's stage: the host (`StageView`) draws the live body here.
     let stage = commands
         .spawn((
-            part("sf-wear-stage"),
+            part("ol-wear-stage"),
             Node { position_type: PositionType::Absolute, left: Val::Px(0.0), top: Val::Px(0.0), width: Val::Percent(STAGE_SHARE * 100.0), height: Val::Percent(100.0), ..Node::default() },
             // The mouse takes worn pieces off the body here (`wear_drag.rs`).
             ChildOf(root),
@@ -555,7 +555,7 @@ pub(crate) fn spawn(commands: &mut Commands, root: Entity, labels: &ScreenLabels
     let column_of = |gap| Node { flex_direction: FlexDirection::Column, row_gap: Val::Vh(gap), ..Node::default() };
     let panel = commands
         .spawn((
-            part("sf-wear-panel"),
+            part("ol-wear-panel"),
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::Percent(BODY_WIDTH),
@@ -573,12 +573,12 @@ pub(crate) fn spawn(commands: &mut Commands, root: Entity, labels: &ScreenLabels
         .id();
     crate::slide::spawn_head_room(commands, panel);
     let inner = Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_height: Val::Px(0.0), column_gap: text_px(kit::GAP[3]), ..Node::default() };
-    let body = commands.spawn((part("sf-wear-body"), inner, ChildOf(panel))).id();
-    let column = commands.spawn((part("sf-wear-slots"), Node { flex_shrink: 0.0, ..column_of(GAP) }, ChildOf(body))).id();
+    let body = commands.spawn((part("ol-wear-body"), inner, ChildOf(panel))).id();
+    let column = commands.spawn((part("ol-wear-slots"), Node { flex_shrink: 0.0, ..column_of(GAP) }, ChildOf(body))).id();
     // The mark of the slot the player is in: one node that moves; its look (colour, width, which sides) is the theme's.
     let mark = commands
         .spawn((
-            part("sf-wear-mark"),
+            part("ol-wear-mark"),
             Node { position_type: PositionType::Absolute, left: Val::Px(0.0), top: Val::Px(0.0), display: Display::None, ..Node::default() },
             ZIndex(1),
             Pickable::IGNORE,
@@ -586,10 +586,10 @@ pub(crate) fn spawn(commands: &mut Commands, root: Entity, labels: &ScreenLabels
         ))
         .id();
     let right = Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), row_gap: text_px(kit::GAP[1]), ..column_of(0.0) };
-    let right = commands.spawn((part("sf-wear-right"), right, ChildOf(body))).id();
-    let slot_name = carry::text(commands, right, "sf-carry-tab-name", 1.0, colors.text, colors);
+    let right = commands.spawn((part("ol-wear-right"), right, ChildOf(body))).id();
+    let slot_name = carry::text(commands, right, "ol-carry-tab-name", 1.0, colors.text, colors);
     let strip = Node { flex_shrink: 0.0, height: Val::Vh(ROW_HEIGHT), ..Node::default() };
-    let strip = commands.spawn((part("sf-wear-items"), strip, ChildOf(right))).id();
+    let strip = commands.spawn((part("ol-wear-items"), strip, ChildOf(right))).id();
     let mut items = GridPane::spawn_quiet(commands, strip, colors);
     // A press may become a drag: a piece goes on when the button comes up.
     items.answer_release();
@@ -620,7 +620,7 @@ pub(crate) fn spawn(commands: &mut Commands, root: Entity, labels: &ScreenLabels
 fn spawn_slot(commands: &mut Commands, column: Entity, index: usize, side: f32, colors: &ScreenColors) -> SlotCell {
     let root = commands
         .spawn((
-            part("sf-wear-slot"),
+            part("ol-wear-slot"),
             Node {
                 width: Val::Vh(side),
                 height: Val::Vh(side),
@@ -638,7 +638,7 @@ fn spawn_slot(commands: &mut Commands, column: Entity, index: usize, side: f32, 
         ))
         .id();
     let fill = Node { width: Val::Percent(100.0), height: Val::Percent(100.0), ..Node::default() };
-    let icon = commands.spawn((part("sf-wear-slot-icon"), fill, ImageNode::default(), Pickable::IGNORE, ChildOf(root))).id();
+    let icon = commands.spawn((part("ol-wear-slot-icon"), fill, ImageNode::default(), Pickable::IGNORE, ChildOf(root))).id();
     SlotCell { root, icon, picture: None }
 }
 
@@ -796,7 +796,7 @@ pub(crate) fn sync_wear(
                 let tint = if aside { colors.muted } else { tint };
                 commands.entity(slot.icon).entry::<ImageNode>().and_modify(move |mut image| image.color = tint);
                 let states = [("focused", focused), ("worn", worn.is_some()), ("takes", takes), ("aside", aside), ("over", over)];
-                commands.entity(slot.root).insert(classes("sf-wear-slot", &states));
+                commands.entity(slot.root).insert(classes("ol-wear-slot", &states));
             }
             let word = screen.data.slots.get(screen.wear.slot).map(|(_, l)| carry::words(localizer, &l.label));
             commands.entity(parts.slot_name).insert(Text::new(word.unwrap_or_default()));

@@ -112,8 +112,8 @@ mod tests {
     /// A room with a floor of `stone`, the sounds of made-up records, and the bridge.
     fn room(on: bool) -> (App, WorldspaceId) {
         const RECORDS: &str = r#"[
-            define(kind: "sf.audio.impact", id: "default", value: (hits: [(0.0, "thud")])),
-            define(kind: "sf.audio.impact", id: "tin", value: (hits: [(0.0, "clank")])),
+            define(kind: "ol.audio.impact", id: "default", value: (hits: [(0.0, "thud")])),
+            define(kind: "ol.audio.impact", id: "tin", value: (hits: [(0.0, "clank")])),
         ]"#;
         let mut db = RecordDb::new();
         ol_audio::register_kinds(&mut db).unwrap();

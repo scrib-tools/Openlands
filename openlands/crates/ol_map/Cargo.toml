@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Bevy-free world map core for openlands: layers, places and kinds as records, fog reveal grids, discovery, pins, the map view-model and the `sf/map` save section"
+description = "Bevy-free world map core for openlands: layers, places and kinds as records, fog reveal grids, discovery, pins, the map view-model and the `ol/map` save section"
 
 # map.md "Data model". Bevy-free and in hakari `final-excludes`: builds cold in seconds.
 [lib]

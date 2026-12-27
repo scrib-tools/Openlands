@@ -14,8 +14,8 @@ use ol_wind_bevy::ol_wind::{Wind, WindSettings};
 use super::*;
 
 const FILE: &str = r#"[
-  define(kind: "sf.fx.effect", id: "flake", value: (emitters: [(spawn: Rate(2.0), life_s: (4.0, 4.0), lies_s: (6.0, 6.0), size_m: [(0.0, 0.1)], color: [(0.0, (1.0, 1.0, 1.0, 1.0))])])),
-  define(kind: "sf.fx.shed", id: "puffwood", value: (effect: "flake", per_s: 1.0, gust: [(1.0, 1.0), (11.0, 11.0)], seasons: [("bright", 3.0)], rain: 0.0)),
+  define(kind: "ol.fx.effect", id: "flake", value: (emitters: [(spawn: Rate(2.0), life_s: (4.0, 4.0), lies_s: (6.0, 6.0), size_m: [(0.0, 0.1)], color: [(0.0, (1.0, 1.0, 1.0, 1.0))])])),
+  define(kind: "ol.fx.shed", id: "puffwood", value: (effect: "flake", per_s: 1.0, gust: [(1.0, 1.0), (11.0, 11.0)], seasons: [("bright", 3.0)], rain: 0.0)),
 ]"#;
 
 struct Wood(App);

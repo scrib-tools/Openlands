@@ -1,4 +1,4 @@
-//! What an item does by itself (rpg.md "Meters"): the record `sf.effects.item`, whose id is the item's, names the item's meters
+//! What an item does by itself (rpg.md "Meters"): the record `ol.effects.item`, whose id is the item's, names the item's meters
 //! (`ol_rpg::meter`) and the moments that move them. The moments are those of magic's triggers ([`When`]), no second kind.
 //!
 //! A host says which moments it answers ([`ItemTables::build`] refuses the rest by name) and calls [`ItemTables::happened`] or
@@ -18,7 +18,7 @@ use crate::step::ticks_for;
 use crate::trigger::When;
 
 /// The record kind of [`ItemData`].
-pub const ITEM_RECORD: &str = "sf.effects.item";
+pub const ITEM_RECORD: &str = "ol.effects.item";
 
 /// What one kind of item does, in file form.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

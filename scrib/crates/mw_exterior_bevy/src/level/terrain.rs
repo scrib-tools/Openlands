@@ -61,7 +61,7 @@ impl LevelTiles {
     /// The level's land as tiles, without the bake's layer textures (the macro albedo falls back to the greybox
     /// colours).
     pub fn new(ws: WorldspaceId, land: Arc<Land>) -> Self {
-        let ground = land.ground_layer.as_deref().unwrap_or("sf.terrain.default").to_ascii_lowercase();
+        let ground = land.ground_layer.as_deref().unwrap_or("ol.terrain.default").to_ascii_lowercase();
         let rock = land.rock_layer.clone().map_or_else(|| ground.clone(), |r| r.to_ascii_lowercase());
         let margin = land.rocks.iter().map(|r| r.up).fold(0.0_f64, f64::max) + land.rough.map_or(0.0, |(up, _)| up);
         #[allow(clippy::cast_possible_truncation)]

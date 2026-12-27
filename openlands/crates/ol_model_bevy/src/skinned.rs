@@ -11,7 +11,7 @@ use bevy_mesh::skinning::SkinnedMeshInverseBindposes;
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 use ol_model::{CookedPart, CookedSkinned, DecodedSubmesh, MorphTargetInfo};
 
-use crate::loader::{SfMeshLoadError, compression_args};
+use crate::loader::{OlMeshLoadError, compression_args};
 
 /// Joints per `SkinnedMesh` Bevy 0.20 supports (`bevy_pbr::MAX_JOINTS`; the
 /// skin uniform/storage layout is sized for it).
@@ -73,9 +73,9 @@ pub fn gather_weights(targets: &[u16], model_weights: &[f32]) -> Vec<f32> {
 /// Bevy would silently drop the extra joints.
 pub fn inverse_bindposes(
     skinned: &CookedSkinned,
-) -> Result<SkinnedMeshInverseBindposes, SfMeshLoadError> {
+) -> Result<SkinnedMeshInverseBindposes, OlMeshLoadError> {
     if skinned.joints.len() > MAX_JOINTS {
-        return Err(SfMeshLoadError::Limit(format!(
+        return Err(OlMeshLoadError::Limit(format!(
             "{} joints, Bevy supports {MAX_JOINTS} per skinned mesh",
             skinned.joints.len()
         )));
@@ -100,13 +100,13 @@ pub fn skinned_submesh_to_mesh(
     i: usize,
     usage: RenderAssetUsages,
     compress: bool,
-) -> Result<(Mesh, SkinnedMeshInfo), SfMeshLoadError> {
+) -> Result<(Mesh, SkinnedMeshInfo), OlMeshLoadError> {
     let mut sub = skinned.decode_submesh(level, i)?;
     sub.bake_shapes(&skinned.morph_targets, |t| {
         skinned.morph_targets[t].default_weight
     });
     if sub.targets.len() > MAX_MORPH_WEIGHTS {
-        return Err(SfMeshLoadError::Limit(format!(
+        return Err(OlMeshLoadError::Limit(format!(
             "{} morph targets on one mesh, Bevy supports {MAX_MORPH_WEIGHTS}",
             sub.targets.len()
         )));
@@ -115,7 +115,7 @@ pub fn skinned_submesh_to_mesh(
     // of `vertices × 9` floats, at most 2048² (`MorphTargetImage::new`).
     let texels = sub.vertices.len() * MorphAttributes::COMPONENT_COUNT;
     if !sub.targets.is_empty() && texels > MAX_MORPH_TEXELS {
-        return Err(SfMeshLoadError::Limit(format!(
+        return Err(OlMeshLoadError::Limit(format!(
             "{} morphing vertices on one mesh, Bevy supports {}",
             sub.vertices.len(),
             MAX_MORPH_TEXELS / 9

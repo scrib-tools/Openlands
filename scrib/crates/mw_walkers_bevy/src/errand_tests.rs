@@ -163,7 +163,7 @@ fn a_walker_fetches_a_bucket_carries_it_slower_and_puts_it_down_near_the_anchor(
     let (result, picked_at, speeds) = run(&mut app, walker, bucket, 40);
     assert_eq!(result, Some(ErrandResult::Delivered), "the errand ended delivered");
     assert!(picked_at.is_some_and(|d| d <= 1.0), "picked up within reach: {picked_at:?}");
-    // Two-hand class: 0.75 x the walk speed while carrying (the pack's `sf.interact.carry_class` row).
+    // Two-hand class: 0.75 x the walk speed while carrying (the pack's `ol.interact.carry_class` row).
     assert!(!speeds.is_empty() && speeds.iter().all(|s| (s - SPEED * 0.75).abs() < 1e-4), "carry speeds {speeds:?}");
     assert!(!holds(&app, walker) && app.world().get::<HeldProp>(walker).is_none(), "put down, the link went");
     assert!(app.world().get::<WalkerErrand>(walker).is_none());

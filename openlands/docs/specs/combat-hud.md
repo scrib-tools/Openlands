@@ -94,8 +94,8 @@ Rules, per local player (the first `PlayerControls` fighter; co-op later gives e
 
 ### Settings (data, the C28c pattern)
 
-Two `ui.setting` rows on the Gameplay page, group `hud`, owner `sf` (`ol_combat_bevy::settings::records`):
-`sf.combat_hud_enemy_bars` (bool, default on), `sf.combat_hud_poise` (bool, default off: the stance meter is the
+Two `ui.setting` rows on the Gameplay page, group `hud`, owner `ol` (`ol_combat_bevy::settings::records`):
+`ol.combat_hud_enemy_bars` (bool, default on), `ol.combat_hud_poise` (bool, default off: the stance meter is the
 option the review row asks for). Read into a `CombatHudSettings` resource by the same bridge as the difficulty.
 
 ### Nodes (`ol_combat_bevy::bars` plugin)
@@ -108,7 +108,7 @@ option the review row asks for). Read into a `CombatHudSettings` resource by the
 - Order: the view-model system runs in `PostUpdate` before the node system, which runs where the marker does (after
   transform propagation and the camera update, before the UI layout).
 - The lit part: a node `taken` over both fills, standing out of the bar by `EnemyBarStyle::taken_out` (2 px), named
-  `#sf-enemy-<target|boss>-taken` for themes; its colour is the poise strip's pale white until a theme has one.
+  `#ol-enemy-<target|boss>-taken` for themes; its colour is the poise strip's pale white until a theme has one.
 - Look: `EnemyBarStyle` (colours, sizes in logical px: layout consts, not tunables), copying the HUD bar colours when
   the host tags a template node, as `LockMarkerTemplate`.
 

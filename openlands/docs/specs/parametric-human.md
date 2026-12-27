@@ -81,7 +81,7 @@ with one level, through `ol_character::assemble`. A node for each joint, unturne
 
 ## In a scene (`ol_human_bevy`)
 `Human { model, shape, expressions }` on an entity, feet on it; `HumanPlugin`; `HumanLibrary` holds the models by name and the look. `made-up` is
-built in; any other name is `<name>.sfhuman` in the folder the host sets (`set_folder`), or a model it gives (`insert`). A missing one
+built in; any other name is `<name>.olhuman` in the folder the host sets (`set_folder`), or a model it gives (`insert`). A missing one
 is warned of once and the made-up human stands there. A change of the library makes every person anew.
 
 - **Built on a task**, one at a time for each person: evaluate, cut, cook, assemble, meshes. The next build takes the newest wish. A
@@ -106,14 +106,14 @@ same build; meshes, binds, scale and `BodyProportions` change in one frame, betw
 The `Animator` is not touched, so the clip runs on. The entity's scale is then the person's own. Clothes follow the finer joints of a limb too
 (`BoundGarment::finer_skin`). Not fitting, or without a mover: it stands as before. (decided by the agents, owner to confirm)
 
-## The file (`.sfhuman`)
-`SFHUMAN\0`, version (`u32`, little-endian), postcard. An older version is an error that says "convert the model again".
+## The file (`.olhuman`)
+`OLHUMAN\0`, version (`u32`, little-endian), postcard. An older version is an error that says "convert the model again".
 
 ## The converter
 `ol_human::convert` and the program `human_convert`, both behind the feature `convert` (off; nothing of it in a game). Built and tested on an archive
 written by hand; **never run on the real file**.
 
-    bash scrib/tools/cargo_turn.sh run -p ol_human --release --features convert --bin human_convert -- target/human/gnm_body.npz target/human/gnm_body.sfhuman
+    bash scrib/tools/cargo_turn.sh run -p ol_human --release --features convert --bin human_convert -- target/human/gnm_body.npz target/human/gnm_body.olhuman
 
 - Without the file it prints the address and a `curl` command. No network code. The SHA-256 is compared first, when it is pinned:
   `ol_human/src/convert/gnm_body.sha256` or `--sha256`. **Not pinned yet** (the model card could not be opened): it prints the file's own.

@@ -21,10 +21,10 @@ use crate::perception::{AwarenessConfig, PerceptClock};
 
 /// `ol_records` kind of perception profile presets (a race, creature type or role; the adapter
 /// picks one and writes the actor's profile).
-pub const PERCEPTION_PROFILE_KIND: &str = "sf.ai.perception_profile";
+pub const PERCEPTION_PROFILE_KIND: &str = "ol.ai.perception_profile";
 
 /// `ol_records` kind of perception states (drunk, tired, on duty: game-named records).
-pub const PERCEPTION_STATE_KIND: &str = "sf.ai.perception_state";
+pub const PERCEPTION_STATE_KIND: &str = "ol.ai.perception_state";
 
 /// Registers [`PERCEPTION_PROFILE_KIND`] and [`PERCEPTION_STATE_KIND`]. Call once before loading mods
 /// (here in the core so a Bevy-free mod loader can register them).

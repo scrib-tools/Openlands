@@ -495,7 +495,7 @@ fn a_baked_tile_is_found_and_the_coarsened_resolution_is_used() {
 }
 
 /// The bones the shipped `map.read` asks for, on a body of the test.
-const HANDS: &str = r#"[define(kind: "sf.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
+const HANDS: &str = r#"[define(kind: "ol.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
     points: { "mouth": (bone: "head"), "chest": (bone: "chest") }))]"#;
 
 /// The game with a body that can hold a page, its camera and the shipped object uses; `map.hand.enabled` is on.

@@ -2,7 +2,7 @@ use crate::{Composition, LayerKind, mod_layer_name};
 
 fn sample() -> Composition {
     let mut c = Composition::new();
-    c.framework("ui/sf/base.css")
+    c.framework("ui/ol/base.css")
         .preset(None, "ui/presets/pc_dense.css")
         .theme(Some("classic_pack"), "ui/themes/classic/theme.css")
         .mod_sheet("better_inventory", "ui/better_inventory/style.css")
@@ -18,7 +18,7 @@ fn layer_order_is_load_order() {
     assert_eq!(
         composed.layers,
         [
-            "sf",
+            "ol",
             "preset",
             "theme",
             "mods-1-better_inventory",
@@ -30,8 +30,8 @@ fn layer_order_is_load_order() {
     assert_eq!(
         lines,
         [
-            "@layer sf, preset, theme, mods-1-better_inventory, mods-2-hud_tweaks, user;",
-            "@import url(\"content://ui/sf/base.css\") layer(sf);",
+            "@layer ol, preset, theme, mods-1-better_inventory, mods-2-hud_tweaks, user;",
+            "@import url(\"content://ui/ol/base.css\") layer(ol);",
             "@import url(\"content://ui/presets/pc_dense.css\") layer(preset);",
             "@import url(\"content://ui/themes/classic/theme.css\") layer(theme);",
             "@import url(\"content://ui/better_inventory/style.css\") layer(mods-1-better_inventory);",
@@ -49,7 +49,7 @@ fn layer_order_is_load_order() {
     assert_eq!(
         c.compose("content").layers,
         [
-            "sf",
+            "ol",
             "preset",
             "theme",
             "mods-1-hud_tweaks",

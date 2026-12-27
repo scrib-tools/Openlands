@@ -5,7 +5,7 @@
 //!   button ([`ChargenScreen::navigate`], [`ChargenScreen::activate`]).
 //! - **Mouse**: the arrows of a choice, a slider dragged or its track pressed.
 //!
-//! Parts: `sf-chargen-row`, `-row-line`, `-stepper`, `-less`, `-more`, `-slider`, `-thumb` (each `sf-chargen-..`), `sf-row-value`.
+//! Parts: `ol-chargen-row`, `-row-line`, `-stepper`, `-less`, `-more`, `-slider`, `-thumb` (each `ol-chargen-..`), `ol-row-value`.
 
 use std::mem::Discriminant;
 
@@ -146,13 +146,13 @@ fn slider_parts(at: f32, (low, high): (f32, f32), step: f32) -> (StatBar, (Slide
 
 /// Row `index`, without its words: [`sync_row`] writes them.
 pub(crate) fn spawn_row(commands: &mut Commands, list: Entity, index: usize, kind: ChargenRowKind, labels: &ScreenLabels, colors: &ScreenColors) -> RowNodes {
-    let made = entry_row(commands, list, "sf-chargen-row", true, colors);
+    let made = entry_row(commands, list, "ol-chargen-row", true, colors);
     commands.entity(made.button).insert(ChargenPart::Row(index));
     let mut slider = None;
     match kind {
         ChargenRowKind::Choice => {
             // The arrows close around the value, in the value's share of the row.
-            let holder = commands.spawn((part("sf-chargen-stepper"), Node { column_gap: text_px(GAP[0]), ..line() }, ChildOf(made.button))).id();
+            let holder = commands.spawn((part("ol-chargen-stepper"), Node { column_gap: text_px(GAP[0]), ..line() }, ChildOf(made.button))).id();
             let asks = |mut node: Mut<Node>| {
                 half(node.reborrow());
                 node.flex_basis = text_px(CHOICE_HALF);
@@ -168,8 +168,8 @@ pub(crate) fn spawn_row(commands: &mut Commands, list: Entity, index: usize, kin
                 commands.entity(arrow).insert(RowArrow { row: index, by });
                 arrow
             };
-            let less = arrow(commands, "sf-chargen-less", &labels.prev, -1);
-            let more = arrow(commands, "sf-chargen-more", &labels.next, 1);
+            let less = arrow(commands, "ol-chargen-less", &labels.prev, -1);
+            let more = arrow(commands, "ol-chargen-more", &labels.next, 1);
             let (text, rounding) = breaks_as_measured();
             commands.entity(made.value).insert((text.with_justify(Justify::Center), rounding)).entry::<Node>().and_modify(|mut node| {
                 node.margin = UiRect::ZERO;
@@ -184,10 +184,10 @@ pub(crate) fn spawn_row(commands: &mut Commands, list: Entity, index: usize, kin
                 node.align_items = AlignItems::Stretch;
                 node.row_gap = text_px(GAP[0]);
             });
-            let words = commands.spawn((part("sf-chargen-row-line"), Node { flex_shrink: 0.0, ..Node::default() }, ChildOf(made.button))).id();
+            let words = commands.spawn((part("ol-chargen-row-line"), Node { flex_shrink: 0.0, ..Node::default() }, ChildOf(made.button))).id();
             commands.entity(words).add_children(&[made.label, made.value]);
             let (bar, widget) = slider_parts(at, range, step);
-            let (bar, thumb) = spawn_slider(commands, made.button, ["sf-chargen-slider", "sf-chargen-thumb"], bar, widget, colors);
+            let (bar, thumb) = spawn_slider(commands, made.button, ["ol-chargen-slider", "ol-chargen-thumb"], bar, widget, colors);
             commands.entity(bar).insert(RowSlider(index)).entry::<Node>().and_modify(|mut node| {
                 node.width = Val::Percent(100.0);
                 node.flex_shrink = 0.0;

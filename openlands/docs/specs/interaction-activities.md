@@ -19,7 +19,7 @@ runner name no NPC; only the host below does), the crafting menu of IN42.
 ## Reuse check
 
 - **Bevy 0.20:** nothing for this. **Crates:** none found in the earlier surveys (`docs/research/interaction-in3-beds-lean.md`, "bevy smart object").
-- **Ours, reused:** uses, grips and marks (`sf.interact.use`); slots, claims and **hand claims** (`claims.rs` `hand_claim`, built,
+- **Ours, reused:** uses, grips and marks (`ol.interact.use`); slots, claims and **hand claims** (`claims.rs` `hand_claim`, built,
   no host calls it); `DirectiveKind::Custom(RecordId)` ("a content record that names the behaviour"); the lead-in and its
   undo (`lead_in.rs`); the errand's walk and take (`errand.rs`).
 - **Generalised, then deleted:** the tankard round in Rust (the lab's old step machine, gone with ACT2), already a pure step
@@ -43,11 +43,11 @@ Public material is thin: nothing found on seated prop use or a chair moved with 
 [SO]: https://dev.epicgames.com/documentation/unreal-engine/smart-objects-in-unreal-engine---overview
 [WS]: https://wiki.redmodding.org/cyberpunk-2077-modding/modding-guides/animations/animations/abusing-workspots
 
-## Model (`sf.interact.activity`, hot-reloaded like the uses)
+## Model (`ol.interact.activity`, hot-reloaded like the uses)
 
 ```ron
 // Illustrative.
-define(kind: "sf.interact.activity", id: "table.drink", value: (
+define(kind: "ol.interact.activity", id: "table.drink", value: (
   roles: {
     "seat":  slot(all: ["seat"]),
     "drink": prop(any: ["tankard", "cup"], near: "seat", within_m: 1.2),
@@ -74,18 +74,18 @@ define(kind: "sf.interact.activity", id: "table.drink", value: (
 
 ### Bases without furniture, bases without a clip
 
-**As built (LF-2 C2a parts 2 and 3, 2026-12-08; not seen in the game).** A base is an `sf.interact.clip_family` record with a `base`.
+**As built (LF-2 C2a parts 2 and 3, 2026-12-08; not seen in the game).** A base is an `ol.interact.clip_family` record with a `base`.
 
 ```ron
 // On its own feet, no furniture slot: no parts needed, the body's own standing is the loop.
-define(kind: "sf.interact.clip_family", id: "stand", value: (base: (at: spot))),
-define(kind: "sf.interact.activity", id: "t.toast", value: (
+define(kind: "ol.interact.clip_family", id: "stand", value: (base: (at: spot))),
+define(kind: "ol.interact.activity", id: "t.toast", value: (
   bases: ["stand"],
   spot: (before: "mug", off_m: 0.7),            // no off_m: where the mug's pick-up reaches it from; no spot: where the body is
   roles: {"mug": prop(any: ["tankard"], within_m: 5.0)},   // no near: around the actor
   ...)),
 // A kind of slot nobody has a clip for yet: 1.6 s in, 1.6 s out.
-define(kind: "sf.interact.clip_family", id: "roost", value: (base: (at: slot, blend_s: 1.6, parts: (loop: [(clip: "{slot}")])))),
+define(kind: "ol.interact.clip_family", id: "roost", value: (base: (at: slot, blend_s: 1.6, parts: (loop: [(clip: "{slot}")])))),
 ```
 
 - **At a spot.** The walker walks there (the side it comes from first, then round the thing, on the navmesh), faces the thing and is in;
@@ -106,9 +106,9 @@ define(kind: "sf.interact.clip_family", id: "roost", value: (base: (at: slot, bl
 steps off:
 
 ```ron
-define(kind: "sf.interact.activity", id: "t.peer", value: (
+define(kind: "ol.interact.activity", id: "t.peer", value: (
   bases: ["stand"],
-  roles: {"well": landmark(is: "well", within_m: 12.0)},   // an object by its `sf.interact.landmark` record; never claimed
+  roles: {"well": landmark(is: "well", within_m: 12.0)},   // an object by its `ol.interact.landmark` record; never claimed
   spot: (before: "well", off_m: 1.2),                      // or (away_m: (2.0, 8.0)): somewhere that far off, facing back
   moves: [(play: "t.look_down", weight: 2.0), (play: "t.hum", channels: [mouth]), (rest: (2.0, 6.0))]))
 ```
@@ -177,11 +177,11 @@ hands. Not an activity (no roles, steps or undo): one clip, the lowest part, a `
 
 ```ron
 // Illustrative.
-define(kind: "sf.interact.mannerism", id: "shiver.rain", value: (
+define(kind: "ol.interact.mannerism", id: "shiver.rain", value: (
   clip: "life.shiver", channels: [pose, hand_l, hand_r, gaze], weight: 10.0,
   when: (sky: open, weather: ["mw_precip/rain"]),
 ))
-define(kind: "sf.interact.landmark", id: "light_pitfire00", value: (is: "fire"))
+define(kind: "ol.interact.landmark", id: "light_pitfire00", value: (is: "fire"))
 ```
 
 - **`when`** (all must hold): `sky` (any, indoors, outdoors, open = no roof), `hours` (over midnight too), `weather` (a precipitation
@@ -270,7 +270,7 @@ the game. A chair or a prop has a home: where it belongs, whatever an interrupte
 - **The undo goes back by what the scoot did** (the measured distance, not the data's). The pull-out's push-in: to the chair's home
   ("Home poses", built).
 - **As built (LF-2 C2b, 2026-12-08; not seen in the game).** The scoot is the base's: `settle_in` / `settle_out` on the base record
-  (`sf.interact.clip_family` `base`, alternatives naming a use of the slot's own object after its class; the seat's are `chair.scoot_in`
+  (`ol.interact.clip_family` `base`, alternatives naming a use of the slot's own object after its class; the seat's are `chair.scoot_in`
   / `chair.scoot_out`), so a base that settles is a record and a class without such a use does not settle. The sitter rides the live seat
   frame (pinned to the frame carried by the piece's move, the frame re-read when it rests); the slot reports the body in only after the
   settle, so the reach is checked from the moved seat. Differs from the design above: no `rides` field (a base's settle always carries

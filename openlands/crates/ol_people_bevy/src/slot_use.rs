@@ -700,7 +700,7 @@ pub struct Shell<'a> {
     pub defs: &'a InteractionDefs,
     pub frames: &'a InteractionFrames,
     pub meshes: Option<&'a NavMeshes>,
-    /// The bases (`sf.interact.clip_family` records with a `base`): what a slot's body is in.
+    /// The bases (`ol.interact.clip_family` records with a `base`): what a slot's body is in.
     pub life: Option<&'a LifeTable>,
 }
 

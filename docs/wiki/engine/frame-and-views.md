@@ -20,7 +20,7 @@ the main camera and add passes in its `Core3d` schedule (`ol_water_bevy/src/rend
   (built by `ol_sky_bevy::CascadeSplits`). The moon is a second directional light (`MoonLight`)
   that spawns with shadows off and has them switched per frame by `apply_lights` (`ol_sky_bevy/src/lib.rs:470-476, 682`), so a night frame can have moon cascades.
 - `lamp.face<f>` / `lamp.spot`: point-light cube faces, six per shadowed lamp. `PointShadowBudget` (`ol_sky_bevy/src/shadow_budget.rs:51`)
-  caps shadowed lamps (default 8 at 512 px; fade 35-45 m is the builtin mod's `sf.tunable` record `shadow.lamp.fade_m`; per preset
+  caps shadowed lamps (default 8 at 512 px; fade 35-45 m is the builtin mod's `ol.tunable` record `shadow.lamp.fade_m`; per preset
   level `sg.shadows`: 0/0/6/8/12 from Extremely low to Ultra). Face caching is **vendored `bevy_pbr`'s** `skip_unchanged_shadow_views`
   (`vendor/bevy_pbr/src/lib.rs:410`) plus the lamp cache (`ol_sky_bevy::lamp_cache`); the old `ol_shadow_cache_bevy` was
   deleted 2026-11-29 (shadow fix F3).

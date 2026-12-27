@@ -5,8 +5,8 @@ done 2026-10-13 (m5-l1): numbers in "Spike results (L1)"; decision 1 confirmed. 
 done 2026-10-13 (m5-l2): "As built (L2)". L3 (API v0.1: core, events, timers, interfaces, world with
 spawn/despawn and entity scripts, `on_load`, generated `.d.luau`) done 2026-10-13 (m5-l3): "As built (L3)";
 verified in the game app 2026-10-18 (spawn/despawn, entity script state and tick, `handled` blocks the
-default action, unhandled door activation still travels). `@sf/records`, `@sf/input`, `@sf/anim`,
-`@sf/physics` and MS-2: parked (owner 2026-10-18, Lua parked after L3).
+default action, unhandled door activation still travels). `@ol/records`, `@ol/input`, `@ol/anim`,
+`@ol/physics` and MS-2: parked (owner 2026-10-18, Lua parked after L3).
 Crates (built, parked after L3 per owner 2026-10-18): `ol_script` (Bevy-free: runtime, sandbox, API registry, state, timers, events),
 `ol_script_bevy` (plugin: schedule slots, world access, entity handles, hot reload, diagnostics),
 API modules next to the systems they expose (`ol_ui_lua` per ui.md; small modules may live in
@@ -14,7 +14,7 @@ API modules next to the systems they expose (`ol_ui_lua` per ui.md; small module
 `scrib/docs/specs/scripting-adapter.md` (MWScript interpreter; Luau binds the same game API later, DQ-1).
 
 <!-- agent-summary -->
-> **Agent summary (2026-10-26).** Status: PARKED after L3 (owner 2026-10-18). Built: L1 `ol_script` core (Luau, spike), L2 `ol_script_bevy`, L3 API v0.1 (core, events, timers, interfaces, world spawn/despawn, entity scripts, `on_load`, `.d.luau`), verified in game 2026-10-18. Parked: `@sf/records`, `@sf/input`, `@sf/anim`, `@sf/physics`, MS-2.
+> **Agent summary (2026-10-26).** Status: PARKED after L3 (owner 2026-10-18). Built: L1 `ol_script` core (Luau, spike), L2 `ol_script_bevy`, L3 API v0.1 (core, events, timers, interfaces, world spawn/despawn, entity scripts, `on_load`, `.d.luau`), verified in game 2026-10-18. Parked: `@ol/records`, `@ol/input`, `@ol/anim`, `@ol/physics`, MS-2.
 > Crates / key types: `ol_script`, `ol_script_bevy`, `ScriptContext`, `ScriptSlot`. Decisions: one sandboxed VM state per mod, adapters may share a context ("Canonical technique"); handlers and named timers, no saved coroutines; state is plain data; scripts run in exclusive systems at fixed slots, synchronous API ("Execution model"); watchdog interrupt ("Error isolation and limits").
 > Read next: "Contexts" and "Curated API and versioning" for API work; "Hot reload"; "Open questions" (all open items are minor).
 <!-- /agent-summary -->
@@ -112,7 +112,7 @@ L1 findings (`ol_script::ScriptContext::build`):
   so the adapter's generated code must keep its variables in module tables, never globals
   (scripting-adapter.md).
 - API module tables are installed into a registry table and made read-only
-  (`Table::set_readonly`), so `require("@sf/core").x = ...` fails.
+  (`Table::set_readonly`), so `require("@ol/core").x = ...` fails.
 
 Contexts are created in load order and always iterated in load order, so every observable
 ordering is deterministic.
@@ -123,7 +123,7 @@ Luau require-by-string (RFC "require by string with aliases"), implemented with 
 `Require` over `ol_vfs`:
 
 - `require("./util")`, `require("../lib/x")`: files of the same mod (`scripts/<mod_id>/...`).
-- `require("@sf/ui")`, `require("@sf/world")`, ...: framework API modules.
+- `require("@ol/ui")`, `require("@ol/world")`, ...: framework API modules.
 - `require("@<adapter>/...")`: content-pack API modules registered by the adapter
   (Scrib: `@mw/...`), versioned with the content pack.
 - `require("@<mod_id>/...")`: a **library file** of a declared dependency, loaded into the
@@ -169,7 +169,7 @@ look it up in app data and fail with "outside a script slot" when it's empty.
 **L2 decision: slot resources moved into one shared cell** (`ol_script_bevy::access`). API
 modules declare the resources they read or write (`Scripts::register_slot_resource::<T>()`, any
 `Resource + Default`); every context's app data holds an `Arc` to the runtime's one
-`SlotAccess` cell from creation (the `@sf/world` module installs it, so restarts and reloads
+`SlotAccess` cell from creation (the `@ol/world` module installs it, so restarts and reloads
 get it too). Opening a slot moves each declared resource out of the `World` into the cell
 (`mem::take` without change detection), closing moves it back; API functions borrow it with
 `with_resource::<T>(lua, |t| ..)`, which fails with "world access outside a script slot" while
@@ -222,7 +222,7 @@ can mark a script as handling activation statically (legacy semantics, scripting
 
 Per context, everything that persists:
 
-- `storage`: a plain-data table per mod (`local s = sf.storage()`), like Factorio's `storage`.
+- `storage`: a plain-data table per mod (`local s = ol.storage()`), like Factorio's `storage`.
 - entity script states (above);
 - **named timers**: `timers.after(seconds, "name", payload)`, `timers.every(...)`,
   `timers.at_game_time(...)`; the callback is looked up by name in `timers.register("name", fn)`
@@ -238,7 +238,7 @@ references; violations are errors naming the path (`storage.quests[3].cb is a fu
 
 Migration: `core.on_load(function(info) ... end)` lets a mod upgrade its own data when its version
 changed (Factorio `on_configuration_changed`): `info = { reason = "start" | "reload" | "restore",
-version, old_version? }`, with storage already restored, so the handler migrates `sf.storage()` in
+version, old_version? }`, with storage already restored, so the handler migrates `ol.storage()` in
 place (L3; the draft's `on_load(old_state, old_version)` would have copied the state twice).
 
 L1 implementation: `StateValue` (nil, bool, number, string bytes, vector, handle, table with
@@ -248,7 +248,7 @@ equal bytes (the determinism test compares snapshot bytes). Numbers are Luau dou
 integral ones as `Integer`; both store as numbers). `ContextSnapshot` = header (context, mod
 version, API version, FNV-1a of the registered timer names) + clock + RNG + storage + timers,
 postcard-encoded. Restoring writes storage **into the existing table** (scripts that captured
-`sf.storage()` stay valid) and drops, with a diagnostic, timers whose callback the current code
+`ol.storage()` stay valid) and drops, with a diagnostic, timers whose callback the current code
 no longer registers.
 
 ### Curated API and versioning
@@ -258,7 +258,7 @@ signature and the API version that introduced it:
 
 ```rust
 pub trait ApiModule: Send + Sync + 'static {
-    fn name(&self) -> &'static str;                 // "@sf/world", "@mw/script"
+    fn name(&self) -> &'static str;                 // "@ol/world", "@mw/script"
     fn version(&self) -> semver::Version;           // the module's own version
     fn install(&self, lua: &mlua::Lua, cx: &InstallCx) -> mlua::Result<mlua::Table>;
     fn types(&self) -> &'static str;                // Luau declarations, `.d.luau`
@@ -271,33 +271,33 @@ impl ScriptRuntime {
 }
 ```
 
-- **Framework API** (`@sf/*`) is one semver line (`api` in the manifest, already in
+- **Framework API** (`@ol/*`) is one semver line (`api` in the manifest, already in
   `ol_mods::ModManifest`). Minor versions only add; a removal or semantic change is a major
   bump with the old behaviour kept for one major where feasible. Bindings newer than the mod's
   requirement are still visible (additive), deprecated ones log once per mod. Until the first
   public mod release it stays `0.x` (no promises); target `1.0` once M7's RPG modules exist.
 - **Content-pack APIs** (`@mw/*`) version with the content pack; a mod expresses the need with an
   ordinary dependency on the content-pack mod (`dependencies = { scrib = "^1.0" }`).
-- **Type definitions**: the registry emits `sf.d.luau` (and each adapter its own), so authors
+- **Type definitions**: the registry emits `ol.d.luau` (and each adapter its own), so authors
   get completion and checking in `luau-lsp`; docs are generated from the same declarations.
 
 M5 module set (each small; names provisional):
 
 | Module | Contents | Depends on |
 |---|---|---|
-| `@sf/core` | `api_version`, `mod_id`, `log`, `storage()`, `random`, `time` (sim and game clock), `settings` (read this mod's settings) | — |
-| `@sf/events` | `on(name, fn)`, `emit(name, payload)`, engine event names; mod events namespaced `<mod_id>:<name>` | — |
-| `@sf/timers` | `register`, `after`, `every`, `cancel` | — |
-| `@sf/interfaces` | `export(name, table_of_functions)`, `get(mod_id, name)`; arguments and results are copied plain data (cross-state) | — |
-| `@sf/world` | handles: `get(placement or record query)`, `nearby(pos, radius, filter)`, `h:record()`, `h:position()`, `h:set_enabled()`, `h:teleport()`, `spawn(record, at)`, `h:despawn()`, `attach(h, script)`, `h:state()`; `player()` | `ol_world`, streaming |
-| `@sf/records` | read-only views of record kinds that adapters expose (`records.get(kind, id)`, lazily converted, cached per frame) | `ol_records` |
-| `@sf/input` | action state, mod-defined actions with default bindings (rebindable in settings) | input layer |
-| `@sf/ui` | ui.md "Luau surface" (slots, columns, screens, settings pages, message boxes, notifications) | `ol_ui_lua` |
-| `@sf/anim` | play a montage in a slot (animation.md "Slots and montages") | `ol_anim_bevy` |
-| `@sf/physics` | impulse, raycast (physics.md) | `ol_physics_bevy` |
+| `@ol/core` | `api_version`, `mod_id`, `log`, `storage()`, `random`, `time` (sim and game clock), `settings` (read this mod's settings) | — |
+| `@ol/events` | `on(name, fn)`, `emit(name, payload)`, engine event names; mod events namespaced `<mod_id>:<name>` | — |
+| `@ol/timers` | `register`, `after`, `every`, `cancel` | — |
+| `@ol/interfaces` | `export(name, table_of_functions)`, `get(mod_id, name)`; arguments and results are copied plain data (cross-state) | — |
+| `@ol/world` | handles: `get(placement or record query)`, `nearby(pos, radius, filter)`, `h:record()`, `h:position()`, `h:set_enabled()`, `h:teleport()`, `spawn(record, at)`, `h:despawn()`, `attach(h, script)`, `h:state()`; `player()` | `ol_world`, streaming |
+| `@ol/records` | read-only views of record kinds that adapters expose (`records.get(kind, id)`, lazily converted, cached per frame) | `ol_records` |
+| `@ol/input` | action state, mod-defined actions with default bindings (rebindable in settings) | input layer |
+| `@ol/ui` | ui.md "Luau surface" (slots, columns, screens, settings pages, message boxes, notifications) | `ol_ui_lua` |
+| `@ol/anim` | play a montage in a slot (animation.md "Slots and montages") | `ol_anim_bevy` |
+| `@ol/physics` | impulse, raycast (physics.md) | `ol_physics_bevy` |
 
-Later: `@sf/rules` (formula overrides, [rule-hooks.md](rule-hooks.md); unparks first if the owner agrees), `@sf/rpg` (M7: inventory rules, stats, effects, dialogue, quests), `@sf/weather` (M6),
-`@sf/audio` (with the audio system), `@sf/save` hooks (M7).
+Later: `@ol/rules` (formula overrides, [rule-hooks.md](rule-hooks.md); unparks first if the owner agrees), `@ol/rpg` (M7: inventory rules, stats, effects, dialogue, quests), `@ol/weather` (M6),
+`@ol/audio` (with the audio system), `@ol/save` hooks (M7).
 
 ### Hot reload
 
@@ -310,7 +310,7 @@ Dev builds (and a player toggle in a "mod author" setting), driven by the VFS wa
    restore timers (their callbacks are registered by the entry points), `on_load(state)`; on any
    error **keep the old state running** and report the error (Erlang/Elixir-style "upgrade or
    keep the old code"). L1 builds steps 2-3 as `ScriptRuntime::reload` (tested: count kept, new
-   code live, broken edit keeps the old code); `on_load` arrives with the `@sf/core` API (L3).
+   code live, broken edit keeps the old code); `on_load` arrives with the `@ol/core` API (L3).
 4. Shared legacy contexts reload the changed script module only (its instances keep their
    variable tables).
 
@@ -357,8 +357,8 @@ trusted, and a state left over its limit fails at its next script allocation (su
 Same build and same inputs give the same script results:
 
 - Contexts in load order; entity scripts in `PlacementId` order; events in emission order.
-- No wall clock: `os` is absent; `sf.time` gives simulation and game time from the engine.
-- `math.random` and `sf.random` are per-context seeded PCG streams, saved.
+- No wall clock: `os` is absent; `ol.time` gives simulation and game time from the engine.
+- `math.random` and `ol.random` are per-context seeded PCG streams, saved.
 - API functions that return collections return arrays in a defined order (never hash order).
 - Handler timeouts are wall-clock based and therefore not deterministic, but they only occur on
   failure paths.

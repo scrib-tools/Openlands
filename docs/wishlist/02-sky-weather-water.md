@@ -41,13 +41,13 @@ all external claims are U** (not read in full); several are press coverage of sh
 
 ## Feature table
 
-`sf/` = `openlands/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
+`ol/` = `openlands/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Sky, time, clouds, fog
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Physical atmosphere, aerial perspective, sky light | RDR2, UE5 | built | `sf/ol_sky_bevy/src/lib.rs`, vendored `bevy_pbr` | V | sun visibility pass cost unmeasured | | |
+| Physical atmosphere, aerial perspective, sky light | RDR2, UE5 | built | `ol/ol_sky_bevy/src/lib.rs`, vendored `bevy_pbr` | V | sun visibility pass cost unmeasured | | |
 | Clock, calendar, sun path with latitude and axial tilt | all | built | `ol_sky/src/celestial.rs`, `ol_calendar` | V | | | |
 | Night sky: stars, phased textured moons, moonlight, airglow | RDR2 | built | `ol_sky/src/night.rs`, `mw_weather` moons | V | glow artefact (NS-3); night brightness still being tuned (EX-1) | S | |
 | Aurora, rainbow, milky way, meteors | RDR2, GTA VI | missing | no aurora or rainbow code | V | extra sky layer, mod-authorable | S-M | sky layer record |

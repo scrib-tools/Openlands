@@ -156,7 +156,7 @@ fn the_scene_has_its_bolts_rules_and_panel() {
     let yard = yard();
     let world = yard.app.world();
     let text = mw_base::GAME.text("records/world_reacts.ron");
-    let states: Vec<&str> = text.split("define(").skip(1).filter(|d| d.contains("sf.effects.state")).map(|d| d.split("id: \"").nth(1).unwrap().split('"').next().unwrap()).collect();
+    let states: Vec<&str> = text.split("define(").skip(1).filter(|d| d.contains("ol.effects.state")).map(|d| d.split("id: \"").nth(1).unwrap().split('"').next().unwrap()).collect();
     let rules = &world.resource::<WorldRulesRes>().0;
     let own: Vec<String> = (0..states.len()).map(|i| rules.state_id(i).to_string()).collect();
     assert!(states.iter().all(|s| own.contains(&(*s).to_owned())), "{states:?} are not all of {own:?}");

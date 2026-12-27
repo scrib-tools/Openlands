@@ -1,11 +1,11 @@
 //! Presets as data (spec `docs/specs/tunables.md` "Presets are bundles of tunables", slice T5b).
 //!
 //! - **Record kinds** (types here; the host's mod adapter registers them, so the core needs no
-//!   record store): [`TUNABLE_KIND`] (`sf.tunable`, [`TunableRecord`]): a mod's value for one
+//!   record store): [`TUNABLE_KIND`] (`ol.tunable`, [`TunableRecord`]): a mod's value for one
 //!   tunable (the record id is its name), written at the `Mod` layer ([`apply_mod_values`]);
-//!   [`PRESET_KIND`] (`sf.tunable_preset`, [`PresetRecord`]): one driver's levels, tunable name to
+//!   [`PRESET_KIND`] (`ol.tunable_preset`, [`PresetRecord`]): one driver's levels, tunable name to
 //!   value, each value with its source.
-//! - **Drivers** are choice tunables: the overall [`GRAPHICS_PRESET`] (`sf.graphics_preset`), whose
+//! - **Drivers** are choice tunables: the overall [`GRAPHICS_PRESET`] (`ol.graphics_preset`), whose
 //!   levels set the group drivers, and one per UE-style scalability group ([`DRIVERS`], `sg.*`).
 //!   Levels [`LEVELS`] plus [`CUSTOM`], which a driver reads when its members match no level.
 //! - [`MergedPresets`]: the records merged per driver in load order (a later record's value wins
@@ -32,10 +32,10 @@ use crate::{
     Value, def,
 };
 
-/// `sf.tunable`: a mod's value for one tunable ([`TunableRecord`]).
-pub const TUNABLE_KIND: &str = "sf.tunable";
-/// `sf.tunable_preset`: one driver's levels ([`PresetRecord`]).
-pub const PRESET_KIND: &str = "sf.tunable_preset";
+/// `ol.tunable`: a mod's value for one tunable ([`TunableRecord`]).
+pub const TUNABLE_KIND: &str = "ol.tunable";
+/// `ol.tunable_preset`: one driver's levels ([`PresetRecord`]).
+pub const PRESET_KIND: &str = "ol.tunable_preset";
 /// The level a driver reads when its members match none.
 pub const CUSTOM: &str = "custom";
 /// The levels, weakest first (UE scalability 0-4, with a floor under Low).
@@ -48,7 +48,7 @@ const DRIVER_SOURCE: Source = Source::Industry(
 );
 
 /// The overall graphics preset: its levels set every group driver.
-pub const GRAPHICS_PRESET: Def<&'static str> = def!(choice "sf.graphics_preset" = "custom")
+pub const GRAPHICS_PRESET: Def<&'static str> = def!(choice "ol.graphics_preset" = "custom")
     .choices(DRIVER_CHOICES)
     .help("Overall graphics preset: sets every sg.* group driver; reads custom when a group differs")
     .source(DRIVER_SOURCE)
@@ -159,7 +159,7 @@ impl RecordValue {
     }
 }
 
-/// `sf.tunable`: a mod's value for the tunable named by the record id, at the `Mod` layer.
+/// `ol.tunable`: a mod's value for the tunable named by the record id, at the `Mod` layer.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TunableRecord {
     pub value: RecordValue,
@@ -172,11 +172,11 @@ pub struct TunableRecord {
     pub at: String,
 }
 
-/// `sf.tunable_preset`: a driver's levels. Records naming the same driver merge in load order, a
+/// `ol.tunable_preset`: a driver's levels. Records naming the same driver merge in load order, a
 /// later record's value winning for a key: a mod adds or changes keys of a level with its own record.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct PresetRecord {
-    /// The driver tunable (`sg.shadows`, `sf.graphics_preset`).
+    /// The driver tunable (`sg.shadows`, `ol.graphics_preset`).
     pub driver: String,
     /// A host capability the record needs (`dlss`), or lacks (`!dlss`); `None`: always.
     #[serde(default)]
@@ -246,7 +246,7 @@ impl HeldRecord {
     }
 }
 
-/// Writes `sf.tunable` records at the `Mod` layer, in order (`(tunable name, record, mod)`; a later
+/// Writes `ol.tunable` records at the `Mod` layer, in order (`(tunable name, record, mod)`; a later
 /// one wins). Returns the refused ones (unknown name, a value the kind refuses). The store keeps those:
 /// one whose tunable is registered later is in effect from then on.
 pub fn apply_mod_values<'a, O: Into<Owner>>(
@@ -399,7 +399,7 @@ pub struct MergedDriver {
     pub levels: BTreeMap<String, BTreeMap<String, MergedValue>>,
 }
 
-/// `sf.tunable_preset` records merged per driver, in first-seen order.
+/// `ol.tunable_preset` records merged per driver, in first-seen order.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct MergedPresets {
     pub drivers: Vec<MergedDriver>,

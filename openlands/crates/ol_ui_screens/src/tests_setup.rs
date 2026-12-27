@@ -494,7 +494,7 @@ fn a_reason_longer_than_the_screen_scrolls_with_the_keys() {
     let mut ui = rig(|_| {});
     let page = SetupPage::Failed { step: "Nets".into(), reason: SetupReason::Said("The rope broke.\n".repeat(200)), usable: false, skip: false, folders: Vec::new() };
     let root = ui.open("setup", shown_page(page));
-    let body = with_class(&ui, root, "sf-setup-body")[0];
+    let body = with_class(&ui, root, "ol-setup-body")[0];
     let y = |ui: &Ui| ui.world().get::<ScrollPosition>(body).unwrap().y;
     let steps = |ui: &mut Ui, code, logical: Key, n| (0..n).for_each(|_| key(ui, code, logical.clone()));
     steps(&mut ui, KeyCode::ArrowDown, Key::ArrowDown, 2);

@@ -344,7 +344,7 @@ fn the_stack_round_trips_through_the_save_codec_and_carries_on_identically() {
     stack.serve(Serving::Directive(DirectiveId(4)), t(15), &policy, &mut events);
     stack.advance(t(20), &policy, &mut events);
 
-    // The saved form (AI5: `sf/ai` keys it by actor).
+    // The saved form (AI5: `ol/ai` keys it by actor).
     let bytes = postcard::to_stdvec(&stack.to_saved()).unwrap();
     let mut loaded = DirectiveStack::from_saved(NPC, postcard::from_bytes(&bytes).unwrap()).unwrap();
     assert_eq!(loaded, stack);

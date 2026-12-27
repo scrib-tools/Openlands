@@ -1,4 +1,4 @@
-//! The content's terrain layer shading (`sf.terrain.layer_shading` records, `scrib/base/records/terrain_layers.ron`;
+//! The content's terrain layer shading (`ol.terrain.layer_shading` records, `scrib/base/records/terrain_layers.ron`;
 //! openlands terrain.md "Layer shading") for `ol_terrain_bevy`: from the loaded records (the builtin mod's when the
 //! app has none), again after a records reload (dev builds), so saving the file changes a layer's anti-tiling on the
 //! next frame. Nothing is baked: no re-bake.

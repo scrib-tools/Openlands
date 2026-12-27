@@ -36,23 +36,23 @@ only, so all external claims are U** (not read in full).
 
 ## Feature table
 
-`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. IN IDs are `docs/roadmaps/interaction.md`, TV
+`ol/` = `openlands/crates/`, `mw/` = `scrib/crates/`. IN IDs are `docs/roadmaps/interaction.md`, TV
 `travel.md`, PH visual checks. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### World, bodies, characters
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Rigid-body world behind own API, fixed tick, layers, CCD, floating-origin rebase | Jolt (Decima), Chaos | built | `sf/ol_physics/src/world.rs`, Rapier 0.36 | V | one world per worldspace; co-op regions are N5 | M | net |
+| Rigid-body world behind own API, fixed tick, layers, CCD, floating-origin rebase | Jolt (Decima), Chaos | built | `ol/ol_physics/src/world.rs`, Rapier 0.36 | V | one world per worldspace; co-op regions are N5 | M | net |
 | Multicore solver | Jolt, Chaos | partial | `ol_physics` feature `parallel` | V | no crate enables it; single-threaded step; re-measure under load | S | |
-| Cooked static collision, streamed under a budget | all | built | `mw/mw_bake/src/collision.rs`, `sf/ol_physics_bevy/src/stream.rs` | V | PH-12 floor hole, PH-13 drop on load open | M | |
+| Cooked static collision, streamed under a budget | all | built | `mw/mw_bake/src/collision.rs`, `ol/ol_physics_bevy/src/stream.rs` | V | PH-12 floor hole, PH-13 drop on load open | M | |
 | Loose items: sleep until touched, carry, drag, throw | Bethesda, TotK | built | `ol_physics/src/carry.rs`, `mw/mw_physics` | V | PH-11 partial; third-person held prop (IN35) | M | 05 |
 | Player collides with moving bodies | all | partial | capsules for `Mover` only (`ol_physics_bevy/src/character.rs`) | V | player has no capsule: thrown items pass through (slice 11 waits for owner) | S | owner |
-| Moving platforms: ride, push, crush, lifts | UE MovementBase, Jolt | partial | `sf/ol_controller/src/mover.rs`, doors in `ol_interaction_bevy/src/door_body.rs` | V | pitch/roll, deck frame, deck drawing (IN11c2d-c3b, IN21); no game platform yet | M | |
-| Active ragdoll, hit pushes, knockdowns, deaths | Euphoria | built | `mw/mw_delirium(_bevy)`, `sf/ol_ragdoll` | V | humans only (GPL-3 optional); framework fallback is limp/powered; corpse drag and saves | M | 05 |
+| Moving platforms: ride, push, crush, lifts | UE MovementBase, Jolt | partial | `ol/ol_controller/src/mover.rs`, doors in `ol_interaction_bevy/src/door_body.rs` | V | pitch/roll, deck frame, deck drawing (IN11c2d-c3b, IN21); no game platform yet | M | |
+| Active ragdoll, hit pushes, knockdowns, deaths | Euphoria | built | `mw/mw_delirium(_bevy)`, `ol/ol_ragdoll` | V | humans only (GPL-3 optional); framework fallback is limp/powered; corpse drag and saves | M | 05 |
 | Joints and constraints for gameplay (ropes, chains, gluing, motors) | TotK, RDR2 lasso | partial | `ol_physics/src/joint.rs` (ball, hinge, fixed, free) | V | used by ragdolls; no rope, spring or player-made assemblies | L | 09 |
 | Surface materials on contacts (sound, damage, noise) | all | partial | `SurfaceId`, `ol_interaction_bevy/src/impact.rs`, `ol_audio_bevy/src/physics.rs` | V | breaks and AI noise only: `PhysicsAudioPlugin` is added by no app crate, so impacts are silent | S | 12 |
-| Transient ground deformation (snow, ash, prints) | RDR2, Death Stranding | built | `sf/ol_surface_bevy/src/{deform,trail}.rs`, `mw_exterior_bevy/src/trails.rs` | V | visual only, no wheel or hoof depth in movement | M | 02 |
+| Transient ground deformation (snow, ash, prints) | RDR2, Death Stranding | built | `ol/ol_surface_bevy/src/{deform,trail}.rs`, `mw_exterior_bevy/src/trails.rs` | V | visual only, no wheel or hoof depth in movement | M | 02 |
 | Wind acting on bodies, cloth and debris | Crimson Desert, TotK | missing | no `ol_wind` use in physics, ragdoll or anim crates | V | | M | 02, 05 |
 
 ### Destruction
@@ -84,7 +84,7 @@ only, so all external claims are U** (not read in full).
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| CPU water query shared by gameplay and render, currents | Crest, UE | built | `sf/ol_water/src/query.rs` | V | interior pools not in the query | S | |
+| CPU water query shared by gameplay and render, currents | Crest, UE | built | `ol/ol_water/src/query.rs` | V | interior pools not in the query | S | |
 | Surface swimming and wading in currents | all | partial | `mw/mw_environment_bevy/src/swim.rs`, `MoverMode::Swim` | V | owner: no swim animation (WA-16); interiors | M | 05 |
 | Diving, breath, drowning, underwater movement | TotK, AC, KCD2 | specced | ROADMAP 3.6 | V/D | swimmer stays at float depth | M | 3.7 |
 | Underwater view | all | partial | `water_underwater.wesl`, `ol_water_bevy/src/medium.rs` | V | surface from below, waterline polish, caustics, shafts (U2, U4-U6) | M | 02 |

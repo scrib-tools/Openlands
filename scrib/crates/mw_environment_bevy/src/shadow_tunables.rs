@@ -7,11 +7,11 @@
 //!   the copies register first ([`register`], before `ShadowQualityPlugin` and `SkyPlugin`): an alias
 //!   applies only where its def is registered fresh.
 //! - **Mod layer.** Scrib's own values above framework defaults (census "two truths": the lamp
-//!   fade band) are `sf.tunable` records of the builtin mod (`scrib/base/records/`, slice T5b):
+//!   fade band) are `ol.tunable` records of the builtin mod (`scrib/base/records/`, slice T5b):
 //!   [`register`] applies the shipped ones ([`base_records`]), the exterior puts the loaded
 //!   profile's in their place ([`apply_mod_records`]), so a mod's record wins.
 //! - **Preset layer.** The viewers' base preset (the High lamp budget); the exterior's graphics preset
-//!   (`mw_exterior_bevy::quality_presets`, `sf.graphics_preset`) rewrites the layer for its level.
+//!   (`mw_exterior_bevy::quality_presets`, `ol.graphics_preset`) rewrites the layer for its level.
 //! - **Command line.** `--point-shadows` and `--sun-cascades` (and `SCRIB_SUN_CASCADES`, a
 //!   `COUNT:METERS` pair no single alias parses) are sugar onto the `CommandLine` layer.
 
@@ -73,7 +73,7 @@ pub fn base_records() -> &'static RecordDb {
     DB.get_or_init(mw_mods::base_record_db)
 }
 
-/// Writes `db`'s `sf.tunable` records at the `Mod` layer in place of the records written there before (load
+/// Writes `db`'s `ol.tunable` records at the `Mod` layer in place of the records written there before (load
 /// order: the later mod wins). One for a tunable that a later plugin registers waits for it. Returns the refused
 /// ones, those included.
 pub fn apply_mod_records(tunables: &mut Tunables, db: &RecordDb) -> Vec<String> {
@@ -116,7 +116,7 @@ pub fn register(
     app.register_tunables(ALIASES).register_tunables(ol_sky_bevy::SHADOW_BUDGET_TUNABLES).register_tunables(q::TUNABLES);
     let mut tunables = app.world_mut().resource_mut::<Tunables>();
     let t = &mut *tunables;
-    // The shipped `sf.tunable` records; one for a tunable another plugin registers later waits for it.
+    // The shipped `ol.tunable` records; one for a tunable another plugin registers later waits for it.
     let _later = apply_mod_records(t, base_records());
     set_layer(t, &POINT_SHADOWS, preset.0, SetBy::Preset, "base preset (High)");
     set_layer(t, &ol_sky_bevy::LAMP_MAP_SIZE, preset.1, SetBy::Preset, "base preset (High)");

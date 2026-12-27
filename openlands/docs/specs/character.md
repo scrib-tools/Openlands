@@ -5,7 +5,7 @@ Status: draft (2026-10-11); `ol_character` core built (2026-10-11, see "As imple
 Crates: `ol_character` (new, Bevy-free: humanoid rig schema, rig maps,
 slot resolution, recipes, retarget poses), `ol_character_bevy` (new:
 spawning, part merging, attachments, faces, first and third person),
-`ol_model` (extended: skin data in `Model` and `.sfmesh`), `ol_anim`
+`ol_model` (extended: skin data in `Model` and `.olmesh`), `ol_anim`
 (retarget math, animation.md)
 
 <!-- agent-summary -->
@@ -216,7 +216,7 @@ part of resolution. The first-person view resolves the same way from the
   face, neck, chest, abdomen, pelvis, back, tail, and per side shoulder,
   upper arm, forearm, hand, upper leg, lower leg, foot). `SlotId`s are
   registration indices, never saved.
-- **Records**: `sf.body_part` (`BodyPart`), `sf.wearable` (`Wearable`),
+- **Records**: `ol.body_part` (`BodyPart`), `ol.wearable` (`Wearable`),
   `register_kinds`; `Layer` is an open `u8` scale with named bands (a
   closed enum had no room for content between bands); `resolve` (pure) and
   `resolve_recipe` (looks records up through `PartLookup`, implemented for

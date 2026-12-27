@@ -988,11 +988,11 @@ mod bake {
         let empty = CollisionMesh::from_bytes(&again.store().get(&again.product(&anim).unwrap()).unwrap()).unwrap();
         assert!(empty.is_empty());
 
-        // An authored `collision/<model>.sfcol` wins.
+        // An authored `collision/<model>.olcol` wins.
         let mut b = CollisionBuilder::new(1e-3);
         b.add(&[[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]], &[0, 1, 2], glam::Affine3A::IDENTITY, SurfaceId(8));
         let authored = b.finish();
-        files.0.write().unwrap().insert("collision/props/slab.glb.sfcol".into(), authored.to_bytes());
+        files.0.write().unwrap().insert("collision/props/slab.glb.olcol".into(), authored.to_bytes());
         let third = session();
         let got = CollisionMesh::from_bytes(&third.store().get(&third.product(&key).unwrap()).unwrap()).unwrap();
         assert_eq!(got, authored);

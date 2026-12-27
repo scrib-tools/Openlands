@@ -20,7 +20,7 @@ const ENGINE_SOURCE: &str = "engine";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Flame {
-    /// The effect (`sf.fx.effect`).
+    /// The effect (`ol.fx.effect`).
     pub effect: RecordId,
     /// How far below the light the flame starts, metres.
     #[serde(default)]

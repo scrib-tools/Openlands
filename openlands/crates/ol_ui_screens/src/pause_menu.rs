@@ -124,7 +124,7 @@ impl PauseChoice {
         }
     }
 
-    /// The entry's own class (`.sf-pause-entry.quit`).
+    /// The entry's own class (`.ol-pause-entry.quit`).
     fn class(self) -> &'static str {
         match self {
             Self::Resume => "resume",
@@ -386,7 +386,7 @@ pub(crate) fn spawn_pause_menu(
 ) {
     for root in &roots {
         commands.entity(root).insert((
-            part("sf-pause"),
+            part("ol-pause"),
             Node {
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
@@ -401,7 +401,7 @@ pub(crate) fn spawn_pause_menu(
         ));
         let column = commands
             .spawn((
-                part("sf-pause-column"),
+                part("ol-pause-column"),
                 Node {
                     flex_direction: FlexDirection::Column,
                     row_gap: Val::Px(GROUP_GAP),
@@ -417,7 +417,7 @@ pub(crate) fn spawn_pause_menu(
             ))
             .id();
         commands.spawn((
-            small_text("sf-pause-title", labels.pause_title.clone(), &colors),
+            small_text("ol-pause-title", labels.pause_title.clone(), &colors),
             ChildOf(column),
         ));
         let mut list = |name, display| {
@@ -430,19 +430,19 @@ pub(crate) fn spawn_pause_menu(
             };
             commands.spawn((part(name), node, ChildOf(column))).id()
         };
-        let entries = list("sf-pause-entries", Display::Flex);
-        let aside = list("sf-pause-aside", Display::None);
+        let entries = list("ol-pause-entries", Display::Flex);
+        let aside = list("ol-pause-aside", Display::None);
         let question = Question::spawn(
             &mut commands,
             root,
             [
-                "sf-pause-confirm",
-                "sf-pause-confirm-text",
-                "sf-pause-confirm-choices",
+                "ol-pause-confirm",
+                "ol-pause-confirm-text",
+                "ol-pause-confirm-choices",
             ],
             [
-                ("sf-pause-yes", labels.yes.clone(), PauseMenuPart::Yes),
-                ("sf-pause-no", labels.no.clone(), PauseMenuPart::No),
+                ("ol-pause-yes", labels.yes.clone(), PauseMenuPart::Yes),
+                ("ol-pause-no", labels.no.clone(), PauseMenuPart::No),
             ],
             &colors,
         );
@@ -478,7 +478,7 @@ pub(crate) fn sync_pause_menu(
             let spawn = |commands: &mut Commands, choice: &PauseChoice| {
                 commands
                     .spawn((
-                        button("sf-pause-entry", choice.label(&labels).to_owned(), colors),
+                        button("ol-pause-entry", choice.label(&labels).to_owned(), colors),
                         PauseMenuPart::Entry(*choice),
                     ))
                     .id()
@@ -503,7 +503,7 @@ pub(crate) fn sync_pause_menu(
                 };
                 set_disabled(&mut commands, entry, !enabled);
                 commands.entity(entry).insert(classes(
-                    "sf-pause-entry",
+                    "ol-pause-entry",
                     &[(choice.class(), true), ("aside", parts.aside.get(&choice).is_some()), ("disabled", !enabled)],
                 ));
                 relabel(

@@ -3,8 +3,8 @@
 // where its own record says, after these.
 [
   define(kind: "ui.option_page", id: "graphics", value: (order: 10, groups: [
-    (id: "preset", rows: ["sf.graphics_preset"]),
-    (id: "screen", rows: ["sf.window_mode", "sf.monitor", "sf.resolution", "sf.vsync", "camera.fov_deg", "camera.fp.motion"]),
+    (id: "preset", rows: ["ol.graphics_preset"]),
+    (id: "screen", rows: ["ol.window_mode", "ol.monitor", "ol.resolution", "ol.vsync", "camera.fov_deg", "camera.fp.motion"]),
     (id: "quality", rows: [
       "sg.view_distance", "sg.textures", "sg.shadows", "sg.lighting", "sg.effects", "sg.water", "sg.sky", "sg.post",
     ]),
@@ -15,28 +15,28 @@
   ])),
   define(kind: "ui.option_page", id: "audio", value: (order: 20, groups: [
     (id: "volume", rows: [
-      "sf.audio_master_volume", "sf.audio_music_volume", "sf.audio_voice_volume", "sf.audio_sfx_volume",
-      "sf.audio_ambience_volume", "sf.audio_ui_volume", "sf.audio_movie_volume",
+      "ol.audio_master_volume", "ol.audio_music_volume", "ol.audio_voice_volume", "ol.audio_sfx_volume",
+      "ol.audio_ambience_volume", "ol.audio_ui_volume", "ol.audio_movie_volume",
     ]),
   ])),
   define(kind: "ui.option_page", id: "controls", value: (order: 30, groups: [
-    (id: "keys", rows: ["sf.keybinds"]),
+    (id: "keys", rows: ["ol.keybinds"]),
     (id: "view", rows: ["camera.look.mouse_sensitivity", "camera.look.stick_sensitivity", "camera.look.invert_y"]),
     (id: "pad", rows: ["combat.feel.rumble.enabled", "ui.typing.keys"]),
   ])),
   define(kind: "ui.option_page", id: "gameplay", value: (order: 40, groups: [
     (id: "fight", rows: [
-      "mw.combat.rules", "mw.combat.classic.difficulty", "sf.combat_difficulty",
-      "sf.combat_assist_slow_windups", "sf.combat_assist_wide_parry", "sf.combat_assist_early_buffer",
+      "mw.combat.rules", "mw.combat.classic.difficulty", "ol.combat_difficulty",
+      "ol.combat_assist_slow_windups", "ol.combat_assist_wide_parry", "ol.combat_assist_early_buffer",
     ]),
     (id: "saves", rows: ["save.autosave.interval_min", "save.autosave.on_travel", "save.autosave.on_rest", "save.on_exit"]),
     (id: "help", rows: ["player.stuck", "setup.again"]),
   ])),
   define(kind: "ui.option_page", id: "interface", value: (order: 50, groups: [
     (id: "reading", rows: ["ui.size.text", "ui.size.interface", "ui.motion.reduce"]),
-    (id: "hud", rows: ["ui.hud.layout", "ui.hud.arrange", "sf.combat_hud_enemy_bars", "sf.combat_hud_poise"]),
+    (id: "hud", rows: ["ui.hud.layout", "ui.hud.arrange", "ol.combat_hud_enemy_bars", "ol.combat_hud_poise"]),
     (id: "edges", rows: ["camera.edges.hurt", "camera.edges.hidden", "camera.edges.sprint"]),
-    (id: "menu", rows: ["ui.theme.active", "ui.frames.active", "ui.dialogue.layout", "ui.inventory.cell_px", "ui.main_menu.look", "ui.backdrop.mode", "sf.intro_videos"]),
+    (id: "menu", rows: ["ui.theme.active", "ui.frames.active", "ui.dialogue.layout", "ui.inventory.cell_px", "ui.main_menu.look", "ui.backdrop.mode", "ol.intro_videos"]),
   ])),
   // Developers' switches: a new `Scope::Player` feature switch stands here until a page above names it. Kept values still count.
   // To see them: hidden: false.

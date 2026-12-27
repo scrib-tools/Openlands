@@ -27,7 +27,7 @@ pub const PERSON_KIND: &str = "sample.person";
 pub struct Person {
     /// Their name: a key of `l10n/`, or the words themselves.
     pub name: String,
-    /// The `sf.interact.def` whose verbs they offer.
+    /// The `ol.interact.def` whose verbs they offer.
     pub interact: String,
     /// Meters.
     pub height: f32,

@@ -272,7 +272,7 @@ pub fn bake_exterior(
         Some((Vec3::from_array(*min), Vec3::from_array(*max)))
     };
     footprints.set_worldspace(&ext, source.all_placements(&ext), &bounds_of, FOOTPRINT_FEATHER);
-    // Riverbeds and other shapes the files cut into the ground (`sf.terrain.ground_shape`, terrain.md).
+    // Riverbeds and other shapes the files cut into the ground (`ol.terrain.ground_shape`, terrain.md).
     let shapes = ol_terrain::GroundShapes::from_db(db);
     for problem in &shapes.problems {
         eprintln!("{problem}");

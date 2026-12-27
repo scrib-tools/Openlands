@@ -275,7 +275,7 @@ pub fn catalog_store() -> Result<ol_tunables::Tunables, String> {
 }
 
 /// The index `scrib tunables --md` writes: a generated header, the catalog's dump table, then the graphics preset
-/// levels (the builtin mod's `sf.tunable_preset` records, this build's capabilities).
+/// levels (the builtin mod's `ol.tunable_preset` records, this build's capabilities).
 pub fn index_markdown() -> Result<String, String> {
     let store = catalog_store()?;
     let crates: Vec<&str> = CATALOG.iter().map(|(k, _)| *k).collect();
@@ -301,7 +301,7 @@ fn levels_markdown(store: &ol_tunables::Tunables) -> String {
     let (book, _) = PresetBook::build(store, &merged);
     format!(
         "## Graphics preset levels\n\n\
-         `sf.graphics_preset` sets every `sg.*` group to its level; each group writes these values at the `Preset` \
+         `ol.graphics_preset` sets every `sg.*` group to its level; each group writes these values at the `Preset` \
          layer (records: `scrib/base/records/graphics_presets.ron`; this build: {}).\n\n{}",
         if cfg!(feature = "dlss") { "with DLSS" } else { "without DLSS" },
         ol_tunables_bevy::presets::levels_markdown(&book)

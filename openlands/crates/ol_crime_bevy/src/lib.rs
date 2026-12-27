@@ -1,7 +1,7 @@
 //! Bevy shell for [`ol_crime`] (`docs/specs/crime.md` "Crates and layers": host systems and the
 //! wiring to AI). Slice `LW4b2`: the stealth tunables; slice `LW6`: the crime host ([`host`]:
 //! lock and trap state, the activation gate, lock requests, takes and the stolen ledgers); slice
-//! `LW7`: its `sf/crime` save ([`save`]); slice `LW9a`: reports, delivery and bounty ([`reports`]);
+//! `LW7`: its `ol/crime` save ([`save`]); slice `LW9a`: reports, delivery and bounty ([`reports`]);
 //! slice `LW-AI1`: who concerns every observer ([`concern`]); slice `LW14a`: warnings and arrests
 //! ([`arrest`]), witnesses that speak ([`say`]); slice `LW5d`: the daily bounty decay ([`decay`]); slice `LW15a`: jail sentences
 //! ([`jail`]).

@@ -336,7 +336,7 @@ const PANE_WIDTH: f32 = 35.0;
 fn spawn_pane(commands: &mut Commands, body: Entity, title: Entity, side: ContainerSide, colors: &ScreenColors) -> PaneParts {
     let root = commands
         .spawn((
-            part("sf-container-pane"),
+            part("ol-container-pane"),
             // The grid scrolls inside it.
             Node { width: Val::Percent(PANE_WIDTH), flex_shrink: 0.0, min_height: Val::Px(0.0), column_gap: text_px(GAP[1]), ..Node::default() },
             ContainerPane(side),
@@ -348,7 +348,7 @@ fn spawn_pane(commands: &mut Commands, body: Entity, title: Entity, side: Contai
     grid.answer_release();
     let nothing = Node { position_type: PositionType::Absolute, width: Val::Percent(100.0), display: Display::None, ..Node::default() };
     let empty = commands
-        .spawn((part("sf-container-empty"), Text::new(""), colors.font(1.0), TextColor(colors.muted), nothing, Pickable::IGNORE, ChildOf(root)))
+        .spawn((part("ol-container-empty"), Text::new(""), colors.font(1.0), TextColor(colors.muted), nothing, Pickable::IGNORE, ChildOf(root)))
         .id();
     PaneParts { root, title, empty, empty_seen: false, grid, seen: None }
 }
@@ -361,7 +361,7 @@ fn spawn_head(commands: &mut Commands, head: Entity, title: Entity, side: Contai
         ContainerSide::Container => Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), ..column },
         ContainerSide::Player => Node { width: Val::Percent(PANE_WIDTH), flex_shrink: 0.0, ..column },
     };
-    let place = commands.spawn((part("sf-container-head"), node, ChildOf(head))).id();
+    let place = commands.spawn((part("ol-container-head"), node, ChildOf(head))).id();
     commands.entity(place).add_child(title);
     place
 }
@@ -373,20 +373,20 @@ pub(crate) fn spawn_container(
     roots: Query<Entity, Added<ContainerScreen>>,
 ) {
     for root in &roots {
-        let screen = kit::full_screen(&mut commands, root, "sf-container", "", &colors);
+        let screen = kit::full_screen(&mut commands, root, "ol-container", "", &colors);
         // One head over both panes, so that both grids start at one height however long a name is.
         commands.entity(screen.head).entry::<Node>().and_modify(|mut n| {
             (n.flex_wrap, n.align_items) = (FlexWrap::NoWrap, AlignItems::Start);
         });
         let their_head = spawn_head(&mut commands, screen.head, screen.title, ContainerSide::Container);
-        let capacity_text = commands.spawn((kit::small_text("sf-container-capacity", "", &colors), ChildOf(their_head))).id();
-        let my_title = commands.spawn(kit::title_text("sf-container-pane-title", "", &colors)).id();
+        let capacity_text = commands.spawn((kit::small_text("ol-container-capacity", "", &colors), ChildOf(their_head))).id();
+        let my_title = commands.spawn(kit::title_text("ol-container-pane-title", "", &colors)).id();
         let my_head = spawn_head(&mut commands, screen.head, my_title, ContainerSide::Player);
         let load = Node { flex_wrap: FlexWrap::Wrap, column_gap: text_px(GAP[1]), ..Node::default() };
-        let load = carry::row(&mut commands, my_head, "sf-container-load", load);
-        let weight_text = commands.spawn((kit::small_text("sf-container-weight", "", &colors), ChildOf(load))).id();
+        let load = carry::row(&mut commands, my_head, "ol-container-load", load);
+        let weight_text = commands.spawn((kit::small_text("ol-container-weight", "", &colors), ChildOf(load))).id();
         let bar = StatBar { current: 0.0, max: 0.0, kind: String::new() };
-        let weight_bar = spawn_bar(&mut commands, load, "sf-carry-load", bar, &colors);
+        let weight_bar = spawn_bar(&mut commands, load, "ol-carry-load", bar, &colors);
 
         let body = screen.body;
         let theirs = spawn_pane(&mut commands, body, screen.title, ContainerSide::Container, &colors);
@@ -478,7 +478,7 @@ pub(crate) fn sync_container(
             let key = (is_active, owned, title);
             if pane.seen.as_ref() != Some(&key) {
                 commands.entity(pane.root).insert(classes(
-                    "sf-container-pane",
+                    "ol-container-pane",
                     &[("active", is_active), ("owned", owned)],
                 ));
                 // The pane in use is told as an open tab is: light, the other one quiet. The accent is the focused cell's alone.
@@ -489,7 +489,7 @@ pub(crate) fn sync_container(
                 } else {
                     colors.muted
                 };
-                let class = classes("sf-container-pane-title", &[(role::TITLE, true), ("active", is_active), ("owned", owned)]);
+                let class = classes("ol-container-pane-title", &[(role::TITLE, true), ("active", is_active), ("owned", owned)]);
                 commands.entity(pane.title).insert((Text::new(key.2.clone()), TextColor(color), class));
                 pane.seen = Some(key);
             }

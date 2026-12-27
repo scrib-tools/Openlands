@@ -30,11 +30,11 @@ fn drops(db: &RecordDb) -> String {
 #[test]
 fn an_individual_wins_over_its_class_and_a_changed_file_changes_it() {
     let rows = r#"[
-        define(kind: "sf.ai.moves_of", id: "npc:t_bo", value: (drop_m: 1.0)),
-        define(kind: "sf.ai.moves_of", id: "class:roofer", value: (drop_m: 2.0)),
-        define(kind: "sf.ai.moves_of", id: "npc", value: (drop_m: 3.0)),
-        define(kind: "sf.ai.moves_of", id: "flag:biped", value: (drop_m: 4.0)),
-        define(kind: "sf.ai.moves_of", id: "creature", value: ()),
+        define(kind: "ol.ai.moves_of", id: "npc:t_bo", value: (drop_m: 1.0)),
+        define(kind: "ol.ai.moves_of", id: "class:roofer", value: (drop_m: 2.0)),
+        define(kind: "ol.ai.moves_of", id: "npc", value: (drop_m: 3.0)),
+        define(kind: "ol.ai.moves_of", id: "flag:biped", value: (drop_m: 4.0)),
+        define(kind: "ol.ai.moves_of", id: "creature", value: ()),
     ]"#;
     assert_eq!(drops(&db(rows)), "[1.0, 2.0, 3.0, 0.0, 4.0]");
     let one_more = rows.replace("npc:t_bo", "creature:t_rat");

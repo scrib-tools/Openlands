@@ -233,7 +233,7 @@ fn with_section(path: &Path, version: u32, raw: &[u8]) -> PathBuf {
         w.add_stored(e, f.stored(&e.key).unwrap(), e.flags).unwrap();
     }
     w.add(key("map"), version, SectionFlags::NONE, raw).unwrap();
-    let out = path.with_extension("extra.sfsave");
+    let out = path.with_extension("extra.olsave");
     std::fs::write(&out, w.finish()).unwrap();
     out
 }
@@ -253,7 +253,7 @@ fn the_map_round_trips_through_a_save_into_a_fresh_app() {
     played(&mut a);
     let first = save_file(&mut a);
     let f = SaveFile::open(std::fs::read(&first).unwrap()).unwrap();
-    assert_eq!(key("map").to_string(), "sf/map");
+    assert_eq!(key("map").to_string(), "ol/map");
     assert_eq!(f.entry(&key("map")).unwrap().version, SAVE_VERSION);
 
     let mut b = app(dir.path());
@@ -286,7 +286,7 @@ fn a_newer_or_corrupt_save_is_refused_and_leaves_the_state_untouched() {
 
     let newer = with_section(&base, SAVE_VERSION + 1, &[0]);
     let err = load_file(&mut b, &newer).unwrap_err();
-    assert!(err.to_string().contains("sf/map"), "{err}");
+    assert!(err.to_string().contains("ol/map"), "{err}");
     assert_eq!(state(&b), before);
 
     // Current version, fog that does not decode: refused by the check, before anything applies.
@@ -335,6 +335,6 @@ fn a_removed_place_is_dropped_on_load_and_an_added_always_place_is_announced() {
 }
 
 #[test]
-fn the_section_key_is_sf_map() {
-    assert_eq!(SectionKey::new("sf", "map").unwrap(), key("map"));
+fn the_section_key_is_ol_map() {
+    assert_eq!(SectionKey::new("ol", "map").unwrap(), key("map"));
 }

@@ -1,4 +1,4 @@
-//! The content's terrain blend rules (`sf.terrain.blend_rule` records, `scrib/base/records/terrain_blend.ron`;
+//! The content's terrain blend rules (`ol.terrain.blend_rule` records, `scrib/base/records/terrain_blend.ron`;
 //! openlands terrain.md "Object-terrain blending") for `ol_world_bevy`: from the loaded records (the builtin mod's
 //! when the app has none), again after a records reload (dev builds), so saving the file re-flags the loaded statics.
 //! Nothing is baked.

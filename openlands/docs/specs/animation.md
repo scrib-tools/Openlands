@@ -239,7 +239,7 @@ Why not a crate, and what other engines do: `docs/research/anim-graph-text-and-h
 **As implemented in `ol_anim_graph` (2026-10-11).** Authoring types live in
 `asset` (RON, parsed with `IMPLICIT_SOME`, so optional fields need no
 `Some(..)`; numbers or parameter names are interchangeable wherever a value
-is read). `compile` (feature `bake`) produces a `CompiledGraph` (`SFAG`,
+is read). `compile` (feature `bake`) produces a `CompiledGraph` (`OLAG`,
 postcard). The runtime is `Binding` (graph + skeleton + clips in slot
 order) plus one `GraphInstance` per character. These points refine or
 change the sketch above:
@@ -309,8 +309,8 @@ change the sketch above:
   2.8 cm). Several switches in one update: the shortest time, and it settles only
   if all do. Montages ask with `SlotRequest::settle_in` and `settle_out`, and
   `stop_slot` takes a `JoinSpec` (a plain time is exact). Which clips ask is in
-  the record that describes them: `settle` of `sf.interact.use`,
-  `sf.interact.mannerism` and `sf.interact.clip_family` (interaction.md "Using a
+  the record that describes them: `settle` of `ol.interact.use`,
+  `ol.interact.mannerism` and `ol.interact.clip_family` (interaction.md "Using a
   slot"). Where the host moves the body over the blend (a seat without an enter
   or exit clip, an urgent exit) the join is exact whatever the record says.
   A movement machine a full-body montage hid catches up on the update it shows

@@ -1,10 +1,10 @@
 //! What world changes concern NPCs (`AI19c`; world-reactions.md "Data records" `WorldChangeKinds`, "`WorldChange`
 //! vocabulary" "Feeds"): two record kinds, mod-patchable, and the table the concern host reads them into.
 //!
-//! - [`CONCERN_KIND_KIND`] (`sf.ai.concern_kind`): a concern kind by name (`trespass`, `darkened`, `fire`, ...)
+//! - [`CONCERN_KIND_KIND`] (`ol.ai.concern_kind`): a concern kind by name (`trespass`, `darkened`, `fire`, ...)
 //!   and whether a room's concerns of it merge into one ([`ConcernKindDef::merge_by_room`]), and the bark concept
 //!   an NPC says about it ([`ConcernKindDef::say`], `AI30`).
-//! - [`CONCERN_FEED_KIND`] (`sf.ai.concern_feed`): keyed by a world-change kind's name (`change.snuffed`): the
+//! - [`CONCERN_FEED_KIND`] (`ol.ai.concern_feed`): keyed by a world-change kind's name (`change.snuffed`): the
 //!   concern it raises with its severity and ttl, or the concern kind it resolves on the same object, and two
 //!   gates (`owned_only`, `witnessed_only`; [`ConcernFeedDef`]).
 //! - **Defaults** ([`DEFAULT_CONCERNS`], `openlands/base/framework/records/ol_ai_concerns.ron`): the framework's neutral rows, a record file a
@@ -25,13 +25,13 @@ use ol_records::{FileError, FileOutcome, RecordDb, RecordError, RecordFormat, Re
 use crate::ids::ConcernKindId;
 
 /// `ol_records` kind of concern kinds.
-pub const CONCERN_KIND_KIND: &str = "sf.ai.concern_kind";
+pub const CONCERN_KIND_KIND: &str = "ol.ai.concern_kind";
 /// `ol_records` kind of the world-change → concern rows.
-pub const CONCERN_FEED_KIND: &str = "sf.ai.concern_feed";
+pub const CONCERN_FEED_KIND: &str = "ol.ai.concern_feed";
 /// The framework's default rows (module docs), a record file.
 pub const DEFAULT_CONCERNS: &str = "framework/records/ol_ai_concerns.ron";
 
-/// An `sf.ai.concern_kind` record.
+/// An `ol.ai.concern_kind` record.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConcernKindDef {
@@ -52,7 +52,7 @@ struct KindRow {
     say: Option<RecordId>,
 }
 
-/// An `sf.ai.concern_feed` record (id = the world-change kind's name).
+/// An `ol.ai.concern_feed` record (id = the world-change kind's name).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConcernFeedDef {

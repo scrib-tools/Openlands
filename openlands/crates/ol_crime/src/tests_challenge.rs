@@ -35,10 +35,10 @@ fn db(text: &str) -> RecordDb {
 }
 
 const FILE: &str = r#"[
-  define(kind: "sf.challenge.kind", id: "roll", value: (solver: "roll")),
-  define(kind: "sf.challenge.kind", id: "dials", value: (solver: "dials", view: "dials", fallback: "roll", params: { "turns": 3 })),
-  define(kind: "sf.challenge.kind", id: "chimes", value: (solver: "chimes", fallback: "dials")),
-  define(kind: "sf.challenge.slot", id: "lock.pick", value: (default: "dials", auto: "roll")),
+  define(kind: "ol.challenge.kind", id: "roll", value: (solver: "roll")),
+  define(kind: "ol.challenge.kind", id: "dials", value: (solver: "dials", view: "dials", fallback: "roll", params: { "turns": 3 })),
+  define(kind: "ol.challenge.kind", id: "chimes", value: (solver: "chimes", fallback: "dials")),
+  define(kind: "ol.challenge.slot", id: "lock.pick", value: (default: "dials", auto: "roll")),
 ]"#;
 
 #[test]
@@ -62,7 +62,7 @@ fn kinds_and_slots_resolve_from_a_record_file() {
 fn patching_the_slot_changes_the_kind_run() {
     let mut db = db(FILE);
     let src = db.add_source("a mod", &[]);
-    let patch = r#"[ define(kind: "sf.challenge.slot", id: "lock.pick", value: (default: "chimes", auto: "roll")) ]"#;
+    let patch = r#"[ define(kind: "ol.challenge.slot", id: "lock.pick", value: (default: "chimes", auto: "roll")) ]"#;
     assert!(apply_record_file(&mut db, src, patch, RecordFormat::Ron).unwrap().errors.is_empty());
     let c = ChallengeCatalog::from_records(&db).unwrap();
     assert_eq!(c.choose(SLOT_PICK, None, None), id("chimes"));

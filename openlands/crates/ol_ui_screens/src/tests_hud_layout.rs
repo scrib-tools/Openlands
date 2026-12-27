@@ -144,7 +144,7 @@ fn with_no_layout_nothing_is_written() {
     assert_eq!(ids, want, "the parts the screens spawn");
     // One part under a layout leaves the others alone.
     lay(&mut app, &[("hud.compass", at(Anchor9::TopLeft, (0.0, 0.0)))]);
-    let compass = Some("sf-hud-compass");
+    let compass = Some("ol-hud-compass");
     assert!(looks(&mut app).iter().zip(&now).all(|(a, b)| a == b || a.0 == compass));
 }
 
@@ -181,7 +181,7 @@ fn a_moved_prompt_stays_centred_with_its_list_beside_it() {
                 lay(&mut app, &[("hud.prompt", HudPlace { scale: Some(scale), ..at(anchor, (0.0, 100.0)) })]);
                 let prompt = drawn(&mut app, "hud.prompt");
                 assert!((prompt.center().x - 960.0).abs() <= 2.0, "{anchor:?} {verb}: {prompt:?}");
-                let list = node(&mut app, "sf-hud-prompt-list");
+                let list = node(&mut app, "ol-hud-prompt-list");
                 let list = app.world().get::<UiGlobalTransform>(list).unwrap().translation;
                 assert!((list.x - 960.0).abs() <= 2.0, "{anchor:?}: {list}");
                 assert_eq!(list.y < prompt.center().y, above, "{anchor:?} {scale}: {list} {prompt:?}");
@@ -197,7 +197,7 @@ fn an_offset_without_an_anchor_counts_from_the_parts_own_place() {
         let mut app = app(size, ui_scale, &PARTS);
         let ids = ["hud.prompt", "hud.compass", "hud.bars", "hud.marks", "hud.quest", "hud.toasts", "hud.subtitles"];
         let own = ids.map(|id| drawn(&mut app, id));
-        let list = node(&mut app, "sf-hud-prompt-list");
+        let list = node(&mut app, "ol-hud-prompt-list");
         let list_at = |app: &App| app.world().get::<UiGlobalTransform>(list).unwrap().translation;
         let list_own = list_at(&app);
         for offset in [(0.0, 0.0), (0.0, 20.0), (30.0, 0.0)] {
@@ -221,7 +221,7 @@ fn a_reset_puts_the_nodes_back() {
     lay(&mut app, &PARTS.map(|id| (id, place)));
     assert_ne!(looks(&mut app), before);
     // Written by its own code meanwhile: kept.
-    let quest = node(&mut app, "sf-hud-quest");
+    let quest = node(&mut app, "ol-hud-quest");
     app.world_mut().get_mut::<Node>(quest).unwrap().top = px(99);
     frames(&mut app, 2);
     assert_ne!(app.world().get::<Node>(quest).unwrap().top, px(99), "the layout wins");
@@ -240,7 +240,7 @@ fn a_reset_puts_the_nodes_back() {
 #[test]
 fn an_opacity_multiplies_what_the_writers_say_and_never_adds_up() {
     let mut app = app(SCREENS[1], 1.0, &PARTS);
-    let (toast, heading, prompt) = (node(&mut app, "sf-toast"), node(&mut app, "sf-hud-compass-heading"), node(&mut app, "sf-hud-prompt-text"));
+    let (toast, heading, prompt) = (node(&mut app, "ol-toast"), node(&mut app, "ol-hud-compass-heading"), node(&mut app, "ol-hud-prompt-text"));
     let own = [toast, heading, prompt].map(|e| alpha_of(&app, e));
     let before = looks(&mut app);
     let half = PARTS.map(|id| (id, HudPlace { opacity: Some(0.5), ..default() }));
@@ -258,7 +258,7 @@ fn an_opacity_multiplies_what_the_writers_say_and_never_adds_up() {
     assert_eq!(app.world().get::<TextColor>(heading).unwrap().0, Color::srgba(1.0, 0.0, 0.0, 0.8 * 0.5));
     lay(&mut app, &[]);
     assert_eq!(app.world().get::<TextColor>(heading).unwrap().0, Color::srgba(1.0, 0.0, 0.0, 0.8));
-    let colour = before.iter().find(|l| l.0 == Some("sf-hud-compass-heading")).unwrap().4.unwrap();
+    let colour = before.iter().find(|l| l.0 == Some("ol-hud-compass-heading")).unwrap().4.unwrap();
     app.world_mut().get_mut::<TextColor>(heading).unwrap().0 = colour.0;
     assert_eq!(looks(&mut app), before, "back to the bit");
 }
@@ -269,7 +269,7 @@ fn a_change_of_the_opacity_is_reported_once() {
     #[derive(Resource, Default)]
     struct Seen(usize);
     let mut app = app(SCREENS[1], 1.0, &PARTS);
-    let heading = node(&mut app, "sf-hud-compass-heading");
+    let heading = node(&mut app, "ol-hud-compass-heading");
     app.init_resource::<Seen>().add_systems(First, move |changed: Query<(), Changed<TextColor>>, mut seen: ResMut<Seen>| seen.0 += usize::from(changed.contains(heading)));
     frames(&mut app, 2);
     let mut seen = 0;
@@ -293,7 +293,7 @@ fn a_part_that_never_shows_draws_nothing_and_its_own_code_goes_on() {
         let colours = [background.map(|c| c.0), text.map(|c| c.0), border.map(|c| c.top)];
         assert!(colours.into_iter().flatten().all(|c| c.alpha() == 0.0), "{name:?} is drawn");
     }
-    let prompt = node(&mut app, "sf-hud-prompt");
+    let prompt = node(&mut app, "ol-hud-prompt");
     assert_eq!(app.world().get::<Node>(prompt).unwrap().display, Display::Flex, "Display is its own");
     app.world_mut().resource_mut::<HudView>().prompt = None;
     frames(&mut app, 2);
@@ -317,7 +317,7 @@ fn a_moved_subtitle_column_is_not_lifted() {
     // No line up any more: the column comes down.
     app.insert_resource(Subtitles::default());
     frames(&mut app, 5);
-    let column = node(&mut app, "sf-subtitles");
+    let column = node(&mut app, "ol-subtitles");
     assert_eq!(app.world().get::<Node>(column).unwrap().bottom, percent(12));
 }
 
@@ -359,7 +359,7 @@ fn hud(app: &mut App) -> &hud::HudParts {
 
 /// The labels of the bars' column, the texts of the marks' column.
 fn columns(app: &mut App) -> [Vec<String>; 2] {
-    ["sf-hud-bars", "sf-hud-marks"].map(|name| {
+    ["ol-hud-bars", "ol-hud-marks"].map(|name| {
         let column = node(app, name);
         texts(app, column)
     })
@@ -395,8 +395,8 @@ fn a_records_part_comes_and_goes_with_its_record() {
     assert_eq!(path.to_string(), "ol_ui_content://ui/harbour/crest.png");
     let bar_node = app.world().get::<Children>(app.world().get::<Children>(oil).unwrap()[0]).unwrap()[1];
     let class = |node: Entity| app.world().get::<ol_ui_css::UiClass>(node).unwrap().0.clone();
-    assert!(class(bar_node).contains("sf-hud-bar oil"), "a theme's rule for the bar holds: {}", class(bar_node));
-    assert_eq!(class(oil), "sf-hud-part hud-lamp_oil");
+    assert!(class(bar_node).contains("ol-hud-bar oil"), "a theme's rule for the bar holds: {}", class(bar_node));
+    assert_eq!(class(oil), "ol-hud-part hud-lamp_oil");
     assert_eq!(app.world().get::<StatBar>(bar_node).unwrap().current, 2.0);
 
     // Placed by its record, and by a layout like any other.

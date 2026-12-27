@@ -10,32 +10,32 @@ use crate::life::{ClipAsk, LifeTable, NoClip, OfferTable, Playable, Stock, filla
 use crate::object_use::ObjectUseTable;
 
 const RECORDS: &str = r#"[
-    define(kind: "sf.interact.prop_class", id: "gourd", value: (keypoints: { "neck": "centre" })),
-    define(kind: "sf.interact.prop_class", id: "horn", value: (keypoints: { "neck": "centre" })),
-    define(kind: "sf.interact.use", id: "gourd.sip", value: (grips: { "main": (at: "neck") }, clips: "sip.gourd", held: true)),
-    define(kind: "sf.interact.use", id: "horn.sip", value: (grips: { "main": (at: "neck") }, clips: "sip.horn", held: true)),
-    define(kind: "sf.interact.use", id: "gourd.lift", value: (grips: { "main": (at: "neck") }, clips: "lift.gourd")),
-    define(kind: "sf.interact.use", id: "horn.lift", value: (grips: { "main": (at: "neck") }, clips: "lift.horn")),
-    define(kind: "sf.interact.clip_family", id: "perch", value: (base: (at: slot, parts: (loop: [(clip: "perch.idle")])))),
-    define(kind: "sf.interact.clip_family", id: "feet", value: (base: (at: spot))),
-    define(kind: "sf.interact.activity", id: "sip.perched", value: (
+    define(kind: "ol.interact.prop_class", id: "gourd", value: (keypoints: { "neck": "centre" })),
+    define(kind: "ol.interact.prop_class", id: "horn", value: (keypoints: { "neck": "centre" })),
+    define(kind: "ol.interact.use", id: "gourd.sip", value: (grips: { "main": (at: "neck") }, clips: "sip.gourd", held: true)),
+    define(kind: "ol.interact.use", id: "horn.sip", value: (grips: { "main": (at: "neck") }, clips: "sip.horn", held: true)),
+    define(kind: "ol.interact.use", id: "gourd.lift", value: (grips: { "main": (at: "neck") }, clips: "lift.gourd")),
+    define(kind: "ol.interact.use", id: "horn.lift", value: (grips: { "main": (at: "neck") }, clips: "lift.horn")),
+    define(kind: "ol.interact.clip_family", id: "perch", value: (base: (at: slot, parts: (loop: [(clip: "perch.idle")])))),
+    define(kind: "ol.interact.clip_family", id: "feet", value: (base: (at: spot))),
+    define(kind: "ol.interact.activity", id: "sip.perched", value: (
         bases: ["perch"],
         roles: { "cup": prop(any: ["gourd", "horn"], near: "seat", within_m: 1.0), "seat": slot(all: ["perch", "high"]) },
         moves: [(use: "sip", role: "cup"), (rest: (1.0, 2.0))],
     )),
-    define(kind: "sf.interact.activity", id: "sip.standing", value: (
+    define(kind: "ol.interact.activity", id: "sip.standing", value: (
         bases: ["feet"],
         roles: { "cup": prop(any: ["gourd"], near: "there", within_m: 1.0), "there": slot(all: ["perch"]) },
         moves: [(use: "sip", role: "cup")],
     )),
-    define(kind: "sf.interact.activity", id: "sip.own", value: (roles: { "cup": own(any: ["gourd"]) }, moves: [(use: "sip", role: "cup")])),
-    define(kind: "sf.interact.activity", id: "idle", value: (moves: [(rest: (1.0, 2.0))])),
-    define(kind: "sf.interact.clip_family", id: "crouch", value: (base: (at: spot, parts: (loop: [(clip: "crouch.idle")])))),
-    define(kind: "sf.interact.activity", id: "gaze", value: (
+    define(kind: "ol.interact.activity", id: "sip.own", value: (roles: { "cup": own(any: ["gourd"]) }, moves: [(use: "sip", role: "cup")])),
+    define(kind: "ol.interact.activity", id: "idle", value: (moves: [(rest: (1.0, 2.0))])),
+    define(kind: "ol.interact.clip_family", id: "crouch", value: (base: (at: spot, parts: (loop: [(clip: "crouch.idle")])))),
+    define(kind: "ol.interact.activity", id: "gaze", value: (
         bases: ["feet"], spot: (before: "well", off_m: 1.0), roles: { "well": landmark(is: "well", within_m: 5.0) },
         moves: [(play: "peer.down"), (play: "peer.up"), (rest: (1.0, 2.0))],
     )),
-    define(kind: "sf.interact.activity", id: "hide", value: (bases: ["crouch"], moves: [(rest: (1.0, 2.0))])),
+    define(kind: "ol.interact.activity", id: "hide", value: (bases: ["crouch"], moves: [(rest: (1.0, 2.0))])),
 ]"#;
 
 fn id(s: &str) -> RecordId {

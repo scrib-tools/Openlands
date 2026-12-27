@@ -374,7 +374,7 @@ Whole legs, bodies, creatures and held items carve the ring, not only foot ellip
 
 ## Persistence and co-op
 
-- **Save:** section `sf/weather` (v2; v1 migrates with `surface: None`, which warms up from the weather) gains
+- **Save:** section `ol/weather` (v2; v1 migrates with `surface: None`, which warms up from the weather) gains
   `surface: Option<SurfaceSave { t_h, climates: Vec<(RecordId, u16 wet, u16 puddle)>,
   cells: Vec<(WorldspaceId, Vec<(i32, i32, u16 snow, u16 ash)>)> }>`, quantized to 1/65535, only non-zero entries.
   Unknown climates (mod removed) drop silently. Trails, shelter and kick-up are not saved.

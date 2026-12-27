@@ -704,7 +704,7 @@ impl Conversations {
 
     /// The save gate (dialogue-presentation.md "Co-op, saves, accessibility"; BG3 and Witcher 3
     /// never save in dialogue): true while any standing conversation is open. Walking talks never
-    /// block (pausing for minutes must not lock saves; they save as `sf/walktalk`). The game's
+    /// block (pausing for minutes must not lock saves; they save as `ol/walktalk`). The game's
     /// `can_save` refuses manual and quick saves on it, and a refused autosave stays pending until
     /// it clears; the exit save ignores it (nothing of a standing session is saved).
     pub fn blocks_save(&self) -> bool {

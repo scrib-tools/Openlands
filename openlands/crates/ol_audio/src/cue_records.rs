@@ -7,7 +7,7 @@ use ol_records::{RecordDb, RecordId};
 use crate::{CueBank, SoundBank, SoundGroup, Variant};
 
 /// The record kind of a [`CueDef`].
-pub const CUE_KIND: &str = "sf.audio.cue";
+pub const CUE_KIND: &str = "ol.audio.cue";
 
 fn unchanged() -> [f32; 2] {
     [1.0, 1.0]
@@ -70,9 +70,9 @@ mod tests {
         crate::register_kinds(&mut db).unwrap();
         let source = db.add_source("zorp", &[]);
         let text = r#"[
-            define(kind: "sf.audio.cue", id: "bonk", value: (sounds: ["gone", "thud", "clunk"], pitch: (0.5, 0.75), volume: (0.25, 0.5), max_instances: 3)),
-            define(kind: "sf.audio.cue", id: "even", value: (sounds: ["gone", "thud", "clunk"], levels: [9.0, 0.5], rates: [9.0, 1.0, 2.0])),
-            define(kind: "sf.audio.cue", id: "lost", value: (sounds: ["gone"])),
+            define(kind: "ol.audio.cue", id: "bonk", value: (sounds: ["gone", "thud", "clunk"], pitch: (0.5, 0.75), volume: (0.25, 0.5), max_instances: 3)),
+            define(kind: "ol.audio.cue", id: "even", value: (sounds: ["gone", "thud", "clunk"], levels: [9.0, 0.5], rates: [9.0, 1.0, 2.0])),
+            define(kind: "ol.audio.cue", id: "lost", value: (sounds: ["gone"])),
         ]"#;
         assert!(apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap().errors.is_empty());
         let mut bank = SoundBank::default();

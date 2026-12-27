@@ -1,7 +1,7 @@
-// A long banner that hangs from a bar along its top (`sf.cloth.kind`, openlands/docs/specs/cloth.md "Model"): it swings out as a
+// A long banner that hangs from a bar along its top (`ol.cloth.kind`, openlands/docs/specs/cloth.md "Model"): it swings out as a
 // whole. Fields: flag.ron. Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.cloth.kind", id: "banner", value: (
+  define(kind: "ol.cloth.kind", id: "banner", value: (
     size_m: (0.9, 2.2),
     held: (edges: [Top]),
     weight_kg_m2: 0.6, // heavy weave

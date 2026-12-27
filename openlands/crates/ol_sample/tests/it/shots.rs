@@ -146,7 +146,7 @@ fn it_ends_when_nothing_is_left() {
 
 #[test]
 fn one_more_thrower_with_another_item_is_records() {
-    let plank = r#"define(kind: "sf.combat.projectile", id: "sample/plank", value: (radius: 0.05, speed: (9.0, 9.0), gravity_scale: 0.5, life_s: 4.0, owner_grace_s: 0.3, impact: (default: Stick(depth_m: 0.05)))),"#;
+    let plank = r#"define(kind: "ol.combat.projectile", id: "sample/plank", value: (radius: 0.05, speed: (9.0, 9.0), gravity_scale: 0.5, life_s: 4.0, owner_grace_s: 0.3, impact: (default: Stick(depth_m: 0.05)))),"#;
     let mut run = Run::new(yard(&throws("sample/plank", 1), plank));
     run.wait_for_a_throw();
     run.dodge();
@@ -199,8 +199,8 @@ fn wrong_names_stop_the_start() {
         assert!(words.iter().all(|w| e.contains(w)), "{e}");
     };
     refused(yard(&throws("test/nothing", 1), ""), &["test/keg", "no item `test/nothing`"]);
-    refused(yard(&throws("sample/stone", 1), ""), &["test/keg", "sf.combat.projectile", "sample/stone"]);
-    let slow = r#"define(kind: "sf.combat.projectile", id: "sample/stone", value: (radius: 0.05, life_s: 4.0, owner_grace_s: 0.3)),"#;
+    refused(yard(&throws("sample/stone", 1), ""), &["test/keg", "ol.combat.projectile", "sample/stone"]);
+    let slow = r#"define(kind: "ol.combat.projectile", id: "sample/stone", value: (radius: 0.05, life_s: 4.0, owner_grace_s: 0.3)),"#;
     refused(yard(&throws("sample/stone", 1), slow), &["test/keg", "sample/stone", "no `speed`"]);
     refused(yard(r#"moveset: "fling""#, ""), &["test/keg", "fling", "`throws`"]);
     refused(yard(r#"moveset: "brute", throws: Some((item: "sample/clod", count: 1))"#, ""), &["test/keg", "brute", "source: Shot"]);

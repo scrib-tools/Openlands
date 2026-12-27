@@ -9,11 +9,11 @@ use crate::{MagicIssue, When};
 const DT: f32 = 1.0 / 60.0;
 
 const ITEMS: &str = r#"[
-  define(kind: "sf.effects.item", id: "lantern", value: (
+  define(kind: "ol.effects.item", id: "lantern", value: (
     meters: { "fuel": (title: "Fuel", max: 3.0, at_zero: UseUp, gives: { "light": (0.0, 1.0) }) },
     changes: { "burns": (on: Every(1.0), meter: "fuel", by: -1.0) },
   )),
-  define(kind: "sf.effects.item", id: "blade", value: (
+  define(kind: "ol.effects.item", id: "blade", value: (
     meters: { "edge": (title: "Edge", max: 10.0, gives: { "damage": (1.0, 1.5) }) },
     changes: { "dulls": (on: Strikes, meter: "edge", by: -1.0) },
   )),
@@ -78,7 +78,7 @@ fn a_blade_dulls_with_its_blows_alone() {
 /// A mod's file alone gives the blade a second meter, of a name nobody knows, that blows received fill.
 #[test]
 fn one_more_meter_is_a_file() {
-    let more = r#"[patch(kind: "sf.effects.item", id: "blade", merge: {
+    let more = r#"[patch(kind: "ol.effects.item", id: "blade", merge: {
         "meters": { "grudge": (title: "Grudge", max: 4.0, starts: 0.0, gives: { "damage": (1.0, 2.0) }) },
         "changes": { "remembers": (on: Struck, meter: "grudge", by: 2.0) },
     })]"#;
@@ -99,12 +99,12 @@ fn a_mistake_is_named_with_who_wrote_it() {
         (r#""meters.edge.starts": 11.0"#, "meters.edge.starts: 11 is not between 0 and `max` (10)"),
         (r#""meters.Edge": (title: "Edge", max: 5.0)"#, "meters.edge: the same name as `Edge`, capitals do not count"),
     ] {
-        let patch = format!(r#"[patch(kind: "sf.effects.item", id: "blade", set: {{{set}}})]"#);
+        let patch = format!(r#"[patch(kind: "ol.effects.item", id: "blade", set: {{{set}}})]"#);
         let (tables, issues) = load(&[ITEMS, &patch]);
         let told: Vec<_> = issues.iter().map(|i| (i.message.as_str(), i.by.as_str())).collect();
         assert_eq!(told, [(says, "file 1")]);
         assert!(tables.get(&RecordId::new("blade")).is_none() && tables.get(&RecordId::new("lantern")).is_some());
     }
-    let (_, issues) = load(&[r#"[define(kind: "sf.effects.item", id: "spoon", value: ())]"#]);
+    let (_, issues) = load(&[r#"[define(kind: "ol.effects.item", id: "spoon", value: ())]"#]);
     assert!(issues[0].message.contains("no item"), "{issues:?}");
 }

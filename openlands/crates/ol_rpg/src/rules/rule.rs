@@ -373,9 +373,9 @@ pub struct FollowUpDef {
 }
 
 /// The record kind of a [`RuleDef`].
-pub const RULE_RECORD: &str = "sf.dialogue.rule";
+pub const RULE_RECORD: &str = "ol.dialogue.rule";
 
-/// The `sf.dialogue.rule` record (RON through `ol_records` / `ol_mods`, mod-patchable by id):
+/// The `ol.dialogue.rule` record (RON through `ol_records` / `ol_mods`, mod-patchable by id):
 /// criteria in text form, times in seconds.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RuleDef {

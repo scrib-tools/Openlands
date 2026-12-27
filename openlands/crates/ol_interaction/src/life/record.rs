@@ -1,9 +1,9 @@
 //! The records of activity model 2 (`docs/roadmaps/life.md` section 3), in the three record kinds that already exist:
 //!
-//! - a **base** is an `sf.interact.clip_family` record with a `base` (the pose family is where the body is);
-//! - a **move** is an `sf.interact.use` record: its move fields are optional, and a use without them is a move whose
+//! - a **base** is an `ol.interact.clip_family` record with a `base` (the pose family is where the body is);
+//! - a **move** is an `ol.interact.use` record: its move fields are optional, and a use without them is a move whose
 //!   loop is its `clips`, taking the hands it grips with (and the pose for a full-body layer);
-//! - an **activity** is an `sf.interact.activity` record.
+//! - an **activity** is an `ol.interact.activity` record.
 //!
 //! Every `when` and `goal` is a [`Condition`] over facts in the dialogue's form. The core answers
 //! `prop.<role>.<quantity>` (a move's parts say `prop.target.<quantity>` for the thing it acts on) from [`super::Props`];
@@ -78,7 +78,7 @@ pub enum BaseAt {
     Moving,
 }
 
-/// `base` of an `sf.interact.clip_family` record.
+/// `base` of an `ol.interact.clip_family` record.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct BaseData {
@@ -126,7 +126,7 @@ pub struct SettleData {
     pub weight: f32,
 }
 
-/// `spot` of an `sf.interact.activity` record: where a base `at: spot` has the body stand, and which way it faces: `before`
+/// `spot` of an `ol.interact.activity` record: where a base `at: spot` has the body stand, and which way it faces: `before`
 /// a thing, or `away_m` from where it is. Left out: where the body is when it starts, facing as it does.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -409,7 +409,7 @@ pub enum Find {
     Near { role: Option<usize>, within_m: f32 },
     /// In the actor's belongings.
     Own,
-    /// The nearest object that is `is` (its `sf.interact.landmark` record) within `within_m` of the actor.
+    /// The nearest object that is `is` (its `ol.interact.landmark` record) within `within_m` of the actor.
     Landmark { is: String, within_m: f32 },
 }
 

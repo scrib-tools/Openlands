@@ -1,6 +1,6 @@
 //! `MA8a`: vanilla NPCs' day patterns as records (`docs/specs/ai-adapter.md` "Schedules for vanilla NPCs").
 //!
-//! - The patterns are framework `sf.ai.schedule` records ([`ol_ai::ScheduleDef`]) in the builtin mod
+//! - The patterns are framework `ol.ai.schedule` records ([`ol_ai::ScheduleDef`]) in the builtin mod
 //!   (`scrib/base/records/schedules.ron`); their places are the anchors [`ANCHOR_POST`] and [`ANCHOR_BED`],
 //!   resolved per NPC by the adapter (`MA8b`).
 //! - Who gets which pattern is a Morrowind record kind, [`SCHEDULE_RULE_KIND`] ([`ScheduleRule`]): the first
@@ -83,7 +83,7 @@ pub enum Who {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ScheduleRule {
-    /// The `sf.ai.schedule` record.
+    /// The `ol.ai.schedule` record.
     pub schedule: RecordId,
     pub who: Who,
     /// Lower first; ties by the rule's id.
@@ -479,7 +479,7 @@ impl ScheduleIndex {
 /// Why [`ScheduleIndex::insert_placed`] left an NPC on its record packages.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PlacedSkip {
-    /// No `sf.ai.schedule` record of that id.
+    /// No `ol.ai.schedule` record of that id.
     NoSchedule,
     /// The schedule fails its calendar checks.
     Calendar(String),

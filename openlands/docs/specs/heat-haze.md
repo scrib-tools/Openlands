@@ -28,7 +28,7 @@ An offset buffer for particles (a card that bends) is the next step when an effe
 
 ## Design
 
-**Records** `sf.heat.source`, one more kind of fire = a file entry:
+**Records** `ol.heat.source`, one more kind of fire = a file entry:
 - `Plume`: `radius_m`, `from_m` (where the haze begins above the foot: the flame's tip, the flame itself is never bent), `height_m`, `strength`
   (shift at the profile's peak, as a share of the plume's radius on screen).
 - `Layer`: air over a hot surface (lava, embers, asphalt): `depth_m` (the height at which the heat has fallen to 1/e), `bend_mrad` (the most a long

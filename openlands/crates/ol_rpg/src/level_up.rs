@@ -1,6 +1,6 @@
 //! When a ready level-up is offered (`openlands/docs/specs/stats.md` "Level-up offer"): the rule set
 //! (`ol_stats::LevelingModel`) says a level is ready and what it offers; this rule says where the player can take
-//! it. Each way in is one data row (a `level.offer.*` tunable, overridable by a mod's `sf.tunable` record and live
+//! it. Each way in is one data row (a `level.offer.*` tunable, overridable by a mod's `ol.tunable` record and live
 //! on the panel), so a game or a player switches between the modern way and the classic one without code:
 //!
 //! - **Menu** (`level.offer.menu`, default on): while a level is ready the game lists a level-up entry in its menu

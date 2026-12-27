@@ -186,14 +186,14 @@ pub struct TerrainLayerDef {
     /// texel (512 units ≈ 7.3 m).
     pub tiling_m: f32,
     pub triplanar: bool,
-    /// The adapter's declared relief amplitude; 0 = none (the layer's `sf.terrain.layer_shading` record or the
+    /// The adapter's declared relief amplitude; 0 = none (the layer's `ol.terrain.layer_shading` record or the
     /// `terrain.detail.displacement_m` tunable decides, terrain.md "Layer shading").
     pub displacement_m: f32,
     pub surface: RecordRef,
 }
 
 /// Record kind of the surface types `TerrainLayerDef::surface` names.
-pub const SURFACE_KIND: &str = "sf.surface";
+pub const SURFACE_KIND: &str = "ol.surface";
 
 /// Default surface classification of land textures by name. Morrowind has
 /// no surface data, so this is an adapter rule: the first keyword found in

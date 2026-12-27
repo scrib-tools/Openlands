@@ -23,9 +23,9 @@ fn book() -> Book {
     }
 }
 
-/// `quux.sfhuman` in the folder, and a library that reads there.
+/// `quux.olhuman` in the folder, and a library that reads there.
 fn folder(at: &Path, model: &HumanModel, sliders: Option<&str>) -> HumanLibrary {
-    std::fs::write(at.join("quux.sfhuman"), model.to_bytes().unwrap()).unwrap();
+    std::fs::write(at.join("quux.olhuman"), model.to_bytes().unwrap()).unwrap();
     if let Some(text) = sliders {
         std::fs::write(at.join("quux.sliders.ron"), text).unwrap();
     }
@@ -141,7 +141,7 @@ fn a_garment_beside_its_model_is_worn_with_its_picture() {
     shirt.painted = vec![Some(0); shirt.triangles.len()];
     let put = |bytes: &[u8]| {
         std::fs::create_dir_all(tmp.path().join("quux")).unwrap();
-        std::fs::write(tmp.path().join("quux").join("shirt.sfgarment"), bytes).unwrap();
+        std::fs::write(tmp.path().join("quux").join("shirt.olgarment"), bytes).unwrap();
         let mut library = library.clone();
         library.set_folder(tmp.path());
         make(&library, Wish { model: "quux".to_owned(), shape: HumanShape::default(), worn: vec!["shirt".to_owned(), "../shirt".to_owned()], member: None, head: None, on: None, version: 0 }).unwrap()

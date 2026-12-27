@@ -53,7 +53,7 @@ impl SoundTuning {
 }
 
 /// The record kind of a [`WeaponSoundDef`] (any record id).
-pub const WEAPON_SOUND_KIND: &str = "sf.combat.weapon_sound";
+pub const WEAPON_SOUND_KIND: &str = "ol.combat.weapon_sound";
 
 fn any() -> String {
     "*".into()
@@ -73,7 +73,7 @@ pub struct WeaponSoundDef {
 }
 
 /// The record kind of a [`SurfaceSoundDef`]; the record id is the surface's name, `default` every surface without one.
-pub const SURFACE_SOUND_KIND: &str = "sf.combat.surface_sound";
+pub const SURFACE_SOUND_KIND: &str = "ol.combat.surface_sound";
 
 /// What a weapon's swing sounds like where it meets one surface: cues, played at once; an empty list is silent.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

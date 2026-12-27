@@ -62,9 +62,9 @@ const MORE_SCREENS: &str = r#"[
   define(kind: "ui.screen", id: "start", value: (layer: Menu, pause: WhileOpen, implementation: Template("start"))),
   define(kind: "ui.screen", id: "reading", value: (layer: Menu, pause: WhileOpen, implementation: Template("reading"))),
   // content: code (the engine's own message box, which each game's records place: the demo is a game of its own)
-  define(kind: "ui.screen", id: "sf.message_box", value: (layer: Modal, input: "modal", implementation: Template("message_box"))),
+  define(kind: "ui.screen", id: "ol.message_box", value: (layer: Modal, input: "modal", implementation: Template("message_box"))),
   // content: code (the engine's own keyboard, placed as the message box above)
-  define(kind: "ui.screen", id: "sf.typing", value: (layer: Modal, implementation: Template("typing"))),
+  define(kind: "ui.screen", id: "ol.typing", value: (layer: Modal, implementation: Template("typing"))),
   define(kind: "ui.setting", id: "ui.size.text", value: (label: "Text size", page: "interface", kind: Float(default: 100, min: 75, max: 150, step: 25))),
 ]"#;
 
@@ -757,26 +757,26 @@ fn kit_page(w: &mut World, long: bool) -> Entity {
     let mut queue = bevy_ecs::world::CommandQueue::default();
     let mut commands = Commands::new(&mut queue, w);
     let c = &mut commands;
-    let screen = full_screen(c, root, "sf-kit", say("Shared parts", LONG_NAME), &colors);
-    let pages = tabs(c, screen.head, "sf-kit-tabs");
+    let screen = full_screen(c, root, "ol-kit", say("Shared parts", LONG_NAME), &colors);
+    let pages = tabs(c, screen.head, "ol-kit-tabs");
     for (i, name) in ["First", "Second", "Third"].into_iter().enumerate() {
-        tab(c, pages, "sf-kit-tab", say(name, LONG_BUTTON), i == 0, &colors);
+        tab(c, pages, "ol-kit-tab", say(name, LONG_BUTTON), i == 0, &colors);
     }
-    let left = list(c, screen.body, "sf-kit-list", 2.0);
-    group(c, left, "sf-kit-group", say("A group", LONG_NAME), &colors);
+    let left = list(c, screen.body, "ol-kit-list", 2.0);
+    group(c, left, "ol-kit-group", say("A group", LONG_NAME), &colors);
     for (name, state) in [("A row", ""), ("The chosen row", "selected"), ("A row that is off", "disabled")] {
-        let row = row(c, left, "sf-kit-row", say(name, LONG_NAME), "12", &colors);
-        c.entity(row.button).insert(classes("sf-kit-row", &[(role::ROW, true), (state, !state.is_empty())]));
+        let row = row(c, left, "ol-kit-row", say(name, LONG_NAME), "12", &colors);
+        c.entity(row.button).insert(classes("ol-kit-row", &[(role::ROW, true), (state, !state.is_empty())]));
         set_disabled(c, row.button, state == "disabled");
     }
-    let right = list(c, screen.body, "sf-kit-thing", 3.0);
-    c.spawn((title_text("sf-kit-name", say("The thing itself", LONG_NAME), &colors), ChildOf(right)));
+    let right = list(c, screen.body, "ol-kit-thing", 3.0);
+    c.spawn((title_text("ol-kit-name", say("The thing itself", LONG_NAME), &colors), ChildOf(right)));
     let about = say("What one reads about it, in the size of everything one reads.", &[LONG_NAME; 6].join(". "));
-    c.spawn((label("sf-kit-about", about, &colors), crate::widgets::breaks_words(), ChildOf(right))).insert(reading_width());
-    c.spawn((small_text("sf-kit-note", say("A side note", LONG_NAME), &colors), ChildOf(right)));
-    spawn_framed_button(c, Some(right), "sf-kit-button", say("Do it", LONG_BUTTON), &colors);
-    let box_ = tip(c, root, "sf-kit-tip", &colors);
-    c.spawn((small_text("sf-kit-tip-text", say("A tooltip", LONG_NAME), &colors), ChildOf(box_)));
+    c.spawn((label("ol-kit-about", about, &colors), crate::widgets::breaks_words(), ChildOf(right))).insert(reading_width());
+    c.spawn((small_text("ol-kit-note", say("A side note", LONG_NAME), &colors), ChildOf(right)));
+    spawn_framed_button(c, Some(right), "ol-kit-button", say("Do it", LONG_BUTTON), &colors);
+    let box_ = tip(c, root, "ol-kit-tip", &colors);
+    c.spawn((small_text("ol-kit-tip-text", say("A tooltip", LONG_NAME), &colors), ChildOf(box_)));
     c.entity(box_).entry::<Node>().and_modify(|mut n| {
         n.display = Display::Flex;
         n.right = Val::Vw(6.0);

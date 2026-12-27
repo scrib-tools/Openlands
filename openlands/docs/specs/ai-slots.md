@@ -85,7 +85,7 @@ the routine that exists today, so a missing chair never freezes anyone. Concrete
 (`options` and `is_actual_package` in `mw_ai/src/policy.rs`, `GetCurrentAIPackage` = Wander in `script_ai.rs`, the
 wander routine of `serve_routine` while no slot is in use).
 
-Sources: a schedule window's new act `WindowAct::Use { radius_m, tags }` (`sf.ai.schedule` data; `reconcile` pushes
+Sources: a schedule window's new act `WindowAct::Use { radius_m, tags }` (`ol.ai.schedule` data; `reconcile` pushes
 `GoTo` + `UseNear` instead of `GoTo` + `StayNear`; `WindowAct` loses `Copy`, its users clone), and the dev verb
 (AI14h). Record packages never make one (vanilla `AI_W` uses nothing).
 
@@ -228,7 +228,7 @@ Checked against code at `59728055`; the fixes are in the sections above.
   repick_s, pick)` asks the pick lazily, so a refusal re-picks on its answer's step. A lost claim and a queue timeout
   seek again (no terminal failure); `Done` only once the directive stops. Tests: `tests_slot_use` (8),
   `tests_schedule::a_use_window_*`, `tests_logical::use_near_at_tier_zero_is_its_stay_near`.
-  Saves: `sf/ai` **v3** (the shape golden refuses an appended variant without a bump, and the bump makes an older
+  Saves: `ol/ai` **v3** (the shape golden refuses an appended variant without a bump, and the bump makes an older
   build refuse a v3 save cleanly); v2's directive types frozen in `ol_ai::save::legacy::v2` (v1 now chains through
   them), typed step 2 -> 3 maps each kind to its own; v2 bytes are v3 bytes for the same stacks (tested).
 - **AI14c** (2026-11-29): `mw_exterior_bevy` `npc_slots_reach_tests` (skips without an install or bake). In "Balmora,

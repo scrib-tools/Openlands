@@ -1,9 +1,9 @@
 //! Save folders, file names and rotation (save.md "Slots and files").
 //!
 //! ```text
-//! <user data>/saves/single/<world id>/<sequence>-<reason>.sfsave
+//! <user data>/saves/single/<world id>/<sequence>-<reason>.olsave
 //! <user data>/saves/coop/<world id>/...
-//! <user data>/characters/<world id>/<player key>.sfchar
+//! <user data>/characters/<world id>/<player key>.olchar
 //! ```
 //!
 //! A folder per world groups a playthrough. Every save is a new file named by its sequence
@@ -20,9 +20,9 @@ use crate::fs::{SaveFs, WriteFileError, Written, is_damaged, retrying, verifies,
 use crate::meta::{SaveMeta, SaveReason};
 
 /// World save extension.
-pub const SAVE_EXT: &str = "sfsave";
+pub const SAVE_EXT: &str = "olsave";
 /// Guest character file extension.
-pub const CHARACTER_EXT: &str = "sfchar";
+pub const CHARACTER_EXT: &str = "olchar";
 
 /// Single-player and co-op world saves live apart (net.md "Saves").
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -74,7 +74,7 @@ pub struct SlotEntry {
     pub sequence: u64,
     /// What the save says it is; an unreadable one, what its file name says (a row written over keeps its name).
     pub reason: SaveReason,
-    /// The meta-only read (preamble, TOC, `sf/meta`); an error for an unreadable file.
+    /// The meta-only read (preamble, TOC, `ol/meta`); an error for an unreadable file.
     pub meta: Result<SaveMeta, ContainerError>,
     /// When the clock says it was written, Unix seconds: its meta's, for an unreadable one the file's own date. A clock
     /// can be wrong: [`newest_first`] orders.
@@ -140,7 +140,7 @@ pub fn id_hex(id: u128) -> String {
     format!("{id:032x}")
 }
 
-/// `<root>/characters/<world id>/<player key>.sfchar`.
+/// `<root>/characters/<world id>/<player key>.olchar`.
 pub fn character_path(root: &Path, world_id: u128, player_key: u128) -> PathBuf {
     root.join("characters").join(id_hex(world_id)).join(format!("{}.{CHARACTER_EXT}", id_hex(player_key)))
 }
@@ -161,7 +161,7 @@ pub fn list_worlds(fs: &dyn SaveFs, root: &Path, mode: SaveMode) -> Vec<(u128, S
     out
 }
 
-/// Parses `<sequence>-<reason>.sfsave`.
+/// Parses `<sequence>-<reason>.olsave`.
 pub fn parse_file_name(path: &Path) -> Option<(u64, SaveReason)> {
     if path.extension()?.to_str()? != SAVE_EXT {
         return None;
@@ -225,7 +225,7 @@ impl SlotDir {
         &self.dir
     }
 
-    /// `000042-quick.sfsave`.
+    /// `000042-quick.olsave`.
     pub fn file_name(sequence: u64, reason: SaveReason) -> String {
         format!("{sequence:06}-{reason}.{SAVE_EXT}")
     }
@@ -350,10 +350,10 @@ mod tests {
             let name = SlotDir::file_name(42, reason);
             assert_eq!(parse_file_name(Path::new(&name)), Some((42, reason)));
         }
-        assert_eq!(SlotDir::file_name(7, SaveReason::Quick), "000007-quick.sfsave");
-        assert_eq!(parse_file_name(Path::new("000007-quick.sfsave.bak")), None);
-        assert_eq!(parse_file_name(Path::new("x-quick.sfsave")), None);
-        assert_eq!(parse_file_name(Path::new("7-nope.sfsave")), None);
+        assert_eq!(SlotDir::file_name(7, SaveReason::Quick), "000007-quick.olsave");
+        assert_eq!(parse_file_name(Path::new("000007-quick.olsave.bak")), None);
+        assert_eq!(parse_file_name(Path::new("x-quick.olsave")), None);
+        assert_eq!(parse_file_name(Path::new("7-nope.olsave")), None);
     }
 
     #[test]
@@ -362,7 +362,7 @@ mod tests {
         assert_eq!(SlotDir::world(root, SaveMode::Coop, 0xab).dir(), Path::new("/u/saves/coop/000000000000000000000000000000ab"));
         assert_eq!(
             character_path(root, 1, 2),
-            Path::new("/u/characters/00000000000000000000000000000001/00000000000000000000000000000002.sfchar")
+            Path::new("/u/characters/00000000000000000000000000000001/00000000000000000000000000000002.olchar")
         );
     }
 }

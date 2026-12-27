@@ -2,21 +2,21 @@
    what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* A list and what is chosen in it (ol_ui_screens `list_screen.rs`): a row nothing would come of now is quiet; the focus and the plate of the one in use stay. */
-.sf-list-row.muted,
-.sf-list-row.muted .sf-row-value {
+.ol-list-row.muted,
+.ol-list-row.muted .ol-row-value {
     color: var(--mw-dead);
 }
 
-.sf-list-row.muted:focus-visible {
+.ol-list-row.muted:focus-visible {
     color: var(--quiet-accent);
 }
 
-.sf-list-value {
+.ol-list-value {
     color: var(--quiet-muted);
 }
 
 /* The two steps beside a value (`compose_screen.rs`) and beside an amount (`craft_screen.rs`): bare signs, so the value has the room. */
-.sf-compose-step,
-.sf-craft-step {
+.ol-compose-step,
+.ol-craft-step {
     min-width: 40px;
 }

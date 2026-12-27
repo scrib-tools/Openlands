@@ -51,8 +51,8 @@ Answer, 2026-12-25 15:19: B, lively (always a few in the air, a clear flurry in 
 Morrowind shouldn't have season weather (it should be an option)". So `fx.leaves.seasons` is on in the framework and off in Morrowind's `tunables.ron`.
 
 ## Design
-**The file.** Record `sf.fx.shed`, one per kind of tree; all numbers are the owner's answer or guesses:
-`effect` (a `sf.fx.effect`), `per_s` (leaves a second from a crown of 100 m² seen from above in still air), `gust` ((m/s, times) steps, mixed between), `seasons` (name, times; one not named: 1),
+**The file.** Record `ol.fx.shed`, one per kind of tree; all numbers are the owner's answer or guesses:
+`effect` (a `ol.fx.effect`), `per_s` (leaves a second from a crown of 100 m² seen from above in still air), `gust` ((m/s, times) steps, mixed between), `seasons` (name, times; one not named: 1),
 `rain` (times), `tint`. The effect's file says the rest: how it looks, falls, swings, and lies.
 
 **The rule** (`ol_fx/src/shed.rs`, no Bevy): crown, record, wind, season, rain -> births a second. `Sheds` holds the checked records.

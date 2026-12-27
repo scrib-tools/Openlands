@@ -1,7 +1,7 @@
 // A blow on metal: a spray of sparks, gone at once.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "hit_metal", value: (
+  define(kind: "ol.fx.effect", id: "hit_metal", value: (
     max_distance_m: 50.0,
     emitters: [
       (

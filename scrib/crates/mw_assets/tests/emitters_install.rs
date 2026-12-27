@@ -206,7 +206,7 @@ fn the_ghostfence_surfaces_resolve_to_the_self_lit_forcefield_class() {
     }
 }
 
-/// For `sf.fx.stand_in` records (`scrib/base/records/fx_stand_ins.ron`): the pictures of all emitters of all models, how many models have
+/// For `ol.fx.stand_in` records (`scrib/base/records/fx_stand_ins.ron`): the pictures of all emitters of all models, how many models have
 /// each, how high they reach, and what [`mw_assets::gpu_particles::convert`] says of them.
 #[test]
 #[ignore = "measurement: prints the particle emitters of every model by picture"]

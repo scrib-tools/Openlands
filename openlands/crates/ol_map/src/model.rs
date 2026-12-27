@@ -9,15 +9,15 @@ use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordError, RecordId};
 
 /// Record kind of a [`MapLayer`].
-pub const LAYER_KIND: &str = "sf.map.layer";
+pub const LAYER_KIND: &str = "ol.map.layer";
 /// Record kind of a [`PlaceKind`].
-pub const PLACE_KIND_KIND: &str = "sf.map.place_kind";
+pub const PLACE_KIND_KIND: &str = "ol.map.place_kind";
 /// Record kind of a [`MapPlace`].
-pub const PLACE_KIND: &str = "sf.map.place";
+pub const PLACE_KIND: &str = "ol.map.place";
 /// Record kind of a [`MapRegion`].
-pub const REGION_KIND: &str = "sf.map.region";
+pub const REGION_KIND: &str = "ol.map.region";
 /// Record kind of a [`RevealRecord`].
-pub const REVEAL_KIND: &str = "sf.map.reveal";
+pub const REVEAL_KIND: &str = "ol.map.reveal";
 
 /// A localisation key (Fluent); the text is looked up by the UI, never stored here.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -65,7 +65,7 @@ impl MapLayerId {
     }
 }
 
-/// Record `sf.map.layer`.
+/// Record `ol.map.layer`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MapLayer {
     /// Set from the record id when loaded from a database.
@@ -99,7 +99,7 @@ pub enum CompassRule {
     NearHint,
 }
 
-/// Record `sf.map.place_kind`: how places of a kind look and behave.
+/// Record `ol.map.place_kind`: how places of a kind look and behave.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct PlaceKind {
     /// Icon path in the VFS.
@@ -137,7 +137,7 @@ pub enum DiscoverRule {
     Scripted,
 }
 
-/// Record `sf.map.place`.
+/// Record `ol.map.place`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MapPlace {
     /// Set from the record id when loaded from a database.
@@ -158,7 +158,7 @@ pub struct MapPlace {
     pub discover: DiscoverRule,
 }
 
-/// Record `sf.map.region`: a named area; its geometry is the baked `map.regions` raster.
+/// Record `ol.map.region`: a named area; its geometry is the baked `map.regions` raster.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MapRegion {
     #[serde(default = "no_record")]
@@ -180,7 +180,7 @@ pub enum RevealShape {
     Layer,
 }
 
-/// Record `sf.map.reveal`: a bundle of shapes and places an item, guide or interaction unlocks.
+/// Record `ol.map.reveal`: a bundle of shapes and places an item, guide or interaction unlocks.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RevealRecord {
     #[serde(default = "no_record")]

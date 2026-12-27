@@ -30,7 +30,7 @@ pub const PLACE_RULE_KIND: &str = "mw.map.place_rule";
 pub struct PlaceRule {
     #[serde(default)]
     pub order: i32,
-    /// The `sf.map.place_kind` record of the places this rule makes.
+    /// The `ol.map.place_kind` record of the places this rule makes.
     pub kind: String,
     /// Whole names (ASCII case-insensitive); any one matches.
     #[serde(default)]

@@ -26,7 +26,7 @@ Opened 2026-12-25. The survey of tools and licences is `docs/research/gnm-fittin
 - Not opened: Unreal's Mesh to MetaHuman (pages blocked in this session). No project was found that did this for old game heads.
 
 ## Reuse check
-- `ol_human`: `Deltas`, `evaluate`, the named points (`sf.human.point`, 68 of the face are Google's own), the Cholesky of `measures`.
+- `ol_human`: `Deltas`, `evaluate`, the named points (`ol.human.point`, 68 of the face are Google's own), the Cholesky of `measures`.
 - `parry3d` (in the workspace) has nearest point on a mesh; an old head has a few hundred triangles, a plain loop is enough and keeps `ol_human` light.
 - `eos`, `scalismo`, `menpo3d`: C++, Scala, Python. The solve is one small linear system; the way is theirs, the code ours.
 - `image` (already used by `mw_bake`) packs the page's pictures, in the tool only.
@@ -74,7 +74,7 @@ Its result is a head of Google's **head** model, whose numbers mean nothing for 
 `gap` in the file says how far the shown face is from the fitted head (middle of the skin): what 100 numbers of the body cannot say, or `farthest` cut off. The person at rest is written, so a painted smile stays out of the shape.
 
 ## Points
-A text file beside the head, optional. Names: a `sf.human.point`, or `head#1234` (vertex by its place in a group, so a detector's vertex numbers work as they are). Where:
+A text file beside the head, optional. Names: a `ol.human.point`, or `head#1234` (vertex by its place in a group, so a detector's vertex numbers work as they are). Where:
 `At` a place on the mesh, `Picture` a place in the head's own picture, `View` a pixel of one of the views the tool draws (front, two three-quarter).
 The last form is for detectors and for clicking by hand.
 

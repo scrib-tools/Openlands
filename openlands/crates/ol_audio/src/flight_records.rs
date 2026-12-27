@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use ol_records::RecordId;
 
 /// Record kind of a projectile's sounds; the record id is whatever the host names its projectiles by.
-pub const FLIGHT_KIND: &str = "sf.audio.flight";
+pub const FLIGHT_KIND: &str = "ol.audio.flight";
 
 /// The entry of [`FlightSounds::world`] that speaks for every surface without one.
 const ANY: &str = "default"; // content: code (format word)
@@ -70,9 +70,9 @@ mod tests {
 
     /// Made-up projectiles, as a file writes them.
     const RECORDS: &str = r#"[
-        define(kind: "sf.audio.flight", id: "Zing", value: (release: "Twang", loop: "whirr", world: { "default": "tock", "Zorpstuff": "zorp_clack", "felt": "none" })),
-        define(kind: "sf.audio.flight", id: "mute", value: (release: "none", world: { "default": "none" })),
-        define(kind: "sf.audio.flight", id: "bare", value: ()),
+        define(kind: "ol.audio.flight", id: "Zing", value: (release: "Twang", loop: "whirr", world: { "default": "tock", "Zorpstuff": "zorp_clack", "felt": "none" })),
+        define(kind: "ol.audio.flight", id: "mute", value: (release: "none", world: { "default": "none" })),
+        define(kind: "ol.audio.flight", id: "bare", value: ()),
     ]"#;
 
     fn db(files: &[&str]) -> RecordDb {
@@ -109,7 +109,7 @@ mod tests {
 
     #[test]
     fn a_later_mod_changes_one_word() {
-        let patch = r#"[patch(kind: "sf.audio.flight", id: "zing", set: { "release": "none", "loop": "hum", "world.felt": "pff" })]"#;
+        let patch = r#"[patch(kind: "ol.audio.flight", id: "zing", set: { "release": "none", "loop": "hum", "world.felt": "pff" })]"#;
         let zing = sounds(&db(&[RECORDS, patch]), "zing");
         assert_eq!((zing.at_release(), zing.in_flight().map(RecordId::as_str)), (None, Some("hum")));
         assert_eq!(["felt", "zorpstuff"].map(|s| zing.on(s).map(RecordId::as_str)), [Some("pff"), Some("zorp_clack")]);
@@ -119,7 +119,7 @@ mod tests {
     fn a_word_nobody_knows_is_an_error() {
         let mut db = db(&[]);
         let src = db.add_source("test", &[]);
-        let text = r#"[define(kind: "sf.audio.flight", id: "zing", value: (whistle: "twang"))]"#;
+        let text = r#"[define(kind: "ol.audio.flight", id: "zing", value: (whistle: "twang"))]"#;
         let refused = ol_records::apply_record_file(&mut db, src, text, RecordFormat::Ron).map_or(true, |o| !o.errors.is_empty());
         assert!(refused && db.get::<FlightSounds>(&RecordId::new("zing")).is_none());
     }

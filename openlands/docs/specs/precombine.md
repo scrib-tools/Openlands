@@ -28,7 +28,7 @@ per placement per LOD level per material part (46-52k meshes in town).
 ## Design
 
 **Unit: one precombine per streaming cell, split into size buckets.** For each bucket, one cooked model
-(`ol_model::CookedModel`, the `.sfmesh` body the runtime already loads) in cell space (positions relative to
+(`ol_model::CookedModel`, the `.olmesh` body the runtime already loads) in cell space (positions relative to
 the cell center): its materials are the union of the members' materials (deduplicated by value), its LOD
 chain is level `k` = every member's LOD `min(k, last)`, transformed into cell space and concatenated per
 material. Level error = max over members of (member error at that level × member scale). Vertex format is
@@ -99,7 +99,7 @@ the cell the old way (rare, correct); phase 2 would rebuild in the background.
   blending was removed (terrain.md), so the key is size class + attributes again (`lod.near` v3).
 - **Runtime hook, not synthetic placements.** `ol_world_bevy` owns the asset type (`CellPrecombine`: center,
   buckets of `CookedModelAsset`) and a `Precombines` resource (asset path per cell); `ol_lod_bevy` registers
-  `NearCombineLoader` (`.sfnear`, meshes labeled `bucket<b>/lod<k>/<i>`, via `ol_model_bevy::static_model_asset`)
+  `NearCombineLoader` (`.olnear`, meshes labeled `bucket<b>/lod<k>/<i>`, via `ol_model_bevy::static_model_asset`)
   and installs the resource. A near load's fetch waits for the precombine (loaded or failed); members are
   validated (all fetched, none moved or removed by the overlay, else fallback) and their models never load.
   The buckets spawn as one spawn item (after the proxy item rule) through `lod_live::spawn_levels`; members skip

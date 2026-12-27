@@ -12,7 +12,7 @@
 //!   is dropped. Actors without a body (tier 0) keep their list and its clock runs.
 //! - **Concern**: sight and footsteps of a hostile target climb to Alerted ([`crate::concerned`], `MA4g`).
 //! - **Store**: by actor key, as [`crate::AiDirectives`], so a hostile NPC that streams out and back is still
-//!   hostile; [`crate::ai_save`] / [`crate::ai_load`] carry it (`sf/ai` v6). A load rebases the clock readings
+//!   hostile; [`crate::ai_save`] / [`crate::ai_load`] carry it (`ol/ai` v6). A load rebases the clock readings
 //!   ([`ol_ai::Hostilities::rebase`]: the perception clock is per session).
 //! - **The fight** (`AI15b`, [`decide_combat`]): each actor with a hostile it can engage (band Searching or Alerted)
 //!   scores it ([`ol_ai::choose_target`], every `ai.combat.retarget_s` or at once when the target is gone), fills the

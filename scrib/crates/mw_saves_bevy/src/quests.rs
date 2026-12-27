@@ -1,4 +1,4 @@
-//! `sf/quests`: the quest each player follows. The host's is [`Rpg::quests`]; no other player has one yet.
+//! `ol/quests`: the quest each player follows. The host's is [`Rpg::quests`]; no other player has one yet.
 
 use std::collections::BTreeMap;
 

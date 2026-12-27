@@ -18,17 +18,17 @@ const EDGES: UiRect = UiRect { top: Val::Vh(4.0), bottom: text_px(64.0), ..UiRec
 /// What a text is written on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Paper {
-    /// Two leaves (`sf-reading-book`).
+    /// Two leaves (`ol-reading-book`).
     Book,
-    /// One sheet: a note, a letter, a scroll (`sf-reading-scroll`).
+    /// One sheet: a note, a letter, a scroll (`ol-reading-scroll`).
     Sheet,
 }
 
 /// Opens `reader` on `paper` as the screen `id`; the caller pushes it on the stack. Gives the screen's root.
 pub fn spawn_reading(commands: &mut Commands, id: &str, paper: Paper, reader: RichReader, colors: &ScreenColors) -> Entity {
     let (name, width) = match paper {
-        Paper::Book => ("sf-reading-book", BOOK_WIDTH),
-        Paper::Sheet => ("sf-reading-scroll", SHEET_WIDTH),
+        Paper::Book => ("ol-reading-book", BOOK_WIDTH),
+        Paper::Sheet => ("ol-reading-scroll", SHEET_WIDTH),
     };
     let ground = Node {
         position_type: PositionType::Absolute,
@@ -43,7 +43,7 @@ pub fn spawn_reading(commands: &mut Commands, id: &str, paper: Paper, reader: Ri
     commands
         .spawn((
             UiScreenRoot(id.into()),
-            part("sf-reading"),
+            part("ol-reading"),
             ground,
             BackgroundColor(colors.scrim),
             children![(part(name), sheet, BackgroundColor(colors.map_cover), children![reader.filling().turning_only()])],

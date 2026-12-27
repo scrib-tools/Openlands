@@ -56,8 +56,8 @@ pub const ROUTE_ID_POS_STEP: f64 = 0.01;
 // tunables: const (bound from ai.nav.route.grid_cell_m in ol_nav_bevy, NV12f; Guess)
 pub const DEFAULT_GRID_CELL_M: f64 = 64.0;
 
-const NODE_ID_DOMAIN: &[u8] = b"sf.route.node/1";
-const EDGE_ID_DOMAIN: &[u8] = b"sf.route.edge/1";
+const NODE_ID_DOMAIN: &[u8] = b"ol.route.node/1";
+const EDGE_ID_DOMAIN: &[u8] = b"ol.route.edge/1";
 
 macro_rules! hex_id {
     ($(#[$doc:meta])* $name:ident) => {

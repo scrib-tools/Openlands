@@ -30,10 +30,10 @@ pub fn pinned_clouds(genus: CloudPreset) -> CloudWeather {
 }
 
 /// Quality presets (industry-audit.md J1, ROADMAP Next up 4): the level the run starts at, a level of
-/// the overall graphics preset `sf.graphics_preset` (tunables slice T5b). Every value a level decides
+/// the overall graphics preset `ol.graphics_preset` (tunables slice T5b). Every value a level decides
 /// (view distance, shadows, lights, post, sky, water, surface, textures, GI) is a tunable its `sg.*`
 /// group writes at the `Preset` layer from the builtin mod's records (`scrib/base/records/`); the
-/// level switches live (the options menu's Graphics page, console `set sf.graphics_preset <level>`, `preset`).
+/// level switches live (the options menu's Graphics page, console `set ol.graphics_preset <level>`, `preset`).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Quality {
     /// The floor for weak machines and CPU/GPU comparisons, below Low.
@@ -62,7 +62,7 @@ impl Quality {
         }
     }
 
-    /// The level id of `sf.graphics_preset` (`extremely_low`, ..., `ultra`).
+    /// The level id of `ol.graphics_preset` (`extremely_low`, ..., `ultra`).
     pub const fn name(self) -> &'static str {
         match self {
             Self::ExtremelyLow => "extremely_low",

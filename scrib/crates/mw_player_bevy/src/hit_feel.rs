@@ -9,7 +9,7 @@
 //!   20-47 @ `388d36c`). A creature is all of one material, its record's blood type ([`blood_material`]). No guard material yet: the guard is the weapon's (a shield block, C2d,
 //!   would set it).
 //! - **Sounds**: [`crate::blow_sounds`].
-//! - **Rows** ([`load_rows`], `Update`): the `sf.combat.hit_feel` records (`base/records/hit_feel.ron`) become the table of
+//! - **Rows** ([`load_rows`], `Update`): the `ol.combat.hit_feel` records (`base/records/hit_feel.ron`) become the table of
 //!   `Movesets::feel`, again after a saved file. A row that cannot be is one error in the log, the others count.
 //! - **Particles** ([`show_hits`], `FixedUpdate` after `CombatSystems::Apply`; openlands `particles.md` "Who asks"): each
 //!   `HitLanded` asks once for the effect its row names (`vfx`), at the contact, along attacker to defender. Hit feel off

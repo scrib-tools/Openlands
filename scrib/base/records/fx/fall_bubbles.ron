@@ -1,8 +1,8 @@
 // The column of air under the foot of a fall (`below: plume` in `water_fx.ron`), for one metre of lip; a wider fall gives birth to more, and
 // they are born along all of it. It goes down (speeds below 0), slows and rises.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "fall_bubbles", value: (
+  define(kind: "ol.fx.effect", id: "fall_bubbles", value: (
     max_distance_m: 60.0,
     emitters: [
       (

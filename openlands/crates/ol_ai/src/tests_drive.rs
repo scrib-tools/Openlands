@@ -19,19 +19,19 @@ const ALARM: usize = 3;
 /// A guard: content (the directive drive, raw 0.25 lifted to a floor of 1), combat (near threat
 /// x alarm, weight 2, momentum 0.25, 10-tick commit) and flee (hurt, weight 2).
 const DRIVES: &str = r#"[
-  define(kind: "sf.ai.consideration", id: "c_near", value: (input: "threat_m", range: (20.0, 0.0),
+  define(kind: "ol.ai.consideration", id: "c_near", value: (input: "threat_m", range: (20.0, 0.0),
     curve: Polynomial(slope: 1.0, exponent: 1.0, x_shift: 0.0, y_shift: 0.0))),
-  define(kind: "sf.ai.consideration", id: "c_alarm", value: (input: "alarm", range: (0.0, 1.0),
+  define(kind: "ol.ai.consideration", id: "c_alarm", value: (input: "alarm", range: (0.0, 1.0),
     curve: Polynomial(slope: 1.0, exponent: 1.0, x_shift: 0.0, y_shift: 0.0))),
-  define(kind: "sf.ai.consideration", id: "c_hurt", value: (input: "health", range: (1.0, 0.0),
+  define(kind: "ol.ai.consideration", id: "c_hurt", value: (input: "health", range: (1.0, 0.0),
     curve: Polynomial(slope: 1.0, exponent: 2.0, x_shift: 0.0, y_shift: 0.0))),
-  define(kind: "sf.ai.consideration", id: "c_content", value: (input: "has_directive", range: (0.0, 1.0),
+  define(kind: "ol.ai.consideration", id: "c_content", value: (input: "has_directive", range: (0.0, 1.0),
     curve: Piecewise([(0.0, 0.0), (1.0, 0.25)]))),
-  define(kind: "sf.ai.drive", id: "flee", value: (considerations: ["c_hurt"], weight: 2.0, momentum: 0.0,
+  define(kind: "ol.ai.drive", id: "flee", value: (considerations: ["c_hurt"], weight: 2.0, momentum: 0.0,
     commit_ticks: 0)),
-  define(kind: "sf.ai.drive", id: "directive", value: (considerations: ["c_content"], weight: 1.0,
+  define(kind: "ol.ai.drive", id: "directive", value: (considerations: ["c_content"], weight: 1.0,
     momentum: 0.0, commit_ticks: 0, floor: Some(1.0), directive: true)),
-  define(kind: "sf.ai.drive", id: "combat", value: (considerations: ["c_near", "c_alarm"], weight: 2.0,
+  define(kind: "ol.ai.drive", id: "combat", value: (considerations: ["c_near", "c_alarm"], weight: 2.0,
     momentum: 0.25, commit_ticks: 10)),
 ]"#;
 
@@ -312,13 +312,13 @@ fn ties_go_to_record_id_order_whatever_the_load_order() {
 #[test]
 fn unknown_names_and_bad_values_fail_at_load_with_a_report() {
     const BAD: &str = r#"[
-      define(kind: "sf.ai.consideration", id: "c_smell", value: (input: "smell", range: (1.0, 1.0),
+      define(kind: "ol.ai.consideration", id: "c_smell", value: (input: "smell", range: (1.0, 1.0),
         curve: Piecewise([(0.5, 0.0), (0.25, 1.0)]))),
-      define(kind: "sf.ai.consideration", id: "c_ok", value: (input: "alarm", range: (0.0, 1.0),
+      define(kind: "ol.ai.consideration", id: "c_ok", value: (input: "alarm", range: (0.0, 1.0),
         curve: Logistic(slope: 1.0, steepness: inf, x_shift: 0.5, y_shift: 0.0))),
-      define(kind: "sf.ai.drive", id: "work", value: (considerations: ["c_ok", "c_missing"], weight: -1.0,
+      define(kind: "ol.ai.drive", id: "work", value: (considerations: ["c_ok", "c_missing"], weight: -1.0,
         momentum: 0.0, commit_ticks: 0, directive: true)),
-      define(kind: "sf.ai.drive", id: "talk", value: (considerations: [], weight: 1.0, momentum: -0.5,
+      define(kind: "ol.ai.drive", id: "talk", value: (considerations: [], weight: 1.0, momentum: -0.5,
         commit_ticks: 0, floor: Some(-1.0), directive: true)),
     ]"#;
     let report = load(BAD).unwrap_err();
@@ -351,11 +351,11 @@ fn unknown_names_and_bad_values_fail_at_load_with_a_report() {
         report.to_string().lines().take(3).collect::<Vec<_>>(),
         [
             "AI drives: 9 error(s)",
-            "  sf.ai.consideration `c_ok`: curve has a non-finite parameter",
-            "  sf.ai.consideration `c_smell`: unknown input `smell`",
+            "  ol.ai.consideration `c_ok`: curve has a non-finite parameter",
+            "  ol.ai.consideration `c_smell`: unknown input `smell`",
         ]
     );
-    assert!(report.to_string().ends_with("sf.ai.drive `work`: a second directive drive (the first is `talk`)"));
+    assert!(report.to_string().ends_with("ol.ai.drive `work`: a second directive drive (the first is `talk`)"));
 }
 
 // --- Saves -------------------------------------------------------------------------------------

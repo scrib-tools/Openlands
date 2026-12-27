@@ -1,27 +1,27 @@
 // The kinds of object a level can place (`interact: Some("<id>")` in levels/*.ron) and the verbs they offer.
-// One more kind is one more `sf.interact.def`. Fields: openlands/docs/specs/interaction-data.md.
+// One more kind is one more `ol.interact.def`. Fields: openlands/docs/specs/interaction-data.md.
 [
-  define(kind: "sf.interact.verb", id: "relight", value: (label: "Turn on")),
-  define(kind: "sf.interact.verb", id: "snuff", value: (label: "Turn off")),
-  define(kind: "sf.interact.verb", id: "open", value: (label: "Open")),
-  define(kind: "sf.interact.verb", id: "close", value: (label: "Close")),
-  define(kind: "sf.interact.verb", id: "bolt", value: (label: "Bolt")),
-  define(kind: "sf.interact.verb", id: "unbolt", value: (label: "Unbolt")),
-  define(kind: "sf.interact.verb", id: "take", value: (label: "Pick up")),
+  define(kind: "ol.interact.verb", id: "relight", value: (label: "Turn on")),
+  define(kind: "ol.interact.verb", id: "snuff", value: (label: "Turn off")),
+  define(kind: "ol.interact.verb", id: "open", value: (label: "Open")),
+  define(kind: "ol.interact.verb", id: "close", value: (label: "Close")),
+  define(kind: "ol.interact.verb", id: "bolt", value: (label: "Bolt")),
+  define(kind: "ol.interact.verb", id: "unbolt", value: (label: "Unbolt")),
+  define(kind: "ol.interact.verb", id: "take", value: (label: "Pick up")),
 
-  define(kind: "sf.interact.verb", id: "talk", value: (label: "Talk to")),
+  define(kind: "ol.interact.verb", id: "talk", value: (label: "Talk to")),
 
-  define(kind: "sf.interact.verb", id: "search", value: (label: "Search")),
+  define(kind: "ol.interact.verb", id: "search", value: (label: "Search")),
 
-  define(kind: "sf.interact.verb", id: "make", value: (label: "Craft at")),
-  define(kind: "sf.interact.verb", id: "throw-in", value: (label: "Throw in at")),
-  define(kind: "sf.interact.verb", id: "gather", value: (label: "Throw in what lies by")),
-  define(kind: "sf.interact.verb", id: "mix", value: (label: "Mix what is in at")),
+  define(kind: "ol.interact.verb", id: "make", value: (label: "Craft at")),
+  define(kind: "ol.interact.verb", id: "throw-in", value: (label: "Throw in at")),
+  define(kind: "ol.interact.verb", id: "gather", value: (label: "Throw in what lies by")),
+  define(kind: "ol.interact.verb", id: "mix", value: (label: "Mix what is in at")),
 
   // A table to make things at; which there are is making.ron.
   // `pot.takes`: what is in the hand could go in; `pot.near`: something lying near could (`near` of the table); `pot.filled`:
   // something is in. Else the window opens. A table without `throw-in`, `gather` and `mix` has the window alone.
-  define(kind: "sf.interact.def", id: "sample/table", value: (verbs: {
+  define(kind: "ol.interact.def", id: "sample/table", value: (verbs: {
     "throw-in": Some((requires: Some((all: ["pot.takes"])))),
     "gather": Some((requires: Some((all: ["pot.near"], none: ["pot.takes"])))),
     "mix": Some((requires: Some((all: ["pot.filled"], none: ["pot.takes", "pot.near"])))),
@@ -29,16 +29,16 @@
   })),
 
   // What holds something, a chest or a dead body: searched once. Which there are is containers.ron and creatures.ron.
-  define(kind: "sf.interact.def", id: "sample/search", value: (verbs: { "search": Some(()) })),
+  define(kind: "ol.interact.def", id: "sample/search", value: (verbs: { "search": Some(()) })),
 
   // A person; who there is is people.ron.
-  define(kind: "sf.interact.def", id: "sample/person", value: (verbs: { "talk": Some(()) })),
+  define(kind: "ol.interact.def", id: "sample/person", value: (verbs: { "talk": Some(()) })),
 
   // An item that lies in the world; which items there are is items.ron.
-  define(kind: "sf.interact.def", id: "sample/item", value: (verbs: { "take": Some(()) })),
+  define(kind: "ol.interact.def", id: "sample/item", value: (verbs: { "take": Some(()) })),
 
   // A lamp: `radius_m` and `intensity` of its light, whether it starts lit, and where the light sits on the object.
-  define(kind: "sf.interact.def", id: "sample/lamp", value: (
+  define(kind: "ol.interact.def", id: "sample/lamp", value: (
     slots: { "light": Some((
       kind: Light((radius_m: 8.0, intensity: 1.0, lit_default: false)),
       local: (translation: (0.0, 1.4, 0.0), rotation: (0.0, 0.0, 0.0, 1.0)),
@@ -48,7 +48,7 @@
   )),
 
   // The same, but lit from the start.
-  define(kind: "sf.interact.def", id: "sample/lantern", value: (
+  define(kind: "ol.interact.def", id: "sample/lantern", value: (
     slots: { "light": Some((
       kind: Light((radius_m: 8.0, intensity: 1.0, lit_default: true)),
       local: (translation: (0.0, 2.2, 0.0), rotation: (0.0, 0.0, 0.0, 1.0)),
@@ -58,7 +58,7 @@
   )),
 
   // Two that burn (`sample.flame`, effects.ron): a torch on a post 1.5 m high, and a fire on the ground.
-  define(kind: "sf.interact.def", id: "sample/torch", value: (
+  define(kind: "ol.interact.def", id: "sample/torch", value: (
     slots: { "light": Some((
       kind: Light((radius_m: 8.0, intensity: 1.0, lit_default: true)),
       local: (translation: (0.0, 1.5, 0.0), rotation: (0.0, 0.0, 0.0, 1.0)),
@@ -66,7 +66,7 @@
     )) },
     verbs: { "relight": Some((requires: Some((none: ["lit"])))) },
   )),
-  define(kind: "sf.interact.def", id: "sample/fire", value: (
+  define(kind: "ol.interact.def", id: "sample/fire", value: (
     slots: { "light": Some((
       kind: Light((radius_m: 10.0, intensity: 1.5, lit_default: true)),
       local: (translation: (0.0, 0.6, 0.0), rotation: (0.0, 0.0, 0.0, 1.0)),
@@ -78,7 +78,7 @@
   // A door 1.2 m wide: `hinge` is the point it turns about, from the middle of its bottom, so a door of another width
   // is another kind. `local` is the middle of the leaf; `both_ways` swings it away from whoever opens it. How long the
   // swing takes: `interact.door.swing_s` in tunables.ron.
-  define(kind: "sf.interact.def", id: "sample/door", value: (
+  define(kind: "ol.interact.def", id: "sample/door", value: (
     slots: { "leaf": Some((
       kind: Door((hinge: (-0.6, 0.0, 0.0), axis: (0.0, 1.0, 0.0), open_deg: 90.0, both_ways: true, close_behind: false)),
       local: (translation: (0.0, 1.1, 0.0), rotation: (0.0, 0.0, 0.0, 1.0)),
@@ -92,44 +92,44 @@
     },
   )),
   // What the two do: a state of this one door, that `requires` above asks for.
-  define(kind: "sf.interact.outcome", id: "sample/door_bolt", value: (
+  define(kind: "ol.interact.outcome", id: "sample/door_bolt", value: (
     verb: "bolt", def: Some("sample/door"), adds: { "bolted": UntilRemoved },
   )),
-  define(kind: "sf.interact.outcome", id: "sample/door_unbolt", value: (
+  define(kind: "ol.interact.outcome", id: "sample/door_unbolt", value: (
     verb: "unbolt", def: Some("sample/door"), removes: ["bolted"],
   )),
 
   // The places on a ship one works it from; which there are, and what each moves, is the level's `ships`. Held, the stick is the
   // station's (no `Move` in `until`); `let-go` or a jump ends it. One more kind of place is one more def with its verb.
-  define(kind: "sf.interact.verb", id: "steer", value: (label: "Take")),
-  define(kind: "sf.interact.verb", id: "raise-anchor", value: (label: "Raise or drop")),
-  define(kind: "sf.interact.verb", id: "hoist", value: (label: "Lower or raise")),
-  define(kind: "sf.interact.verb", id: "swing", value: (label: "Turn")),
-  define(kind: "sf.interact.verb", id: "let-go", value: (label: "Let go of")),
-  define(kind: "sf.interact.def", id: "sample/wheel", value: (verbs: {
+  define(kind: "ol.interact.verb", id: "steer", value: (label: "Take")),
+  define(kind: "ol.interact.verb", id: "raise-anchor", value: (label: "Raise or drop")),
+  define(kind: "ol.interact.verb", id: "hoist", value: (label: "Lower or raise")),
+  define(kind: "ol.interact.verb", id: "swing", value: (label: "Turn")),
+  define(kind: "ol.interact.verb", id: "let-go", value: (label: "Let go of")),
+  define(kind: "ol.interact.def", id: "sample/wheel", value: (verbs: {
     "steer": Some((requires: Some((none: ["manned"])))), "let-go": Some((requires: Some((all: ["manned"])))),
   })),
-  define(kind: "sf.interact.def", id: "sample/anchor-winch", value: (verbs: {
+  define(kind: "ol.interact.def", id: "sample/anchor-winch", value: (verbs: {
     "raise-anchor": Some((requires: Some((none: ["manned"])))), "let-go": Some((requires: Some((all: ["manned"])))),
   })),
-  define(kind: "sf.interact.def", id: "sample/halyard", value: (verbs: {
+  define(kind: "ol.interact.def", id: "sample/halyard", value: (verbs: {
     "hoist": Some((requires: Some((none: ["manned"])))), "let-go": Some((requires: Some((all: ["manned"])))),
   })),
-  define(kind: "sf.interact.def", id: "sample/brace", value: (verbs: {
+  define(kind: "ol.interact.def", id: "sample/brace", value: (verbs: {
     "swing": Some((requires: Some((none: ["manned"])))), "let-go": Some((requires: Some((all: ["manned"])))),
   })),
-  define(kind: "sf.interact.outcome", id: "sample/steer", value: (verb: "steer", adds: { "manned": UntilRemoved }, held: Some((until: [Jump, Hit])))),
-  define(kind: "sf.interact.outcome", id: "sample/raise-anchor", value: (verb: "raise-anchor", adds: { "manned": UntilRemoved }, held: Some((until: [Jump, Hit])))),
-  define(kind: "sf.interact.outcome", id: "sample/hoist", value: (verb: "hoist", adds: { "manned": UntilRemoved }, held: Some((until: [Jump, Hit])))),
-  define(kind: "sf.interact.outcome", id: "sample/swing", value: (verb: "swing", adds: { "manned": UntilRemoved }, held: Some((until: [Jump, Hit])))),
-  define(kind: "sf.interact.outcome", id: "sample/let-go", value: (verb: "let-go", removes: ["manned"])),
+  define(kind: "ol.interact.outcome", id: "sample/steer", value: (verb: "steer", adds: { "manned": UntilRemoved }, held: Some((until: [Jump, Hit])))),
+  define(kind: "ol.interact.outcome", id: "sample/raise-anchor", value: (verb: "raise-anchor", adds: { "manned": UntilRemoved }, held: Some((until: [Jump, Hit])))),
+  define(kind: "ol.interact.outcome", id: "sample/hoist", value: (verb: "hoist", adds: { "manned": UntilRemoved }, held: Some((until: [Jump, Hit])))),
+  define(kind: "ol.interact.outcome", id: "sample/swing", value: (verb: "swing", adds: { "manned": UntilRemoved }, held: Some((until: [Jump, Hit])))),
+  define(kind: "ol.interact.outcome", id: "sample/let-go", value: (verb: "let-go", removes: ["manned"])),
   // A ladder down a ship's side, its foot under water: on the ship's right (the hull toward -x) and on its left.
-  define(kind: "sf.interact.verb", id: "climb", value: (label: "Climb")),
-  define(kind: "sf.interact.def", id: "sample/hull-ladder-right", value: (slots: { "way": (
+  define(kind: "ol.interact.verb", id: "climb", value: (label: "Climb")),
+  define(kind: "ol.interact.def", id: "sample/hull-ladder-right", value: (slots: { "way": (
     kind: Ladder((chain: [(0.35, 0.0, 0.0), (0.35, 3.2, 0.0)], rung_spacing: 0.3)), verb: "climb",
     entrances: [(side: Bottom, approach: (0.9, 0.0, 0.0)), (side: Top, approach: (-0.95, 3.25, 0.0))],
   ) })),
-  define(kind: "sf.interact.def", id: "sample/hull-ladder-left", value: (slots: { "way": (
+  define(kind: "ol.interact.def", id: "sample/hull-ladder-left", value: (slots: { "way": (
     kind: Ladder((chain: [(-0.35, 0.0, 0.0), (-0.35, 3.2, 0.0)], rung_spacing: 0.3)), verb: "climb",
     entrances: [(side: Bottom, approach: (-0.9, 0.0, 0.0)), (side: Top, approach: (0.95, 3.25, 0.0))],
   ) })),

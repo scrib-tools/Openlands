@@ -11,13 +11,13 @@ use crate::{SettingOption, SettingValue, SettingsStore, UiRegistry, register_kin
 /// The framework's file of the page's records.
 pub const DISPLAY_PATH: &str = "framework/ui/display.ron";
 /// Borderless on the monitor, or a window (`borderless`, `windowed`).
-pub const WINDOW_MODE_KEY: &str = "sf.window_mode";
+pub const WINDOW_MODE_KEY: &str = "ol.window_mode";
 /// The window's size: `auto` or `<width>x<height>`.
-pub const RESOLUTION_KEY: &str = "sf.resolution";
+pub const RESOLUTION_KEY: &str = "ol.resolution";
 /// The monitor the window belongs on: `auto` or a [`NamedMonitor::id`].
-pub const MONITOR_KEY: &str = "sf.monitor";
+pub const MONITOR_KEY: &str = "ol.monitor";
 /// Whether a frame waits for the monitor.
-pub const VSYNC_KEY: &str = "sf.vsync";
+pub const VSYNC_KEY: &str = "ol.vsync";
 /// The list of [`SettingsStore::offer_options`] the sizes are given in.
 pub const RESOLUTION_OPTIONS: &str = "display.resolutions";
 /// The list the monitors are given in.
@@ -260,7 +260,7 @@ pub fn read_display(text: &str) -> Result<(UiRegistry, WindowSizes), String> {
     register_kinds(&mut db).map_err(|e| e.to_string())?;
     db.register_serde::<WindowSizes>(WINDOW_SIZES_KIND)
         .map_err(|e| e.to_string())?;
-    let framework = db.add_source("sf", &[]);
+    let framework = db.add_source("ol", &[]);
     let outcome = ol_records::apply_record_file(&mut db, framework, text, RecordFormat::Ron)
         .map_err(|e| e.to_string())?;
     if !outcome.errors.is_empty() {

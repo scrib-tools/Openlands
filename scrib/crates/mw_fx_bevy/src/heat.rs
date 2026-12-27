@@ -1,5 +1,5 @@
 //! Heat haze in the game (openlands `docs/specs/heat-haze.md`): [`HeatPlugin`] with its library filled from the loaded records
-//! (`sf.heat.source`), again after a records reload, so saving `records/heat.ron` shows on what is hot. Off until `heat.enabled` is on.
+//! (`ol.heat.source`), again after a records reload, so saving `records/heat.ron` shows on what is hot. Off until `heat.enabled` is on.
 //!
 //! The fires of the world: who places a light that is a fire marks it with [`FireLight`], and the light's row of `mw.light.heat`
 //! makes it a [`HeatSource`], on the mark and again on a reload. Nothing runs per frame for it. A fire that is put out is a hidden

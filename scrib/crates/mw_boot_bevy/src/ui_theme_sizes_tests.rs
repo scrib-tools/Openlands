@@ -28,36 +28,36 @@ const SMALLEST: UVec2 = UVec2::new(1280, 720);
 /// The faults left on a full HD screen, under either sheet: screen, node, the smallest text size (percent) it shows at, the words it shows in. `SIZES_LIST=1` with
 /// `--nocapture` prints a list as it should stand.
 const KNOWN: &[Known] = &[
-    ("inventory count", "sf-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("inventory", "sf-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("main menu classic", "sf-main-menu-version", 75, Long), // its box is 280x50 as in OpenMW, a higher one moves the text at 100 %
-    ("main menu modern", "sf-main-menu-detail", 150, Long), // six long entries with their second lines are higher than the screen; a list that scrolls did not mend it
-    ("main menu modern", "sf-main-menu-entry", 150, Long), // as the line above
-    ("main menu modern", "sf-main-menu-title", 125, Long), // pushed out by the entries below it
+    ("inventory count", "ol-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory", "ol-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("main menu classic", "ol-main-menu-version", 75, Long), // its box is 280x50 as in OpenMW, a higher one moves the text at 100 %
+    ("main menu modern", "ol-main-menu-detail", 150, Long), // six long entries with their second lines are higher than the screen; a list that scrolls did not mend it
+    ("main menu modern", "ol-main-menu-entry", 150, Long), // as the line above
+    ("main menu modern", "ol-main-menu-title", 125, Long), // pushed out by the entries below it
 ];
 
 /// The faults left on the smallest screen.
 const KNOWN_SMALLEST: &[Known] = &[
-    ("inventory count", "sf-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("inventory", "sf-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("main menu classic", "sf-main-menu-title", 150, Long), // pushed out by the entries below it
-    ("main menu classic", "sf-main-menu-version", 75, Long), // its box is 280x50 as in OpenMW, a higher one moves the text at 100 %
-    ("main menu modern", "sf-main-menu-detail", 150, Long), // six long entries with their second lines are higher than the screen; a list that scrolls did not mend it
-    ("main menu modern", "sf-main-menu-entry", 150, Long), // as the line above
-    ("main menu modern", "sf-main-menu-title", 125, Long), // pushed out by the entries below it
+    ("inventory count", "ol-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory", "ol-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("main menu classic", "ol-main-menu-title", 150, Long), // pushed out by the entries below it
+    ("main menu classic", "ol-main-menu-version", 75, Long), // its box is 280x50 as in OpenMW, a higher one moves the text at 100 %
+    ("main menu modern", "ol-main-menu-detail", 150, Long), // six long entries with their second lines are higher than the screen; a list that scrolls did not mend it
+    ("main menu modern", "ol-main-menu-entry", 150, Long), // as the line above
+    ("main menu modern", "ol-main-menu-title", 125, Long), // pushed out by the entries below it
 ];
 
 /// The faults left only at another interface size: screen, node, interface size, the smallest text size with it, words.
 const RESIZED: &[KnownResized] = &[
-    ("main menu classic", "sf-main-menu-title", 150, 150, Long), // pushed out by the entries below it
-    ("main menu modern", "sf-main-menu-detail", 150, 100, Long), // vh screen: six long entries are higher than the screen
-    ("main menu modern", "sf-main-menu-entry", 150, 100, Long), // as the line above
-    ("main menu modern", "sf-main-menu-title", 150, 100, Long), // pushed out by the entries below it
+    ("main menu classic", "ol-main-menu-title", 150, 150, Long), // pushed out by the entries below it
+    ("main menu modern", "ol-main-menu-detail", 150, 100, Long), // vh screen: six long entries are higher than the screen
+    ("main menu modern", "ol-main-menu-entry", 150, 100, Long), // as the line above
+    ("main menu modern", "ol-main-menu-title", 150, 100, Long), // pushed out by the entries below it
 ];
 
 /// As above, on the smallest screen. A larger interface is 107 % at most there.
 const RESIZED_SMALLEST: &[KnownResized] = &[
-    ("main menu classic", "sf-main-menu-entry", 150, 150, Long), // long entries on 1200x675 px; whole at 100 %
+    ("main menu classic", "ol-main-menu-entry", 150, 150, Long), // long entries on 1200x675 px; whole at 100 %
 ];
 
 static RECORDS: LazyLock<RecordDb> = LazyLock::new(mw_mods::base_record_db);
@@ -137,12 +137,12 @@ fn check(theme: &str, screen: UVec2, cases: &[SizeCase]) {
         // The game's name is large: one of forty letters takes two lines and goes over the top first. A short one, over entries of one line, is whole at every size
         // (the everyday words of the same case).
         if screen == FULL_HD {
-            known.push(("main menu modern", "sf-main-menu-title", 150, Long));
-            resized.push(("main menu modern", "sf-main-menu-title", 150, 100, Long));
+            known.push(("main menu modern", "ol-main-menu-title", 150, Long));
+            resized.push(("main menu modern", "ol-main-menu-title", 150, 100, Long));
         } else {
-            known.push(("main menu modern", "sf-main-menu-title", 100, Long));
+            known.push(("main menu modern", "ol-main-menu-title", 100, Long));
         }
-        for node in ["sf-main-menu-entry", "sf-main-menu-detail"] {
+        for node in ["ol-main-menu-entry", "ol-main-menu-detail"] {
             if screen == FULL_HD { resized.push(("main menu modern", node, 150, 150, Long)) } else { known.push(("main menu modern", node, 150, Long)) }
         }
     }

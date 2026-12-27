@@ -21,106 +21,106 @@
     --quiet-dim: rgba(8, 8, 12, 0.6);
 }
 
-.sf-screen {
+.ol-screen {
     background-color: var(--quiet-ground);
 }
 
-.sf-title {
+.ol-title {
     color: var(--mw-header);
     font-size: var(--text-title);
 }
 
-.sf-small {
+.ol-small {
     color: var(--quiet-muted);
     font-size: var(--text-small);
 }
 
 /* Hover: a plate, no other colour. Focus: the accent, by the rule for every button in theme.css. Neither moves anything. */
-.sf-row:hover,
-.sf-tab:hover,
-.sf-framed:hover {
+.ol-row:hover,
+.ol-tab:hover,
+.ol-framed:hover {
     background-color: var(--quiet-hover);
 }
 
-.sf-row-value {
+.ol-row-value {
     color: var(--quiet-muted);
 }
 
-.sf-row.selected {
+.ol-row.selected {
     color: var(--mw-normal-over);
     background-color: var(--quiet-raised);
 }
 
-.sf-tab {
+.ol-tab {
     color: var(--quiet-muted);
 }
 
-.sf-tab.selected {
+.ol-tab.selected {
     color: var(--mw-normal-over);
     background-image: linear-gradient(to top, var(--quiet-text) 0px, var(--quiet-text) 2px, transparent 2px, transparent 100%);
 }
 
-.sf-tab:focus-visible {
+.ol-tab:focus-visible {
     color: var(--quiet-accent);
     background-image: linear-gradient(to right, var(--quiet-accent) 0px, var(--quiet-accent) 3px, transparent 3px, transparent 100%);
 }
 
-.sf-row.disabled,
-.sf-tab.disabled {
+.ol-row.disabled,
+.ol-tab.disabled {
     color: var(--mw-dead);
 }
 
-.sf-cell {
+.ol-cell {
     background-color: var(--quiet-cell);
 }
 
 /* Every question's box: room around the words, no wider than one reads, and solid (the old sheet's window leaves 8 px and is as wide as its words). */
-.sf-question {
+.ol-question {
     padding: 24px;
     max-width: 28rem;
     background-color: var(--quiet-solid);
 }
 
 /* Behind a question. */
-.sf-question-dim {
+.ol-question-dim {
     background-color: var(--quiet-dim);
 }
 
 /* A key's name in a thin box, then what it does: the same wherever a screen names a key. */
-.sf-carry-key {
+.ol-carry-key {
     background-color: transparent;
     outline-width: 1px;
     outline-offset: -1px;
     outline-color: var(--quiet-line);
 }
 
-.sf-carry-glyph {
+.ol-carry-glyph {
     color: var(--mw-normal);
 }
 
-.sf-carry-verb {
+.ol-carry-verb {
     color: var(--quiet-muted);
 }
 
 /* The line of keys. A ground of its own only over the game. */
-.sf-legend {
+.ol-legend {
     background-color: var(--quiet-ground);
 }
 
-.sf-legend.bare {
+.ol-legend.bare {
     background-color: transparent;
 }
 
-.sf-legend .sf-carry-hint:hover {
+.ol-legend .ol-carry-hint:hover {
     background-color: var(--quiet-hover);
 }
 
-.sf-legend .sf-carry-glyph,
-.sf-legend .sf-carry-verb {
+.ol-legend .ol-carry-glyph,
+.ol-legend .ol-carry-verb {
     font-size: var(--text-small);
 }
 
-.sf-tip {
+.ol-tip {
     background-color: var(--quiet-solid);
     outline-width: 1px;
     outline-offset: -1px;
@@ -128,6 +128,6 @@
 }
 
 /* A list that goes on: how much of it is in sight. */
-.sf-scroll-mark {
+.ol-scroll-mark {
     background-color: var(--quiet-line);
 }

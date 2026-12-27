@@ -1,8 +1,8 @@
 // Water thrown ahead of a leg that is pushed through it: a low fan of drops the way the leg goes. As it is here
 // for a foot of 1.2 m/s, up to 2.5 times as large (`wade` in `water_fx.ron`).
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "wade_push", value: (
+  define(kind: "ol.fx.effect", id: "wade_push", value: (
     max_distance_m: 25.0,
     emitters: [
       (

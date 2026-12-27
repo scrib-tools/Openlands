@@ -199,29 +199,29 @@ pub(crate) fn spawn_service_list(
 ) {
     let colors = &*colors;
     for root in &roots {
-        let screen = kit::full_screen(&mut commands, root, "sf-service", "", colors);
+        let screen = kit::full_screen(&mut commands, root, "ol-service", "", colors);
         let right = Node { margin: UiRect::left(Val::Auto), ..Node::default() };
-        let gold = commands.spawn((label("sf-service-gold", "", colors), ChildOf(screen.head))).insert(right).id();
-        let list = kit::list(&mut commands, screen.body, "sf-service-list", SHARES[0]);
-        let detail = kit::list(&mut commands, screen.body, "sf-service-about", SHARES[1]);
+        let gold = commands.spawn((label("ol-service-gold", "", colors), ChildOf(screen.head))).insert(right).id();
+        let list = kit::list(&mut commands, screen.body, "ol-service-list", SHARES[0]);
+        let detail = kit::list(&mut commands, screen.body, "ol-service-about", SHARES[1]);
         let hidden = Node { display: Display::None, ..kit::reading_width() };
-        let empty = commands.spawn((label_in("sf-service-empty", "", colors.muted, colors), breaks_words(), ChildOf(screen.body))).insert(hidden).id();
+        let empty = commands.spawn((label_in("ol-service-empty", "", colors.muted, colors), breaks_words(), ChildOf(screen.body))).insert(hidden).id();
         // Its room is there without words, so nothing moves when it speaks.
         let foot = Node { flex_shrink: 0.0, align_items: AlignItems::Center, column_gap: text_px(GAP[1]), min_height: text_px(GAP[2] + GAP[0]), ..Node::default() };
-        let foot = commands.spawn((part("sf-service-foot"), foot, ChildOf(root))).id();
-        let progress = spawn_bar(&mut commands, foot, "sf-service-progress", StatBar { current: 0.0, max: 1.0, kind: String::new() }, colors);
-        let note = commands.spawn((label("sf-service-note", "", colors), breaks_words(), ChildOf(foot))).id();
+        let foot = commands.spawn((part("ol-service-foot"), foot, ChildOf(root))).id();
+        let progress = spawn_bar(&mut commands, foot, "ol-service-progress", StatBar { current: 0.0, max: 1.0, kind: String::new() }, colors);
+        let note = commands.spawn((label("ol-service-note", "", colors), breaks_words(), ChildOf(foot))).id();
         let question = Question::spawn(
             &mut commands,
             root,
             [
-                "sf-service-confirm",
-                "sf-service-confirm-text",
-                "sf-service-confirm-choices",
+                "ol-service-confirm",
+                "ol-service-confirm-text",
+                "ol-service-confirm-choices",
             ],
             [
-                ("sf-service-yes", labels.yes.clone(), ServicePart::Yes),
-                ("sf-service-no", labels.cancel.clone(), ServicePart::No),
+                ("ol-service-yes", labels.yes.clone(), ServicePart::Yes),
+                ("ol-service-no", labels.cancel.clone(), ServicePart::No),
             ],
             colors,
         );
@@ -341,7 +341,7 @@ pub(crate) fn sync_service_list(
         let mut painter = Painter { images: images.as_deref_mut(), server: server.as_deref() };
         let (list, drawn) = (parts.list, &mut parts.drawn);
         parts.rows.sync(&mut commands, order.iter().cloned(), |commands, key| {
-            let (row, picture) = picture_row(commands, list, "sf-service-row", screen.pictures.get(key), &mut painter, colors);
+            let (row, picture) = picture_row(commands, list, "ol-service-row", screen.pictures.get(key), &mut painter, colors);
             commands.entity(row.button).insert(ServicePart::Row(key.clone()));
             // The name takes what the price leaves: sized by its own words it ends up letter under letter.
             commands.entity(row.label).entry::<Node>().and_modify(|mut node| {
@@ -360,7 +360,7 @@ pub(crate) fn sync_service_list(
                 continue;
             }
             let (color, quiet) = if now.2 { (colors.text, colors.muted) } else { (colors.unavailable, colors.unavailable) };
-            commands.entity(drawn.row.button).insert(classes("sf-service-row", &[(role::ROW, true), ("disabled", !now.2)]));
+            commands.entity(drawn.row.button).insert(classes("ol-service-row", &[(role::ROW, true), ("disabled", !now.2)]));
             set_label(&mut commands, drawn.row.label, now.0.clone(), color);
             set_label(&mut commands, drawn.row.value, now.1.to_string(), quiet);
             if let (Some(node), Some(picture)) = (drawn.picture, &now.3)

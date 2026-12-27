@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 /// Which group of cascade layers a sheet belongs to. Declared in this order; later wins.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum LayerKind {
-    /// The framework's base sheets (layer `sf`).
+    /// The framework's base sheets (layer `ol`).
     Framework,
     /// The active layout preset (layer `preset`).
     Preset,
@@ -79,11 +79,11 @@ impl Composition {
     /// resolves against the root sheet's own source unless it names one).
     pub fn compose(&self, source: &str) -> ComposedSheet {
         let mut sheets = Vec::new();
-        let mut layers = vec!["sf".to_owned(), "preset".to_owned(), "theme".to_owned()];
+        let mut layers = vec!["ol".to_owned(), "preset".to_owned(), "theme".to_owned()];
         for path in &self.framework {
             sheets.push(SheetSource {
                 kind: LayerKind::Framework,
-                layer: "sf".into(),
+                layer: "ol".into(),
                 mod_id: None,
                 path: path.clone(),
             });

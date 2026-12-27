@@ -5,10 +5,10 @@
 //!   a version bump fails here: bump the version, freeze the old type in a `legacy` module, add a
 //!   typed step, then bless the new golden. Semantic changes with the same shape (units, meanings)
 //!   need a bump too; reviewers check.
-//! - **Golden saves**: `tests/golden/s2.sfsave`, the canonical played yard written by S2
-//!   (`sf/character` v1, `sf/weather` v1), and `tests/golden/character-v2.sfsave` (`sf/weather`
-//!   v1), `weather-v2.sfsave`, `character-v3.sfsave` and `character-v4.sfsave` (`sf/character` v2,
-//!   v3 and v4; `sf/clock` v1 in all of them), `clock-v2.sfsave` and `overlay-v2.sfsave` (`sf/overlay`
+//! - **Golden saves**: `tests/golden/s2.olsave`, the canonical played yard written by S2
+//!   (`ol/character` v1, `ol/weather` v1), and `tests/golden/character-v2.olsave` (`ol/weather`
+//!   v1), `weather-v2.olsave`, `character-v3.olsave` and `character-v4.olsave` (`ol/character` v2,
+//!   v3 and v4; `ol/clock` v1 in all of them), `clock-v2.olsave` and `overlay-v2.olsave` (`ol/overlay`
 //!   v1 and v2), must keep
 //!   loading (through migration) into the same state; [`CURRENT`], the same yard
 //!   at the current versions, must also re-save to the same raw section bytes. Released goldens
@@ -83,9 +83,9 @@ fn saved_shapes_match_their_goldens() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, y) = new_game(dir.path());
     play(&mut a, &y);
-    let v = |name: &str, version: u32| format!("sf.{name}.v{version}");
+    let v = |name: &str, version: u32| format!("ol.{name}.v{version}");
 
-    check_golden(&format!("sf.meta.v{}", ol_save::META_VERSION), &shape::<SaveMeta>(None, &[&traced::<SaveReason>]));
+    check_golden(&format!("ol.meta.v{}", ol_save::META_VERSION), &shape::<SaveMeta>(None, &[&traced::<SaveReason>]));
     check_golden(&v(sections::CLOCK, sections::CLOCK_VERSION), &shape::<ClockSave>(None, &[]));
     check_golden(
         &v(sections::WEATHER, sections::WEATHER_VERSION),
@@ -98,7 +98,7 @@ fn saved_shapes_match_their_goldens() {
     let overlay = OverlaySave { overlay: a.world().resource::<Overlay>().0.clone(), blob_versions: [("actor".to_owned(), 1)].into() };
     check_golden(&v(sections::OVERLAY, sections::OVERLAY_VERSION), &shape(Some(&overlay), &[]));
     check_golden(&v(sections::RPG, sections::RPG_VERSION), &shape::<WorldRpg>(None, &[]));
-    check_golden("sf.aimemory.v1", &shape::<ol_ai::memory::MemoryStore>(None, &[]));
+    check_golden("ol.aimemory.v1", &shape::<ol_ai::memory::MemoryStore>(None, &[]));
     check_golden(
         &v(sections::AI, sections::AI_VERSION),
         &shape::<ol_ai::AiSave>(
@@ -173,7 +173,7 @@ fn saved_shapes_match_their_goldens() {
 #[test]
 fn the_crime_v1_shape_matches_its_golden() {
     check_golden(
-        &format!("sf.{}.v1", sections::CRIME),
+        &format!("ol.{}.v1", sections::CRIME),
         &shape::<ol_crime::save::legacy::v1::CrimeSave>(
             None,
             &[
@@ -193,17 +193,17 @@ fn the_crime_v1_shape_matches_its_golden() {
 /// one (`ActionClock`, `Timers`, `Locomotion`) would silently break the migration's input.
 #[test]
 fn legacy_shapes_match_their_goldens() {
-    check_golden(&format!("sf.{}.v1", sections::CLOCK), &shape::<sections::clock_legacy::v1::ClockSave>(None, &[]));
+    check_golden(&format!("ol.{}.v1", sections::CLOCK), &shape::<sections::clock_legacy::v1::ClockSave>(None, &[]));
     check_golden(
-        &format!("sf.{}.v1", sections::WEATHER),
+        &format!("ol.{}.v1", sections::WEATHER),
         &shape::<sections::weather_legacy::v1::WeatherSave>(None, &[&traced::<sections::weather_legacy::v2::Override>, &traced::<ol_wind::WindSourceKind>]),
     );
     check_golden(
-        &format!("sf.{}.v2", sections::WEATHER),
+        &format!("ol.{}.v2", sections::WEATHER),
         &shape::<sections::weather_legacy::v2::WeatherSave>(None, &[&traced::<sections::weather_legacy::v2::Override>, &traced::<ol_wind::WindSourceKind>]),
     );
     check_golden(
-        &format!("sf.{}.v1", sections::AI),
+        &format!("ol.{}.v1", sections::AI),
         &shape::<ol_ai::save::legacy::v1::AiSave>(
             None,
             &[
@@ -215,7 +215,7 @@ fn legacy_shapes_match_their_goldens() {
         ),
     );
     check_golden(
-        &format!("sf.{}.v2", sections::AI),
+        &format!("ol.{}.v2", sections::AI),
         &shape::<ol_ai::save::legacy::v2::AiSave>(
             None,
             &[
@@ -229,7 +229,7 @@ fn legacy_shapes_match_their_goldens() {
         ),
     );
     check_golden(
-        &format!("sf.{}.v3", sections::AI),
+        &format!("ol.{}.v3", sections::AI),
         &shape::<ol_ai::save::legacy::v3::AiSave>(
             None,
             &[
@@ -243,7 +243,7 @@ fn legacy_shapes_match_their_goldens() {
         ),
     );
     check_golden(
-        &format!("sf.{}.v4", sections::AI),
+        &format!("ol.{}.v4", sections::AI),
         &shape::<ol_ai::save::legacy::v4::AiSave>(
             None,
             &[
@@ -257,7 +257,7 @@ fn legacy_shapes_match_their_goldens() {
         ),
     );
     check_golden(
-        &format!("sf.{}.v5", sections::AI),
+        &format!("ol.{}.v5", sections::AI),
         &shape::<ol_ai::save::legacy::v5::AiSave>(
             None,
             &[
@@ -271,21 +271,21 @@ fn legacy_shapes_match_their_goldens() {
         ),
     );
     check_golden(
-        &format!("sf.{}.v1", sections::CHARACTER),
+        &format!("ol.{}.v1", sections::CHARACTER),
         &shape::<sections::character::legacy::v1::CharacterSave>(
             None,
             &[&traced::<ol_rpg::AttrValue>, &traced::<ol_controller::MoverMode>, &traced::<ol_action::Mode>],
         ),
     );
     check_golden(
-        &format!("sf.{}.v2", sections::CHARACTER),
+        &format!("ol.{}.v2", sections::CHARACTER),
         &shape::<sections::character::legacy::v2::CharacterSave>(
             None,
             &[&traced::<ol_rpg::AttrValue>, &traced::<ol_controller::MoverMode>, &traced::<ol_action::Mode>],
         ),
     );
     check_golden(
-        &format!("sf.{}.v3", sections::CHARACTER),
+        &format!("ol.{}.v3", sections::CHARACTER),
         &shape::<sections::character::legacy::v3::CharacterSave>(
             None,
             &[&traced::<ol_rpg::AttrValue>, &traced::<ol_controller::MoverMode>, &traced::<ol_action::Mode>],
@@ -296,7 +296,7 @@ fn legacy_shapes_match_their_goldens() {
 #[test]
 fn the_ai_shape_before_do_matches_its_golden() {
     check_golden(
-        &format!("sf.{}.v6", sections::AI),
+        &format!("ol.{}.v6", sections::AI),
         &shape::<ol_ai::save::legacy::v6::AiSave>(
             None,
             &[
@@ -347,8 +347,8 @@ fn load_golden(golden: &Path, dir: &Path, migrated: &[(ol_save::SectionKey, u32,
     raw_sections(&again.path)
 }
 
-/// The golden save at the current versions (the yard re-written when `sf/weather` went to v3).
-const CURRENT: &str = "weather-v3.sfsave";
+/// The golden save at the current versions (the yard re-written when `ol/weather` went to v3).
+const CURRENT: &str = "weather-v3.olsave";
 
 fn overlay_step() -> (ol_save::SectionKey, u32, u32) {
     overlay_step_from(1)
@@ -370,63 +370,63 @@ fn clock_step() -> (ol_save::SectionKey, u32, u32) {
     (sections::key(sections::CLOCK), 1, sections::CLOCK_VERSION)
 }
 
-/// The `sf/weather` v2 golden (`sf/character` v2: a save from before the stats sheet) loads
+/// The `ol/weather` v2 golden (`ol/character` v2: a save from before the stats sheet) loads
 /// through the character step and re-saves to exactly the current golden's sections.
 #[test]
 fn the_weather_v2_golden_save_loads_through_the_character_step() {
     let dir = tempfile::tempdir().unwrap();
-    let old = data_dir("golden").join("weather-v2.sfsave");
+    let old = data_dir("golden").join("weather-v2.olsave");
     assert!(old.exists(), "the weather-v2 golden is released: never re-bless it");
     let current = golden_save(CURRENT, dir.path());
     assert_eq!(load_golden(&old, dir.path(), &[character_step(2), clock_step(), overlay_step(), weather_step(2)]), raw_sections(&current));
 }
 
-/// The S2 golden (`sf/character` v1, `sf/weather` v1) loads through both v1 → v2 steps into the
+/// The S2 golden (`ol/character` v1, `ol/weather` v1) loads through both v1 → v2 steps into the
 /// same state, and re-saves to exactly the current golden's sections.
 #[test]
 fn the_s2_golden_save_still_loads_through_migration() {
     let dir = tempfile::tempdir().unwrap();
-    let s2 = data_dir("golden").join("s2.sfsave");
+    let s2 = data_dir("golden").join("s2.olsave");
     assert!(s2.exists(), "the S2 golden is released: never re-bless it");
     let current = golden_save(CURRENT, dir.path());
     let resaved = load_golden(&s2, dir.path(), &[character_step(1), clock_step(), overlay_step(), weather_step(1)]);
     assert_eq!(resaved, raw_sections(&current));
 }
 
-/// The `sf/character` v2 golden (`sf/weather` v1: a save from before surface weather) loads
+/// The `ol/character` v2 golden (`ol/weather` v1: a save from before surface weather) loads
 /// through the weather step and re-saves to exactly the current golden's sections.
 #[test]
 fn the_character_v2_golden_save_loads_through_the_weather_step() {
     let dir = tempfile::tempdir().unwrap();
-    let old = data_dir("golden").join("character-v2.sfsave");
+    let old = data_dir("golden").join("character-v2.olsave");
     assert!(old.exists(), "the character-v2 golden is released: never re-bless it");
     let current = golden_save(CURRENT, dir.path());
     assert_eq!(load_golden(&old, dir.path(), &[character_step(2), clock_step(), overlay_step(), weather_step(1)]), raw_sections(&current));
 }
 
-/// The `sf/character` v3 golden (a save from before effects) loads through the v3 → v4 step (no
+/// The `ol/character` v3 golden (a save from before effects) loads through the v3 → v4 step (no
 /// effects) and re-saves to exactly the current golden's sections.
 #[test]
 fn the_character_v3_golden_save_loads_through_the_effects_step() {
     let dir = tempfile::tempdir().unwrap();
-    let old = data_dir("golden").join("character-v3.sfsave");
+    let old = data_dir("golden").join("character-v3.olsave");
     assert!(old.exists(), "the character-v3 golden is released: never re-bless it");
     let current = golden_save(CURRENT, dir.path());
     assert_eq!(load_golden(&old, dir.path(), &[character_step(3), clock_step(), overlay_step(), weather_step(2)]), raw_sections(&current));
 }
 
-/// The `sf/character` v4 golden (`sf/clock` v1: a save from before the integer clock) loads
+/// The `ol/character` v4 golden (`ol/clock` v1: a save from before the integer clock) loads
 /// through the clock step and re-saves to exactly the current golden's sections.
 #[test]
 fn the_character_v4_golden_save_loads_through_the_clock_step() {
     let dir = tempfile::tempdir().unwrap();
-    let old = data_dir("golden").join("character-v4.sfsave");
+    let old = data_dir("golden").join("character-v4.olsave");
     assert!(old.exists(), "the character-v4 golden is released: never re-bless it");
     let current = golden_save(CURRENT, dir.path());
     assert_eq!(load_golden(&old, dir.path(), &[clock_step(), overlay_step(), weather_step(2)]), raw_sections(&current));
 }
 
-/// `sf/clock` v1 → v2 (clock.md "Save"): fractional days on 24-hour days become whole game
+/// `ol/clock` v1 → v2 (clock.md "Save"): fractional days on 24-hour days become whole game
 /// milliseconds, the scale is kept, the dev freeze is dropped, the sim tick is untouched.
 #[test]
 fn a_v1_clock_migrates_to_the_exact_instant() {
@@ -439,23 +439,23 @@ fn a_v1_clock_migrates_to_the_exact_instant() {
     assert_eq!(new.sim_tick, 77);
 }
 
-/// The `sf/clock` v2 golden (`sf/overlay` v1: a save from before the reset deltas) loads through
+/// The `ol/clock` v2 golden (`ol/overlay` v1: a save from before the reset deltas) loads through
 /// the overlay step and re-saves to exactly the current golden's sections.
 #[test]
 fn the_clock_v2_golden_save_loads_through_the_overlay_step() {
     let dir = tempfile::tempdir().unwrap();
-    let old = data_dir("golden").join("clock-v2.sfsave");
+    let old = data_dir("golden").join("clock-v2.olsave");
     assert!(old.exists(), "the clock-v2 golden is released: never re-bless it");
     let current = golden_save(CURRENT, dir.path());
     assert_eq!(load_golden(&old, dir.path(), &[overlay_step(), weather_step(2)]), raw_sections(&current));
 }
 
-/// The `sf/overlay` v2 golden (a save from before hidden placements) loads through the overlay step with nothing hidden
+/// The `ol/overlay` v2 golden (a save from before hidden placements) loads through the overlay step with nothing hidden
 /// and re-saves to exactly the current golden's sections.
 #[test]
 fn the_overlay_v2_golden_save_loads_with_nothing_hidden() {
     let dir = tempfile::tempdir().unwrap();
-    let old = data_dir("golden").join("overlay-v2.sfsave");
+    let old = data_dir("golden").join("overlay-v2.olsave");
     assert!(old.exists(), "the overlay-v2 golden is released: never re-bless it");
     let current = golden_save(CURRENT, dir.path());
     assert_eq!(load_golden(&old, dir.path(), &[overlay_step_from(2), weather_step(2)]), raw_sections(&current));
@@ -464,12 +464,12 @@ fn the_overlay_v2_golden_save_loads_with_nothing_hidden() {
     assert_eq!(was.overlay.disabled().count(), 0);
 }
 
-/// The `sf/overlay` v3 golden (`sf/weather` v2: a save from before patches could be parked) loads through the weather step
+/// The `ol/overlay` v3 golden (`ol/weather` v2: a save from before patches could be parked) loads through the weather step
 /// with the same weather and re-saves to exactly the current golden's sections.
 #[test]
 fn the_overlay_v3_golden_save_loads_through_the_weather_step() {
     let dir = tempfile::tempdir().unwrap();
-    let old = data_dir("golden").join("overlay-v3.sfsave");
+    let old = data_dir("golden").join("overlay-v3.olsave");
     assert!(old.exists(), "the overlay-v3 golden is released: never re-bless it");
     let current = golden_save(CURRENT, dir.path());
     assert_eq!(load_golden(&old, dir.path(), &[weather_step(2)]), raw_sections(&current));

@@ -111,14 +111,14 @@ pub fn spawn_sheet_probe(commands: &mut Commands, body: Entity) {
         .spawn((
             Text::default(),
             Node { display: Display::None, ..Node::default() },
-            font("sf-probe", 1.0, FontWeight::NORMAL, FontStyle::Normal),
+            font("ol-probe", 1.0, FontWeight::NORMAL, FontStyle::Normal),
             ChildOf(body),
         ))
         .id();
     // Empty spans are never shaped, so the names need no font behind them.
     let probes = [
-        font("sf-probe-a", 1.0, FontWeight::NORMAL, FontStyle::Normal),
-        font("sf-probe-b", 2.0, FontWeight::BOLD, FontStyle::Italic),
+        font("ol-probe-a", 1.0, FontWeight::NORMAL, FontStyle::Normal),
+        font("ol-probe-b", 2.0, FontWeight::BOLD, FontStyle::Italic),
     ]
     .map(|font| commands.spawn((TextSpan::default(), font, ChildOf(text))).id());
     commands.entity(body).insert(SheetProbe(probes));

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the pictures of fire and smoke (`flipbook` in a `sf.fx.effect`): a small fluid simulation of our own, drawn into one sheet.
+"""Makes the pictures of fire and smoke (`flipbook` in a `ol.fx.effect`): a small fluid simulation of our own, drawn into one sheet.
 
     pip install numpy scipy numba pillow
     python3 fluid_sheet.py sheets/torch.json out.png      # prints the words for the record

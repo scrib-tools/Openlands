@@ -1,6 +1,6 @@
 [package]
 name = "ol_model"
-description = "Engine-neutral model data, the .sfmesh container, and mesh cooking (LODs) for openlands"
+description = "Engine-neutral model data, the .olmesh container, and mesh cooking (LODs) for openlands"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

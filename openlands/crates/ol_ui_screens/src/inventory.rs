@@ -565,21 +565,21 @@ impl GridPane {
 
     /// Spawns the viewport and its scrollbar under `body` (a row node).
     pub(crate) fn spawn(commands: &mut Commands, body: Entity, colors: &ScreenColors) -> Self {
-        Self::spawn_as(commands, body, part_as("sf-inventory-grid", role::BOX), colors)
+        Self::spawn_as(commands, body, part_as("ol-inventory-grid", role::BOX), colors)
     }
 
     /// The Carry view's grid: no box around it, quiet cells and one focus frame.
     pub(crate) fn spawn_quiet(commands: &mut Commands, body: Entity, colors: &ScreenColors) -> Self {
-        let mut pane = Self::spawn_as(commands, body, part("sf-carry-grid"), colors);
+        let mut pane = Self::spawn_as(commands, body, part("ol-carry-grid"), colors);
         // The whole strip takes the mouse; the bar in it is thin until the pointer is on it.
         commands.entity(pane.track).insert((
-            part("sf-carry-scroll"),
+            part("ol-carry-scroll"),
             Node { width: Val::Vh(SCROLL_STRIP), ..Node::default() },
             BackgroundColor(Color::NONE),
             GridScrollbar::default(),
         ));
         commands.entity(pane.thumb).insert((
-            part("sf-carry-scroll-thumb"),
+            part("ol-carry-scroll-thumb"),
             Node {
                 position_type: PositionType::Absolute,
                 // Centred on the wide bar, so that it grows to both sides.
@@ -591,7 +591,7 @@ impl GridPane {
         ));
         let frame = commands
             .spawn((
-                part("sf-carry-focus"),
+                part("ol-carry-focus"),
                 Node {
                     position_type: PositionType::Absolute,
                     border: UiRect::all(Val::Px(3.0)),
@@ -691,7 +691,7 @@ impl GridPane {
             .id();
         let track = commands
             .spawn((
-                part("sf-inventory-scrollbar"),
+                part("ol-inventory-scrollbar"),
                 Node {
                     width: Val::Px(6.0),
                     ..Node::default()
@@ -702,7 +702,7 @@ impl GridPane {
             .id();
         let thumb = commands
             .spawn((
-                part("sf-inventory-scrollbar-thumb"),
+                part("ol-inventory-scrollbar-thumb"),
                 Node {
                     position_type: PositionType::Absolute,
                     width: Val::Percent(100.0),
@@ -881,7 +881,7 @@ impl GridPane {
                 if let Some(dot) = cell.marker {
                     commands
                         .entity(cell.entity)
-                        .insert(classes("sf-carry-cell", &[("focused", is_focused)]));
+                        .insert(classes("ol-carry-cell", &[("focused", is_focused)]));
                     set_marker(commands, nodes, dot, marker, colors);
                 } else {
                     let look = cell_look(row_data.is_equipped(), is_focused, is_held, colors);
@@ -932,7 +932,7 @@ impl GridPane {
 fn cell_look(equipped: bool, focused: bool, held: bool, colors: &ScreenColors) -> impl Bundle {
     (
         classes(
-            "sf-inventory-cell",
+            "ol-inventory-cell",
             &[("equipped", equipped), ("focused", focused), ("held", held)],
         ),
         BackgroundColor(if equipped { colors.highlight } else { colors.cell }),
@@ -948,7 +948,7 @@ pub(crate) struct Tooltip {
 
 impl Tooltip {
     pub(crate) fn spawn(commands: &mut Commands, screen: Entity, colors: &ScreenColors) -> Self {
-        let root = kit::tip(commands, screen, "sf-tooltip", colors);
+        let root = kit::tip(commands, screen, "ol-tooltip", colors);
         // Opaque: it lies over other cells.
         commands.entity(root).insert(BackgroundColor(colors.panel.with_alpha(1.0)));
         Self { root, seen: None }
@@ -987,7 +987,7 @@ impl Tooltip {
         }
         // Unseen until its size is known, so it is never drawn at a wrong place.
         commands.entity(root).despawn_related::<Children>().insert(Visibility::Hidden);
-        commands.spawn((label("sf-tooltip-name", row.info.name.clone(), colors), breaks_words(), Pickable::IGNORE, ChildOf(root)));
+        commands.spawn((label("ol-tooltip-name", row.info.name.clone(), colors), breaks_words(), Pickable::IGNORE, ChildOf(root)));
         for (text, verdict) in tip_facts(&row.info, key.3.as_ref(), stat_labels, labels) {
             let (class, color) = match verdict {
                 Some(Verdict::Better) => ("better", colors.better),
@@ -995,8 +995,8 @@ impl Tooltip {
                 Some(Verdict::Changed) => ("changed", colors.text),
                 Some(Verdict::Same) | None => ("", colors.muted),
             };
-            let class = classes("sf-tooltip-line", &[(role::SMALL, true), (class, !class.is_empty())]);
-            commands.spawn((kit::small_text("sf-tooltip-line", text, colors), Pickable::IGNORE, ChildOf(root))).insert((class, TextColor(color)));
+            let class = classes("ol-tooltip-line", &[(role::SMALL, true), (class, !class.is_empty())]);
+            commands.spawn((kit::small_text("ol-tooltip-line", text, colors), Pickable::IGNORE, ChildOf(root))).insert((class, TextColor(color)));
         }
         self.seen = Some(key);
     }
@@ -1050,7 +1050,7 @@ fn place_tip(world: &mut World, tip: Entity, cell: Entity) {
 pub(crate) fn spawn_ghost(commands: &mut Commands, colors: &ScreenColors) -> Entity {
     commands
         .spawn((
-            part("sf-inventory-drag"),
+            part("ol-inventory-drag"),
             Node {
                 position_type: PositionType::Absolute,
                 display: Display::None,
@@ -1141,7 +1141,7 @@ pub(crate) fn spawn_inventory(
             Some(dim) => dim,
             None => commands
                 .spawn((
-                    part("sf-inventory-dim"),
+                    part("ol-inventory-dim"),
                     Node { position_type: PositionType::Absolute, width: Val::Percent(100.0), height: Val::Percent(100.0), ..Node::default() },
                     BackgroundColor(colors.scrim),
                     Pickable::IGNORE,
@@ -1205,7 +1205,7 @@ pub(crate) fn spawn_inventory(
             continue;
         }
         commands.entity(root).insert((panel_as(
-            "sf-inventory",
+            "ol-inventory",
             role::WINDOW,
             Node {
                 flex_direction: FlexDirection::Column,
@@ -1221,7 +1221,7 @@ pub(crate) fn spawn_inventory(
         ),));
         let tabs = commands
             .spawn((
-                part("sf-inventory-tabs"),
+                part("ol-inventory-tabs"),
                 Node {
                     column_gap: Val::Px(6.0),
                     ..Node::default()
@@ -1231,7 +1231,7 @@ pub(crate) fn spawn_inventory(
             .id();
         let body = commands
             .spawn((
-                part("sf-inventory-body"),
+                part("ol-inventory-body"),
                 Node {
                     flex_grow: 1.0,
                     column_gap: Val::Px(4.0),
@@ -1246,7 +1246,7 @@ pub(crate) fn spawn_inventory(
         let tooltip = Tooltip::spawn(&mut commands, root, &colors);
         let footer = commands
             .spawn((
-                part("sf-inventory-footer"),
+                part("ol-inventory-footer"),
                 Node {
                     column_gap: Val::Px(12.0),
                     align_items: AlignItems::Center,
@@ -1256,12 +1256,12 @@ pub(crate) fn spawn_inventory(
             ))
             .id();
         let weight_text = commands
-            .spawn((label("sf-inventory-weight", "", &colors), ChildOf(footer)))
+            .spawn((label("ol-inventory-weight", "", &colors), ChildOf(footer)))
             .id();
         let weight_bar = spawn_bar(
             &mut commands,
             footer,
-            "sf-inventory-encumbrance",
+            "ol-inventory-encumbrance",
             StatBar {
                 current: 0.0,
                 max: 0.0,
@@ -1270,7 +1270,7 @@ pub(crate) fn spawn_inventory(
             &colors,
         );
         let value_text = commands
-            .spawn((label("sf-inventory-value", "", &colors), ChildOf(footer)))
+            .spawn((label("ol-inventory-value", "", &colors), ChildOf(footer)))
             .id();
         let split = spawn_split(&mut commands, root, &labels, &colors);
         let ghost = spawn_ghost(&mut commands, &colors);
@@ -1295,7 +1295,7 @@ pub(crate) fn spawn_inventory(
 fn spawn_marker(commands: &mut Commands, entity: Entity, colors: &ScreenColors) -> Entity {
     commands
         .spawn((
-            part("sf-carry-marker"),
+            part("ol-carry-marker"),
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::Percent(6.0),
@@ -1325,7 +1325,7 @@ fn set_marker(
 ) {
     let (new, worn) = (marker == Some(Marker::New), marker == Some(Marker::Worn));
     commands.entity(dot).insert((
-        classes("sf-carry-marker", &[("new", new), ("worn", worn)]),
+        classes("ol-carry-marker", &[("new", new), ("worn", worn)]),
         BackgroundColor(if new { colors.better } else { Color::NONE }),
         BorderColor::all(if new { colors.better } else { colors.text }),
     ));
@@ -1347,7 +1347,7 @@ fn spawn_row(
 ) -> RowSlot {
     let entity = commands
         .spawn((
-            part("sf-inventory-row"),
+            part("ol-inventory-row"),
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::Px(0.0),
@@ -1384,7 +1384,7 @@ fn fit_cells(
     while row.cells.len() < columns {
         let entity = commands
             .spawn((
-                part(if quiet { "sf-carry-cell" } else { "sf-inventory-cell" }),
+                part(if quiet { "ol-carry-cell" } else { "ol-inventory-cell" }),
                 Node {
                     width: Val::Px(style.cell.x),
                     height: Val::Px(style.cell.y),
@@ -1408,7 +1408,7 @@ fn fit_cells(
         let (left, top, size) = if quiet { (18.0, 13.0, 64.0) } else { (0.0, 0.0, 100.0) };
         let icon = commands
             .spawn((
-                part(if quiet { "sf-carry-icon" } else { "sf-inventory-icon" }),
+                part(if quiet { "ol-carry-icon" } else { "ol-inventory-icon" }),
                 Node {
                     position_type: PositionType::Absolute,
                     left: Val::Percent(left),
@@ -1426,7 +1426,7 @@ fn fit_cells(
         let name = (!quiet).then(|| {
             commands
                 .spawn((
-                    part("sf-inventory-name"),
+                    part("ol-inventory-name"),
                     Text::new(""),
                     colors.font(0.6),
                     TextColor(colors.text),
@@ -1454,7 +1454,7 @@ fn fit_cells(
         };
         let count = commands
             .spawn((
-                part(if quiet { "sf-carry-count" } else { "sf-inventory-count" }),
+                part(if quiet { "ol-carry-count" } else { "ol-inventory-count" }),
                 Text::new(""),
                 colors.font(if quiet { kit::SMALL } else { 0.7 }),
                 TextColor(colors.text),
@@ -1530,7 +1530,7 @@ pub(crate) fn sync_inventory(
             parts
                 .tabs
                 .sync(&mut commands, 0..counts.len(), |commands, i| {
-                    let (e, _) = spawn_button(commands, None, "sf-inventory-tab", "", colors);
+                    let (e, _) = spawn_button(commands, None, "ol-inventory-tab", "", colors);
                     commands.entity(e).insert(InventoryButton::Tab(*i));
                     e
                 });
@@ -1540,7 +1540,7 @@ pub(crate) fn sync_inventory(
                 };
                 let selected = i == screen.view.tab();
                 commands.entity(tab).insert(classes(
-                    "sf-inventory-tab",
+                    "ol-inventory-tab",
                     &[("selected", selected), ("empty", *count == 0)],
                 ));
                 let key = &screen.view.tabs()[i].label;

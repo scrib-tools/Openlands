@@ -1,4 +1,4 @@
-//! The saved form (surface-weather.md "Persistence and co-op"): a field of the `sf/weather`
+//! The saved form (surface-weather.md "Persistence and co-op"): a field of the `ol/weather`
 //! section, versioned by it. Co-op hosts send the same bytes on join.
 
 use std::collections::HashMap;

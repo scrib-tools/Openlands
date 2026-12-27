@@ -29,7 +29,7 @@ use crate::codec::{CodecError, Header, OVERLAY_MAGIC, OVERLAY_VERSION, Placement
 use crate::index::IndexedPlacement;
 use crate::{Location, Partition, Placement, PlacementId, WorldspaceId};
 
-const SPAWN_NAMESPACE: &str = "sf.spawned";
+const SPAWN_NAMESPACE: &str = "ol.spawned";
 
 /// How the world undoes a change by itself (world-reactions.md "Reset and persistence", the
 /// table's classes; cosmetic debris is never saved, so it has none). The host's rules give each

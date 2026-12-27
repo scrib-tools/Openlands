@@ -891,7 +891,7 @@ mod tests {
                 _ => text,
             })
         };
-        let lines = below(world, about).into_iter().filter(|e| is(*e, "sf-list-line"));
+        let lines = below(world, about).into_iter().filter(|e| is(*e, "ol-list-line"));
         lines.map(|line| below(world, line).iter().filter_map(words).collect::<Vec<_>>().join(" ")).collect()
     }
 

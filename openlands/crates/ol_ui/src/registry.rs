@@ -15,7 +15,7 @@ use crate::presets::CUSTOM_LEVEL;
 use crate::settings::{SettingValue, coerce};
 
 /// Mod id of the built-in definitions (presets and settings the framework ships).
-pub const FRAMEWORK_MOD: &str = "sf";
+pub const FRAMEWORK_MOD: &str = "ol";
 
 /// A resolved record: id, owning mod, load position, and value.
 #[derive(Clone, Debug, PartialEq)]
@@ -305,7 +305,7 @@ impl UiRegistry {
             match validate_setting(&d.def.kind) {
                 Ok(()) => {
                     // A mod retuning a built-in setting doesn't move its value out
-                    // of `[settings.sf]`; `source` still names the mod.
+                    // of `[settings.ol]`; `source` still names the mod.
                     if self.settings.get(&d.id).is_some_and(|b| b.source.is_none()) {
                         d.owner = ModId::from(FRAMEWORK_MOD);
                     }

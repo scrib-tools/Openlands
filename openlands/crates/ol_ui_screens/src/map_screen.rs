@@ -330,25 +330,25 @@ fn cover_display(params: &MapParams) -> Display {
 
 pub(crate) fn spawn_map_screen(mut commands: Commands, colors: Res<ScreenColors>, mut images: ResMut<Assets<Image>>, roots: Query<(Entity, &MapScreen, Has<UiTargetCamera>), Added<MapScreen>>) {
     for (root, screen, on_page) in &roots {
-        commands.entity(root).insert((part("sf-map"), cover(), BackgroundColor(colors.panel.with_alpha(1.0))));
+        commands.entity(root).insert((part("ol-map"), cover(), BackgroundColor(colors.panel.with_alpha(1.0))));
         // The line of keys is the window's: a page in the world is the map's alone.
         let keys = if on_page { Val::Px(0.0) } else { text_px(KEYS_ROOM) };
         let room = Node { height: Val::Auto, top: Val::Px(0.0), bottom: keys, ..cover() };
-        let surface = commands.spawn((part("sf-map-surface"), room, ChildOf(root))).id();
-        let tiles = commands.spawn((part("sf-map-tiles"), cover(), Pickable::IGNORE, ChildOf(surface))).id();
+        let surface = commands.spawn((part("ol-map-surface"), room, ChildOf(root))).id();
+        let tiles = commands.spawn((part("ol-map-tiles"), cover(), Pickable::IGNORE, ChildOf(surface))).id();
         // Above the tiles, below what the player knows: a name or a mark on unexplored land is still read.
         let cover_image = ImageNode { image: images.add(cover_picture(screen.explored())), color: colors.map_cover, ..ImageNode::default() };
         let covering = commands
             .spawn((
-                part("sf-map-cover"),
+                part("ol-map-cover"),
                 Node { position_type: PositionType::Absolute, display: cover_display(&screen.params), ..Node::default() },
                 cover_image,
                 Pickable::IGNORE,
                 ChildOf(surface),
             ))
             .id();
-        let names = commands.spawn((part("sf-map-names"), cover(), Pickable::IGNORE, ChildOf(surface))).id();
-        let pins = commands.spawn((part("sf-map-pins"), cover(), Pickable::IGNORE, ChildOf(surface))).id();
+        let names = commands.spawn((part("ol-map-names"), cover(), Pickable::IGNORE, ChildOf(surface))).id();
+        let pins = commands.spawn((part("ol-map-pins"), cover(), Pickable::IGNORE, ChildOf(surface))).id();
         // The spot confirm pins, for a player without a pointer.
         let reach = screen.pin_reach();
         let around = Node {
@@ -363,12 +363,12 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, colors: Res<ScreenColors>
             display: Display::None,
             ..Node::default()
         };
-        let ring = commands.spawn((part("sf-map-middle"), around, BorderColor::all(colors.ink), Pickable::IGNORE, ChildOf(surface))).id();
+        let ring = commands.spawn((part("ol-map-middle"), around, BorderColor::all(colors.ink), Pickable::IGNORE, ChildOf(surface))).id();
         let size = screen.params.mark_px;
         let mark = Node { position_type: PositionType::Absolute, width: Val::Px(size), height: Val::Px(size), display: Display::None, ..Node::default() };
         let target = commands
             .spawn((
-                part("sf-map-target"),
+                part("ol-map-target"),
                 Node { border: UiRect::all(Val::Px(2.0)), ..mark.clone() },
                 // Filled, with a dark edge, as the pins: on the pale paper its colour alone is lost.
                 BackgroundColor(colors.new),
@@ -380,7 +380,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, colors: Res<ScreenColors>
             .id();
         let arrow = commands
             .spawn((
-                part("sf-map-player"),
+                part("ol-map-player"),
                 mark,
                 ImageNode { image: images.add(arrow_picture()), color: colors.accent, ..ImageNode::default() },
                 UiTransform::IDENTITY,
@@ -388,7 +388,7 @@ pub(crate) fn spawn_map_screen(mut commands: Commands, colors: Res<ScreenColors>
                 ChildOf(surface),
             ))
             .id();
-        let notice = commands.spawn((label("sf-map-notice", "", &colors), Pickable::IGNORE, ChildOf(surface))).id();
+        let notice = commands.spawn((label("ol-map-notice", "", &colors), Pickable::IGNORE, ChildOf(surface))).id();
         // On a plate: the cover behind it is as light as its text.
         let plate = Node { position_type: PositionType::Absolute, left: Val::Vw(EDGE[0]), bottom: text_px(GAP[2]), padding: UiRect::axes(text_px(GAP[1]), text_px(GAP[0])), ..Node::default() };
         commands.entity(notice).insert((plate, BackgroundColor(colors.panel)));
@@ -633,7 +633,7 @@ pub(crate) fn sync_map_screen(
             } else if let Some((handle, _)) = parts.resident.get(&v.tile) {
                 let node = Node { position_type: PositionType::Absolute, left: Val::Px(min.x), top: Val::Px(min.y), width: Val::Px(size.x), height: Val::Px(size.y), ..Node::default() };
                 // Finer tiles over the coarse one that stood in for them.
-                let bundle = (part("sf-map-tile"), node, ImageNode::new(handle.clone()), ZIndex(-i32::from(v.tile.level)), Pickable::IGNORE, ChildOf(parts.tiles));
+                let bundle = (part("ol-map-tile"), node, ImageNode::new(handle.clone()), ZIndex(-i32::from(v.tile.level)), Pickable::IGNORE, ChildOf(parts.tiles));
                 parts.drawn.insert(v.tile, commands.spawn(bundle).id());
             }
         }
@@ -680,7 +680,7 @@ pub(crate) fn sync_map_screen(
                 let node = Node { position_type: PositionType::Absolute, left: Val::Px(min.x), top: Val::Px(min.y), padding: UiRect::horizontal(text_px(GAP[0])), ..Node::default() };
                 // Centred on its place, whatever its width; hidden until it has one.
                 let centred = UiTransform { translation: Val2::percent(-50.0, -50.0), ..UiTransform::IDENTITY };
-                let entity = commands.spawn((label("sf-map-name", "", &colors), TextLayout::no_wrap(), Pickable::IGNORE, ChildOf(parts.names))).id();
+                let entity = commands.spawn((label("ol-map-name", "", &colors), TextLayout::no_wrap(), Pickable::IGNORE, ChildOf(parts.names))).id();
                 // On a strip of the paper: the land behind it may be as dark as the ink.
                 commands.entity(entity).insert((node, centred, BackgroundColor(colors.map_cover.with_alpha(NAME_PLATE)), Visibility::Hidden));
                 set_label(&mut commands, entity, l.text.clone(), colors.ink);
@@ -743,7 +743,7 @@ pub(crate) fn sync_map_pins(
                 ..Node::default()
             };
             let look = (BackgroundColor(colors.map_pin), BorderColor::all(colors.ink));
-            parts.pinned.insert(*id, commands.spawn((part("sf-map-pin"), node, look, Pickable::IGNORE, ChildOf(parts.pins))).id());
+            parts.pinned.insert(*id, commands.spawn((part("ol-map-pin"), node, look, Pickable::IGNORE, ChildOf(parts.pins))).id());
         }
         if let Ok(mut node) = nodes.get_mut(parts.ring) {
             let display = if screen.pins_middle(on_pad) { Display::Flex } else { Display::None };

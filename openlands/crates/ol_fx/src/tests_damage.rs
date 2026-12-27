@@ -5,7 +5,7 @@ use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 use crate::{Emission, Library, MAX_CAPACITY, register_kinds};
 
-const GOOD: &str = r#"[define(kind: "sf.fx.effect", id: "puff", value: (max_distance_m: 60, emitters: [(
+const GOOD: &str = r#"[define(kind: "ol.fx.effect", id: "puff", value: (max_distance_m: 60, emitters: [(
   spawn: Burst(40), shape: Cone(radius: 0.1, angle_deg: 35), speed: (1.0, 4.0), life_s: (0.4, 0.9), gravity: 0.3, drag: 1.5,
   size_m: [(0.0, 0.06), (1.0, 0.0)], color: [(0.0, (1.0, 0.8, 0.4, 1.0)), (1.0, (0.9, 0.2, 0.0, 0.0))],
   light: Glow(nits: 600, on_screen: 1.0), facing: Velocity, stretch_s: 0.02, capacity: 64,

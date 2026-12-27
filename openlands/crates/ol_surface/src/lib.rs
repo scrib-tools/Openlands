@@ -16,7 +16,7 @@
 //! - **Query** ([`sample`]): the four channels at a world point (gameplay reads it on the host;
 //!   footstep variants).
 //! - **Save** ([`SurfaceSave`]): quantized to 1/65535, non-zero entries only; stored as a field
-//!   of the `sf/weather` save section.
+//!   of the `ol/weather` save section.
 //!
 //! Rates are forward Euler on piecewise-constant rates (Clockwork's per-region accumulators,
 //! `apps/openmw/mwrender/clockwork/scene/surfaceweather.cpp`, re-expressed per game hour; no

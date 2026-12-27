@@ -28,7 +28,7 @@ const GUARD: TagId = TagId::of("guard");
 /// The word of bare hands, and of a creature's own weapons.
 const NONE: &str = "none";
 
-/// The `sf.combat.weapon_sound` rows (`hit_feel::load_rows` keeps them).
+/// The `ol.combat.weapon_sound` rows (`hit_feel::load_rows` keeps them).
 #[derive(Resource, Default)]
 pub(crate) struct WeaponRows(pub WeaponSounds);
 

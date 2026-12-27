@@ -243,7 +243,7 @@ pub(crate) fn settings_store(registry: &UiRegistry, profile: Option<&ol_mods::Pr
 /// Settings with a live consumer of the store (the audio mixer reads the volume page, `mw_rpg_bevy` `player_options.rs` the
 /// game's own interface rows, `ol_ui_bevy` `display.rs` the Display page).
 fn applies_live(key: &str) -> bool {
-    key.starts_with("sf.audio_") || key.starts_with("ui.") || key.starts_with("camera.") || ol_ui::display::is_display_key(key)
+    key.starts_with("ol.audio_") || key.starts_with("ui.") || key.starts_with("camera.") || ol_ui::display::is_display_key(key)
 }
 
 /// Option changes go to the store (saved into the profile when the menus close, consumers
@@ -959,7 +959,7 @@ pub(crate) mod tests {
             frames(&mut app, 3);
             let last = app.world().resource::<SaveSession>().last_path.clone().expect("saved");
             assert_eq!(last != manual, release);
-            assert_eq!(last.to_string_lossy().ends_with("-exit.sfsave"), release);
+            assert_eq!(last.to_string_lossy().ends_with("-exit.olsave"), release);
             let (storage, config) = (app.world().resource::<SaveStorage>(), app.world().resource::<SaveConfig>());
             assert_eq!(newest_file(storage, config), Some(last), "Continue's save");
             assert_eq!(app.world().resource::<SaveSession>().sequence, 1 + u64::from(release), "one save");
@@ -1249,12 +1249,12 @@ pub(crate) mod tests {
         let (_, model) = saveload(&mut app);
         assert_eq!(model.entries.len(), 1, "{:?}", model.entries);
         let entry = &model.entries[0];
-        assert_eq!(entry.id, "000001-manual.sfsave");
+        assert_eq!(entry.id, "000001-manual.olsave");
         assert_eq!(entry.title, "seyda neen, census and excise office", "the place (the worldspace id without records)");
         assert_eq!(entry.subtitle, "Day 3 - 18 Last Seed 6 p.m.");
         assert!(entry.reason_label.is_empty() && !entry.damaged);
         let world_id = app.world().resource::<ol_save_bevy::SaveSession>().world_id;
-        let file = ol_save_bevy::ol_save::SlotDir::world(&root, ol_save_bevy::ol_save::SaveMode::Single, world_id).dir().join("000001-manual.sfsave");
+        let file = ol_save_bevy::ol_save::SlotDir::world(&root, ol_save_bevy::ol_save::SaveMode::Single, world_id).dir().join("000001-manual.olsave");
         assert!(file.is_file(), "{}", file.display());
 
         // Back to the menu; Load lists the save.
@@ -1265,10 +1265,10 @@ pub(crate) mod tests {
         tap(&mut app, KeyCode::Enter);
         let (_, model) = saveload(&mut app);
         assert_eq!(model.mode, SaveLoadMode::Load);
-        assert_eq!(model.entries.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), ["000001-manual.sfsave"]);
+        assert_eq!(model.entries.iter().map(|e| e.id.as_str()).collect::<Vec<_>>(), ["000001-manual.olsave"]);
 
         // Load it: done, the menus close and the game runs.
-        choose(&mut app, SaveLoadChoice::Load("000001-manual.sfsave".into()));
+        choose(&mut app, SaveLoadChoice::Load("000001-manual.olsave".into()));
         frames(&mut app, 2); // checked, then loaded
         let loaded: Vec<_> = app.world_mut().resource_mut::<Messages<LoadDone>>().drain().collect();
         assert_eq!(loaded.len(), 1);
@@ -1281,7 +1281,7 @@ pub(crate) mod tests {
         tap(&mut app, KeyCode::Escape);
         pick_entry(&mut app, PauseChoice::Load);
         assert_eq!(saveload(&mut app).1.entries.len(), 1);
-        choose(&mut app, SaveLoadChoice::Delete("000001-manual.sfsave".into()));
+        choose(&mut app, SaveLoadChoice::Delete("000001-manual.olsave".into()));
         frames(&mut app, 2);
         assert!(!file.exists());
         assert!(saveload(&mut app).1.entries.is_empty(), "listed again");

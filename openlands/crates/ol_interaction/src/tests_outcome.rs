@@ -38,15 +38,15 @@ fn facts(record: &str, model: Option<&str>, class: &str) -> ObjectFacts {
 #[test]
 fn the_most_specific_outcome_of_the_verb_answers() {
     let (o, issues) = load(&[r#"[
-        define(kind: "sf.interact.def", id: "gongs", value: (verbs: { "hum": () })),
-        define(kind: "sf.interact.outcome", id: "all", value: (verb: "hum", say: "a")),
-        define(kind: "sf.interact.outcome", id: "class", value: (verb: "hum", match: (class: "brass"), say: "a")),
-        define(kind: "sf.interact.outcome", id: "short", value: (verb: "hum", match: (prefix: "go"), say: "a")),
-        define(kind: "sf.interact.outcome", id: "long", value: (verb: "hum", match: (prefix: "gong_"), say: "a")),
-        define(kind: "sf.interact.outcome", id: "model", value: (verb: "hum", match: (model: "G/Big.mesh"), say: "a")),
-        define(kind: "sf.interact.outcome", id: "layer", value: (verb: "hum", def: "gongs", say: "a")),
-        define(kind: "sf.interact.outcome", id: "one", value: (verb: "hum", match: (record: "Gong_7"), say: "a")),
-        define(kind: "sf.interact.outcome", id: "other", value: (verb: "twist", match: (record: "gong_7"), say: "a")),
+        define(kind: "ol.interact.def", id: "gongs", value: (verbs: { "hum": () })),
+        define(kind: "ol.interact.outcome", id: "all", value: (verb: "hum", say: "a")),
+        define(kind: "ol.interact.outcome", id: "class", value: (verb: "hum", match: (class: "brass"), say: "a")),
+        define(kind: "ol.interact.outcome", id: "short", value: (verb: "hum", match: (prefix: "go"), say: "a")),
+        define(kind: "ol.interact.outcome", id: "long", value: (verb: "hum", match: (prefix: "gong_"), say: "a")),
+        define(kind: "ol.interact.outcome", id: "model", value: (verb: "hum", match: (model: "G/Big.mesh"), say: "a")),
+        define(kind: "ol.interact.outcome", id: "layer", value: (verb: "hum", def: "gongs", say: "a")),
+        define(kind: "ol.interact.outcome", id: "one", value: (verb: "hum", match: (record: "Gong_7"), say: "a")),
+        define(kind: "ol.interact.outcome", id: "other", value: (verb: "twist", match: (record: "gong_7"), say: "a")),
     ]"#]);
     assert!(issues.is_empty(), "{issues:?}");
     let gongs = [RecordId::new("gongs")];
@@ -64,8 +64,8 @@ fn the_most_specific_outcome_of_the_verb_answers() {
 
 #[test]
 fn the_later_mod_wins_an_equal_match() {
-    let a = r#"[define(kind: "sf.interact.outcome", id: "z", value: (verb: "hum", match: (prefix: "gong"), say: "a"))]"#;
-    let b = r#"[define(kind: "sf.interact.outcome", id: "a", value: (verb: "hum", match: (prefix: "gong"), say: "b"))]"#;
+    let a = r#"[define(kind: "ol.interact.outcome", id: "z", value: (verb: "hum", match: (prefix: "gong"), say: "a"))]"#;
+    let b = r#"[define(kind: "ol.interact.outcome", id: "a", value: (verb: "hum", match: (prefix: "gong"), say: "b"))]"#;
     for (files, want) in [([a, b], "a"), ([b, a], "z")] {
         let (o, _) = load(&files);
         assert_eq!(o.resolve(TagId::of("hum"), &facts("gong_1", None, ""), &[]).expect("matches").id.as_str(), want);
@@ -75,7 +75,7 @@ fn the_later_mod_wins_an_equal_match() {
 #[test]
 fn every_field_compiles_and_a_reason_gives_its_text_back() {
     let (o, issues) = load(&[r#"[
-        define(kind: "sf.interact.outcome", id: "full", value: (
+        define(kind: "ol.interact.outcome", id: "full", value: (
             verb: "hum",
             needs: [(tags: (all: ["holding.fork"], none: ["tired"]), say: "gong-no-fork")],
             adds: { "tired": Secs(4.0), "warm": UntilRemoved }, removes: ["cold"],
@@ -83,7 +83,7 @@ fn every_field_compiles_and_a_reason_gives_its_text_back() {
             say: "gong-hum", sound: "gong/low", clip: "strike", effect: "dust", opens: "tuning",
             gives: { "flake.gold": 2 }, takes: { "chalk": 1 }, stats: { "calm": -1.5 },
         )),
-        define(kind: "sf.interact.outcome", id: "chill", value: (verb: "twist", adds: { "cold": UntilRemoved })),
+        define(kind: "ol.interact.outcome", id: "chill", value: (verb: "twist", adds: { "cold": UntilRemoved })),
     ]"#]);
     assert!(issues.is_empty(), "{issues:?}");
     let full = o.get(&RecordId::new("full")).expect("valid");
@@ -102,8 +102,8 @@ fn every_field_compiles_and_a_reason_gives_its_text_back() {
 
 /// `(kind, field)` of `text`'s issues and whether the outcome `x` survived.
 fn judged(text: &str) -> (Vec<(Problem, String)>, bool) {
-    let (o, issues) = load(&[&format!(r#"[define(kind: "sf.interact.outcome", id: "x", value: ({text}))]"#)]);
-    assert!(issues.iter().all(|i| i.record_kind == "sf.interact.outcome" && i.source.as_deref() == Some("mod_0")), "{issues:?}");
+    let (o, issues) = load(&[&format!(r#"[define(kind: "ol.interact.outcome", id: "x", value: ({text}))]"#)]);
+    assert!(issues.iter().all(|i| i.record_kind == "ol.interact.outcome" && i.source.as_deref() == Some("mod_0")), "{issues:?}");
     (issues.into_iter().map(|i| (i.kind, i.field)).collect(), o.get(&RecordId::new("x")).is_some())
 }
 
@@ -144,10 +144,10 @@ fn a_bad_entry_is_one_issue_and_only_what_bounds_a_use_takes_the_record_with_it(
 #[test]
 fn a_held_use_needs_a_state_and_ends_by_all_three_unless_it_says_which() {
     let (o, issues) = load(&[r#"[
-        define(kind: "sf.interact.outcome", id: "plain", value: (verb: "hum", adds: { "humming": UntilRemoved }, held: ())),
-        define(kind: "sf.interact.outcome", id: "jump", value: (verb: "hum", adds: { "humming": Secs(9.0) }, held: (until: [Jump]))),
-        define(kind: "sf.interact.outcome", id: "bare", value: (verb: "hum", say: "a", held: ())),
-        define(kind: "sf.interact.outcome", id: "once", value: (verb: "hum", say: "a")),
+        define(kind: "ol.interact.outcome", id: "plain", value: (verb: "hum", adds: { "humming": UntilRemoved }, held: ())),
+        define(kind: "ol.interact.outcome", id: "jump", value: (verb: "hum", adds: { "humming": Secs(9.0) }, held: (until: [Jump]))),
+        define(kind: "ol.interact.outcome", id: "bare", value: (verb: "hum", say: "a", held: ())),
+        define(kind: "ol.interact.outcome", id: "once", value: (verb: "hum", say: "a")),
     ]"#]);
     assert_eq!(issues.len(), 1, "{issues:?}");
     assert_eq!((issues[0].field.as_str(), &issues[0].kind), ("held", &Problem::BadValue));

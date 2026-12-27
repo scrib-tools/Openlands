@@ -2,7 +2,7 @@
 
 One repo, one Cargo workspace, two parts: `openlands/`, Openlands, a game-agnostic engine for open-world RPGs on Bevy (`ol_*`
 crates), and `scrib/`, Scrib, the Morrowind layer and game (`mw_*`). Before 2026-12-27: superfargoth (`sf_*`) and bevyrrowind;
-history pages keep those names, and ids, settings, save sections and file marks in `sf` stay for good. **This file is the one source of truth for how we
+history pages keep those names. **This file is the one source of truth for how we
 work**, for people and agents. `CLAUDE.md`, `AGENTS.md` and the part files only point here or add reference. "The owner" is
 the maintainer; their decisions live in the ROADMAP and `openlands/docs/DECISIONS.md`. Why a rule exists, with its dates and
 measurements: `docs/archive/contributing-2026-12-08.md` (history, read on demand).

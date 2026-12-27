@@ -10,8 +10,8 @@ commands, `WorldRpg`), [journal-ui.md](journal-ui.md) "Quest log and tracked que
 > **Agent summary.** The flat stage store stays (the simplest form, it is free) and gains a generic layer in data:
 > a quest has a **status** (`Active | Done | Failed`; absent = not started), **objectives** (`Hidden | Active | Done
 > | Failed`, optional, with a `TargetRef`) and **aliases** (named slots filled by a fixed ref, a command, later a
-> query). Definitions are `sf.quest` records in a `QuestDb` (not saved); state lives in `WorldRpg.quests` (host,
-> shared, `sf/rpg` v2). Every change is an `RpgCommand` and comes back as one `RpgEvent::QuestChanged` per changed
+> query). Definitions are `ol.quest` records in a `QuestDb` (not saved); state lives in `WorldRpg.quests` (host,
+> shared, `ol/rpg` v2). Every change is an `RpgCommand` and comes back as one `RpgEvent::QuestChanged` per changed
 > fact; dialogue rules, AI and UI read the same **quest facts** (`quest.<id>.stage/status/objective/alias`). A quest
 > with no defined objectives has one **implicit objective**: its latest journal entry. The **tracked quest** is per
 > player (`PlayerQuests`, character save), presentation only. Markers follow the `quests.markers` setting (`None |
@@ -66,7 +66,7 @@ Checked 2026-11-26.
 
 ## Data model (`ol_rpg::quest`, Bevy-free)
 
-Definitions (records `sf.quest`, built into a `QuestDb` at load like `DialogueDb`; not saved):
+Definitions (records `ol.quest`, built into a `QuestDb` at load like `DialogueDb`; not saved):
 
 ```rust
 pub struct QuestDef {
@@ -185,7 +185,7 @@ pub enum TrackCommand { Track(RecordId), Untrack(RecordId), Clear }
   (same group first); with `quests.track.auto_new`, a `Started` listed quest is tracked when nothing is.
 - Ownership: per-player presentation state (decision 9). The client applies `TrackCommand` at once (no round trip)
   and sends it to the host only so the save carries it; the host never reads it for gameplay. Saved in the
-  save as `sf/quests` (Saves).
+  save as `ol/quests` (Saves).
 
 ### As built (2026-12-22, `ol_rpg/src/tracked.rs`)
 
@@ -199,7 +199,7 @@ Over the flat store, before DQ-17's statuses and objectives.
   journal entry (what `auto_new` and `auto_next` describe, always on). A newer quest never takes over an open one.
 - `QuestNames::listed_as(quest)` is the adapter's: `None` = bookkeeping, never picked; quests that share a name are one
   to the player, finished as soon as one is, and the member written about last is the tracked one.
-- **Steps:** records `sf.quest.steps` (`QuestSteps { steps: [(from, text)] }`, id = the quest's, game file
+- **Steps:** records `ol.quest.steps` (`QuestSteps { steps: [(from, text)] }`, id = the quest's, game file
   `records/quest_steps.ron`, any mod adds or patches them). `current_step`: the step with the highest `from` not above the
   stage, so it follows a stage down too; before the first step, or without a record, the latest journal entry. They stand
   in for the authored objectives until DQ-17.
@@ -246,13 +246,13 @@ Over the flat store, before DQ-17's statuses and objectives.
   deltas to every client (BG3 shared journal). **Per player:** `PlayerQuests` (tracked), `JournalSeen` (profile,
   journal-ui.md), markers (computed client-locally from replicated state). No clock or RNG in `ol_rpg`; `updated`
   is a change counter, not time.
-- **`sf/rpg` v2** (`ol_save_bevy/src/sections/mod.rs:54`, `RPG_VERSION` 1 -> 2): `QuestState` above. v1 -> v2:
+- **`ol/rpg` v2** (`ol_save_bevy/src/sections/mod.rs:54`, `RPG_VERSION` 1 -> 2): `QuestState` above. v1 -> v2:
   `finished: true` -> `Done`, else `Active`; no objectives, no aliases; `updated` = the quest's last journal seq,
   else 0. Golden shape test updated (`ol_save_bevy/src/tests_formats.rs:99`). Load: an objective or alias id the
   def no longer has is dropped with one log line (a mod changed the quest); an unknown quest id is kept (dormant
   mod data, save.md).
-- **`sf/quests` v1** (as built 2026-12-22, `sections::quests`; instead of a field of `CharacterSave`, whose version then
-  stays): `PlayerQuests` by `PlayerKey`, applied after `sf/rpg`. Players who never chose are left out, and nobody left
+- **`ol/quests` v1** (as built 2026-12-22, `sections::quests`; instead of a field of `CharacterSave`, whose version then
+  stays): `PlayerQuests` by `PlayerKey`, applied after `ol/rpg`. Players who never chose are left out, and nobody left
   means no section. A save without it (every older one) loads as "never chose", so the last world's quest never stays;
   the next `follow` picks. One that finished or left the content hands over the same way.
 
@@ -290,11 +290,11 @@ quest keeps it closed unless flags say `Active`; `StageDef` expansion order and 
 objective; one event per changed fact and none for no-ops; implicit objective = latest entry text and follows
 status; alias `Fixed` fill at start, `FillAlias` clear, `aliases_of`; facts table values; `PlayerQuests` track/max/
 auto_new/auto_next/close; `objective_markers` (tracked only, max, `None` hides all, unresolved target skipped);
-postcard round trip of every saved type; `sf/rpg` v1 -> v2 migration.
+postcard round trip of every saved type; `ol/rpg` v1 -> v2 migration.
 
 ## Slices
 
-DQ-17 core (`ol_rpg`: types, commands, events, facts, `QuestDb`, `PlayerQuests`, `sf/rpg` v2 and `CharacterSave`
+DQ-17 core (`ol_rpg`: types, commands, events, facts, `QuestDb`, `PlayerQuests`, `ol/rpg` v2 and `CharacterSave`
 v5, caller updates in `mw_rpg`/`mw_rpg_bevy`/`ol_rpg_ui` for the renamed fields), DQ-18 Morrowind mapping
 (rpg-adapter.md), DQ-19 view-models (journal-ui.md), DQ-20 screens, DQ-21a marker source, DQ-21b compass hookup
 (needs map.md MAP4). Rows in `docs/roadmaps/dialogue-quests.md` Stage 3.

@@ -2,31 +2,31 @@
 //! sections on `ol_save_bevy` and quicksave / quickload.
 //!
 //! - **Sections** (one file per save, versioned sections, stable ids only, never entity bits):
-//!   - `sf/overlay`: the placement overlay ([`WorldOverlay`]): taken or removed placements by
+//!   - `ol/overlay`: the placement overlay ([`WorldOverlay`]): taken or removed placements by
 //!     `PlacementId` (and physics' moved items, its blobs).
-//!   - `sf/records`: the records made in play ([`CreatedRecords`]), loaded before everything that names one. An
+//!   - `ol/records`: the records made in play ([`CreatedRecords`]), loaded before everything that names one. An
 //!     older save without it loads none.
-//!   - `sf/rpg`: quests, journal, known topics (`RpgState::world`).
-//!   - `sf/clock`: the sky clock (day and hour, time scale) and the sim tick.
-//!   - `sf/weather`: the world weather's seed and overrides (`ol_weather_bevy::WorldWeather`;
+//!   - `ol/rpg`: quests, journal, known topics (`RpgState::world`).
+//!   - `ol/clock`: the sky clock (day and hour, time scale) and the sim tick.
+//!   - `ol/weather`: the world weather's seed and overrides (`ol_weather_bevy::WorldWeather`;
 //!     DECISIONS we1: scripted `ChangeWeather` / `ModRegion` changes are timestamped overrides
 //!     in it), and the surface state (`ol_weather_bevy::WorldSurface`: wetness, puddles, snow and
 //!     ash cover; v1 saves without it warm up from the weather). The wind's live sources are not
 //!     saved (`wind: None`): they are presentation.
-//!   - `sf/character/<host key>`: the host character: worldspace + feet position, facing, the
+//!   - `ol/character/<host key>`: the host character: worldspace + feet position, facing, the
 //!     gameplay body (`ActionState`, `Locomotion`; restored through `RestoreBody`), the
 //!     inventory (`RpgState::pc`), and an `mw` extension blob ([`PlayerExt`]: first / third
 //!     person, who the player is, the skill books that taught them).
 //!   - Effects: the player's in its `CharacterSave` (`effects`, v4), an NPC's or creature's in
-//!     the overlay `effects` blob beside its `stats` blob (`mw_rpg_bevy::effects`); `sf/effects`
+//!     the overlay `effects` blob beside its `stats` blob (`mw_rpg_bevy::effects`); `ol/effects`
 //!     holds the effect instance counter. Older saves load with none active.
-//!   - `sf/services`: merchant purses (`Rpg::services`; placement-id actors only). Old saves
+//!   - `ol/services`: merchant purses (`Rpg::services`; placement-id actors only). Old saves
 //!     without it load with none: each merchant restocks to its base on its next open. Open
 //!     trade sessions are never saved and close on load.
-//!   - `sf/quests` ([`quests`]): the quest each player follows; a save without it follows none until the next frame picks.
-//!   - `sf/map`: what each player uncovered and found on the map, their pins, where they last stood outside
+//!   - `ol/quests` ([`quests`]): the quest each player follows; a save without it follows none until the next frame picks.
+//!   - `ol/map`: what each player uncovered and found on the map, their pins, where they last stood outside
 //!     (`ol_map_bevy::map_section`); an old save without it loads an empty map.
-//!   - `sf/wildlife`: who was killed in the herds of wild animals (`ol_wildlife_bevy::save`); without it nobody is missing.
+//!   - `ol/wildlife`: who was killed in the herds of wild animals (`ol_wildlife_bevy::save`); without it nobody is missing.
 //!   - `mw/rpg` ([`MwRpgSave`]): the rest of `RpgState`: NPC dialogue state (disposition changes,
 //!     greetings), container inventories, script locals and globals. Actor keys that are not
 //!     placement ids (entity bits of spawned characters: `dialogue.rs` `actor_key`) are left out.
@@ -40,7 +40,7 @@
 //!     `OpenMW` saves `AiSequence::mDone` / `mLastAiPackage`; placement-id actors only. A save from
 //!     before the section loads with none (not done, no package until the next AI tick).
 //!   - `mw/follow_ends` ([`FollowEndsSave`]): where the follow orders scripts gave end
-//!     (`mw_walkers_bevy::follow_ends::FollowEnds`), by actor and the directive id `sf/ai` saves; placement-id actors
+//!     (`mw_walkers_bevy::follow_ends::FollowEnds`), by actor and the directive id `ol/ai` saves; placement-id actors
 //!     only. In a save from before the section such an order has no end point: it runs until its hours are over or a
 //!     script gives another.
 //!   - `mw/scripts` (DQ-4b2b, v2 DQ-5c): the global script instances, running or stopped, and the
@@ -51,14 +51,14 @@
 //!     the new game's start list.
 //!   - `mw/questions` ([`questions`]): the boxes with buttons nobody answered yet and the answers no script read yet. An older
 //!     save has none: a script that had asked waits for ever, as it did.
-//! - **Files**: `<user data>/saves/single/<world id>/<n>-quick.sfsave` (save.md "Slots and
+//! - **Files**: `<user data>/saves/single/<world id>/<n>-quick.olsave` (save.md "Slots and
 //!   files"; `<user data>` is the mods user folder, `mw_mods::UserDirs`, also holding
 //!   `profiles/`). Two quicksaves rotate.
 //! - **Keys**: quicksave and quickload are rebindable keymap actions (`controls.rs`,
 //!   [`mw_controls_bevy::Control::QuickSave`]): F5 / F9, the modern PC convention (Skyrim,
 //!   Fallout 4, Oblivion, The Witcher 3; Morrowind had F5 quicksave and F9 quickload too). No
 //!   gamepad default (consoles have none; the save menu is part 2).
-//! - **Identity** (`sf/meta`): content id, profile, load order and profile fingerprint from the
+//! - **Identity** (`ol/meta`): content id, profile, load order and profile fingerprint from the
 //!   profile the boot resolved ([`GameProfile`], from `mw_boot_bevy::mods::profile_identity`),
 //!   copied into `SaveIdentity` whenever it changes. Load does not compare them yet (save.md
 //!   "Mod-list changes", S3).
@@ -387,7 +387,7 @@ fn stable(key: ActorKey) -> bool {
     key.0 > u128::from(u64::MAX)
 }
 
-/// `sf/services`: the merchant purses of placement-id actors (as [`MwRpgSave`], spawned
+/// `ol/services`: the merchant purses of placement-id actors (as [`MwRpgSave`], spawned
 /// characters' entity-bit keys are left out). Purses of actors gone from the content are not
 /// dropped on load yet: the actor registry fills as cells stream (leftover).
 fn services_save(services: &WorldServices) -> WorldServices {
@@ -414,7 +414,7 @@ impl MwRpgSave {
     }
 }
 
-/// The content the game runs (`mw_boot_bevy::mods::ProfileIdentity`): `sf/meta`'s identity.
+/// The content the game runs (`mw_boot_bevy::mods::ProfileIdentity`): `ol/meta`'s identity.
 /// The app inserts it from the boot's resolved profile; a change rewrites [`SaveIdentity`].
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
 pub struct GameProfile(pub ProfileIdentity);
@@ -482,7 +482,7 @@ fn follow_ends_section() -> SaveSection {
     )
 }
 
-/// `sf/records`: the records made in play. First of all sections (`order::RECORDS`): bags, stores and dropped things
+/// `ol/records`: the records made in play. First of all sections (`order::RECORDS`): bags, stores and dropped things
 /// name their ids.
 fn records_section() -> SaveSection {
     sections::records(|w| w.get_resource::<CreatedRecords>().map(|c| c.overlay().clone()), mw_rpg_bevy::created::replace)
@@ -716,13 +716,13 @@ fn wrap(a: f32) -> f32 {
     (a + std::f32::consts::PI).rem_euclid(tau) - std::f32::consts::PI
 }
 
-/// The surface state for `sf/weather` (`None` without the weather plugin).
+/// The surface state for `ol/weather` (`None` without the weather plugin).
 fn surface_save(world: &World) -> Option<ol_weather_bevy::ol_surface::SurfaceSave> {
     let book = &world.get_resource::<WeatherRecords>()?.0;
     Some(world.get_resource::<WorldSurface>()?.save(book))
 }
 
-/// Restores the surface state of `sf/weather` (`None`: a v1 save; it warms up from the weather).
+/// Restores the surface state of `ol/weather` (`None`: a v1 save; it warms up from the weather).
 fn restore_surface(world: &mut World, save: Option<&ol_weather_bevy::ol_surface::SurfaceSave>) {
     let Some(book) = world.get_resource::<WeatherRecords>().map(|r| r.0.clone()) else { return };
     if let Some(mut s) = world.get_resource_mut::<WorldSurface>() {
@@ -1221,7 +1221,7 @@ mod tests {
         app.init_resource::<GameClock>().init_resource::<ol_ui_bevy::Toasts>().add_systems(Update, notices);
         save(&mut app);
         let quick = app.world().resource::<SaveSession>().last_path.clone().unwrap();
-        let manual = quick.with_file_name("000001-manual.sfsave");
+        let manual = quick.with_file_name("000001-manual.olsave");
         let mut told = |source: LoadSource| {
             app.insert_resource(ol_ui_bevy::Toasts::default());
             app.world_mut().write_message(LoadRequest(source));
@@ -1403,7 +1403,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// `sf/services` through the game's registration (no install): a save without purses writes
+    /// `ol/services` through the game's registration (no install): a save without purses writes
     /// no section, and loading it (like a save from before the section) leaves no purses; a
     /// placement-id merchant's purse round-trips, an entity-bits key is left out.
     #[test]
@@ -2308,7 +2308,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// `MA22a`: `sf/ai` through the game's registration (no install). A world without AI state
+    /// `MA22a`: `ol/ai` through the game's registration (no install). A world without AI state
     /// writes no section, and loading it (like a save from before the section) clears the store;
     /// a keyed NPC's scripted `AITravel` stack comes back exactly.
     #[test]
@@ -2514,7 +2514,7 @@ mod tests {
         app.update();
         let saved: Vec<_> = app.world_mut().resource_mut::<Messages<SaveDone>>().drain().collect();
         let report = saved[0].0.as_ref().expect("saved");
-        assert!(report.per_owner.contains_key(OWNER) && report.per_owner.contains_key("sf"), "{:?}", report.per_owner);
+        assert!(report.per_owner.contains_key(OWNER) && report.per_owner.contains_key("ol"), "{:?}", report.per_owner);
 
         // Fresh state, then quickload.
         app.insert_resource(Rpg::new(db.clone()).unwrap()).insert_resource(WorldOverlay::default()).insert_resource(GameClock::default());
@@ -3474,7 +3474,7 @@ End
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// Saved with nothing explored, a file has no `sf/map`: the same as one from before the section.
+    /// Saved with nothing explored, a file has no `ol/map`: the same as one from before the section.
     #[test]
     fn a_save_without_a_map_loads_an_empty_one() {
         let root = temp_root("map-old");

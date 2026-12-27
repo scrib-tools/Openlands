@@ -14,7 +14,7 @@ use crate::measures::solve::normals;
 /// The framework's rule, by its path in the VFS and in [`ol_base::FRAMEWORK`].
 pub const RACE_RECORDS: &str = "framework/records/human_races.ron";
 
-/// `sf.human.race`, by `<people>.<build>`: the words are the game's own.
+/// `ol.human.race`, by `<people>.<build>`: the words are the game's own.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Race {
@@ -41,7 +41,7 @@ pub struct SkinTones {
     pub regions: BTreeMap<String, [f32; 3]>,
 }
 
-/// `sf.human.race_fit`. The last record of the kind counts.
+/// `ol.human.race_fit`. The last record of the kind counts.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct RaceRule {
     /// What is compared, and how far off is no matter (one standard deviation, in the measure's unit).
@@ -96,7 +96,7 @@ impl Race {
             out.push('\n');
         }
         let id = ron::to_string(id)?;
-        let _ = writeln!(out, "  define(kind: \"sf.human.race\", id: {id}, value: {}),", ron::to_string(self)?);
+        let _ = writeln!(out, "  define(kind: \"ol.human.race\", id: {id}, value: {}),", ron::to_string(self)?);
         Ok(out)
     }
 }
@@ -135,9 +135,9 @@ fn narrow(n: f64) -> f32 {
 /// # Errors
 /// A kind name is taken by another type.
 pub fn register_race_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
-    db.register_serde::<Race>("sf.human.race")?;
-    db.register_serde::<Pull>("sf.human.pull")?;
-    db.register_serde::<RaceRule>("sf.human.race_fit")
+    db.register_serde::<Race>("ol.human.race")?;
+    db.register_serde::<Pull>("ol.human.pull")?;
+    db.register_serde::<RaceRule>("ol.human.race_fit")
 }
 
 /// Applies the framework's [`RACE_RECORDS`] into `source`; the kinds are registered before.

@@ -8,21 +8,21 @@ use crate::loot::{LootAsk, LootIssue, LootTables, register_kinds, seed};
 use crate::rules::{FactValue, NoResolver};
 
 const LISTS: &str = r#"[
-  define(kind: "sf.rpg.loot", id: "chest", value: (pick: All, entries: {
+  define(kind: "ol.rpg.loot", id: "chest", value: (pick: All, entries: {
     "pearls": (item: "pearl", count: (2, 5)),
     "tool": (list: "tools"),
     "key": (item: "key", when: ["player.level >= 3", "world.place is cave"]),
   })),
-  define(kind: "sf.rpg.loot", id: "tools", value: (entries: {
+  define(kind: "ol.rpg.loot", id: "tools", value: (entries: {
     "rake": (item: "rake", weight: 3),
     "saw": (item: "saw"),
   })),
-  define(kind: "sf.rpg.loot", id: "best", value: (pick: Highest, entries: {
+  define(kind: "ol.rpg.loot", id: "best", value: (pick: Highest, entries: {
     "rake": (item: "rake"),
     "saw": (item: "saw", level: 5),
     "drill": (item: "drill", level: 10),
   })),
-  define(kind: "sf.rpg.loot", id: "rare", value: (nothing: 75.0, entries: { "pearl": (item: "pearl") })),
+  define(kind: "ol.rpg.loot", id: "rare", value: (nothing: 75.0, entries: { "pearl": (item: "pearl") })),
 ]"#;
 
 /// `files` in order, each a source of its own.
@@ -105,7 +105,7 @@ fn a_seed_always_gives_the_same() {
     assert_eq!(first, all(&self::tables()));
     assert!(first.iter().any(|d| *d != first[0]));
     assert_ne!(seed(&[1, 2]), seed(&[2, 1]));
-    let more = r#"[patch(kind: "sf.rpg.loot", id: "tools", set: {"rolls": (4, 9)})]"#;
+    let more = r#"[patch(kind: "ol.rpg.loot", id: "tools", set: {"rolls": (4, 9)})]"#;
     let (changed, issues) = load(&[LISTS, more]);
     assert_eq!(issues, []);
     let pearls = |all: &[BTreeMap<String, u32>]| all.iter().map(|d| d["pearl"]).collect::<Vec<_>>();
@@ -115,7 +115,7 @@ fn a_seed_always_gives_the_same() {
 /// A mod adds one entry, changes one and takes one away, by their names.
 #[test]
 fn a_mod_changes_one_entry() {
-    let more = r#"[patch(kind: "sf.rpg.loot", id: "tools", merge: {"entries": {"drill": (item: "drill", weight: 1000)}}, set: {"entries.rake.weight": 0}, remove: ["entries.saw"])]"#;
+    let more = r#"[patch(kind: "ol.rpg.loot", id: "tools", merge: {"entries": {"drill": (item: "drill", weight: 1000)}}, set: {"entries.rake.weight": 0}, remove: ["entries.saw"])]"#;
     let (tables, issues) = load(&[LISTS, more]);
     assert_eq!(issues, []);
     assert_eq!(often(&tables, "tools", 1, 50), BTreeMap::from([("drill".to_owned(), 50)]));
@@ -125,8 +125,8 @@ fn a_mod_changes_one_entry() {
 #[test]
 fn weight_0_is_as_if_it_were_not_there() {
     let more = r#"[
-      patch(kind: "sf.rpg.loot", id: "best", set: {"entries.drill.weight": 0}),
-      patch(kind: "sf.rpg.loot", id: "chest", set: {"entries.pearls.weight": 0}),
+      patch(kind: "ol.rpg.loot", id: "best", set: {"entries.drill.weight": 0}),
+      patch(kind: "ol.rpg.loot", id: "chest", set: {"entries.pearls.weight": 0}),
     ]"#;
     let (tables, issues) = load(&[LISTS, more]);
     assert_eq!(issues, []);
@@ -138,11 +138,11 @@ fn weight_0_is_as_if_it_were_not_there() {
 #[test]
 fn a_ring_costs_the_one_who_closed_it() {
     let base = r#"[
-      define(kind: "sf.rpg.loot", id: "inner", value: (entries: { "saw": (item: "saw") })),
-      define(kind: "sf.rpg.loot", id: "outer", value: (entries: { "in": (list: "inner") })),
+      define(kind: "ol.rpg.loot", id: "inner", value: (entries: { "saw": (item: "saw") })),
+      define(kind: "ol.rpg.loot", id: "outer", value: (entries: { "in": (list: "inner") })),
     ]"#;
-    let ring = r#"[patch(kind: "sf.rpg.loot", id: "inner", merge: {"entries": {"out": (list: "outer")}})]"#;
-    let after = r#"[patch(kind: "sf.rpg.loot", id: "inner", set: {"entries.saw.weight": 5}), patch(kind: "sf.rpg.loot", id: "outer", set: {"rolls": (2, 2)})]"#;
+    let ring = r#"[patch(kind: "ol.rpg.loot", id: "inner", merge: {"entries": {"out": (list: "outer")}})]"#;
+    let after = r#"[patch(kind: "ol.rpg.loot", id: "inner", set: {"entries.saw.weight": 5}), patch(kind: "ol.rpg.loot", id: "outer", set: {"rolls": (2, 2)})]"#;
     let (tables, issues) = load(&[base, ring, after]);
     let told: Vec<_> = issues.iter().map(|i| (i.id.as_str(), i.by.as_str())).collect();
     assert_eq!(told, [("inner", "mod1")], "{issues:#?}");
@@ -155,8 +155,8 @@ fn weight_0_closes_no_ring() {
     for (ab, ba) in [(0, 1), (1, 0), (0, 0)] {
         let lists = format!(
             r#"[
-          define(kind: "sf.rpg.loot", id: "a", value: (entries: {{ "b": (list: "b", weight: {ab}), "saw": (item: "saw") }})),
-          define(kind: "sf.rpg.loot", id: "b", value: (entries: {{ "a": (list: "a", weight: {ba}), "saw": (item: "saw") }})),
+          define(kind: "ol.rpg.loot", id: "a", value: (entries: {{ "b": (list: "b", weight: {ab}), "saw": (item: "saw") }})),
+          define(kind: "ol.rpg.loot", id: "b", value: (entries: {{ "a": (list: "a", weight: {ba}), "saw": (item: "saw") }})),
         ]"#
         );
         let (tables, issues) = load(&[&lists]);
@@ -168,7 +168,7 @@ fn weight_0_closes_no_ring() {
 /// A list that asks for more draws than one opening takes is named, and gives what it has by then.
 #[test]
 fn a_list_too_large_to_draw_is_named() {
-    let big = r#"[patch(kind: "sf.rpg.loot", id: "chest", set: {"entries.tool.count": (3000, 3000)})]"#;
+    let big = r#"[patch(kind: "ol.rpg.loot", id: "chest", set: {"entries.tool.count": (3000, 3000)})]"#;
     let (tables, issues) = load(&[LISTS, big]);
     assert!(matches!(&issues[..], [one] if one.id.as_str() == "chest" && one.by == "mod1" && one.harmless), "{issues:#?}");
     let got = draw(&tables, "chest", 1, "", 1);
@@ -179,14 +179,14 @@ fn a_list_too_large_to_draw_is_named() {
 #[test]
 fn what_is_wrong_is_left_out_and_named() {
     let wrong = r#"[
-      define(kind: "sf.rpg.loot", id: "a", value: (pick: All, entries: { "b": (list: "b"), "pearl": (item: "pearl") })),
-      define(kind: "sf.rpg.loot", id: "b", value: (pick: All, entries: { "a": (list: "a"), "key": (item: "key") })),
-      define(kind: "sf.rpg.loot", id: "self", value: (entries: { "self": (list: "self") })),
-      define(kind: "sf.rpg.loot", id: "typos", value: (pick: All, entries: {
+      define(kind: "ol.rpg.loot", id: "a", value: (pick: All, entries: { "b": (list: "b"), "pearl": (item: "pearl") })),
+      define(kind: "ol.rpg.loot", id: "b", value: (pick: All, entries: { "a": (list: "a"), "key": (item: "key") })),
+      define(kind: "ol.rpg.loot", id: "self", value: (entries: { "self": (list: "self") })),
+      define(kind: "ol.rpg.loot", id: "typos", value: (pick: All, entries: {
         "both": (item: "key", list: "a"), "count": (item: "key", count: (3, 1)), "good": (item: "key"),
         "item": (item: "kee"), "list": (list: "c"), "when": (item: "key", when: ["player.level >="]),
       })),
-      define(kind: "sf.rpg.loot", id: "never", value: (nothing: 101.0)),
+      define(kind: "ol.rpg.loot", id: "never", value: (nothing: 101.0)),
     ]"#;
     let (tables, issues) = load(&[wrong]);
     let told: Vec<String> = issues.iter().map(ToString::to_string).collect();
@@ -206,7 +206,7 @@ fn a_draw_ends() {
     let lists: Vec<String> = (0..12)
         .map(|i| {
             let gives = if i == 11 { r#"item: "pearl""#.to_owned() } else { format!(r#"list: "l{}""#, i + 1) };
-            format!(r#"define(kind: "sf.rpg.loot", id: "l{i}", value: (rolls: (1000, 1000), entries: {{ "x": ({gives}) }})),"#)
+            format!(r#"define(kind: "ol.rpg.loot", id: "l{i}", value: (rolls: (1000, 1000), entries: {{ "x": ({gives}) }})),"#)
         })
         .collect();
     let (tables, issues) = load(&[&format!("[{}]", lists.concat())]);

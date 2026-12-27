@@ -8,12 +8,12 @@
 //!   gamepad confirm) or Back (its cancel button) answers it as a
 //!   [`MessageBoxAnswer`] message.
 //! - [`Toasts`] wraps `ol_ui::ToastQueue`, ticked on real time (it keeps
-//!   counting while the game is paused) and drawn in one `#sf-toasts`
+//!   counting while the game is paused) and drawn in one `#ol-toasts`
 //!   column on the Notification layer, oldest first; opacity follows the
 //!   fades (none with the reduce-motion setting). In play the column stands
 //!   at the upper left; over a full screen, whose title is there, at the
 //!   lower middle ([`ScreenOverPlay`]).
-//! - [`Subtitles`] are what people say, with a queue, a column (`#sf-subtitles`,
+//! - [`Subtitles`] are what people say, with a queue, a column (`#ol-subtitles`,
 //!   lower middle) and a HUD part of their own. None shows over a full screen.
 //!
 //! Parts carry `Name`s and [`UiPart`]s for theme sheets; text uses the
@@ -77,7 +77,7 @@ impl Default for MessageBoxConfig {
     fn default() -> Self {
         Self {
             // content: code (the default screen of the engine's own message boxes; `MessageBoxConfig::screen` takes another)
-            screen: ScreenId::from("sf.message_box"),
+            screen: ScreenId::from("ol.message_box"),
             ok_label: "OK".into(),
         }
     }
@@ -185,7 +185,7 @@ fn spawn_message_box(
 ) {
     let root = commands
         .spawn((
-            part("sf-message-box"),
+            part("ol-message-box"),
             MessageBoxView(shown.id),
             UiScreenRoot(config.screen.clone()),
             UiHandlesBack,
@@ -203,7 +203,7 @@ fn spawn_message_box(
         .id();
     let panel = commands
         .spawn((
-            part("sf-message-box-panel"),
+            part("ol-message-box-panel"),
             Node {
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
@@ -217,7 +217,7 @@ fn spawn_message_box(
         ))
         .id();
     commands.spawn((
-        part("sf-message-box-text"),
+        part("ol-message-box-text"),
         Text::new(shown.text.clone()),
         font.clone(),
         TextColor(colors.text),
@@ -228,7 +228,7 @@ fn spawn_message_box(
     let few = shown.buttons.len() <= 2;
     let row = commands
         .spawn((
-            part("sf-message-box-buttons"),
+            part("ol-message-box-buttons"),
             Node {
                 flex_direction: if few { FlexDirection::Row } else { FlexDirection::Column },
                 justify_content: JustifyContent::Center,
@@ -243,7 +243,7 @@ fn spawn_message_box(
         .id();
     for (index, label) in shown.buttons.iter().enumerate() {
         let mut button = commands.spawn((
-            part("sf-message-box-button"),
+            part("ol-message-box-button"),
             Node {
                 padding: UiRect::axes(Val::Px(24.0), Val::Px(6.0)),
                 // As high as a row of the shared parts, and more with a larger text.
@@ -438,8 +438,8 @@ pub(crate) trait Lines: Resource<Mutability = Mutable> {
 impl Lines for Toasts {
     type Stack = ToastStack;
     type View = ToastView;
-    const COLUMN: &'static str = "sf-toasts";
-    const LINE: &'static str = "sf-toast";
+    const COLUMN: &'static str = "ol-toasts";
+    const LINE: &'static str = "ol-toast";
     const PART: &'static str = "hud.toasts";
     // tunables: const (layout: two long ones at the largest text still fit under each other)
     const WIDEST: f32 = 60.0;
@@ -472,8 +472,8 @@ impl Lines for Toasts {
 impl Lines for Subtitles {
     type Stack = SubtitleStack;
     type View = SubtitleView;
-    const COLUMN: &'static str = "sf-subtitles";
-    const LINE: &'static str = "sf-subtitle";
+    const COLUMN: &'static str = "ol-subtitles";
+    const LINE: &'static str = "ol-subtitle";
     const PART: &'static str = "hud.subtitles";
     // tunables: const (layout: inside the screen's edges)
     const WIDEST: f32 = 88.0;

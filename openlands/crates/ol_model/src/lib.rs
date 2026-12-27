@@ -3,7 +3,7 @@
 //! Importers (the framework's own, or an adapter's for a legacy format)
 //! produce a [`Model`]: a node tree with meshes and material descriptions,
 //! in engine space (meters, Y up). The bake turns models into
-//! [`CookedModel`]s (`.sfmesh`): merged per material, with a LOD chain made
+//! [`CookedModel`]s (`.olmesh`): merged per material, with a LOD chain made
 //! by meshoptimizer, so the runtime never parses source formats and
 //! decodes geometry at GB/s.
 //!

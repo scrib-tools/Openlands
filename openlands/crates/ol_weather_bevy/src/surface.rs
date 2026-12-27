@@ -1,6 +1,6 @@
 //! Surface weather W1 (surface-weather.md "Data model", "A/B switches and console"): the
 //! deterministic [`ol_surface`] state stepped on the game clock with the weather
-//! ([`WorldSurface`], saved in `sf/weather`), and the console command
+//! ([`WorldSurface`], saved in `ol/weather`), and the console command
 //! `surface set <wet|puddle|snow|ash> <0..1> [here|<climate>] | dump | clear`.
 
 use std::fmt::Write as _;

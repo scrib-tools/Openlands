@@ -59,7 +59,7 @@ fn a_second_lamp_in_the_text_works_by_itself() {
 fn a_new_kind_is_a_record_and_the_prompt_names_the_bound_key() {
     let mut run = with_object("test/fire", |content| {
         let source = content.records.add_source("test", &[]);
-        let text = r#"[define(kind: "sf.interact.def", id: "test/fire", value: (
+        let text = r#"[define(kind: "ol.interact.def", id: "test/fire", value: (
             slots: { "light": Some((kind: Light((radius_m: 3.0, intensity: 0.5, lit_default: true)), verb: "snuff", requires: (all: ["lit"]))) },
         ))]"#;
         let read = apply_record_file(&mut content.records, source, text, RecordFormat::Ron).expect("the record parses");

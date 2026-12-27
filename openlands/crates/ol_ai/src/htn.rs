@@ -54,9 +54,9 @@ use crate::state::{BitKey, IntKey, KeyKind, KeySet, RefKey, StateKey, StateKeys,
 use crate::trace::{MethodChoice, PlanOutcome, PlanStep, RejectReason, Rejection, TraceEntry, TraceNames};
 
 /// Record kind of HTN tasks ([`TaskDef`]); the record id is the task's name.
-pub const TASK_KIND: &str = "sf.ai.task";
+pub const TASK_KIND: &str = "ol.ai.task";
 /// Record kind of HTN methods ([`MethodDef`]); the record id is the method's name.
-pub const METHOD_KIND: &str = "sf.ai.method";
+pub const METHOD_KIND: &str = "ol.ai.method";
 
 /// Deepest decomposition (nested compound tasks) before a branch is cut ([`RejectReason::Limit`]).
 pub const SEARCH_DEPTH: usize = 64;
@@ -123,10 +123,10 @@ pub enum EffectDef {
     ClearRef { key: String },
 }
 
-/// An `sf.ai.task` record.
+/// An `ol.ai.task` record.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TaskDef {
-    /// Decomposed through the `sf.ai.method` records naming it.
+    /// Decomposed through the `ol.ai.method` records naming it.
     Compound,
     /// Runs an operator (executor) registered in [`Operators`].
     Primitive {
@@ -147,7 +147,7 @@ pub enum SubtaskDef {
     Pause,
 }
 
-/// An `sf.ai.method` record: one way to decompose `task`.
+/// An `ol.ai.method` record: one way to decompose `task`.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MethodDef {
     pub task: String,

@@ -8,7 +8,7 @@
 //!   and for a dead body that pose is its rig's, where the ragdoll brought it to rest. Nothing here writes a pose:
 //!   a write past the streaming bookkeeping would list the body in a cell that does not own it (a twin, or a
 //!   corpse gone with its old cell). Beside the fact goes whether its weapon was out: spawned again it lies there with
-//!   the weapon in its hand, not hidden as one put away. The overlay is what the save's `sf/overlay` section writes. Each death kept
+//!   the weapon in its hand, not hidden as one put away. The overlay is what the save's `ol/overlay` section writes. Each death kept
 //!   sends one [`CharacterDied`]: the quests' kill counts.
 //! - **Laid out again** ([`lay_out_dead`]): a dressed character spawned [`DiedBefore`] dies where it stands, with no
 //!   blow ([`Kill`], zero impulse): the same death as a living one's (the physics layer's takeover for a human, else

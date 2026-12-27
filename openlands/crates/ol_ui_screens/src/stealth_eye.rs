@@ -7,7 +7,7 @@
 //! flicker; between two states, and with the level inside the middle one, the lid moves at [`EASE_S`].
 //!
 //! Its nodes come with the first sneaking and nothing here runs while there is no eye. A sheet sets its size on
-//! `#sf-hud-stealth` and its colours on `.sf-hud-stealth-lid` and `.sf-hud-stealth-pupil` (`hidden`, `caution`, `searched`, `detected`).
+//! `#ol-hud-stealth` and its colours on `.ol-hud-stealth-lid` and `.ol-hud-stealth-pupil` (`hidden`, `caution`, `searched`, `detected`).
 //! It belongs to the crosshair's part of the HUD, and stands above it: below are the use prompt and the bow's ring.
 
 use bevy_app::{App, Plugin, Update};
@@ -262,8 +262,8 @@ fn sync(
                 EyeState::Searched | EyeState::Open => colors.accent,
             };
             let class = [(now.shown.class(), true)];
-            commands.entity(parts.lid).insert((classes("sf-hud-stealth-lid", &class), BorderColor::all(color)));
-            commands.entity(parts.pupil).insert((classes("sf-hud-stealth-pupil", &class), BackgroundColor(color)));
+            commands.entity(parts.lid).insert((classes("ol-hud-stealth-lid", &class), BorderColor::all(color)));
+            commands.entity(parts.pupil).insert((classes("ol-hud-stealth-pupil", &class), BackgroundColor(color)));
             if let Ok(mut node) = nodes.get_mut(parts.pupil) {
                 show(&mut node, now.shown != EyeState::Shut);
             }
@@ -284,7 +284,7 @@ fn spawn(commands: &mut Commands, root: Entity, clock: EyeClock, colors: &Screen
     // The upper half of the screen, the eye at its foot: whatever its size, it ends above the crosshair.
     let half = commands
         .spawn((
-            part("sf-hud-stealth-half"),
+            part("ol-hud-stealth-half"),
             HudPart::new("hud.crosshair"),
             Node {
                 position_type: PositionType::Absolute,
@@ -301,7 +301,7 @@ fn spawn(commands: &mut Commands, root: Entity, clock: EyeClock, colors: &Screen
         .id();
     let area = commands
         .spawn((
-            part("sf-hud-stealth"),
+            part("ol-hud-stealth"),
             Node { width: Val::Px(colors.eye[0]), height: Val::Px(colors.eye[1]), display: Display::None, ..centred.clone() },
             Pickable::IGNORE,
             ChildOf(half),
@@ -309,7 +309,7 @@ fn spawn(commands: &mut Commands, root: Entity, clock: EyeClock, colors: &Screen
         .id();
     let lid = commands
         .spawn((
-            part("sf-hud-stealth-lid"),
+            part("ol-hud-stealth-lid"),
             Node {
                 width: Val::Percent(100.0),
                 min_height: line,
@@ -326,7 +326,7 @@ fn spawn(commands: &mut Commands, root: Entity, clock: EyeClock, colors: &Screen
     let size = Val::Px(colors.eye[1] * 0.5);
     let pupil = commands
         .spawn((
-            part("sf-hud-stealth-pupil"),
+            part("ol-hud-stealth-pupil"),
             Node { width: size, height: size, flex_shrink: 0.0, border_radius: BorderRadius::MAX, display: Display::None, ..Node::default() },
             BackgroundColor(colors.text),
             Pickable::IGNORE,

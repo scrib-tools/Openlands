@@ -1,4 +1,4 @@
-//! A garment that was made once, for one model, as a file (`.sfgarment`): eight letters, a version, then [`GarmentFile`] as postcard. Its
+//! A garment that was made once, for one model, as a file (`.olgarment`): eight letters, a version, then [`GarmentFile`] as postcard. Its
 //! pictures stay files of their own.
 
 use serde::{Deserialize, Serialize};
@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use super::{FitError, Garment, bind::check};
 use crate::HumanModel;
 
-pub const GARMENT_MAGIC: [u8; 8] = *b"SFGARMT\0";
+pub const GARMENT_MAGIC: [u8; 8] = *b"OLGARMT\0";
 /// One more on every change of [`GarmentFile`]'s layout; an older file is made again.
 pub const GARMENT_VERSION: u32 = 1;
 

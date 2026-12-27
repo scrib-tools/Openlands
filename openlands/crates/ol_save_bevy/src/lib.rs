@@ -26,7 +26,7 @@
 //! - Counters `save/snapshot_ms`, `save/encode_ms`, `save/write_ms`, `save/bytes/<owner>`,
 //!   `load/total_ms` when the app runs `OlDiagPlugin`.
 //!
-//! Net-ready (net.md "Saves"): the host world save holds one `sf/character/<player key>` per
+//! Net-ready (net.md "Saves"): the host world save holds one `ol/character/<player key>` per
 //! player; guest character files (S4) carry those sections' exact bytes.
 
 mod baseline;
@@ -128,7 +128,7 @@ impl Default for SaveStorage {
     }
 }
 
-/// The running world's identity and counters, restored from `sf/meta` on load.
+/// The running world's identity and counters, restored from `ol/meta` on load.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
 pub struct SaveSession {
     /// Random per playthrough; 0 until the first save of a new game picks one.
@@ -152,7 +152,7 @@ impl SaveSession {
     }
 }
 
-/// Content and profile identity for `sf/meta`; the game fills it once the profile is loaded.
+/// Content and profile identity for `ol/meta`; the game fills it once the profile is loaded.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct SaveIdentity {
     pub content_id: String,
@@ -164,7 +164,7 @@ pub struct SaveIdentity {
     pub party: Vec<PartyMember>,
 }
 
-/// Load-screen labels for `sf/meta`; the game keeps them current (display only).
+/// Load-screen labels for `ol/meta`; the game keeps them current (display only).
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub struct SaveDisplay {
     pub character_name: String,
@@ -402,7 +402,7 @@ impl SaveAppExt for App {
 /// Where a save goes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SaveTarget {
-    /// A new file in the world's slot folder (`<sequence>-<reason>.sfsave`), rotated by reason.
+    /// A new file in the world's slot folder (`<sequence>-<reason>.olsave`), rotated by reason.
     Slot,
     /// This file, replaced atomically; the previous one stays as `.bak` (overwriting a chosen
     /// save, tools).
@@ -500,7 +500,7 @@ pub struct SaveReport {
     pub sections: usize,
     /// Main thread.
     pub snapshot: Duration,
-    /// Main thread, per section family (`sf/overlay`, `*/script`): which provider is slow.
+    /// Main thread, per section family (`ol/overlay`, `*/script`): which provider is slow.
     pub snapshot_by_family: BTreeMap<String, Duration>,
     /// Off-thread.
     pub encode: Duration,
@@ -568,7 +568,7 @@ pub enum LoadError {
     /// ([`LoadError::partly_loaded`]).
     #[error("applying {section}: {message} (the world is partly loaded; saving is blocked)")]
     Apply { section: String, message: String },
-    /// The save belongs to another content pack (`sf/meta` content id).
+    /// The save belongs to another content pack (`ol/meta` content id).
     #[error("the save is for content {saved:?}, this game runs {running:?}")]
     Content { saved: String, running: String },
     /// The chosen save is corrupt; `fallback` is the newest earlier save of the same world (or
@@ -859,7 +859,7 @@ struct LoadJob {
     registry: Registry,
     /// The providers' families and decoders, by index into `SaveSections::sections`.
     providers: Vec<(ol_save::Family, Arc<dyn SectionIo>)>,
-    /// The running content and profile, compared with the save's `sf/meta`.
+    /// The running content and profile, compared with the save's `ol/meta`.
     identity: SaveIdentity,
 }
 
@@ -944,7 +944,7 @@ impl LoadJob {
         let skipped = file.verify_needed()?.into_iter().map(|(k, e)| (k, e.to_string())).collect();
         let mut out = Loaded { path, meta, values: Vec::new(), dormant: Vec::new(), migrated: Vec::new(), passed_over: Vec::new(), skipped, prepare: Duration::ZERO };
         for e in file.entries().iter().skip(1) {
-            // The save list's, like `sf/meta`: not the world's, and no later save's.
+            // The save list's, like `ol/meta`: not the world's, and no later save's.
             if e.key == picture::picture_key() || out.skipped.iter().any(|(k, _)| *k == e.key) {
                 continue;
             }
@@ -1334,7 +1334,7 @@ pub fn load_pending(world: &World) -> bool {
 fn apply(world: &mut World, loaded: Loaded) -> Result<LoadReport, LoadError> {
     let t0 = Instant::now();
     let Loaded { path, meta, values, dormant, migrated, passed_over, skipped, prepare } = loaded;
-    // The tick count is the meta's unless `sf/clock` restores it.
+    // The tick count is the meta's unless `ol/clock` restores it.
     world.resource_mut::<SaveSession>().sim_tick = meta.sim_tick;
     let providers = world.remove_resource::<SaveSections>().unwrap_or_default();
     let result = apply_with(world, &providers, values, dormant.clone());

@@ -313,7 +313,7 @@ fn literal(v: FilterValue) -> f64 {
     }
 }
 
-/// A pack rule (`sf.dialogue.rule`) the compile refused.
+/// A pack rule (`ol.dialogue.rule`) the compile refused.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum PackRuleError {
     #[error("pack rule {id}: {error}")]

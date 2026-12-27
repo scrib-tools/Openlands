@@ -115,7 +115,7 @@ fn a_dead_creature_is_searched() {
 /// A mod changes one entry of the sample's list, and its condition is asked when the chest is opened.
 #[test]
 fn a_list_is_text_a_mod_changes() {
-    let more = r#"[patch(kind: "sf.rpg.loot", id: "sample/chest", merge: {"entries": {
+    let more = r#"[patch(kind: "ol.rpg.loot", id: "sample/chest", merge: {"entries": {
         "medal": (item: "sample/medal", when: ["world.dead.sample/post >= 1"]),
     }}, set: {"entries.pearls.weight": 0})]"#;
     for beaten in [false, true] {
@@ -140,8 +140,8 @@ fn wrong_names_are_told_at_the_start() {
         SamplePlugin::new(content).err().expect("it is refused")
     };
     for (record, says) in [
-        (r#"[patch(kind: "sf.rpg.loot", id: "sample/post", set: {"entries.plank.item": "test/none"})]"#, "there is no item `test/none`"),
-        (r#"[patch(kind: "sf.rpg.loot", id: "sample/post", set: {"when": ["world.place is inn"]})]"#, "loot list `sample/post`: nothing answers `world.place`"),
+        (r#"[patch(kind: "ol.rpg.loot", id: "sample/post", set: {"entries.plank.item": "test/none"})]"#, "there is no item `test/none`"),
+        (r#"[patch(kind: "ol.rpg.loot", id: "sample/post", set: {"when": ["world.place is inn"]})]"#, "loot list `sample/post`: nothing answers `world.place`"),
         (r#"[patch(kind: "sample.container", id: "sample/chest", set: {"search.loot": "test/none"})]"#, "sample/chest: `loot` names no list: `test/none`"),
         (r#"[patch(kind: "sample.creature", id: "sample/post", set: {"search.loot": "test/none"})]"#, "sample/post: `loot` names no list: `test/none`"),
         (r#"[patch(kind: "sample.container", id: "sample/chest", set: {"search.interact": "test/none"})]"#, "sample/chest: `interact` names no kind of usable object: `test/none`"),
@@ -183,7 +183,7 @@ fn an_older_save_still_loads() {
 /// A list that may ask for more draws than one opening takes still works: the sample says so and starts.
 #[test]
 fn a_list_that_may_be_too_large_stops_nothing() {
-    let large = r#"[patch(kind: "sf.rpg.loot", id: "sample/chest", set: {"rolls": (0, 5000)})]"#;
+    let large = r#"[patch(kind: "ol.rpg.loot", id: "sample/chest", set: {"rolls": (0, 5000)})]"#;
     let mut content = Content::load("start").expect("the sample's files load");
     let source = content.records.add_source("test", &[]);
     apply_record_file(&mut content.records, source, large, RecordFormat::Ron).expect("the records parse");

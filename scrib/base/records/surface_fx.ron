@@ -1,4 +1,4 @@
-// What a weapon's swing throws up where it meets a wall, a tree or a rock (`sf.fx.surface`, openlands/docs/specs/particles.md "Who
+// What a weapon's swing throws up where it meets a wall, a tree or a rock (`ol.fx.surface`, openlands/docs/specs/particles.md "Who
 // asks"): one record per surface, by its name. A dev build takes a saved file at the next blow. Drawn while `fx.enabled` and `fx.hits.enabled` are on; every
 // choice is a Guess until the owner looked.
 //
@@ -10,14 +10,14 @@
 // The game's own models have theirs by their textures (`texture_surfaces.ron`); every ground and what that file does not name is `default`,
 // so that must fit anything.
 [
-  define(kind: "sf.fx.surface", id: "default", value: (hit: "hit_dust")),
-  define(kind: "sf.fx.surface", id: "stone", value: (hit: "hit_stone")),
-  define(kind: "sf.fx.surface", id: "wood", value: (hit: "hit_wood")),
-  define(kind: "sf.fx.surface", id: "metal", value: (hit: "hit_metal")),
+  define(kind: "ol.fx.surface", id: "default", value: (hit: "hit_dust")),
+  define(kind: "ol.fx.surface", id: "stone", value: (hit: "hit_stone")),
+  define(kind: "ol.fx.surface", id: "wood", value: (hit: "hit_wood")),
+  define(kind: "ol.fx.surface", id: "metal", value: (hit: "hit_metal")),
 
   // Of breakable things.
-  define(kind: "sf.fx.surface", id: "clay", value: (hit: "hit_stone")),
-  define(kind: "sf.fx.surface", id: "glass", value: (hit: "hit_stone")),
-  define(kind: "sf.fx.surface", id: "cloth", value: (hit: "hit_dust")),
-  define(kind: "sf.fx.surface", id: "straw", value: (hit: "hit_wood")),
+  define(kind: "ol.fx.surface", id: "clay", value: (hit: "hit_stone")),
+  define(kind: "ol.fx.surface", id: "glass", value: (hit: "hit_stone")),
+  define(kind: "ol.fx.surface", id: "cloth", value: (hit: "hit_dust")),
+  define(kind: "ol.fx.surface", id: "straw", value: (hit: "hit_wood")),
 ]

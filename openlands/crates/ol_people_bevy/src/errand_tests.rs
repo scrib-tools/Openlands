@@ -23,11 +23,11 @@ use super::*;
 
 const BOX: PlacementId = PlacementId(1);
 const RECORDS: &str = r#"[
-    define(kind: "sf.anim.hand_frame", id: "humanoid", value: (left_bone: "l", right_bone: "r")),
-    define(kind: "sf.interact.prop_class", id: "box", value: (keypoints: { "body": "centre" })),
-    define(kind: "sf.interact.use", id: "box.carry", value: (grips: { "main": (at: "body") }, clips: "use.carry.box")),
-    define(kind: "sf.interact.def", id: "use/box", value: (prop_class: "box")),
-    define(kind: "sf.interact.bind", id: "use/boxes", value: (match: (prefix: "box"), def: "use/box")),
+    define(kind: "ol.anim.hand_frame", id: "humanoid", value: (left_bone: "l", right_bone: "r")),
+    define(kind: "ol.interact.prop_class", id: "box", value: (keypoints: { "body": "centre" })),
+    define(kind: "ol.interact.use", id: "box.carry", value: (grips: { "main": (at: "body") }, clips: "use.carry.box")),
+    define(kind: "ol.interact.def", id: "use/box", value: (prop_class: "box")),
+    define(kind: "ol.interact.bind", id: "use/boxes", value: (match: (prefix: "box"), def: "use/box")),
 ]"#;
 
 pub(crate) fn room() -> WorldspaceId {

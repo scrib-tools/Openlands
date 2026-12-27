@@ -1,5 +1,5 @@
 //! What is heard when things hit each other (openlands `docs/specs/audio.md` "Impacts"): the sounds of each surface out of
-//! the `sf.audio.impact` records, again when a dev build reloads its records. The physics reports the contacts, while
+//! the `ol.audio.impact` records, again when a dev build reloads its records. The physics reports the contacts, while
 //! `audio.impact.enabled` is on; what an item is made of is `mw_walkers_bevy::item_surfaces`.
 //!
 //! A weapon's blow on a breakable object (`ol_interaction_bevy` `BlowLanded`) is no contact of the physics: [`blows`] plays the sound of
@@ -54,7 +54,7 @@ fn check(map: &ImpactMap, cues: &AudioCues, bank: &AudioBank) {
     info!("audio: things that hit each other have {} sounds", all.len());
     let missing: Vec<&str> = all.into_iter().filter(|c| !cues.0.groups.contains_key(*c) && !bank.0.0.contains_key(*c)).map(RecordId::as_str).collect();
     if !missing.is_empty() {
-        warn!("audio: sf.audio.impact names sounds that are not there: {}", missing.join(", "));
+        warn!("audio: ol.audio.impact names sounds that are not there: {}", missing.join(", "));
     }
 }
 

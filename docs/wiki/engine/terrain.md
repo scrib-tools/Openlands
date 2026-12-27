@@ -45,4 +45,4 @@ fetch), the terrain marches the clipmap itself. `update_far_map` runs before `up
 
 ## Ground shapes
 
-Riverbeds and dykes over the original land are `sf.terrain.ground_shape` records (`scrib/base/records/ground_shapes.ron`), applied in the `terrain.tile` bake (`ol_terrain/src/ground_shapes.rs`); a change needs a bake. Readers of raw `LAND` miss them: the sea's wet mask applies them itself (`mw_environment_bevy/src/water.rs` `shape_lands`); the start camera (`main.rs` `ground_m`) and the console's `coc` do not.
+Riverbeds and dykes over the original land are `ol.terrain.ground_shape` records (`scrib/base/records/ground_shapes.ron`), applied in the `terrain.tile` bake (`ol_terrain/src/ground_shapes.rs`); a change needs a bake. Readers of raw `LAND` miss them: the sea's wet mask applies them itself (`mw_environment_bevy/src/water.rs` `shape_lands`); the start camera (`main.rs` `ground_m`) and the console's `coc` do not.

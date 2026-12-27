@@ -7,10 +7,10 @@ use crate::rules::{FactKey, FactValue, NoResolver};
 use crate::visitors::{VisitorTables, register_kinds};
 
 const FILE: &str = r#"[
-  define(kind: "sf.rpg.visitor", id: "wolves", value: (who: Some("pack"), chance: 30.0, when: ["world.hour >= 20 or world.hour < 6"], away: (6.0, 12.0), hostile: true)),
+  define(kind: "ol.rpg.visitor", id: "wolves", value: (who: Some("pack"), chance: 30.0, when: ["world.hour >= 20 or world.hour < 6"], away: (6.0, 12.0), hostile: true)),
 ]"#;
 const PEDLAR: &str = r#"[
-  define(kind: "sf.rpg.visitor", id: "pedlar", value: (chance: 100.0, awake: true, when: ["world.place is crossroads"], away: (3.0, 5.0))),
+  define(kind: "ol.rpg.visitor", id: "pedlar", value: (chance: 100.0, awake: true, when: ["world.place is crossroads"], away: (3.0, 5.0))),
 ]"#;
 
 fn load(files: &[&str]) -> (VisitorTables, Vec<String>) {
@@ -65,10 +65,10 @@ fn one_more_visitor_is_a_file_and_does_not_move_the_others() {
 #[test]
 fn what_is_wrong_is_left_out_and_told() {
     let wrong = r#"[
-      define(kind: "sf.rpg.visitor", id: "a", value: (who: Some("nobody"), chance: 5.0, away: (6.0, 12.0))),
-      define(kind: "sf.rpg.visitor", id: "b", value: (chance: 500.0, away: (6.0, 12.0))),
-      define(kind: "sf.rpg.visitor", id: "c", value: (chance: 5.0, away: (12.0, 6.0))),
-      define(kind: "sf.rpg.visitor", id: "d", value: (chance: 5.0, away: (6.0, 12.0), when: ["world.hour >="])),
+      define(kind: "ol.rpg.visitor", id: "a", value: (who: Some("nobody"), chance: 5.0, away: (6.0, 12.0))),
+      define(kind: "ol.rpg.visitor", id: "b", value: (chance: 500.0, away: (6.0, 12.0))),
+      define(kind: "ol.rpg.visitor", id: "c", value: (chance: 5.0, away: (12.0, 6.0))),
+      define(kind: "ol.rpg.visitor", id: "d", value: (chance: 5.0, away: (6.0, 12.0), when: ["world.hour >="])),
     ]"#;
     let (tables, issues) = load(&[wrong]);
     assert_eq!(issues.len(), 4, "{issues:?}");
@@ -79,8 +79,8 @@ fn what_is_wrong_is_left_out_and_told() {
 /// How often they come depends on the area: a file, and a mod's patch adds one more area without naming the others.
 #[test]
 fn an_area_has_its_own_chance_and_a_mod_adds_one() {
-    let base = r#"[define(kind: "sf.rpg.visitor", id: "beasts", value: (chance: 10.0, areas: { "Farmland": 0.0, "Crater": 100.0 }, away: (6.0, 12.0), hostile: true))]"#;
-    let more = r#"[patch(kind: "sf.rpg.visitor", id: "beasts", set: { "areas.Zorp's Marsh": 50.0 })]"#;
+    let base = r#"[define(kind: "ol.rpg.visitor", id: "beasts", value: (chance: 10.0, areas: { "Farmland": 0.0, "Crater": 100.0 }, away: (6.0, 12.0), hostile: true))]"#;
+    let more = r#"[patch(kind: "ol.rpg.visitor", id: "beasts", set: { "areas.Zorp's Marsh": 50.0 })]"#;
     let (tables, issues) = load(&[base, more]);
     assert!(issues.is_empty(), "{issues:?}");
     let night = RestPlan::new(8, RestKind::Sleep, 24);
@@ -99,6 +99,6 @@ fn an_area_has_its_own_chance_and_a_mod_adds_one() {
     assert!(tables.risk(&night, 1.0, |v| !v.hostile, &mut nowhere).abs() < 1e-6, "only who counts");
     assert!(tables.risk(&RestPlan::new(8, RestKind::Wait, 24), 1.0, |_| true, &mut nowhere).abs() < 1e-6, "nobody comes to who is awake");
 
-    let (_, issues) = load(&[r#"[define(kind: "sf.rpg.visitor", id: "a", value: (chance: 5.0, areas: { "Marsh": 500.0 }, away: (6.0, 12.0)))]"#]);
+    let (_, issues) = load(&[r#"[define(kind: "ol.rpg.visitor", id: "a", value: (chance: 5.0, areas: { "Marsh": 500.0 }, away: (6.0, 12.0)))]"#]);
     assert!(issues.len() == 1 && issues[0].contains("Marsh"), "{issues:?}");
 }

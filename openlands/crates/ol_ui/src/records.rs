@@ -237,7 +237,7 @@ pub struct ThemeDef {
     /// it is based on, else the ring shows.
     #[serde(default)]
     pub shows_focus: Option<bool>,
-    /// The sheet also draws the loading screen (`.sf-loading`, `.sf-loading-backdrop`, ...), which keeps the framework's plain
+    /// The sheet also draws the loading screen (`.ol-loading`, `.ol-loading-backdrop`, ...), which keeps the framework's plain
     /// look without this. Not said: as the theme it is based on, else no.
     #[serde(default)]
     pub styles_loading: Option<bool>,
@@ -519,7 +519,7 @@ fn yes() -> bool {
 /// setting keys do.)
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SettingPresetDef {
-    /// Key of the Choice setting that shows the levels (`sf.graphics_preset`).
+    /// Key of the Choice setting that shows the levels (`ol.graphics_preset`).
     pub driver: String,
     /// Level id to the values it writes (setting key to value). Levels are
     /// matched in level-id order (byte-wise), so of two levels holding the

@@ -1,7 +1,7 @@
-//! `sf/effects` and the character's `effects` (effects.md "Saves"), through the real section
+//! `ol/effects` and the character's `effects` (effects.md "Saves"), through the real section
 //! codec: the counter and a character's active set and book save and load byte-identically; a
 //! save from before effects loads with the default counter and no effects. The shape goldens are
-//! `tests/shapes/sf.effects.v1.json` and `sf.character.v4.json` (`tests_formats.rs`).
+//! `tests/shapes/ol.effects.v1.json` and `ol.character.v4.json` (`tests_formats.rs`).
 
 use ol_effects::{
     ActiveSet, Archetype, EffectCtx, EffectDef, EffectEntry, EffectIdAlloc, EffectOp, EffectOut,
@@ -135,7 +135,7 @@ fn the_counter_and_a_characters_effects_round_trip() {
 fn a_save_from_before_effects_loads_with_none() {
     let dir = tempfile::tempdir().unwrap();
     let old =
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/character-v3.sfsave");
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/character-v3.olsave");
     let f = SaveFile::open(std::fs::read(&old).unwrap()).unwrap();
     assert!(f.entry(&sections::key(sections::EFFECTS)).is_none());
     let mut b = app(dir.path(), false);

@@ -393,7 +393,7 @@ pub const TERRAIN_RELIEF: FeatureSwitch = FeatureSwitch::new(&TERRAIN_DETAIL_ENA
     .at(file!(), line!());
 
 /// `terrain.detail.displacement_m`: [`TerrainSettings::detail_displacement_m`]. A layer's own amplitude (its
-/// `sf.terrain.layer_shading` record, else the adapter's baked one) wins over it.
+/// `ol.terrain.layer_shading` record, else the adapter's baked one) wins over it.
 pub const TERRAIN_DETAIL_DISPLACEMENT_M: Def<f32> = def!(float "terrain.detail.displacement_m" = 0.05)
     .range(0.0, 0.5)
     .unit(Unit::Meters)
@@ -955,7 +955,7 @@ pub struct TerrainStats {
     pub gpu_frames: u64,
 }
 
-/// How each terrain layer is shaded (`ol_terrain::LayerShadings`, records `sf.terrain.layer_shading`): the host
+/// How each terrain layer is shaded (`ol_terrain::LayerShadings`, records `ol.terrain.layer_shading`): the host
 /// sets it from its content and again after a records reload; the shader reads it from the next frame. Empty: every
 /// layer hex-tiled.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
@@ -1573,11 +1573,11 @@ fn default_layer_table(albedo: [u8; 4], fill_height: f32) -> LayerTable {
         let s = f32::from(c) / 255.0;
         if s <= 0.04045 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
     };
-    let id = ol_terrain::layer_id("sf.terrain.default");
+    let id = ol_terrain::layer_id("ol.terrain.default");
     let height = f32::from(albedo[3]) / 255.0;
     LayerTable {
         layers: vec![ol_terrain::LayerInfo {
-            record: "sf.terrain.default".to_owned(),
+            record: "ol.terrain.default".to_owned(),
             id,
             tiling_m: 4.0,
             triplanar: false,

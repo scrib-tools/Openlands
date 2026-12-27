@@ -16,7 +16,7 @@ use ol_world::WorldspaceId;
 use super::*;
 
 const CRANK: PlacementId = PlacementId(5);
-const RECORD: &str = r#"[define(kind: "sf.interact.def", id: "yard/crank", value: (
+const RECORD: &str = r#"[define(kind: "ol.interact.def", id: "yard/crank", value: (
     verbs: { "heave": Some(()) },
     motions: { "lean": Some((while: (all: ["bent"]), turn: Some((axis: (1.0, 0.0, 0.0), degrees: 90.0)))) },
 ))]"#;

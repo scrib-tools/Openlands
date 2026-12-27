@@ -1,5 +1,5 @@
 //! Loot lists (rpg.md "Loot lists"): what a chest, a body or a trader holds, drawn from weighted, nested lists that are text
-//! files. The record is [`LootData`] (`sf.rpg.loot`); [`LootTables`] is what a load makes of them, checked, so that a draw
+//! files. The record is [`LootData`] (`ol.rpg.loot`); [`LootTables`] is what a load makes of them, checked, so that a draw
 //! cannot fail and always ends.
 //!
 //! A draw is a pure function of the tables, the level, the facts and a seed: the same after a load and on every machine. Each
@@ -14,7 +14,7 @@ use ol_records::{RecordDb, RecordError, RecordId, SourceId, Touch, paths_overlap
 use crate::rules::{Condition, FactKey, FactResolver, FactTable, FactValue};
 
 /// The record kind of [`LootData`].
-pub const LOOT_RECORD: &str = "sf.rpg.loot";
+pub const LOOT_RECORD: &str = "ol.rpg.loot";
 
 /// Entries one draw looks at before it stops: lists that multiply each other cannot hang the game.
 // tunables: const (capacity: a guard no sensible list reaches)

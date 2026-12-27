@@ -6,12 +6,12 @@
 // `changes`: `on` Strikes, Struck or Every(seconds), the `meter`, and `by` how much: below 0 it empties, above it fills.
 [
   // Sharp it hits harder; dull, as hard as the bare hand, never less.
-  define(kind: "sf.effects.item", id: "sample/blade", value: (
+  define(kind: "ol.effects.item", id: "sample/blade", value: (
     meters: { "edge": (title: "meter-edge", max: 20.0, warn_below: 5.0, gives: { "damage": (1.0, 1.5) }) },
     changes: { "dulls": (on: Strikes, meter: "edge", by: -1.0) },
   )),
   // It burns only in the hand, and not while a screen that waits is open.
-  define(kind: "sf.effects.item", id: "sample/lamp", value: (
+  define(kind: "ol.effects.item", id: "sample/lamp", value: (
     meters: { "fuel": (title: "meter-fuel", unit: "unit-seconds", max: 300.0, warn_below: 60.0, gives: { "light": (0.0, 1.0) }) },
     changes: { "burns": (on: Every(1.0), meter: "fuel", by: -1.0) },
   )),

@@ -3,8 +3,8 @@
 //! off the world and **weighted moves** chosen one at a time; state lives on things ([`Props`]), and every `when` is one
 //! condition language (`ol_rpg::rules::Condition`).
 //!
-//! - [`record`]: the forms, in the existing record kinds (a base is an `sf.interact.clip_family` with `base`, a move an
-//!   `sf.interact.use`, an activity an `sf.interact.activity`), compiled into a [`LifeTable`].
+//! - [`record`]: the forms, in the existing record kinds (a base is an `ol.interact.clip_family` with `base`, a move an
+//!   `ol.interact.use`, an activity an `ol.interact.activity`), compiled into a [`LifeTable`].
 //! - [`props`]: [`Props`], the quantities of things.
 //! - [`can`]: what a body can play and a place can fill, asked before an activity is chosen.
 //! - [`run`]: [`Runner`], the brain's [`Wanted`] made into the host's [`Job`]s and [`Report`]s.

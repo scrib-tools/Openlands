@@ -12,9 +12,9 @@
 //!   `GetSoundPlaying` / `CellChanged` guards, [`loop_script`]). Named scaffold: removed when the
 //!   script runtime plays `PlayLoopSound3D*` itself.
 //! - Footsteps: the word for what feet wear, by the boots' armour weight class ([`Footwear`]); what it sounds like: the
-//!   `sf.audio.step` records (`base/records/step_sounds.ron`).
+//!   `ol.audio.step` records (`base/records/step_sounds.ron`).
 //! - Music: a folder's tracks, listed through the VFS so mods add some ([`vfs_tracks`]). Which folders and when: the
-//!   `sf.audio.music` records (`base/records/music.ron`).
+//!   `ol.audio.music` records (`base/records/music.ron`).
 //! - NPC voices ([`voice`]): voice INFOs picked with `mw_rpg`'s filters, idle chatter
 //!   timing (the greeting is the walkers', `mw_walkers_bevy::greeting`), the lip-sync envelope; every INFO sound is a Voice-bus cue.
 
@@ -147,7 +147,7 @@ pub fn build(db: &RecordDb, resolve: impl Fn(&str) -> Option<String>) -> MwSound
     out
 }
 
-/// The kind of a thing that opens, as the `on` of an `sf.audio.event` record calls it.
+/// The kind of a thing that opens, as the `on` of an `ol.audio.event` record calls it.
 #[must_use]
 pub fn thing_word(db: &RecordDb, id: &RecordId) -> Option<&'static str> {
     if db.get::<Door>(id).is_some() {
@@ -294,7 +294,7 @@ pub enum Footwear {
 }
 
 impl Footwear {
-    /// The word the `sf.audio.step` records say it with (`wears`).
+    /// The word the `ol.audio.step` records say it with (`wears`).
     pub fn word(self) -> &'static str {
         match self {
             Self::Bare => "bare",

@@ -1,6 +1,6 @@
 //! Joint rotations a host lays over the graph's pose, after Evaluate and before the bones are written: the
 //! post-pose finger step of object use (interaction-object-use.md "Runtime", IN35). The graph has no finger
-//! layer; a held prop's grip names a hand pose (`sf.anim.hand_pose` records), the host resolves it to local
+//! layer; a held prop's grip names a hand pose (`ol.anim.hand_pose` records), the host resolves it to local
 //! joint rotations on this character's skeleton and blends them in by the grip's curl. Generic: any host may
 //! override any joints this way (UE's `Transform (Modify) Bone` after the pose; Final IK's `FingerRig` weight).
 //!

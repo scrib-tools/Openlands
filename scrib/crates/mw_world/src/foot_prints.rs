@@ -1,5 +1,5 @@
 //! Who leaves which print in snow and ash (openlands `foot-shapes.md`): a record ([`PrintRule`], kind [`KIND`]) names the shape
-//! of what is worn on the feet, of a race or of a creature. The shapes are `sf.surface.print` records. Any mod adds, patches or
+//! of what is worn on the feet, of a race or of a creature. The shapes are `ol.surface.print` records. Any mod adds, patches or
 //! deletes either; `mw_actors::foot_prints` finds the rule of a character.
 
 use serde::{Deserialize, Serialize};
@@ -13,7 +13,7 @@ pub const KIND: &str = "mw.foot.print";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrintRule {
-    /// The `sf.surface.print` record; empty: only the plain oval.
+    /// The `ol.surface.print` record; empty: only the plain oval.
     pub shape: String,
     /// These feet against the shape's own size.
     #[serde(default = "one")]

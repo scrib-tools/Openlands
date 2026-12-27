@@ -382,9 +382,9 @@ fn a_saved_record_changes_the_next_flight() {
         rig.app.insert_resource(saved(text));
         rig.ticks_to_land()
     };
-    let fast = land(&format!(r#"[patch(kind: "sf.combat.projectile", id: "{DEFAULT_BOLT}", set: {{ "speed": (40.0, 40.0) }})]"#));
+    let fast = land(&format!(r#"[patch(kind: "ol.combat.projectile", id: "{DEFAULT_BOLT}", set: {{ "speed": (40.0, 40.0) }})]"#));
     assert!(fast < vanilla, "40 m/s against 14.3: {fast} and {vanilla} ticks");
-    let own = r#"[define(kind: "sf.combat.projectile", id: "drainattribute", value: (radius: 0.1, speed: (8.0, 8.0), life_s: 9.0, owner_grace_s: 0.2))]"#;
+    let own = r#"[define(kind: "ol.combat.projectile", id: "drainattribute", value: (radius: 0.1, speed: (8.0, 8.0), life_s: 9.0, owner_grace_s: 0.2))]"#;
     let slow = land(own);
     assert!(slow > vanilla, "the effect's own record wins: {slow} and {vanilla} ticks");
 

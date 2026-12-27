@@ -1,4 +1,4 @@
-//! Which moves a walker may make on a navmesh link (nav.md "Links"): the `sf.ai.moves_of` row of its record
+//! Which moves a walker may make on a navmesh link (nav.md "Links"): the `ol.ai.moves_of` row of its record
 //! (`scrib/base/records/moves.ron`, keys [`mw_ai::moves`]), less a mantle or vault its own body has no
 //! root-motion clip for. [`crate::walkers`] puts them in the corridor's filter at spawn; reloaded records
 //! ([`load`]) and move rules reach everybody already there.

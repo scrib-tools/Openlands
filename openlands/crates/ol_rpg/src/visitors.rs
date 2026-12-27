@@ -1,5 +1,5 @@
 //! Who comes in the night (rest.md "Visitors"): a rest or a wait can be broken off by somebody who comes by. Who, how likely, where
-//! and when is a text file, the record [`VisitorData`] (`sf.rpg.visitor`); [`VisitorTables`] is what a load makes of them, checked.
+//! and when is a text file, the record [`VisitorData`] (`ol.rpg.visitor`); [`VisitorTables`] is what a load makes of them, checked.
 //!
 //! A draw is a pure function of the records, the facts, the plan and a seed, as a loot list's: the same after a load. Every
 //! record rolls once in each hour from a stream of its own, so one more visitor does not move when the others come.
@@ -14,7 +14,7 @@ use crate::rest::RestPlan;
 use crate::rules::{Condition, FactKey, FactResolver, FactTable, FactValue, fnv1a64};
 
 /// The record kind of [`VisitorData`].
-pub const VISITOR_RECORD: &str = "sf.rpg.visitor";
+pub const VISITOR_RECORD: &str = "ol.rpg.visitor";
 
 /// The fact that names the area the player rests in ([`VisitorData::areas`]).
 pub const AREA_FACT: &str = "world.region";
@@ -23,7 +23,7 @@ pub const AREA_FACT: &str = "world.region";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct VisitorData {
-    /// The loot list (`sf.rpg.loot`) that says who and how many; none: the place's own list, which the game knows.
+    /// The loot list (`ol.rpg.loot`) that says who and how many; none: the place's own list, which the game knows.
     #[serde(default)]
     pub who: Option<String>,
     /// Of a hundred hours, in how many they come.

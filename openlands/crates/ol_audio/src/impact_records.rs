@@ -9,7 +9,7 @@ use ol_records::{RecordDb, RecordId};
 use crate::{ImpactCues, ImpactMap};
 
 /// Record kind of a surface's sounds; the record id is the surface's name.
-pub const IMPACT_KIND: &str = "sf.audio.impact";
+pub const IMPACT_KIND: &str = "ol.audio.impact";
 
 /// The record that speaks for every surface without one.
 const ANY: &str = "default"; // content: code (format word)
@@ -80,9 +80,9 @@ mod tests {
 
     /// Made-up surfaces, as a file writes them.
     const RECORDS: &str = r#"[
-        define(kind: "sf.audio.impact", id: "default", value: (hits: [(0.0, "thud")])),
-        define(kind: "sf.audio.impact", id: "gong", value: (hits: [(5.0, "Boom"), (1.0, "ding")], slide: Some("hum"), against: { "Felt": (hits: [(0.0, "hush")]) })),
-        define(kind: "sf.audio.impact", id: "felt", value: ()),
+        define(kind: "ol.audio.impact", id: "default", value: (hits: [(0.0, "thud")])),
+        define(kind: "ol.audio.impact", id: "gong", value: (hits: [(5.0, "Boom"), (1.0, "ding")], slide: Some("hum"), against: { "Felt": (hits: [(0.0, "hush")]) })),
+        define(kind: "ol.audio.impact", id: "felt", value: ()),
     ]"#;
 
     #[test]

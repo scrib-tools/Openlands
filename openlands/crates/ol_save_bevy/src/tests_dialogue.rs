@@ -1,8 +1,8 @@
-//! `sf/dialogue` (dialogue-rules.md "Co-op, determinism, saves"), through the real section codec:
+//! `ol/dialogue` (dialogue-rules.md "Co-op, determinism, saves"), through the real section codec:
 //! dialogue memory saves its stamps as ages and loads them rebased onto the loading session's
 //! tick, re-saving the same bytes; a save from before the section loads an empty memory and an
-//! empty memory writes no section; a newer `sf/dialogue` is refused before anything applies. The
-//! shape golden is `tests/shapes/sf.dialogue.v1.json` (`tests_formats.rs`).
+//! empty memory writes no section; a newer `ol/dialogue` is refused before anything applies. The
+//! shape golden is `tests/shapes/ol.dialogue.v1.json` (`tests_formats.rs`).
 
 use ol_rpg::ActorKey;
 use ol_rpg::rules::{
@@ -66,7 +66,7 @@ fn dialogue_memory_round_trips_as_ages() {
 #[test]
 fn a_save_from_before_the_section_loads_an_empty_memory() {
     let dir = tempfile::tempdir().unwrap();
-    let s2 = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/s2.sfsave");
+    let s2 = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/s2.olsave");
     let f = SaveFile::open(std::fs::read(&s2).unwrap()).unwrap();
     assert!(f.entry(&sections::key(sections::DIALOGUE)).is_none());
     let mut b = app(dir.path(), false);
@@ -83,7 +83,7 @@ fn a_save_from_before_the_section_loads_an_empty_memory() {
 }
 
 #[test]
-fn a_newer_sf_dialogue_is_refused_before_anything_applies() {
+fn a_newer_ol_dialogue_is_refused_before_anything_applies() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
@@ -97,7 +97,7 @@ fn a_newer_sf_dialogue_is_refused_before_anything_applies() {
         err,
         LoadError::Migrate(MigrateError::TooNew { key, version: sections::DIALOGUE_VERSION + 1, current: sections::DIALOGUE_VERSION })
     );
-    assert!(err.to_string().contains("sf/dialogue"), "{err}");
+    assert!(err.to_string().contains("ol/dialogue"), "{err}");
     assert_eq!(*b.world().resource::<Dialogue>(), before);
 }
 
@@ -117,9 +117,9 @@ fn walk_talks() -> WalkTalks {
     })
 }
 
-/// `sf/walktalk` through the real codec: a paused talk round trips (same bytes on re-save) and
+/// `ol/walktalk` through the real codec: a paused talk round trips (same bytes on re-save) and
 /// restores paused at its unplayed step; a save without the section loads none, and no open talk
-/// writes no section. The shape golden is `tests/shapes/sf.walktalk.v1.json`.
+/// writes no section. The shape golden is `tests/shapes/ol.walktalk.v1.json`.
 #[test]
 fn a_paused_walking_talk_round_trips_and_loads_paused() {
     let dir = tempfile::tempdir().unwrap();
@@ -146,7 +146,7 @@ fn a_paused_walking_talk_round_trips_and_loads_paused() {
 }
 
 #[test]
-fn a_save_without_sf_walktalk_loads_no_walking_talk() {
+fn a_save_without_ol_walktalk_loads_no_walking_talk() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let none = save(&mut a, SaveRequest::quick());

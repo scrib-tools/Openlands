@@ -98,9 +98,9 @@
 //!   ([`rebuild_interaction_data`], one [`InteractionDataChanged`] when it changed) resolves a base
 //!   object's def over the hook's code default, cached until the next rebuild.
 //!
-//! - Outcomes (`IN49a`, [`outcome`] module docs): an `sf.interact.outcome` refuses a use by its needs
+//! - Outcomes (`IN49a`, [`outcome`] module docs): an `ol.interact.outcome` refuses a use by its needs
 //!   ([`OutcomeSystems`]), else changes the object's states, makes its noise and writes one [`OutcomeRequested`].
-//! - Links (`IN34`, [`link`] module docs): a use of one object runs a verb on others (`sf.interact.link`).
+//! - Links (`IN34`, [`link`] module docs): a use of one object runs a verb on others (`ol.interact.link`).
 //!
 //! Not here: game wiring (`IN32`).
 

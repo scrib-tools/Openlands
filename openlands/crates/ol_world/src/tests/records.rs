@@ -122,7 +122,7 @@ fn placement_groups_load_from_a_record_file() {
     register_kinds(&mut db).unwrap();
     let source = db.add_source("town", &[]);
     let text = r#"[
-        define(kind: "sf.placement_group", id: "town.a", value: (
+        define(kind: "ol.placement_group", id: "town.a", value: (
             worldspace: "World",
             placements: [
                 (key: "i0", base: (kind: "thing", id: "house"), model: Some("meshes/house.mesh"), transform: (pos: [10.5, 2.0, -3.0])),

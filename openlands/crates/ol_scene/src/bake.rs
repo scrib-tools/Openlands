@@ -4,7 +4,7 @@
 //! | Step | Subject | Reads | Output |
 //! |---|---|---|---|
 //! | `scene.cells` | `<ws>/<x>,<y>,<z>` (cell) | `world.page`; *dynamic*: `mesh.cook`, level-0 `terrain.tile` | [`StaticCellTable`] bytes (`table.rs`, format v3) |
-//! | `scene.chains` | `<model>/<part>` (chain) | `mesh.cook` (static) | an `ol_model` `.sfmesh`, one LOD level per chain level |
+//! | `scene.chains` | `<model>/<part>` (chain) | `mesh.cook` (static) | an `ol_model` `.olmesh`, one LOD level per chain level |
 //!
 //! Keyed like `lod.near`: the cell's index page (its placements, so its records), the adapter's
 //! [`SceneSource::fingerprint`] (eligibility rules and the record facts they read, the mod set),
@@ -35,7 +35,7 @@
 //!
 //! **Chain geometry (`scene.chains`).** The concatenate-and-rebase of [`crate::chain`] is a bake
 //! step, not stream-in work: at stream-in it would have to decode every level's submeshes with no
-//! stage and no budget (scene-runtime-plan.md §3.2). [`build_chain_mesh`] builds one `.sfmesh`
+//! stage and no budget (scene-runtime-plan.md §3.2). [`build_chain_mesh`] builds one `.olmesh`
 //! per chain with **one LOD level per chain level, one submesh each** — that level's submeshes of
 //! the chain's material, concatenated and rebased *within the level*, since each level is its own
 //! mesh allocation (`CookedModelAsset::meshes[level]`) and the runtime draws it whole
@@ -169,7 +169,7 @@ pub fn material_key(m: &Material) -> u64 {
     fn put_f32(out: &mut Vec<u8>, v: f32) {
         out.extend_from_slice(&(v + 0.0).to_bits().to_le_bytes());
     }
-    let mut out = b"sf_scene.material\0".to_vec();
+    let mut out = b"ol_scene.material\0".to_vec();
     out.push(MATERIAL_KEY_VERSION);
     match &m.base_color_texture {
         None => out.push(0),
@@ -780,7 +780,7 @@ impl Step for ChainsStep {
     fn id(&self) -> &'static str {
         CHAINS_STEP
     }
-    /// 1: one `.sfmesh` per chain, one LOD level per chain level, one submesh each;
+    /// 1: one `.olmesh` per chain, one LOD level per chain level, one submesh each;
     /// 2: preserve vertex tangents on concatenated chain submeshes (tx-tanfix).
     fn version(&self) -> u32 {
         2

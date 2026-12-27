@@ -36,7 +36,7 @@ impl Guide {
             )
         };
         let ron = format!(
-            "// test town\n[\n  define(kind: \"sf.placement_group\", id: \"{group}\", value: (\n    worldspace: \"{worldspace}\",\n    \
+            "// test town\n[\n  define(kind: \"ol.placement_group\", id: \"{group}\", value: (\n    worldspace: \"{worldspace}\",\n    \
              placements: [\n      {},\n      {},\n    ],\n  )),\n]\n",
             p(0),
             p(1)

@@ -1,4 +1,4 @@
-//! What a use does, as data (interaction-outcomes.md, IN49a): the `sf.interact.outcome` record kind, its
+//! What a use does, as data (interaction-outcomes.md, IN49a): the `ol.interact.outcome` record kind, its
 //! validation into [`DataIssue`]s, and which outcome answers a verb on an object. Bevy-free; the shell
 //! (`ol_interaction_bevy::outcome`) runs it.
 //!
@@ -27,11 +27,11 @@ use crate::def::{TagFilter, TagId};
 use crate::states::Ttl;
 
 /// Record kind of an outcome ([`OutcomeData`]).
-pub const OUTCOME_KIND: &str = "sf.interact.outcome";
+pub const OUTCOME_KIND: &str = "ol.interact.outcome";
 /// The noise kind of an outcome that names none.
 pub const NOISE_USE: TagId = TagId::of("noise.use");
 
-/// `sf.interact.outcome`: what a use of `verb` does; record id = the outcome's own name.
+/// `ol.interact.outcome`: what a use of `verb` does; record id = the outcome's own name.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct OutcomeData {
@@ -40,7 +40,7 @@ pub struct OutcomeData {
     /// Which objects: at most one key; none = every object whose def has the verb (one without a def has no verbs).
     #[serde(rename = "match")]
     pub matcher: MatchData,
-    /// Instead of `match`: the objects an `sf.interact.def` layer applies to.
+    /// Instead of `match`: the objects an `ol.interact.def` layer applies to.
     pub def: Option<RecordId>,
     /// Checked in order before the use: the first whose tags fail refuses it.
     pub needs: Vec<NeedData>,
@@ -324,7 +324,7 @@ pub struct Outcomes {
 }
 
 impl Outcomes {
-    /// Every `sf.interact.outcome` record of `db`, checked against `vocab` (with `db`'s records added).
+    /// Every `ol.interact.outcome` record of `db`, checked against `vocab` (with `db`'s records added).
     #[must_use]
     pub fn from_db(db: &RecordDb, vocab: &Vocabulary) -> (Self, Vec<DataIssue>) {
         let mut out = Self::default();

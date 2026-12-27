@@ -1,4 +1,4 @@
-# NPC schedules: `sf.ai.schedule`, `ScheduleRules`, window edges (`ol_ai`, AI11)
+# NPC schedules: `ol.ai.schedule`, `ScheduleRules`, window edges (`ol_ai`, AI11)
 
 Part of [ai.md](ai.md) ("Directives"). A schedule says **where an actor should be and what it does there at each hour**:
 shops open at dawn and close at night, people walk home and sleep. It does so only by pushing `Schedule` directives
@@ -34,10 +34,10 @@ most read as search summaries, marked U). The Morrowind patterns, anchors and va
 | Quest safety | Skyrim: quest aliases above the actor's packages; Radiant dialled back | `Quest > Script > … > Schedule` + a veto hook the adapter's validator fills | **match** |
 | Place vs act | KCD: smart areas own the behaviour done there | window names a place; its slots say what (AI14, AI27) | **match** |
 
-## Data: `sf.ai.schedule`
+## Data: `ol.ai.schedule`
 
 ```rust
-pub struct ScheduleDef {                 // record kind sf.ai.schedule
+pub struct ScheduleDef {                 // record kind ol.ai.schedule
     pub windows: Vec<WindowDef>,
 }
 pub struct WindowDef {
@@ -181,14 +181,14 @@ only when no stack exists yet (`directives.rs` 378-436), so the seed call happen
 A `Do` window says the occasion, the place says what can be done there (`docs/roadmaps/life.md` section 3). Made-up names:
 
 ```ron
-define(kind: "sf.ai.schedule", id: "netmaker", value: (windows: [
+define(kind: "ol.ai.schedule", id: "netmaker", value: (windows: [
   (from: "06:00", to: "18:00", place: Anchor("loft"), occasion: "toil", act: Do(radius_m: 12.0)),   // what: "mend" narrows it
 ])),
-define(kind: "sf.ai.place", id: "net_loft", value: (offers: {
+define(kind: "ol.ai.place", id: "net_loft", value: (offers: {
   "mend": (activity: "mend.net", for: ["toil"], weight: 3.0, hours: [("06:00", "12:00"), ("14:00", "18:00")]),
   "tar":  (activity: "mend.hull", for: ["toil"], when: ["self.rank >= 3"], at_once: 1, stay_min: (20.0, 40.0), group: "regatta"),
 })),
-define(kind: "sf.ai.offer_group", id: "regatta", value: (on: false)),   // no record: on
+define(kind: "ol.ai.offer_group", id: "regatta", value: (on: false)),   // no record: on
 ```
 
 - **Where the types live.** Places, offers and the choice are the brain's: `ol_ai::place`. Whether a body can play an
@@ -234,7 +234,7 @@ define(kind: "sf.ai.offer_group", id: "regatta", value: (on: false)),   // no re
 
 ## Tunables
 
-A window's times and radius are content (`sf.ai.schedule`), not engine tunables; the edge check has no budget,
+A window's times and radius are content (`ol.ai.schedule`), not engine tunables; the edge check has no budget,
 distance or threshold. One tunable, the stagger below: `ai.schedule.offset_max_s` (1200 s = 20 game min, range
 0-3600, Guess, Live; `ol_ai_bevy::schedule::SCHEDULE_TUNABLES`, in the game's catalog).
 
@@ -255,7 +255,7 @@ size is a Guess, tuned by play.
 
 | Row | Deliverable | Files | Test (exact) |
 |---|---|---|---|
-| AI11a | `sf.ai.schedule` kind, `ScheduleDef` load + errors, `ResolvedSchedule`, `active_window(cal, t)`, `next_edge(cal, after)` | `ol_ai/src/schedule.rs`, `lib.rs`, `Cargo.toml` (+`ol_calendar`) | edge table: plain window, midnight crossing (Mon 22-02 on Tue), weekday list vs out-of-week day, 26 h calendar day, `24:00`; each load error message |
+| AI11a | `ol.ai.schedule` kind, `ScheduleDef` load + errors, `ResolvedSchedule`, `active_window(cal, t)`, `next_edge(cal, after)` | `ol_ai/src/schedule.rs`, `lib.rs`, `Cargo.toml` (+`ol_calendar`) | edge table: plain window, midnight crossing (Mon 22-02 on Tue), weekday list vs out-of-week day, 26 h calendar day, `24:00`; each load error message |
 | AI11b | `ScheduleRules`, `NoSchedules`, `reconcile` (pair push, stale cancel, idempotent) | `ol_ai/src/schedule.rs` | exact stacks: push at start, nothing twice, expiry at end, a quest above serves first and the routine serves after it, the old pair ends `Expired` (not `Cancelled`) at an edge it shares with the next window, a pair of another schedule id cancelled, `None` cancels every `Schedule` directive and nothing else |
 | AI11c | `ScheduledEnv` (tier-0 hooks), `StoreEnv` wraps it, `AiSchedules` resource (rules + `CalendarView`) | `ol_ai/src/schedule.rs`, `ol_ai_bevy/src/logical.rs`, `ol_ai_bevy/src/lib.rs` | `ol_ai`: 3 h `fast_forward` = 180 one-minute `step`s (same `DirectiveDone` sequence, same stack, same position) across two edges and a door route |
 | AI11d | `apply_schedule_edges` (tiers 1-2, after `AiLogicalSystems::Promote`), next-edge cache, reconcile on demote, rules change (+ wake tier 0), `last = now` on a backward clock | `ol_ai_bevy/src/schedule.rs` (new), `lib.rs`, `logical.rs` | headless `App`: ticks across 08:00 push once; a forward jump over two edges gives both pushes and ends in order; a body demoted at 08:00 holds the 08:00 pair; a tier-0 actor is not reconciled by this system; `set_hour` back pushes nothing; a rules swap to `NoSchedules` empties the `Schedule` entries |
@@ -315,6 +315,6 @@ Sources: research is search summaries only (U); no claim here rests on more than
   copies; `ai_schedules::add` registers `ai.schedule.offset_max_s` and builds staggered, `sync_stagger` rebuilds on a new
   value (before the switch's sync) and replaces `AiSchedules`. Mw rules gain `Who::Npc(id)` and `Who::Cell(name)`.
 - **LF-3 pass A** (`ol_ai/src/place.rs`, `doing.rs`, `schedule.rs`, `directive.rs`; `ol_interaction/src/life/can.rs`): "Doing
-  something at a place" as written above. `register_schedule_kinds` registers the two new kinds too. `sf/ai` is v7 (`Do`
+  something at a place" as written above. `register_schedule_kinds` registers the two new kinds too. `ol/ai` is v7 (`Do`
   appended; v6 frozen). Offers name activities only: scenes come with LF-9. Nobody switches or saves `GroupSwitches`,
   names areas, keeps `Stock` or calls `step_do` in the game yet (pass B): there a `Do` wanders as its stay.

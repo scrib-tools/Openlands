@@ -1,5 +1,5 @@
 // Sounds of the install that no record of the game names (`SOUN`, as a plugin would define them): the file under `Sound`, its volume out of
-// 255, and how far it carries (nearest and furthest; 0 and 0: as most sounds). One more is one more record; a cue (`sf.audio.cue`) or a
+// 255, and how far it carries (nearest and furthest; 0 and 0: as most sounds). One more is one more record; a cue (`ol.audio.cue`) or a
 // step names its id. A file that is not there is left out, with a warning from whatever names it. Read when the game starts.
 [
   define(kind: "SOUN", id: "scrib_foot_runl_br", value: (flags: "", id: "scrib_foot_runl_br", sound_path: "Fx\\FOOT\\runl_br.wav", data: (volume: 255, range: (0, 0)))),

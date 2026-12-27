@@ -6,34 +6,34 @@ use crate::{Expected, Made, Maker, Making, Notebook, Refusal, Staged, register_k
 
 /// Made-up things: two ways, and results of four kinds, by records alone.
 pub(crate) const THINGS: &str = r#"[
-  define(kind: "sf.craft.traits", id: "rootle", value: {"food": 1, "taste.sweet": 1, "healing": 2}),
-  define(kind: "sf.craft.traits", id: "fishling", value: {"food": 1, "food.fish": 1, "healing": 1}),
-  define(kind: "sf.craft.traits", id: "emberleaf", value: {"herb": 1, "temper.warm": 3}),
-  define(kind: "sf.craft.traits", id: "frostcap", value: {"herb": 1, "temper.cold": 2}),
-  define(kind: "sf.craft.traits", id: "slowsalt", value: {"spice": 1, "lasting": 1}),
-  define(kind: "sf.craft.traits", id: "stick", value: {"shaft": 1, "wood": 1}),
-  define(kind: "sf.craft.traits", id: "barb", value: {"point": 1, "sharp": 4}),
-  define(kind: "sf.craft.traits", id: "fizzpowder", value: {"explosive": 5}),
-  define(kind: "sf.craft.traits", id: "lampfat", value: {"oily": 2, "flammable": 1}),
+  define(kind: "ol.craft.traits", id: "rootle", value: {"food": 1, "taste.sweet": 1, "healing": 2}),
+  define(kind: "ol.craft.traits", id: "fishling", value: {"food": 1, "food.fish": 1, "healing": 1}),
+  define(kind: "ol.craft.traits", id: "emberleaf", value: {"herb": 1, "temper.warm": 3}),
+  define(kind: "ol.craft.traits", id: "frostcap", value: {"herb": 1, "temper.cold": 2}),
+  define(kind: "ol.craft.traits", id: "slowsalt", value: {"spice": 1, "lasting": 1}),
+  define(kind: "ol.craft.traits", id: "stick", value: {"shaft": 1, "wood": 1}),
+  define(kind: "ol.craft.traits", id: "barb", value: {"point": 1, "sharp": 4}),
+  define(kind: "ol.craft.traits", id: "fizzpowder", value: {"explosive": 5}),
+  define(kind: "ol.craft.traits", id: "lampfat", value: {"oily": 2, "flammable": 1}),
 
-  define(kind: "sf.craft.way", id: "pot", value: (label: "way-pot", places: 5, quality: (0.5, 1.0), otherwise: Some("mush"), taste: Some("taste"))),
-  define(kind: "sf.craft.way", id: "bench", value: (label: "way-bench", places: 3, otherwise: Some("bundle"))),
+  define(kind: "ol.craft.way", id: "pot", value: (label: "way-pot", places: 5, quality: (0.5, 1.0), otherwise: Some("mush"), taste: Some("taste"))),
+  define(kind: "ol.craft.way", id: "bench", value: (label: "way-bench", places: 3, otherwise: Some("bundle"))),
 
-  define(kind: "sf.craft.outcome", id: "mush", value: (item: "mush", is: ["food"])),
-  define(kind: "sf.craft.outcome", id: "meal", value: (ways: ["pot"], needs: [(any: [Trait("food")])], without: ["explosive", "wood"], item: "meal", is: ["food"])),
-  define(kind: "sf.craft.outcome", id: "chowder", value: (ways: ["pot"], needs: [(any: [Item("rootle")]), (any: [Item("fishling")])], without: ["explosive"], item: "chowder", is: ["food"])),
-  define(kind: "sf.craft.outcome", id: "draught", value: (ways: ["pot"], needs: [(any: [Trait("herb")], count: 2)], without: ["food", "explosive", "wood"], item: "draught", is: ["drink"])),
-  define(kind: "sf.craft.outcome", id: "bundle", value: (item: "bundle")),
-  define(kind: "sf.craft.outcome", id: "arrow", value: (ways: ["bench"], needs: [(any: [Trait("shaft")]), (any: [Trait("point"), Trait("explosive")])], item: "arrow", is: ["arrow"], amount: 2, more: Some((tag: "shaft", times: 3)))),
-  define(kind: "sf.craft.outcome", id: "bomb", value: (ways: ["bench"], total: {"explosive": 8}, without: ["shaft"], item: "bomb", is: ["bomb"])),
+  define(kind: "ol.craft.outcome", id: "mush", value: (item: "mush", is: ["food"])),
+  define(kind: "ol.craft.outcome", id: "meal", value: (ways: ["pot"], needs: [(any: [Trait("food")])], without: ["explosive", "wood"], item: "meal", is: ["food"])),
+  define(kind: "ol.craft.outcome", id: "chowder", value: (ways: ["pot"], needs: [(any: [Item("rootle")]), (any: [Item("fishling")])], without: ["explosive"], item: "chowder", is: ["food"])),
+  define(kind: "ol.craft.outcome", id: "draught", value: (ways: ["pot"], needs: [(any: [Trait("herb")], count: 2)], without: ["food", "explosive", "wood"], item: "draught", is: ["drink"])),
+  define(kind: "ol.craft.outcome", id: "bundle", value: (item: "bundle")),
+  define(kind: "ol.craft.outcome", id: "arrow", value: (ways: ["bench"], needs: [(any: [Trait("shaft")]), (any: [Trait("point"), Trait("explosive")])], item: "arrow", is: ["arrow"], amount: 2, more: Some((tag: "shaft", times: 3)))),
+  define(kind: "ol.craft.outcome", id: "bomb", value: (ways: ["bench"], total: {"explosive": 8}, without: ["shaft"], item: "bomb", is: ["bomb"])),
 
-  define(kind: "sf.craft.power", id: "heals", value: (label: "power-heals", on: ["food", "drink"], from: [(tag: "healing", times: 2)])),
-  define(kind: "sf.craft.power", id: "warms", value: (label: "power-warms", on: ["food", "drink"], from: [(tag: "temper.warm")], boost: [(tag: "lasting", times: 0.5)], clash: Some("temper"), most: Some(10))),
-  define(kind: "sf.craft.power", id: "cools", value: (label: "power-cools", on: ["food", "drink"], from: [(tag: "temper.cold")], clash: Some("temper"))),
-  define(kind: "sf.craft.power", id: "pierces", value: (label: "power-pierces", on: ["arrow"], from: [(tag: "sharp")], combine: Most)),
-  define(kind: "sf.craft.power", id: "bursts", value: (label: "power-bursts", on: ["arrow", "bomb"], from: [(tag: "explosive")], fixed: true)),
+  define(kind: "ol.craft.power", id: "heals", value: (label: "power-heals", on: ["food", "drink"], from: [(tag: "healing", times: 2)])),
+  define(kind: "ol.craft.power", id: "warms", value: (label: "power-warms", on: ["food", "drink"], from: [(tag: "temper.warm")], boost: [(tag: "lasting", times: 0.5)], clash: Some("temper"), most: Some(10))),
+  define(kind: "ol.craft.power", id: "cools", value: (label: "power-cools", on: ["food", "drink"], from: [(tag: "temper.cold")], clash: Some("temper"))),
+  define(kind: "ol.craft.power", id: "pierces", value: (label: "power-pierces", on: ["arrow"], from: [(tag: "sharp")], combine: Most)),
+  define(kind: "ol.craft.power", id: "bursts", value: (label: "power-bursts", on: ["arrow", "bomb"], from: [(tag: "explosive")], fixed: true)),
 
-  define(kind: "sf.craft.page", id: "grandmas_soup", value: (way: "pot", items: ["fishling", "rootle"])),
+  define(kind: "ol.craft.page", id: "grandmas_soup", value: (way: "pot", items: ["fishling", "rootle"])),
 ]"#; // content: code (test fixture)
 
 pub(crate) fn read(files: &[&str]) -> (Making, Vec<String>) {
@@ -120,7 +120,7 @@ fn a_combination_that_names_its_things_wins_in_any_order() {
 #[test]
 fn a_thing_that_answers_two_needs_goes_where_it_is_wanted() {
     let more = r#"[
-      define(kind: "sf.craft.traits", id: "spearwood", value: {"shaft": 1, "point": 1, "sharp": 1}),
+      define(kind: "ol.craft.traits", id: "spearwood", value: {"shaft": 1, "point": 1, "sharp": 1}),
     ]"#; // content: code (test fixture)
     let (m, _) = read(&[THINGS, more]);
     assert_eq!(best(&m, "bench", &["spearwood", "stick"]).0, "arrow", "the first thing is the point, though it is a shaft too");
@@ -149,9 +149,9 @@ fn a_beginner_makes_a_weaker_thing_and_a_good_table_a_better_one() {
 #[test]
 fn a_fifth_kind_is_a_file() {
     let coating = r#"[
-      define(kind: "sf.craft.outcome", id: "coating", value: (ways: ["bench"], needs: [(any: [Trait("oily")]), (any: [Trait("herb")])], item: "coating", is: ["coating"], amount: 3)),
-      define(kind: "sf.craft.power", id: "burns", value: (label: "power-burns", on: ["coating"], from: [(tag: "flammable"), (tag: "temper.warm", times: 2)])),
-      patch(kind: "sf.craft.way", id: "bench", set: {"places": 4}),
+      define(kind: "ol.craft.outcome", id: "coating", value: (ways: ["bench"], needs: [(any: [Trait("oily")]), (any: [Trait("herb")])], item: "coating", is: ["coating"], amount: 3)),
+      define(kind: "ol.craft.power", id: "burns", value: (label: "power-burns", on: ["coating"], from: [(tag: "flammable"), (tag: "temper.warm", times: 2)])),
+      patch(kind: "ol.craft.way", id: "bench", set: {"places": 4}),
     ]"#; // content: code (test fixture)
     let (m, issues) = read(&[THINGS, coating]);
     assert!(issues.is_empty(), "{issues:?}");
@@ -162,14 +162,14 @@ fn a_fifth_kind_is_a_file() {
 #[test]
 fn a_wrong_record_is_left_out_and_named() {
     let wrong = r#"[
-      define(kind: "sf.craft.way", id: "a", value: (label: "a", places: 2, otherwise: Some("nowhere"))),
-      define(kind: "sf.craft.way", id: "b", value: (label: "b", places: 2, otherwise: Some("arrow"))),
-      define(kind: "sf.craft.way", id: "c", value: (label: "c", places: 1, least: 2)),
-      define(kind: "sf.craft.way", id: "own", value: (label: "own", places: 4)),
-      define(kind: "sf.craft.traits", id: "void", value: {"food": 0}),
-      define(kind: "sf.craft.power", id: "p", value: (label: "p", from: [])),
-      define(kind: "sf.craft.outcome", id: "o", value: (item: "")),
-      define(kind: "sf.craft.page", id: "torn", value: (way: "own", items: ["x"])),
+      define(kind: "ol.craft.way", id: "a", value: (label: "a", places: 2, otherwise: Some("nowhere"))),
+      define(kind: "ol.craft.way", id: "b", value: (label: "b", places: 2, otherwise: Some("arrow"))),
+      define(kind: "ol.craft.way", id: "c", value: (label: "c", places: 1, least: 2)),
+      define(kind: "ol.craft.way", id: "own", value: (label: "own", places: 4)),
+      define(kind: "ol.craft.traits", id: "void", value: {"food": 0}),
+      define(kind: "ol.craft.power", id: "p", value: (label: "p", from: [])),
+      define(kind: "ol.craft.outcome", id: "o", value: (item: "")),
+      define(kind: "ol.craft.page", id: "torn", value: (way: "own", items: ["x"])),
     ]"#; // content: code (test fixture)
     let (m, issues) = read(&[THINGS, wrong]);
     for named in ["way `a`: `otherwise` names no", "way `b`: `otherwise` names `arrow`, which asks", "way `c`: `least`", "traits `void`", "power `p`", "outcome `o`", "page `torn`"] {
@@ -220,8 +220,8 @@ fn the_notebook_learns_by_tasting_mixing_and_pages() {
 #[test]
 fn staging_moves_nothing_and_follows_the_stacks() {
     let text = r#"[
-      define(kind: "sf.craft.way", id: "small", value: (label: "s", places: 3, least: 2, accepts: ["food", "herb"], otherwise: Some("mush"), taste: Some("taste"))),
-      define(kind: "sf.craft.way", id: "strict", value: (label: "s", places: 3, twins: false, otherwise: Some("mush"))),
+      define(kind: "ol.craft.way", id: "small", value: (label: "s", places: 3, least: 2, accepts: ["food", "herb"], otherwise: Some("mush"), taste: Some("taste"))),
+      define(kind: "ol.craft.way", id: "strict", value: (label: "s", places: 3, twins: false, otherwise: Some("mush"))),
     ]"#; // content: code (test fixture)
     let (m, _) = read(&[THINGS, text]);
     let mut bag = Inventory::default();

@@ -10,7 +10,7 @@ Framework spec: `../../openlands/docs/specs/bake.md`
 
 Morrowind content goes through the framework bake: every model a record
 names is imported from NIF into `ol_model::Model`, and static ones are
-cooked into `.sfmesh` with a LOD chain. The viewer, and later streaming,
+cooked into `.olmesh` with a LOD chain. The viewer, and later streaming,
 spawns cooked models and keeps the NIF path only for what cooking can't
 represent yet (animation, particles, skinning, attached lights).
 Non-goals: animated or skinned models in `ol_model` (until the framework
@@ -311,7 +311,7 @@ an offline pass over shipped content. **Match** (offline cook), no gap.
 ## Open questions
 
 - Lights on cooked models: carry named attachment points (`AttachLight`)
-  through `ol_model`/`.sfmesh`, so lamps can cook too.
+  through `ol_model`/`.olmesh`, so lamps can cook too.
 - Gameplay-only keyframes block cooking for 307 models (2.2k placements).
   They could cook in their rest pose, with the NIF path used only once a
   script plays them.

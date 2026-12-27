@@ -307,7 +307,7 @@ pub fn counts_text(s: &Snapshot) -> String {
 
 /// The full panel's footer: the graphics preset and the tunables set above it.
 pub fn footer_text(s: &Snapshot) -> String {
-    let mut out = format!("preset: {}", s.preset.as_deref().unwrap_or("n/a (no sf.graphics_preset)"));
+    let mut out = format!("preset: {}", s.preset.as_deref().unwrap_or("n/a (no ol.graphics_preset)"));
     if s.tunables.is_empty() {
         let _ = write!(out, "\ntunables: all default");
     } else {

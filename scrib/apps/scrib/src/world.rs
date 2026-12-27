@@ -22,7 +22,7 @@
 //! in a normal run (`guide_towns`). Their record files apply into the loaded content's db under one source each,
 //! after the profile, rather than joining the profile's load order: the profile (and its fingerprint, which keys the
 //! bake and saves) stays the player's. Their asset roots are not mounted (a town places the content's own models).
-//! Every `sf.placement_group` of the exterior they define streams as one `extra` entry `town:<group id>`.
+//! Every `ol.placement_group` of the exterior they define streams as one `extra` entry `town:<group id>`.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;

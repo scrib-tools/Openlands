@@ -355,7 +355,7 @@ Verify per CONTRIBUTING "During a slice"; tunables census after each.
     `p_water_breathing_s`, `p_swift_swim_b/c/e/q` map onto the `waterbreathing` / `swiftswim` stats.
   - *As built, SW-11b (2026-11-28):* scene `wa-seyda-swim` (`scrib/scenes.ron`: SW-11a's camera, noon, clear;
     F11 drops the player in at the eye) and check WA-18 (`visual-checks/terrain-water.md`, 4 yes/no). The breath bar's
-    colour: `.sf-hud-bar.breath` teal `rgb(60, 190, 190)` in the Morrowind theme sheet, OpenMW's drowning track
+    colour: `.ol-hud-bar.breath` teal `rgb(60, 190, 190)` in the Morrowind theme sheet, OpenMW's drowning track
     (`files/data/mygui/openmw_progress.skin.xml`, commit 37080728; vanilla has no ini colour for it).
 - **SW-12** Swift Swim, `mw_environment_bevy/src/swim.rs`: per body `swim_speed_scale = move.swim.speed_scale x (1 +
   0.01 x SwiftSwim magnitude)` (OpenMW `actor.hpp:28-34`), written only on change. Test: magnitude 50 -> 1.5 x the

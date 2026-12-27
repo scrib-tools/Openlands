@@ -247,7 +247,7 @@ fn a_class_that_is_not_there_is_said_in_the_menu_and_not_taken() {
 /// Two questions with two answers, written in the file: the player's own are not needed, and nothing is Rust.
 #[test]
 fn a_mods_questions_are_a_file() {
-    let file = r#"[define(kind: "sf.chargen.questionnaire", id: "class_questions", value: (
+    let file = r#"[define(kind: "ol.chargen.questionnaire", id: "class_questions", value: (
         questions: Asked([(text: "Bread?", answers: ["Bake it.", "Eat it."]), (text: "Cloth?", answers: ["Cut it.", "Wear it."])]),
         leanings: ["maker", "taker"],
         results: [(when: [("maker", over(1))], gives: "weaver")],

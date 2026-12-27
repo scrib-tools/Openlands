@@ -22,7 +22,7 @@
 //!
 //! An app that enables the scene must also clear
 //! `StreamingConfig::precombine` (`ol_world_bevy::scene` module docs), and
-//! needs `ol_model_bevy`'s `OlModelPlugin` (the chain products are `.sfmesh`).
+//! needs `ol_model_bevy`'s `OlModelPlugin` (the chain products are `.olmesh`).
 //!
 //! ```ignore
 //! app.register_asset_source(BAKED_SOURCE, baked_source(store, manifest, extensions /* + baked_extensions() */))
@@ -261,9 +261,9 @@ impl Plugin for ScenePlugin {
 /// File extensions of static-scene products for `ol_model_bevy::baked_source`.
 ///
 /// Every step is here, including `scene.chains` — whose extension is the
-/// `ol_model` one, read by the existing `.sfmesh` loader: `BakedReader` strips
+/// `ol_model` one, read by the existing `.olmesh` loader: `BakedReader` strips
 /// the extension through this map before the manifest lookup, so without the
-/// entry a chain's subject would keep its `.sfmesh` suffix and the lookup would
+/// entry a chain's subject would keep its `.olmesh` suffix and the lookup would
 /// miss. Two steps mapping to one extension is fine (the map is keyed by step).
 ///
 /// (`ol_lod_bevy::baked_extensions` iterates an `EXTENSIONS` table; `ol_scene`

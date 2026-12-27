@@ -351,7 +351,7 @@ pub(crate) fn sync_legend(
     let Ok((bar, mut legend, mut z)) = bars.single_mut() else {
         if shown.0 {
             commands.spawn((
-                part("sf-legend"),
+                part("ol-legend"),
                 UiStyleRoot,
                 Legend::default(),
                 Node {
@@ -419,7 +419,7 @@ pub(crate) fn sync_legend(
         if legend.bare != Some(fills) {
             legend.bare = Some(fills);
             commands.entity(bar).insert((
-                classes("sf-legend", &[("bare", fills)]),
+                classes("ol-legend", &[("bare", fills)]),
                 BackgroundColor(if fills { Color::NONE } else { colors.scrim }),
             ));
         }

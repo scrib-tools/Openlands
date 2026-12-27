@@ -1,4 +1,4 @@
-//! `sf/wildlife`: who is missing from the herds. Wire it with `add_save_section(wildlife_section())` and `on_load_reset(forget_wildlife)`.
+//! `ol/wildlife`: who is missing from the herds. Wire it with `add_save_section(wildlife_section())` and `on_load_reset(forget_wildlife)`.
 
 use bevy_ecs::prelude::*;
 use ol_save_bevy::SaveSection;

@@ -297,7 +297,7 @@ fn the_book_fills_its_page_and_opens_at_the_newest() {
         let mut held = Held::open(14, ui_scale, JournalUi::book);
         assert!(held.rect(held.root).size().distance(LOGICAL) < 1.5, "the page, not the window: {:?}", held.rect(held.root));
         let whole = Rect::from_corners(Vec2::ZERO, LOGICAL).inflate(1.0);
-        let boxes: Vec<Entity> = ["sf-journal-leaf", "sf-journal-foot", "sf-journal-ribbon"].iter().flat_map(|n| held.named(n)).collect();
+        let boxes: Vec<Entity> = ["ol-journal-leaf", "ol-journal-foot", "ol-journal-ribbon"].iter().flat_map(|n| held.named(n)).collect();
         assert_eq!(boxes.len(), 7);
         for part in boxes {
             let rect = held.rect(part);
@@ -317,11 +317,11 @@ fn the_book_fills_its_page_and_opens_at_the_newest() {
             let lines: f32 = held.get::<Children>(body).iter().map(|c| held.rect(c).height()).sum();
             assert!(lines > 0.0 && lines <= held.rect(body).height() + 1.0, "{lines} in {:?}", held.rect(body));
         }
-        let mut numbers = held.named("sf-journal-page-number");
+        let mut numbers = held.named("ol-journal-page-number");
         numbers.sort_by(|a, b| held.rect(*a).min.x.total_cmp(&held.rect(*b).min.x));
         let numbers: Vec<String> = numbers.into_iter().map(|e| held.words(e)).collect();
         assert_eq!(numbers, [(first + 1).to_string(), (first + 2).to_string()]);
-        let marked: Vec<String> = held.named("sf-journal-ribbon").into_iter().filter(|e| held.get::<ol_ui_css::UiClass>(*e).0.contains("selected")).map(|e| held.words(e)).collect();
+        let marked: Vec<String> = held.named("ol-journal-ribbon").into_iter().filter(|e| held.get::<ol_ui_css::UiClass>(*e).0.contains("selected")).map(|e| held.words(e)).collect();
         assert_eq!(marked, ["Journal"]);
     }
 }
@@ -539,10 +539,10 @@ fn new_words_an_entry_a_topic_or_a_followed_quest_show_at_once() {
 fn the_screen_is_covered_and_its_tabs_stand_above_the_book() {
     let mut held = Held::open(14, 1.0, JournalUi::new);
     assert!(held.rect(held.root).size().distance(LOGICAL) < 1.5);
-    let [book] = held.named("sf-journal-spread")[..] else { panic!("one book") };
+    let [book] = held.named("ol-journal-spread")[..] else { panic!("one book") };
     let book = held.rect(book);
     assert!(book.min.x >= 0.0 && book.max.x <= LOGICAL.x && book.max.y < LOGICAL.y * 0.95, "{book:?}");
-    let above = held.named("sf-journal-tab");
+    let above = held.named("ol-journal-tab");
     assert_eq!(above.len(), 3);
     for button in above {
         assert!(held.rect(button).max.y <= book.min.y, "{:?}", held.rect(button));
@@ -556,7 +556,7 @@ fn the_screen_is_covered_and_its_tabs_stand_above_the_book() {
 #[test]
 fn the_wheel_turns_the_pages_and_leaves_a_list_to_scroll() {
     let mut held = Held::open(14, 1.0, JournalUi::new);
-    let page = held.named("sf-journal-leaf-body")[1];
+    let page = held.named("ol-journal-leaf-body")[1];
     let at = |held: &Held| held.ui().screen.first_visible_page();
     // It opens at its end.
     let last = at(&held);
@@ -571,7 +571,7 @@ fn the_wheel_turns_the_pages_and_leaves_a_list_to_scroll() {
     assert_eq!(at(&held), last - 2);
     held.ask(TOPICS);
     let before = at(&held);
-    let topics = held.named("sf-journal-list")[0];
+    let topics = held.named("ol-journal-list")[0];
     held.wheel(topics, MouseScrollUnit::Line, 1.0);
     assert_eq!(at(&held), before);
 }
@@ -583,7 +583,7 @@ fn an_empty_journal_and_an_empty_list_say_so() {
         assert_eq!(held.read()[0], ScreenLabels::default().journal_empty);
         held.game().labels.demo.world = WorldRpg::default();
         held.ask(QUESTS);
-        let words: Vec<String> = held.named("sf-journal-none").into_iter().filter(|e| held.is_shown(*e)).map(|e| held.words(e)).collect();
+        let words: Vec<String> = held.named("ol-journal-none").into_iter().filter(|e| held.is_shown(*e)).map(|e| held.words(e)).collect();
         assert!(words.contains(&ScreenLabels::default().journal_none), "{words:?}");
         assert_eq!(held.parts().rows().count(), 0);
     }

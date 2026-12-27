@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use super::{StepSource, WindowText};
 
 /// The record kind of [`ChargenForm`].
-pub const FORM_RECORD: &str = "sf.chargen.form";
+pub const FORM_RECORD: &str = "ol.chargen.form";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -151,7 +151,7 @@ mod tests {
     use super::*;
 
     const FILE: &str = r#"[
-        define(kind: "sf.chargen.form", id: "band", value: (fields: [
+        define(kind: "ol.chargen.form", id: "band", value: (fields: [
             (id: "called", kind: text(first: Some(Host("NewBand"))), required: true),
             (id: "mood", title: Some(Text("t-mood")), kind: pick(source: Host("moods"), first: ["merry"])),
             (id: "lead", kind: pick(source: Host("tunes"), first: ["drum", "horn"]), set: Some("tunes")),

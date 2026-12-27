@@ -7,7 +7,7 @@ names. The names exist (`suggest` of the screens); this is the keyboard. On (`ui
 
 - **When it opens:** Confirm on a focused `EditableText` while the pad is the device in use. The router then sends `UiTypeText { field }` instead of
   `Activate`, so no screen knows of it. By keyboard and mouse nothing changes.
-- **What opens:** the screen `sf.typing` on the Modal layer, over the screen that has the field. It holds its own copy of the text. Done writes it
+- **What opens:** the screen `ol.typing` on the Modal layer, over the screen that has the field. It holds its own copy of the text. Done writes it
   into the field, which the screen reads like typing (`Changed<EditableText>`); Back writes nothing. The field's `max_characters` holds.
 - **Keys:** the cross moves and wraps round, Confirm types. The rest are the UI actions every menu has, so nothing new is bound: context 1 deletes, context 2 is a
   space, previous tab changes to capitals, next tab to symbols, open menu is Done. The line of keys names them. Each is a button on the

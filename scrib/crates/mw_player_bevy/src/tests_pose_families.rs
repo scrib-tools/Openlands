@@ -1,5 +1,5 @@
 //! The pose clip families are data (interaction.md "Using a slot" 6): the player loads and plays the clips of every
-//! family the loaded defs name, with each kind's fallback from the builtin mod's `sf.interact.clip_fallback` records,
+//! family the loaded defs name, with each kind's fallback from the builtin mod's `ol.interact.clip_fallback` records,
 //! and names the baked pose clips no def can play.
 
 use ol_action::SlotKey;
@@ -15,7 +15,7 @@ static BASE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_base::
 
 /// A mod's throne with its own clip family, and a seat slot naming none.
 const THRONE_MOD: &str = r#"[
-  define(kind: "sf.interact.def", id: "my_mod/throne", value: (slots: {
+  define(kind: "ol.interact.def", id: "my_mod/throne", value: (slots: {
     "sit_0": Some((kind: Pose(family: "seat"), verb: "sit", band: 0.6, clips: "seat.throne")),
     "sit_1": Some((kind: Pose(family: "seat"), verb: "sit", band: 0.45)),
   })),
@@ -87,7 +87,7 @@ fn a_fallback_serves_only_its_own_kind() {
     let base = base_families();
     assert_eq!(base.fallbacks().collect::<Vec<_>>(), ["counter.bar", "seat.chair"], "the builtin mod's fallbacks");
     // A mod naming a chair as the beds' fallback is refused: a bed is never lain on with a chair's clips.
-    let bad = db(&[r#"[define(kind: "sf.interact.clip_fallback", id: "bed", value: (family: "seat.chair"))]"#]);
+    let bad = db(&[r#"[define(kind: "ol.interact.clip_fallback", id: "bed", value: (family: "seat.chair"))]"#]);
     let (families, issues) = mw_interaction::data::clip_families(&bad);
     assert_eq!(issues.iter().map(|i| (i.kind.clone(), i.record.as_str())).collect::<Vec<_>>(), [(Problem::BadValue, "bed")]);
     assert_eq!(families, base);
@@ -95,7 +95,7 @@ fn a_fallback_serves_only_its_own_kind() {
     assert!(sets.playable("seat.stool", 45) && sets.playable("counter.table", 84), "a stool sits as a chair, a table leans as a bar");
     assert!(!sets.playable("bed.lie", 52) && !sets.playable("lean.wall", 0), "a bed and a wall lean never borrow another kind's");
     // A mod replaces a kind's fallback with a record of the same id.
-    let swapped = db(&[r#"[define(kind: "sf.interact.clip_fallback", id: "seat", value: (family: "seat.bench"))]"#]);
+    let swapped = db(&[r#"[define(kind: "ol.interact.clip_fallback", id: "seat", value: (family: "seat.bench"))]"#]);
     assert_eq!(pose_clip_families(&swapped).fallbacks().collect::<Vec<_>>(), ["counter.bar", "seat.bench"]);
 }
 

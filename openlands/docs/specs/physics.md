@@ -143,7 +143,7 @@ bitflags! pub struct Layer: u32 { STATIC, TERRAIN, DEBRIS, PROP, CHARACTER, RAGD
 | Step | Subject | Inputs | Output |
 |---|---|---|---|
 | `body.cook` | model | `mesh.cook` LOD0/LOD1, adapter `BodyRules::authored` (authored collision), settings | `BodyShape { parts: Vec<ShapePart>, volume, center_of_mass, unit_inertia, aabb, source }`; `ShapePart = Hull(points) \| Box \| Capsule \| Cylinder \| Sphere`, each with a local isometry |
-| `items.check` | index page | page placements of class `Dynamic`, their `body.cook` products, statics' `collision.cook` | `ItemChecks` (`SFIC`): per item `hold` (`No`, `Unsupported` = held until grabbed: hanging lanterns, floating props; `Rules`; `NoShape`), `drop`, `rise`, `shift`; the `supports` statics (below) |
+| `items.check` | index page | page placements of class `Dynamic`, their `body.cook` products, statics' `collision.cook` | `ItemChecks` (`OLIC`): per item `hold` (`No`, `Unsupported` = held until grabbed: hanging lanterns, floating props; `Rules`; `NoShape`), `drop`, `rise`, `shift`; the `supports` statics (below) |
 | `ragdoll.cook` | skeleton | skeleton, `RigProfile`, skin extents, adapter overrides | `RagdollDef` (below) |
 | `cloth.cook` | (part model, skeleton) | cooked skinned part, `RigProfile`, adapter `ClothRules` | `ClothLattice` (below) |
 
@@ -163,7 +163,7 @@ terrain patch and the items already tested (`Fixed` at their placed pose), shrun
 the item's center is tested with its per-triangle `support.cook` mesh (UE "simple vs complex"), which
 the runtime gives that placement too. `Hold::Unsupported` only when the center **and** the lowest
 corner dropped more than 5 cm; rises and slides are overlaps. `body.cook` products are unit-density;
-mods override with `bodies/<model>.sfbody`.
+mods override with `bodies/<model>.olbody`.
 
 ### `ol_ragdoll` (Bevy-free; ol_anim, ol_physics)
 

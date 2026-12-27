@@ -1,4 +1,4 @@
-//! The game's part of a use's record (`IN49b`; openlands `interaction-outcomes.md`): what `sf.interact.outcome`
+//! The game's part of a use's record (`IN49b`; openlands `interaction-outcomes.md`): what `ol.interact.outcome`
 //! asks of the host, and why a use was refused.
 //!
 //! - **Pay first** ([`afford`], the last gate): a use whose `takes` the player cannot pay is refused; nothing changes.
@@ -110,7 +110,7 @@ type Logged<'s> = Local<'s, BTreeSet<(RecordId, String)>>;
 
 fn issue(logged: &mut BTreeSet<(RecordId, String)>, outcome: &RecordId, what: String) {
     if logged.insert((outcome.clone(), what.clone())) {
-        warn!("interact: sf.interact.outcome {outcome}: {what}");
+        warn!("interact: ol.interact.outcome {outcome}: {what}");
     }
 }
 

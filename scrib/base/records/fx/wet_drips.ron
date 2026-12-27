@@ -1,6 +1,6 @@
 // Something wet: drops that let go of it and fall (`world_reacts.ron`, state `wet`). One metre wide as written.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
-[define(kind: "sf.fx.effect", id: "wet_drips", value: (max_distance_m: 25.0, emitters: [(
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+[define(kind: "ol.fx.effect", id: "wet_drips", value: (max_distance_m: 25.0, emitters: [(
   spawn: Rate(14), shape: Disc(radius: 0.5), speed: (0.0, 0.1), life_s: (0.3, 0.45),
   gravity: 1.0,
   size_m: [(0.0, 0.012), (1.0, 0.008)],

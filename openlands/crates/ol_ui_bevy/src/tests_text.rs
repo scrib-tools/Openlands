@@ -509,7 +509,7 @@ fn book_turns_pages_and_keeps_its_place_across_text_scale() {
     let backgrounds = world
         .query::<(&ImageNode, &Name)>()
         .iter(world)
-        .filter(|(i, n)| n.as_str() == "sf-reader-pages" && i.image != Handle::default())
+        .filter(|(i, n)| n.as_str() == "ol-reader-pages" && i.image != Handle::default())
         .count();
     assert_eq!(backgrounds, 1);
     assert!(
@@ -691,7 +691,7 @@ fn scroll_is_one_page_and_scrolls() {
         world
             .query::<(&ScrollPosition, &Name)>()
             .iter(world)
-            .find(|(_, n)| n.as_str() == "sf-reader-scroll")
+            .find(|(_, n)| n.as_str() == "ol-reader-scroll")
             .unwrap()
             .0
             .y
@@ -733,7 +733,7 @@ fn pagination_items(app: &App, reader: Entity) -> usize {
 const MODAL: &str = r#"
 [[define]]
 kind = "ui.screen"
-id = "sf.message_box"
+id = "ol.message_box"
 value = { layer = "Modal", input = "modal", implementation = { Template = "message_box" } }
 "#;
 
@@ -792,7 +792,7 @@ fn message_box_choice_flow() {
     app.update();
     // The first box is up as the modal input target, focus on its first button.
     let stack = &app.world().resource::<ScreenStackRes>().0;
-    assert_eq!(stack.input_target().unwrap().id.as_str(), "sf.message_box");
+    assert_eq!(stack.input_target().unwrap().id.as_str(), "ol.message_box");
     let buttons = box_buttons(&mut app);
     assert_eq!(buttons.len(), 2);
     assert!(buttons.iter().all(|(_, btn)| btn.id == a));
@@ -805,7 +805,7 @@ fn message_box_choice_flow() {
         world
             .query::<(&Text, &Name)>()
             .iter(world)
-            .find(|(_, n)| n.as_str() == "sf-message-box-text")
+            .find(|(_, n)| n.as_str() == "ol-message-box-text")
             .map(|(t, _)| t.0.clone())
     };
     assert_eq!(label(&mut app).as_deref(), Some("Rest until healed?"));
@@ -837,7 +837,7 @@ fn message_box_choice_flow() {
         app.world()
             .resource::<ScreenStackRes>()
             .0
-            .is_open("sf.message_box")
+            .is_open("ol.message_box")
     );
     // With one, Back answers it; the queue is empty: screen closed, view gone.
     app.world_mut()
@@ -858,7 +858,7 @@ fn message_box_choice_flow() {
         !app.world()
             .resource::<ScreenStackRes>()
             .0
-            .is_open("sf.message_box")
+            .is_open("ol.message_box")
     );
     let world = app.world_mut();
     assert_eq!(world.query::<&MessageBoxView>().iter(world).count(), 0);
@@ -876,7 +876,7 @@ fn clearing_takes_the_box_off_the_screen() {
     };
     let open = |app: &App| {
         let stack = &app.world().resource::<ScreenStackRes>().0;
-        stack.is_open("sf.message_box")
+        stack.is_open("ol.message_box")
     };
     for modal_cleared in [false, true] {
         {

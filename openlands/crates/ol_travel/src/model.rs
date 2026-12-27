@@ -10,7 +10,7 @@ use ol_records::RecordId;
 use ol_world::Location;
 
 /// Record kind of a [`TravelNetwork`].
-pub const NETWORK_KIND: &str = "sf.travel.network";
+pub const NETWORK_KIND: &str = "ol.travel.network";
 
 /// A place and a facing.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -147,7 +147,7 @@ pub struct TravelRoute {
     pub tags: Vec<RecordId>,
 }
 
-/// Record `sf.travel.network`, mod-patchable; adapters may synthesize them at load.
+/// Record `ol.travel.network`, mod-patchable; adapters may synthesize them at load.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct TravelNetwork {
     /// Opaque tag ("caravan", "ferry"): data profiles key on it, code never matches it.

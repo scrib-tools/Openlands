@@ -105,7 +105,7 @@ fn places(ui: &Ui, root: Entity) -> Vec<(Entity, Vec2, Vec2)> {
     let mut out = Vec::new();
     let mut open = vec![root];
     while let Some(e) = open.pop() {
-        if ui.world().get::<Node>(e).is_none() || ui.class_of(e).contains("sf-carry-focus") {
+        if ui.world().get::<Node>(e).is_none() || ui.class_of(e).contains("ol-carry-focus") {
             continue;
         }
         // Of the panel's texts only where they start.
@@ -238,9 +238,9 @@ fn ask(ui: &mut Ui, root: Entity) -> Entity {
 fn the_amount_box_names_its_item_and_what_is_asked() {
     let (mut ui, root) = open_loot(12, demo::DemoContainer::default());
     let dialog = ask(&mut ui, root);
-    assert_eq!(one(&ui, dialog, "sf-inventory-split-item").1, "trinket 902");
-    assert_eq!(one(&ui, dialog, "sf-inventory-split-title").1, "How many to take?");
-    assert_eq!(one(&ui, dialog, "sf-inventory-split-total").1, "of 3");
+    assert_eq!(one(&ui, dialog, "ol-inventory-split-item").1, "trinket 902");
+    assert_eq!(one(&ui, dialog, "ol-inventory-split-title").1, "How many to take?");
+    assert_eq!(one(&ui, dialog, "ol-inventory-split-total").1, "of 3");
     ui.tap(GamepadButton::East);
     // Of the bag: another item, another question.
     let (several, name) = {
@@ -250,16 +250,16 @@ fn the_amount_box_names_its_item_and_what_is_asked() {
     focus_on(&mut ui, root, ContainerSide::Player, several);
     ui.tap(GamepadButton::West);
     ui.frames(2);
-    assert_eq!(one(&ui, dialog, "sf-inventory-split-item").1, name);
-    assert_eq!(one(&ui, dialog, "sf-inventory-split-title").1, "How many to put in?");
+    assert_eq!(one(&ui, dialog, "ol-inventory-split-item").1, name);
+    assert_eq!(one(&ui, dialog, "ol-inventory-split-title").1, "How many to put in?");
 }
 
 #[test]
 fn a_drag_sets_the_amount_within_the_stack_and_moves_nothing() {
     let (mut ui, root) = open_loot(12, demo::DemoContainer::default());
     let dialog = ask(&mut ui, root);
-    let slider = one(&ui, dialog, "sf-inventory-split-bar").0;
-    let kept = ["sf-inventory-split", "sf-inventory-split-total", "sf-inventory-split-less", "sf-inventory-split-ok"];
+    let slider = one(&ui, dialog, "ol-inventory-split-bar").0;
+    let kept = ["ol-inventory-split", "ol-inventory-split-total", "ol-inventory-split-less", "ol-inventory-split-ok"];
     let places = |ui: &Ui| kept.map(|c| rect_of(ui, one(ui, dialog, c).0));
     let before = places(&ui);
     let (min, max) = before[0];
@@ -269,7 +269,7 @@ fn a_drag_sets_the_amount_within_the_stack_and_moves_nothing() {
         drag_slider(&mut ui, slider, to);
         ui.frames(2);
         assert_eq!(container(&ui, root).0.count_dialog().unwrap().2.value(), wanted, "dragged to {to}");
-        assert_eq!(one(&ui, dialog, "sf-inventory-split-count").1, wanted.to_string());
+        assert_eq!(one(&ui, dialog, "ol-inventory-split-count").1, wanted.to_string());
         assert_eq!(places(&ui), before);
     }
     // What is behind takes no click.
@@ -297,8 +297,8 @@ fn the_trades_amount_box_has_a_name_and_a_drag() {
     };
     ui.frames(3);
     let dialog = ui.world().get::<TradeParts>(root).unwrap().count_dialog();
-    assert_eq!(one(&ui, dialog, "sf-inventory-split-item").1, name);
-    let slider = one(&ui, dialog, "sf-inventory-split-bar").0;
+    assert_eq!(one(&ui, dialog, "ol-inventory-split-item").1, name);
+    let slider = one(&ui, dialog, "ol-inventory-split-bar").0;
     for (to, wanted) in [(2.0, 2), (0.0, 1)] {
         drag_slider(&mut ui, slider, to);
         ui.frames(1);

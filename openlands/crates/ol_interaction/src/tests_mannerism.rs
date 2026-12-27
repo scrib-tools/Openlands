@@ -14,7 +14,7 @@ fn table(rows: &str) -> (MannerismTable, Vec<DataIssue>) {
 }
 
 fn row(id: &str, rest: &str) -> String {
-    format!(r#"define(kind: "sf.interact.mannerism", id: "{id}", value: (clip: "life.{id}", channels: [pose, hand_l, hand_r], {rest})),"#)
+    format!(r#"define(kind: "ol.interact.mannerism", id: "{id}", value: (clip: "life.{id}", channels: [pose, hand_l, hand_r], {rest})),"#)
 }
 
 fn street() -> Facts {
@@ -59,14 +59,14 @@ fn a_row_fits_only_its_context() {
 #[test]
 fn a_bad_row_is_skipped_with_its_field() {
     let rows = [
-        r#"define(kind: "sf.interact.mannerism", id: "a", value: (channels: [pose])),"#.to_owned(),
-        r#"define(kind: "sf.interact.mannerism", id: "b", value: (clip: "x", channels: [hand_l])),"#.to_owned(),
+        r#"define(kind: "ol.interact.mannerism", id: "a", value: (channels: [pose])),"#.to_owned(),
+        r#"define(kind: "ol.interact.mannerism", id: "b", value: (clip: "x", channels: [hand_l])),"#.to_owned(),
         row("c", "weight: 0.0"),
         row("d", "when: (hours: Some((3.0, 30.0)))"),
         row("e", "when: (glance_m: Some((8.0, 3.0)))"),
         row("f", "when: (near: Some((landmark: \"\", within_m: 1.0)))"),
         row("good", "weight: 2.0"),
-        r#"define(kind: "sf.interact.landmark", id: "Pit_Fire", value: (is: "fire")),"#.to_owned(),
+        r#"define(kind: "ol.interact.landmark", id: "Pit_Fire", value: (is: "fire")),"#.to_owned(),
     ];
     let (table, issues) = table(&rows.concat());
     let mut fields: Vec<(&str, &str)> = issues.iter().map(|i| (i.record.as_str(), i.field.as_str())).collect();

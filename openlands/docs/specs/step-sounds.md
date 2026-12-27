@@ -20,7 +20,7 @@ Ours: the clip's event (all but Source), the ground (all but OpenMW), the footwe
 
 ## Reuse check
 Bevy has no footsteps; no crate found that maps them. In the engine already: the ground hit with its surface (`Locomotion::grounded`), the names
-(`Surfaces`), clip events, cues with ranges of pitch and volume (`sf.audio.cue`), `PlaySoundScaled`. Ideas only from the sources above.
+(`Surfaces`), clip events, cues with ranges of pitch and volume (`ol.audio.cue`), `PlaySoundScaled`. Ideas only from the sources above.
 
 ## Owner
 Page: `docs/reviews/sheet-step-sounds-2026-12-25.html`, answered 2026-12-25, 15:19: C, both (boots and ground), and
@@ -28,7 +28,7 @@ Page: `docs/reviews/sheet-step-sounds-2026-12-25.html`, answered 2026-12-25, 15:
 place"; steps as a record are its first row. 25 December 2026, 19:20, after listening to the page of sounds: "all the sounds seem very good. I think we can generally use both for diversity no?".
 
 ## Design
-Record `sf.audio.step`, any id: `events` (what the clip's step says, or `land`), `grounds` (a list of words) and `wears` (a word),
+Record `ol.audio.step`, any id: `events` (what the clip's step says, or `land`), `grounds` (a list of words) and `wears` (a word),
 both optional, `from_mps` (only a body at least this fast; a landing: falling this fast), `layer` (default `foot`), `sounds` (cues; one
 is picked at random by the cue itself, so usually one; `[]` = silent).
 - In each layer the row that fits best plays: ground and footwear, then ground, then footwear, then neither; among equals the

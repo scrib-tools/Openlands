@@ -17,7 +17,7 @@ semver.workspace = true
 sevenz-rust2.workspace = true
 serde.workspace = true
 ol_records.workspace = true
-# `tunables/<name>.toml` files become `sf.tunable` records (`NativeRecords`).
+# `tunables/<name>.toml` files become `ol.tunable` records (`NativeRecords`).
 ol_tunables.workspace = true
 ol_vfs.workspace = true
 thiserror.workspace = true

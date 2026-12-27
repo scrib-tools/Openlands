@@ -38,7 +38,7 @@ stage** with its own research pass, shared with water and weather"; "In co-op, s
 
 ## Design (as built)
 
-- **Records** `sf.effects.state` and `sf.effects.reaction` (`ol_effects::world`, fields documented there), registered by `register_kinds`.
+- **Records** `ol.effects.state` and `ol.effects.reaction` (`ol_effects::world`, fields documented there), registered by `register_kinds`.
   All reactions that match are judged against what the carrier had before; then all they take ends, then all they give starts.
 - **Rest state:** an own tag that is a state's tag runs while nothing else does; a wider state given to it is the rest state
   (a puddle given `state.wet` is a puddle again).

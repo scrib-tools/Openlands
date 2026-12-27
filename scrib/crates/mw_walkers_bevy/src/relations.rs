@@ -8,12 +8,12 @@
 //!   its class (guard) and faction. A creature or a recipe character has no tie (a stranger to everything
 //!   it does not own).
 //! - **Temperament** (`AI49`): with `mw.rules.ai.temperament` on (Modern), the tie also carries the NPC's pick from
-//!   the loaded concern rules' temperaments (`ol_ai_bevy::AiConcernRules`; the rows `sf.ai.temperament_of` of
+//!   the loaded concern rules' temperaments (`ol_ai_bevy::AiConcernRules`; the rows `ol.ai.temperament_of` of
 //!   `scrib/base/records/temperaments.ron`: its record's row, else its class's); off (Classic) picks none, so
 //!   Morrowind's own Fight/Flee stays the only temperament. The rules reloading or the switch changing re-ties every
 //!   actor (temperament ids are table indices). An actor that carries [`GivenTemperament`] (a test level's word) has that one.
 //! - **Cover** ([`name_covers`]; openlands ranged-cover.md): the same keys pick the NPC's cover style out of the rows
-//!   `sf.ai.cover_of` (`scrib/base/records/cover.ron`), unless the actor carries a [`GivenCover`]. No row, or a creature: none.
+//!   `ol.ai.cover_of` (`scrib/base/records/cover.ron`), unless the actor carries a [`GivenCover`]. No row, or a creature: none.
 
 use bevy_app::{App, FixedUpdate};
 use bevy_ecs::prelude::*;

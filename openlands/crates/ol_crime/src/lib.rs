@@ -30,7 +30,7 @@
 //! [`Warning`], [`ArrestSession`] over [`ArrestOptionDef`] records settling into [`CrimeEffect`]s,
 //! [`Sentence`] with its [`JailClock`], and [`JailRules`] with [`StandardJail`].
 //!
-//! `LW7` ships the `sf/crime` save shape ([`save`]): [`CrimeSave`] with [`PlayerLaw`] per player
+//! `LW7` ships the `ol/crime` save shape ([`save`]): [`CrimeSave`] with [`PlayerLaw`] per player
 //! and the sparse [`ObjectLawSave`] overlay. The host is `ol_crime_bevy`.
 //!
 //! `LW11a` ships the pick seam's [`challenge`] kinds: records, the catalog, the contract and the roll; `LW11b` the

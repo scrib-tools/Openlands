@@ -64,8 +64,8 @@ fn hit(app: &mut App, surface: &str) -> Vec<String> {
 fn the_game_adds_impact_sounds() {
     let mut app = app(
         r#"[
-            define(kind: "sf.audio.impact", id: "default", value: (hits: [(0.0, "thud")])),
-            define(kind: "sf.audio.impact", id: "gong", value: (hits: [(0.0, "clank")])),
+            define(kind: "ol.audio.impact", id: "default", value: (hits: [(0.0, "thud")])),
+            define(kind: "ol.audio.impact", id: "gong", value: (hits: [(0.0, "clank")])),
         ]"#,
     );
     assert!(app.is_plugin_added::<PhysicsAudioPlugin>(), "the physics' contacts are heard");
@@ -73,8 +73,8 @@ fn the_game_adds_impact_sounds() {
     assert_eq!([hit(&mut app, "gong"), hit(&mut app, "moss"), hit(&mut app, "default")], [["clank"], ["thud"], ["thud"]]);
     // A saved file: another sound, one more surface.
     let saved = r#"[
-        define(kind: "sf.audio.impact", id: "gong", value: (hits: [(0.0, "squelch")])),
-        define(kind: "sf.audio.impact", id: "moss", value: (hits: [(0.0, "clank")])),
+        define(kind: "ol.audio.impact", id: "gong", value: (hits: [(0.0, "squelch")])),
+        define(kind: "ol.audio.impact", id: "moss", value: (hits: [(0.0, "clank")])),
     ]"#;
     app.insert_resource(LiveRecords(records(saved)));
     app.update();
@@ -114,7 +114,7 @@ fn a_blow_on_a_breakable_sounds_like_what_it_is_made_of() {
     }
     app.update();
     assert!(app.world().resource::<Messages<PlaySoundScaled>>().is_empty(), "nothing without a blow");
-    let own = r#"[define(kind: "sf.audio.impact", id: "zorpstuff", value: (hits: [(0.0, "squelch"), (50.0, "clank")]))]"#;
+    let own = r#"[define(kind: "ol.audio.impact", id: "zorpstuff", value: (hits: [(0.0, "squelch"), (50.0, "clank")]))]"#;
     app.insert_resource(LiveRecords(records(own)));
     app.update();
     assert_eq!(blow(&mut app, Some("zorpstuff")), ["squelch"]);

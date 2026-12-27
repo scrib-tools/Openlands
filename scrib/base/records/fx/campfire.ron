@@ -1,8 +1,8 @@
 // A fire of logs on the ground that burns on: flames, sparks, smoke. Put it on top of the logs; its size is the entity's.
-// (`sf.fx.effect`; the flame's words are explained in torch_flame.ron, the others in spark_burst.ron.) Every value is a Guess until
+// (`ol.fx.effect`; the flame's words are explained in torch_flame.ron, the others in spark_burst.ron.) Every value is a Guess until
 // the owner looked, but the glow: the numbers of the game's emitter class `flame` (openlands/docs/specs/emitters.md, E2).
 [
-  define(kind: "sf.fx.effect", id: "campfire", value: (
+  define(kind: "ol.fx.effect", id: "campfire", value: (
     max_distance_m: 150.0,
     emitters: [
       // The flames: a sheet of a simulated fire on a bed, about two cards at a time; the card is 0.95 m wide, the flames on it about as high.

@@ -30,7 +30,7 @@ struct ScriptLike(Vec<(String, f64, String)>);
 #[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq)]
 struct Scripted(ScriptLike);
 
-/// A spell created in play (`sf/records`).
+/// A spell created in play (`ol/records`).
 #[derive(Serialize)]
 struct Spell {
     name: String,

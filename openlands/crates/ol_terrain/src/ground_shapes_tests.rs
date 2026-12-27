@@ -8,10 +8,10 @@ use crate::ground_shapes::{GROUND_SHAPES, GroundShapes, register_kinds};
 use crate::product::TileProduct;
 use crate::tile::TILE_QUADS;
 
-const BROOK: &str = r#"define(kind: "sf.terrain.ground_shape", id: "a_brook", value: (
+const BROOK: &str = r#"define(kind: "ol.terrain.ground_shape", id: "a_brook", value: (
     worldspace: "test", op: lower, side_slope: 0.7, bowl_m: 0.1, max_change_m: 4.0,
     points: [(x: 60.0, y: -40.0, level: 0.0, width: 2.0), (x: 250.0, y: -60.0, level: -2.0, width: 3.0)])),"#;
-const DYKE: &str = r#"define(kind: "sf.terrain.ground_shape", id: "a_dyke", value: (
+const DYKE: &str = r#"define(kind: "ol.terrain.ground_shape", id: "a_dyke", value: (
     worldspace: "test", op: raise, side_slope: 0.5, max_change_m: 2.0,
     points: [(x: 150.0, y: -20.0, level: 60.0, width: 1.0), (x: 150.0, y: -80.0, level: 60.0, width: 1.0)])),"#;
 
@@ -98,7 +98,7 @@ fn a_course_changes_only_its_reach_and_every_tile_and_level_agrees() {
 
 #[test]
 fn off_or_without_files_the_bake_is_the_original_one() {
-    let off = format!(r#"define(kind: "sf.tunable", id: "{}", value: (value: false, source: "test")),"#, GROUND_SHAPES.name());
+    let off = format!(r#"define(kind: "ol.tunable", id: "{}", value: (value: false, source: "test")),"#, GROUND_SHAPES.name());
     assert!(!shapes(&[BROOK]).is_empty(), "on by default");
     assert!(shapes(&[BROOK, &off]).is_empty(), "the switch leaves no shape, so no key and no height differs");
     let elsewhere = BROOK.replace("\"test\"", "\"another\"");

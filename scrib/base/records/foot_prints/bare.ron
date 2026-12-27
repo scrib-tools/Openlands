@@ -1,6 +1,6 @@
 // The print of a bare human foot: heel, outer edge, ball, five toes, the big one inside. The words: `boot.ron`.
 [
-  define(kind: "sf.surface.print", id: "print/bare", value: (half_m: (0.13, 0.05), relief_m: 0.015, melt: 0.4, parts: [
+  define(kind: "ol.surface.print", id: "print/bare", value: (half_m: (0.13, 0.05), relief_m: 0.015, melt: 0.4, parts: [
     ellipse(at: (-0.68, 0.0), half: (0.32, 0.62)),
     capsule(from: (-0.5, 0.3), to: (0.2, 0.45), radius: 0.38),
     ellipse(at: (0.38, 0.0), half: (0.26, 0.95), turn: -8.0),

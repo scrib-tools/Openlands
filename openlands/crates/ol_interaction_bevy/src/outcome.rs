@@ -1,4 +1,4 @@
-//! What a use does, as data, shell (`docs/specs/interaction-outcomes.md`, `IN49a`): the `sf.interact.outcome` that
+//! What a use does, as data, shell (`docs/specs/interaction-outcomes.md`, `IN49a`): the `ol.interact.outcome` that
 //! answers a use ([`crate::InteractionData::outcome`]) refuses it, or changes the object's states, makes its noise and
 //! hands the rest to the host.
 //!
@@ -51,7 +51,7 @@ pub struct OutcomeRequested {
     pub by_hand: bool,
     pub target: PlacementId,
     pub verb: TagId,
-    /// The `sf.interact.outcome` record.
+    /// The `ol.interact.outcome` record.
     pub outcome: RecordId,
     pub effects: Arc<HostEffects>,
     /// The use goes on for as long as [`HeldUses`] has this.

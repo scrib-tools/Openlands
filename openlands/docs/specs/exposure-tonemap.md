@@ -356,7 +356,7 @@ above, four level at eye height; raw `.sessions/exposure-readings/`):
 - **Weak:** the indoor value rests on two views. The cave read 2.1 stops over it, so it closes to EV 7.6 instead of opening: a place record's job.
 - **The storms read brighter than Overcast**, against the light budget and the owner's target.
 
-**Left in slice 2** (files and plan: `.sessions/exposure.md`): the `sf.exposure.place` records registered and read; live reload of the storm
+**Left in slice 2** (files and plan: `.sessions/exposure.md`): the `ol.exposure.place` records registered and read; live reload of the storm
 values.
 
 **2e, storms** (2026-12-09): they metered brighter than Overcast because of their fog, lit as if from every side. `sky.fog_light` (weather data) is the share

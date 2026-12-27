@@ -6,9 +6,9 @@
 //! - **Order**: `FixedUpdate`, after [`WorldChangeSystems`] and before [`AiConcernSystems`] (which runs
 //!   after the sight step): a change becomes a concern on the tick it is reported, its witnesses asked then.
 //! - **Space**: every change the shell makes today is in the active worldspace (`None`).
-//! - **Data**: the feed table is the record db's (`sf.ai.concern_kind` / `sf.ai.concern_feed`; the framework
+//! - **Data**: the feed table is the record db's (`ol.ai.concern_kind` / `ol.ai.concern_feed`; the framework
 //!   rows ride in the builtin mod, `scrib/base/records/`), loaded by [`crate::walkers::add`], and so are the
-//!   drives the notice arbiter runs (`sf.ai.drive`, `ol_ai::DEFAULT_DRIVES` in the same table; `AI21b`).
+//!   drives the notice arbiter runs (`ol.ai.drive`, `ol_ai::DEFAULT_DRIVES` in the same table; `AI21b`).
 //! - **Discovery** (`AI21b`): [`discover`], `FixedUpdate` in [`AiDiscoverySystems`], runs
 //!   `ol_ai_bevy::AiDiscovery::step` at the game clock under Morrowind's stack rules ([`Renewing`], as the
 //!   schedule edges): NPCs find the board's concerns at their tier and a winning `Notice` pushes a `Reaction`

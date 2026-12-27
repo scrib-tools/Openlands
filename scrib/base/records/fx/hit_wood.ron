@@ -1,7 +1,7 @@
 // A blow on wood, or anything that splinters: long chips and a little dust.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "hit_wood", value: (
+  define(kind: "ol.fx.effect", id: "hit_wood", value: (
     max_distance_m: 40.0,
     emitters: [
       (

@@ -125,7 +125,7 @@ impl DirectiveKind {
 pub enum DirectiveSource {
     /// The actor's record (Morrowind's AI packages on the NPC).
     Record,
-    /// A schedule window (`sf.ai.schedule`, AI11).
+    /// A schedule window (`ol.ai.schedule`, AI11).
     Schedule,
     /// A memory-driven goal (a vendetta, AI13).
     Memory,
@@ -433,7 +433,7 @@ fn game_time(minutes: u64) -> GameTime {
     GameTime::from_minutes(minutes)
 }
 
-/// A stack's saved form (`sf/ai`, [`crate::save`]): everything but the actor, which the section
+/// A stack's saved form (`ol/ai`, [`crate::save`]): everything but the actor, which the section
 /// keys by. Rebuilt into a stack only through [`DirectiveStack::from_saved`], which checks it.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct SavedStack {

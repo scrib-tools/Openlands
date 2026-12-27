@@ -40,23 +40,23 @@
 
 /* ---------------------------------------------------------------- windows, boxes, framed buttons */
 
-.sf-window,
-#sf-message-box-panel {
+.ol-window,
+#ol-message-box-panel {
     -bevy-image: initial;
     outline-width: 1px;
     outline-offset: -1px;
     outline-color: var(--quiet-line);
 }
 
-.sf-box {
+.ol-box {
     -bevy-image: initial;
     outline-width: 1px;
     outline-offset: -1px;
     outline-color: var(--quiet-line);
 }
 
-.sf-framed,
-#sf-message-box-button {
+.ol-framed,
+#ol-message-box-button {
     -bevy-image: initial;
     outline-width: 1px;
     outline-offset: -1px;
@@ -69,34 +69,34 @@
 
 /* No mark, said aloud for every button: without it a bar can stay on a row the focus only passed over. Four stops as the marks have: a shorter
    gradient leaves the longer one's last stops standing. */
-.sf-button {
+.ol-button {
     background-image: linear-gradient(to right, transparent 0px, transparent 3px, transparent 3px, transparent 100%);
 }
 
-.sf-options-tab.selected,
-.sf-chargen-tab.selected,
-.sf-chargen-option.picked,
-.sf-chargen-choice.picked,
-.sf-journal-tab.selected,
-.sf-journal-filter.selected {
+.ol-options-tab.selected,
+.ol-chargen-tab.selected,
+.ol-chargen-option.picked,
+.ol-chargen-choice.picked,
+.ol-journal-tab.selected,
+.ol-journal-filter.selected {
     background-image: linear-gradient(to top, var(--quiet-text) 0px, var(--quiet-text) 2px, transparent 2px, transparent 100%);
 }
 
-.sf-button:focus-visible,
-.sf-sheet-row.muted:focus-visible {
+.ol-button:focus-visible,
+.ol-sheet-row.muted:focus-visible {
     color: var(--quiet-accent);
     background-image: linear-gradient(to right, var(--quiet-accent) 0px, var(--quiet-accent) 3px, transparent 3px, transparent 100%);
 }
 
-.sf-framed:focus-visible,
-#sf-message-box-button:focus-visible {
+.ol-framed:focus-visible,
+#ol-message-box-button:focus-visible {
     outline-color: var(--quiet-accent);
 }
 
 /* These draw their own mark: the Carry view's square, the worn slots' bar, the modern main menu's bar. */
-.sf-carry-cell:focus-visible,
-.sf-wear-slot:focus-visible,
-.modern .sf-main-menu-entry:focus-visible {
+.ol-carry-cell:focus-visible,
+.ol-wear-slot:focus-visible,
+.modern .ol-main-menu-entry:focus-visible {
     background-image: linear-gradient(transparent, transparent);
 }
 
@@ -104,46 +104,46 @@
    The plate is a gradient of one colour: the screen writes the cell's plain background itself. Worn or held: a light strip along the
    bottom. Focus: an edge all round, over either. */
 
-.sf-inventory-cell {
+.ol-inventory-cell {
     background-image: linear-gradient(var(--quiet-cell), var(--quiet-cell));
 }
 
-.sf-inventory-cell.equipped {
+.ol-inventory-cell.equipped {
     -bevy-image: initial;
     background-image: linear-gradient(to top, var(--quiet-text) 0px, var(--quiet-text) 3px, var(--quiet-cell) 3px, var(--quiet-cell) 100%);
 }
 
-.sf-inventory-cell:focus-visible {
+.ol-inventory-cell:focus-visible {
     background-image: linear-gradient(var(--quiet-cell), var(--quiet-cell));
     outline-width: 2px;
     outline-offset: -2px;
     outline-color: var(--quiet-accent);
 }
 
-.sf-inventory-cell.equipped:focus-visible {
+.ol-inventory-cell.equipped:focus-visible {
     background-image: linear-gradient(to top, var(--quiet-text) 0px, var(--quiet-text) 3px, var(--quiet-cell) 3px, var(--quiet-cell) 100%);
 }
 
 /* ---------------------------------------------------------------- loading screen (`styles_loading` in the record)
    The splash is left out: a drawn background in the modern main menu's colours. */
 
-.sf-loading {
+.ol-loading {
     background-image: linear-gradient(to top, var(--menu-back-low), var(--menu-back-high));
 }
 
-.sf-loading-backdrop {
+.ol-loading-backdrop {
     display: none;
 }
 
-.sf-loading-footer {
+.ol-loading-footer {
     background-color: transparent;
     outline-width: 0px;
 }
 
-.sf-loading-hint {
+.ol-loading-hint {
     color: var(--mw-normal);
 }
 
-.sf-loading-bar-fill {
+.ol-loading-bar-fill {
     background-color: var(--quiet-text);
 }

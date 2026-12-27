@@ -1,8 +1,8 @@
 // The spray a cloudburst beats off the ground: a few wide, thin, lit cards that go with the wind and fade before walls and ground
 // (`soft_m`). Only from heavy rain on: `effects` of `mw_precip/rain` (`weather/extra-presets.ron`) says from when.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "rain_mist", value: (
+  define(kind: "ol.fx.effect", id: "rain_mist", value: (
     max_distance_m: 60.0,
     emitters: [
       (

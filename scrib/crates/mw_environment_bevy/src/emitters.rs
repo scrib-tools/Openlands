@@ -1,7 +1,7 @@
-//! The content's emitter classes (`sf.render.emitter_class` records, emitters.md E1) for `mw_assets::emitters`: from
+//! The content's emitter classes (`ol.render.emitter_class` records, emitters.md E1) for `mw_assets::emitters`: from
 //! the loaded records (the builtin mod's when the app has none), again after a records reload (dev builds), so saving
 //! the class file moves every glowing surface of the class. The same for the effects that stand in for the models' own flames and smoke
-//! (`sf.fx.stand_in`, [`Modern`]).
+//! (`ol.fx.stand_in`, [`Modern`]).
 
 use std::sync::Arc;
 

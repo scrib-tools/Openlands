@@ -1,5 +1,5 @@
 // Quick replies under a greeting (quick-replies.md "Morrowind content", DQ-39c). Rules are
-// `sf.dialogue.rule` records (ol_rpg RuleDef): `replies.bark.greet` attachers pick a set,
+// `ol.dialogue.rule` records (ol_rpg RuleDef): `replies.bark.greet` attachers pick a set,
 // `reply.<set>` rules are its options (one per slot, rank order), their `then` concept is the
 // speaker's answer, `talk.open` opens the dialogue window, `reply.<set>.ignored` is said when the
 // player lets the offer run out. Lines are our own writing (Morrowind has no quick replies).

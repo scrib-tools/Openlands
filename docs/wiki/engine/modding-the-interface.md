@@ -67,16 +67,16 @@ Put the font file (`.ttf` or `.otf`) beside the sheet. An address in a sheet sta
 
 ## Change how one screen is laid out
 
-Each part of a screen has a class, and the screen's name is the first part of it: `.sf-pause`, `.sf-journal-tab`,
-`.sf-options-row`. The game's own sheet, named above, shows most of them. This puts the pause menu at the right edge.
+Each part of a screen has a class, and the screen's name is the first part of it: `.ol-pause`, `.ol-journal-tab`,
+`.ol-options-row`. The game's own sheet, named above, shows most of them. This puts the pause menu at the right edge.
 
 `mods/lantern/assets/ui/lantern/pause.css`:
 ```css
-.sf-pause {
+.ol-pause {
     align-items: flex-end;
 }
 
-.sf-pause-column {
+.ol-pause-column {
     width: 360px;
 }
 ```
@@ -169,8 +169,8 @@ set what a value is until the player chooses. `scrib tunables --md` lists the na
 `mods/lantern/assets/records/values.ron`:
 ```ron
 [
-  patch(kind: "sf.tunable", id: "ui.theme.active", set: { "value": "paper_moon" }),
-  define(kind: "sf.tunable", id: "ui.hud.safe_pct", value: (value: "4.0")),
+  patch(kind: "ol.tunable", id: "ui.theme.active", set: { "value": "paper_moon" }),
+  define(kind: "ol.tunable", id: "ui.hud.safe_pct", value: (value: "4.0")),
 ]
 ```
 

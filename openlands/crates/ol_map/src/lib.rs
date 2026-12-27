@@ -1,5 +1,5 @@
 //! Generic world map (map.md): layers, places and place kinds as records, fog reveal grids per player,
-//! discovery through a bucket grid, pins, the map view-model and the `sf/map` save section. Bevy-free;
+//! discovery through a bucket grid, pins, the map view-model and the `ol/map` save section. Bevy-free;
 //! nothing names a game.
 //!
 //! Records ([`register_kinds`]; a later definition of an id replaces it, so a mod can change one) are

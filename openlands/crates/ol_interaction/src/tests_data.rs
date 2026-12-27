@@ -298,11 +298,11 @@ fn a_record_file_patches_the_verbs_of_a_layer_defined_without_them() {
     register_kinds(&mut db).expect("kinds");
     let src = db.add_source("my_mod", &[]);
     let file = r#"[
-        define(kind: "sf.interact.verb", id: "read_sign", value: (label: "Read", priority: 1)),
-        define(kind: "sf.interact.def", id: "chair_01", value: (material: "wood")),
-        patch(kind: "sf.interact.def", id: "chair_01", set: { "verbs.read_sign": (priority: 3) }),
-        patch(kind: "sf.interact.def", id: "chair_01", set: { "verbs.take": None, "slots.sit_0": None }),
-        define(kind: "sf.interact.bind", id: "signposts", value: (match: (prefix: "furn_de_signpost"), def: "chair_01")),
+        define(kind: "ol.interact.verb", id: "read_sign", value: (label: "Read", priority: 1)),
+        define(kind: "ol.interact.def", id: "chair_01", value: (material: "wood")),
+        patch(kind: "ol.interact.def", id: "chair_01", set: { "verbs.read_sign": (priority: 3) }),
+        patch(kind: "ol.interact.def", id: "chair_01", set: { "verbs.take": None, "slots.sit_0": None }),
+        define(kind: "ol.interact.bind", id: "signposts", value: (match: (prefix: "furn_de_signpost"), def: "chair_01")),
     ]"#;
     let outcome = apply_record_file(&mut db, src, file, RecordFormat::Ron).expect("parses");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);

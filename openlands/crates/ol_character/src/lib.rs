@@ -1,6 +1,6 @@
 //! Character core, Bevy-free: the standard humanoid rig (VRM 1.0 bone set),
 //! rig maps with auto-map and auto-align, the body slot registry, the
-//! `sf.body_part` / `sf.wearable` record kinds, slot resolution with the
+//! `ol.body_part` / `ol.wearable` record kinds, slot resolution with the
 //! outfit key, character recipes and the `CharacterSource` adapter trait.
 //!
 //! Retargeting math lives in `ol_anim::retarget`; a [`RigMap`] becomes its

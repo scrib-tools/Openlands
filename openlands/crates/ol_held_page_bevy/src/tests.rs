@@ -33,13 +33,13 @@ use ol_ui_bevy::page::UiPagePlugin;
 use super::*;
 
 const RECORDS: &str = r#"[
-    define(kind: "sf.anim.hand_frame", id: "thing", value: (left_bone: "l", right_bone: "r", points: { "eyes": (bone: "head") })),
-    define(kind: "sf.interact.prop_class", id: "slate", value: ()),
-    define(kind: "sf.interact.use", id: "slate.read", value: (
+    define(kind: "ol.anim.hand_frame", id: "thing", value: (left_bone: "l", right_bone: "r", points: { "eyes": (bone: "head") })),
+    define(kind: "ol.interact.prop_class", id: "slate", value: ()),
+    define(kind: "ol.interact.use", id: "slate.read", value: (
         hands: both, grips: { "left": (at: (0.3, 0.0, 0.0)), "right": (at: (-0.3, 0.0, 0.0)) },
         prop_motion: before_body(point: "eyes", at: (t: (0.0, -0.3, 0.4), r: (-50.0, 0.0, 0.0))), held: true, length_s: 5.0, clips: "use.read.slate",
     )),
-    define(kind: "sf.interact.page", id: "slate", value: (use: "slate.read", size: (0.6, 0.4), logical: (900.0, 600.0), thickness: 0.004, fill: 0.8)),
+    define(kind: "ol.interact.page", id: "slate", value: (use: "slate.read", size: (0.6, 0.4), logical: (900.0, 600.0), thickness: 0.004, fill: 0.8)),
 ]"#;
 const SCREEN: &str = "slate-screen";
 const SCREENS: &str = r#"

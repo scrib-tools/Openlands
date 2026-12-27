@@ -1,6 +1,6 @@
 //! The ordered gate check (travel.md "`TravelCost` and gates"): one rule for services, rides, teleport
 //! effects and opt-in map travel. Facts come in through [`GateFacts`]; nothing is looked up here.
-//! Which gates apply is data: a `sf.travel.gates` profile per caller.
+//! Which gates apply is data: a `ol.travel.gates` profile per caller.
 
 use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordError, RecordId};
@@ -9,7 +9,7 @@ use crate::model::Discover;
 use crate::rules::{GateCtx, Refusal, RouteGate};
 
 /// Record kind of a [`GateProfile`].
-pub const GATE_PROFILE_KIND: &str = "sf.travel.gates";
+pub const GATE_PROFILE_KIND: &str = "ol.travel.gates";
 /// Conventional profile ids of the four callers; a game may add more. A missing profile means every
 /// gate on.
 pub const CALLER_SERVICE: &str = "service";

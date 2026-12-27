@@ -422,43 +422,43 @@ impl CraftScreenParts {
 pub(crate) fn spawn_craft_screen(mut commands: Commands, colors: Res<ScreenColors>, roots: Query<Entity, Added<CraftScreen>>) {
     for root in &roots {
         let c = &mut commands;
-        let screen = kit::full_screen(c, root, "sf-craft", "", &colors);
-        let list = kit::list(c, screen.body, "sf-craft-items", SHARES[0]);
-        let middle = kit::list(c, screen.body, "sf-craft-detail", SHARES[1]);
-        let (right, end) = column_with_end(c, screen.body, ["sf-craft-right", "sf-craft-made"], SHARES[2]);
+        let screen = kit::full_screen(c, root, "ol-craft", "", &colors);
+        let list = kit::list(c, screen.body, "ol-craft-items", SHARES[0]);
+        let middle = kit::list(c, screen.body, "ol-craft-detail", SHARES[1]);
+        let (right, end) = column_with_end(c, screen.body, ["ol-craft-right", "ol-craft-made"], SHARES[2]);
         let holder = |c: &mut Commands, name, parent| {
             c.spawn((part(name), Section, Node { flex_direction: FlexDirection::Column, flex_shrink: 0.0, ..Node::default() }, ChildOf(parent))).id()
         };
-        let detail = holder(c, "sf-craft-about", middle);
-        let taste = c.spawn((framed_button("sf-craft-taste", "", &colors), ChildOf(middle))).id();
+        let detail = holder(c, "ol-craft-about", middle);
+        let taste = c.spawn((framed_button("ol-craft-taste", "", &colors), ChildOf(middle))).id();
         c.entity(taste).entry::<Node>().and_modify(|mut node| {
             (node.flex_shrink, node.align_self, node.max_width) = (0.0, AlignSelf::Start, Val::Percent(100.0));
             (node.margin.top, node.display) = (text_px(GAP[2]), Display::None);
         });
-        let slots_title = kit::group(c, right, "sf-craft-title", "", &colors);
-        let slots = holder(c, "sf-craft-slots", right);
-        let result_title = kit::group(c, right, "sf-craft-title", "", &colors);
-        let result = holder(c, "sf-craft-result", right);
-        let name_label = kit::group(c, right, "sf-craft-title", "", &colors);
+        let slots_title = kit::group(c, right, "ol-craft-title", "", &colors);
+        let slots = holder(c, "ol-craft-slots", right);
+        let result_title = kit::group(c, right, "ol-craft-title", "", &colors);
+        let result = holder(c, "ol-craft-result", right);
+        let name_label = kit::group(c, right, "ol-craft-title", "", &colors);
         // In a line of its own: the field grows along its parent.
-        let named = c.spawn((part("sf-craft-named"), Node { flex_shrink: 0.0, ..Node::default() }, ChildOf(right))).id();
-        let name = text_field(c, named, "sf-craft-input", NAME_MAX, &colors);
+        let named = c.spawn((part("ol-craft-named"), Node { flex_shrink: 0.0, ..Node::default() }, ChildOf(right))).id();
+        let name = text_field(c, named, "ol-craft-input", NAME_MAX, &colors);
         c.entity(name).insert(CraftPart::Name);
         // A group's gap over it.
         let node = Node { flex_shrink: 0.0, align_items: AlignItems::Center, column_gap: text_px(GAP[1]), margin: UiRect::top(text_px(GAP[2])), ..Node::default() };
-        let amounts = c.spawn((part("sf-craft-amounts"), node, ChildOf(end))).id();
-        let amount = c.spawn((button("sf-craft-amount", "", &colors), CraftPart::Amount, ChildOf(amounts))).id();
+        let amounts = c.spawn((part("ol-craft-amounts"), node, ChildOf(end))).id();
+        let amount = c.spawn((button("ol-craft-amount", "", &colors), CraftPart::Amount, ChildOf(amounts))).id();
         // The words take the room, so the two buttons stand still while the number changes.
         let grows = Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), padding: UiRect::axes(text_px(GAP[1]), text_px(GAP[0])), ..Node::default() };
         c.entity(amount).insert(grows);
         let mut step = |words, part| {
-            let entity = c.spawn((framed_button("sf-craft-step", words, &colors), part, ChildOf(amounts))).id();
+            let entity = c.spawn((framed_button("ol-craft-step", words, &colors), part, ChildOf(amounts))).id();
             c.entity(entity).entry::<Node>().and_modify(|mut node| node.flex_shrink = 0.0);
             entity
         };
         let less = step("-", CraftPart::Less);
         let more = step("+", CraftPart::More);
-        let (make, said) = make_line(c, end, ["sf-craft-makes", "sf-craft-make", "sf-craft-note"], &colors);
+        let (make, said) = make_line(c, end, ["ol-craft-makes", "ol-craft-make", "ol-craft-note"], &colors);
         c.entity(make).insert(CraftPart::Make);
         c.entity(root).insert(CraftScreenParts {
             screen,
@@ -578,24 +578,24 @@ fn write_model(c: &mut Commands, screen: &CraftScreen, parts: &mut CraftScreenPa
         parts.rows.retain(|(part, _)| !matches!(part, CraftPart::Item(_) | CraftPart::Page(_)));
         c.entity(parts.list).despawn_children();
         if model.items.is_empty() {
-            c.spawn((label("sf-craft-no-items", model.no_items.clone(), colors), crate::widgets::breaks_words(), ChildOf(parts.list)));
+            c.spawn((label("ol-craft-no-items", model.no_items.clone(), colors), crate::widgets::breaks_words(), ChildOf(parts.list)));
         }
         let mut under = None;
         for item in screen.listed() {
             if under != Some(item.matches) {
                 under = Some(item.matches);
-                kit::group(c, parts.list, "sf-craft-title", if item.matches { &model.matches_title } else { &model.items_title }, colors);
+                kit::group(c, parts.list, "ol-craft-title", if item.matches { &model.matches_title } else { &model.items_title }, colors);
             }
-            let row = thing(c, parts.list, "sf-craft-item", (item.picture.as_ref(), &item.name, &item.value), painter, colors);
-            c.entity(row.button).insert((CraftPart::Item(item.key), classes("sf-craft-item", &[(role::ROW, true), ("matches", item.matches)])));
+            let row = thing(c, parts.list, "ol-craft-item", (item.picture.as_ref(), &item.name, &item.value), painter, colors);
+            c.entity(row.button).insert((CraftPart::Item(item.key), classes("ol-craft-item", &[(role::ROW, true), ("matches", item.matches)])));
             parts.rows.push((CraftPart::Item(item.key), row.button));
         }
         if !model.pages.is_empty() {
-            kit::group(c, parts.list, "sf-craft-title", &model.pages_title, colors);
+            kit::group(c, parts.list, "ol-craft-title", &model.pages_title, colors);
         }
         for page in &model.pages {
-            let row = thing(c, parts.list, "sf-craft-page", (None, &page.name, ""), painter, colors);
-            c.entity(row.button).insert((CraftPart::Page(page.key), classes("sf-craft-page", &[(role::ROW, true), ("muted", !page.ready)])));
+            let row = thing(c, parts.list, "ol-craft-page", (None, &page.name, ""), painter, colors);
+            c.entity(row.button).insert((CraftPart::Page(page.key), classes("ol-craft-page", &[(role::ROW, true), ("muted", !page.ready)])));
             if !page.ready {
                 set_label(c, row.label, page.name.clone(), colors.muted);
                 set_disabled(c, row.button, true);
@@ -609,8 +609,8 @@ fn write_model(c: &mut Commands, screen: &CraftScreen, parts: &mut CraftScreenPa
         for (n, slot) in model.slots.iter().enumerate() {
             // An empty place keeps the room of a picture, so the names stand in one line.
             let picture = slot.picture.clone().unwrap_or_default();
-            let row = thing(c, parts.slots, "sf-craft-slot", (Some(&picture), &slot.text, &slot.value), painter, colors);
-            c.entity(row.button).insert((CraftPart::Slot(n), classes("sf-craft-slot", &[(role::ROW, true), ("filled", slot.filled)])));
+            let row = thing(c, parts.slots, "ol-craft-slot", (Some(&picture), &slot.text, &slot.value), painter, colors);
+            c.entity(row.button).insert((CraftPart::Slot(n), classes("ol-craft-slot", &[(role::ROW, true), ("filled", slot.filled)])));
             if !slot.filled {
                 set_label(c, row.label, slot.text.clone(), colors.muted);
             }

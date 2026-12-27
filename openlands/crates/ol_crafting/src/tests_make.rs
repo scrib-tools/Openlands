@@ -141,7 +141,7 @@ fn a_pot_takes_what_is_thrown_in_and_gives_what_comes_of_it() {
 
 #[test]
 fn a_pot_gathers_what_it_takes_in_order_and_the_rest_stays() {
-    let small = r#"[define(kind: "sf.craft.way", id: "small", value: (label: "s", places: 2, twins: false, accepts: ["herb", "spice"], otherwise: Some("mush")))]"#; // content: code (test fixture)
+    let small = r#"[define(kind: "ol.craft.way", id: "small", value: (label: "s", places: 2, twins: false, accepts: ["herb", "spice"], otherwise: Some("mush")))]"#; // content: code (test fixture)
     let (m, mut pot) = (read(&[THINGS, small]).0, Pot::default());
     let gather = |pot: &mut Pot, way: &str, items: &[&str]| pot.gather(&m, &RecordId::new(way), ids(items).into_iter().enumerate());
     assert_eq!(gather(&mut pot, "none", &["emberleaf"]), [0; 0], "no such way");

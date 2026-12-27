@@ -141,7 +141,7 @@ cp "$(rustc --print sysroot)"/bin/std-*.dll "$dir/" 2>/dev/null
 [ -d "$TARGET/dlss" ] && cp -r "$TARGET/dlss" "$dir/"
 log="$dir/last.log"
 # Bake first, with the very exe the owner will run (2026-11-11: a scene showed only capsules because the mesh cache
-# on disk was an older .sfmesh format than the build). A no-op when the store is current (~2 s); a stale store is
+# on disk was an older .olmesh format than the build). A no-op when the store is current (~2 s); a stale store is
 # rebaked, which the scene needs anyway. A failed bake means no launch. The caller's env passes through.
 echo "owner_launch: checking the bake (no-op when current)"
 if ! ( cd "$ROOT" && "$dir/scrib.exe" bake ) > "$dir/bake.log" 2>&1; then

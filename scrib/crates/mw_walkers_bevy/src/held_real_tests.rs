@@ -830,7 +830,7 @@ fn a_left_handed_pick_up_stands_for_the_left_arm_and_reaches_with_it() {
     use ol_interaction_bevy::object_use::{LEFT, RIGHT};
     let Some(asset) = current_humanoid() else { return };
     let (right_feet, right_side, right_off) = pick_up_with(&asset, "");
-    let left = r#"[ patch(kind: "sf.interact.use", id: "cup.pick_up", set: { "hands": left }) ]"#;
+    let left = r#"[ patch(kind: "ol.interact.use", id: "cup.pick_up", set: { "hands": left }) ]"#;
     let (left_feet, left_side, left_off) = pick_up_with(&asset, left);
     let apart = right_feet.with_y(0.0).distance(left_feet.with_y(0.0));
     println!("measurement: right feet {right_feet:?} (hand off grip {right_off:.4} m), left feet {left_feet:?} (hand off grip {left_off:.4} m), {apart:.3} m apart");

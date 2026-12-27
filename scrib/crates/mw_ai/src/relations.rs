@@ -11,7 +11,7 @@
 //!   at a Hlaalu door answers as a guard); the object's group owner (`Concern::owner_group`), or its owning
 //!   NPC's faction, or for an actor concern the actor's faction, is the observer's faction is `Faction`;
 //!   anything else is `Stranger`.
-//! - **Temperament** (`AI49`): the tie also carries the NPC's pick from the loaded `sf.ai.temperament_of` rows
+//! - **Temperament** (`AI49`): the tie also carries the NPC's pick from the loaded `ol.ai.temperament_of` rows
 //!   ([`temperament_keys`]: the NPC record first, then its class), answered as [`RelationOf::temperament`]; none
 //!   (no row, or the Classic rules) keeps the concern table's rung.
 //! - **Not yet**: `Kin` (Morrowind records no households; a later row may read a house's residents) and
@@ -62,7 +62,7 @@ impl ActorTie {
     }
 }
 
-/// The `sf.ai.temperament_of` keys of an NPC record, in priority order: `npc:<id>`, then `class:<class>`
+/// The `ol.ai.temperament_of` keys of an NPC record, in priority order: `npc:<id>`, then `class:<class>`
 /// (lowercase, trimmed).
 #[must_use]
 pub fn temperament_keys(npc: &str, class: &str) -> [String; 2] {

@@ -1,7 +1,7 @@
 # Exchanges and walking talks: living conversations (DQ-44)
 
 Status: spec (DQ-44, 2026-12-01), reviewed DQ-44-REV 2026-12-01 (fixes under "Review"). Crates: `ol_rpg` (exchange runner,
-hearing, walking session; Bevy-free), `ol_save_bevy` (`sf/walktalk`), `ol_rpg_ui` + `ol_ui_screens` (walking presenter),
+hearing, walking session; Bevy-free), `ol_save_bevy` (`ol/walktalk`), `ol_rpg_ui` + `ol_ui_screens` (walking presenter),
 `mw_rpg_bevy` (Morrowind host, exchange subtitles). Part of
 `dialogue-rules.md` ("Exchanges" points here) and `dialogue-presentation.md` ("Walking" points here); split out for size,
 as `dialogue-checks.md` was. Research: `docs/research/gameplay-2026-11-30/dialogue-beyond.md` §3 (sources [9]-[17] there,
@@ -178,7 +178,7 @@ on an arbitrary player; per-player state is `record_heard`'s). World and speaker
   the rule carries a `Learn` effect, the host writes the name `heard.<rule id>` = 1 in the player's scope (no expiry) through
   the new `DialogueMemory::record_heard(player, rule, now) -> bool` (true the first time).
   The first time only, the rule's `Learn` effects go out for that player. Lines nobody reads write nothing, so ambient chatter
-  never fills the memory caps (`dialogue.memory.max_entries`). No save change: these are ordinary memory facts (`sf/dialogue` v1).
+  never fills the memory caps (`dialogue.memory.max_entries`). No save change: these are ordinary memory facts (`ol/dialogue` v1).
 - **`DialogueEffect::Learn(RecordId)`** (new variant, DQ-45b): the host teaches the topic or lead (Morrowind: `AddTopic`; the
   journal "heard" entry is DQ-52). Valid on `chat.*` rules and ordinary session rules. The game's exhaustive effect map
   (`mw_rpg_bevy/src/dialogue/checks.rs:125`, the only match on `DialogueEffect`) gets its `Learn` arm in the same slice, or
@@ -222,9 +222,9 @@ impl DialogueSession {
   holds it beside its one `Talk` (`mw_rpg_bevy` `dialogue.rs:246`). Opening a `Standard` conversation with someone else
   pauses it (host `pause`, no distance involved); it resumes after that conversation ends, distance permitting.
 - **Saves:** a walking talk never blocks saving (new `Conversations::claim_walking` records the mode per claim; `claim`
-  stays as is; `blocks_save` counts only `Standard` claims): pausing for minutes must not lock saves. Open walking talks go into a **new section `sf/walktalk` v1**
+  stays as is; `blocks_save` counts only `Standard` claims): pausing for minutes must not lock saves. Open walking talks go into a **new section `ol/walktalk` v1**
   (`WalkSave { speaker, player: PlayerKey, pause_m, resume_m, history (≤ resume.history_lines), next, played }`, ages, no
-  ticks), loaded **paused** (resumes when the player is within `resume_m`). A save without the section loads none; `sf/dialogue`
+  ticks), loaded **paused** (resumes when the player is within `resume_m`). A save without the section loads none; `ol/dialogue`
   is unchanged. A line playing at save time replays after load.
 - **Topics while walking:** the topic list is not offered in walking mode: it is a window, and a walking talk has none by
   design (camera and controls stay the player's). The player's "talk" verb on the speaker switches the session to
@@ -299,7 +299,7 @@ Prefix `exchanges.` / `dialogue.walk.`; Net G (gameplay, host) unless marked. A 
   (hysteresis); `interrupt(Combat)` ends it, cues `talk.interrupted` and the record's `next` is the unplayed step;
   `pause_timeout_s` ends as `Left` with `next`; a timed choice paused for 10 s expires 10 s later than unpaused; a host
   `pause` (another conversation opened) holds at 3 m until `resume`; `blocks_save` false with only a walking claim, true
-  with a `Standard` one; `sf/walktalk` round trip of a
+  with a `Standard` one; `ol/walktalk` round trip of a
   paused talk (postcard, golden shape) loads paused and resumes at the same line; a save without the section loads none.
 - **DQ-45c** (`mw_rpg_bevy`, headless real install, = DJ-16's reachability proof): the talk-lab NPCs from real records, the
   showcase chat rules loaded, the cue key's `ChatCue` produces 4 `ExchangeLine`s with a player at 8 m and none at 30 m.
@@ -320,7 +320,7 @@ Prefix `exchanges.` / `dialogue.walk.`; Net G (gameplay, host) unless marked. A 
 | DQ-45a | `ChatCue`, `ExchangeRunner`, `ExchangeLine`, `ExchangeTick`, `LineTiming`, event keys 12-16, `BarkQueue::hold`/`speaking`/`cut_held`, chat load checks. Tests DQ-45a | `ol_rpg` | DQ-25a, DQ-31a | `cargo test -p ol_rpg`; clippy `ol_rpg` + dependents |
 | DQ-45b | Hearing per line, `record_heard`, `RuleDb::heard_read`, `DialogueEffect::Learn` (+ its arm in the game's effect map, `AddTopic`), `event.overheard`. Tests DQ-45b | `ol_rpg`, `mw_rpg_bevy` (one arm) | DQ-45a | `cargo test -p ol_rpg -p mw_rpg_bevy` |
 | DQ-45c | Morrowind host: `ExchangeHost` over actors (rapier ear ray, `line_timing` from INFO/pack labels), runner system, exchange subtitles on the bark toast path, `scrib/base/dialogue/chat.ron` (2 showcase chains, labels), talk-lab cue key; DJ-16 registered | `mw_rpg_bevy`, `scrib` data, talk-lab level | DQ-45b | headless real install; DJ-16 |
-| DQ-46a | `SessionMode::Walking`, `WalkCursor`, pause/resume (distance + host), deadline freeze, `ResumeRecord.next`, `claim_walking` + mode-aware `blocks_save`, `sf/walktalk` v1. Tests DQ-46a | `ol_rpg`, `ol_save_bevy` | DQ-31a | `cargo test -p ol_rpg -p ol_save_bevy` |
+| DQ-46a | `SessionMode::Walking`, `WalkCursor`, pause/resume (distance + host), deadline freeze, `ResumeRecord.next`, `claim_walking` + mode-aware `blocks_save`, `ol/walktalk` v1. Tests DQ-46a | `ol_rpg`, `ol_save_bevy` | DQ-31a | `cargo test -p ol_rpg -p ol_save_bevy` |
 | DQ-46b | Walking presenter + escort contract (`WalkingTalks`) + game host (`OpenWalking`, walk-away skip, the walking talk beside `Talk`) | `ol_rpg_ui`, `ol_ui_screens`, `ol_ai`, `mw_rpg_bevy` | DQ-46a, DQ-29b, AI38 | not this lane until AI38 |
 
 ## Review (DQ-44-REV, 2026-12-01)
@@ -367,8 +367,8 @@ against `wait_s`, the 30 m case inside `run_range_m`, hold/cut, deadline freeze)
   `then.who` is ignored (the speaker says every line). End past `end_m`/timeout is `WalkChange::End(Left)` (host calls
   `interrupt`); chain out = goodbye + `Done`. `LinePacing` shared with exchanges. `Conversations::claim_walking`/`is_walking`
   (one per player, `DialogueError::WalkingTalkOpen`; `claim` on it turns it standing), `ResumeRecord.next`,
-  `sf/walktalk` v1 (`WalkTalksSave`, `paused_age` in ticks; a pending choice is not saved: the talk reloads at its next
-  step). Tests: 8 in `ol_rpg/src/tests_walking.rs`, 2 in `ol_save_bevy` `tests_dialogue.rs` + shape `sf.walktalk.v1`.
+  `ol/walktalk` v1 (`WalkTalksSave`, `paused_age` in ticks; a pending choice is not saved: the talk reloads at its next
+  step). Tests: 8 in `ol_rpg/src/tests_walking.rs`, 2 in `ol_save_bevy` `tests_dialogue.rs` + shape `ol.walktalk.v1`.
 
 **Gossip aloud (AI42b, 2026-12-25).** `ol_ai_bevy::memory` makes the cue from a real swap (`AiNewsTold::cue`); `ExchangeLine::context` carries what
 the cue was about, so a presenter can name who told it; `ExchangeRunner::partner_of` says whom somebody faces. The `exchanges.*` settings are the

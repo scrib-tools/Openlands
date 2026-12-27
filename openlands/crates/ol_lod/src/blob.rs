@@ -1,4 +1,4 @@
-//! Binary forms of node blobs (`.sfnode`) and the per-worldspace far
+//! Binary forms of node blobs (`.olnode`) and the per-worldspace far
 //! directory. Each starts with an 8-byte magic; the node header comes
 //! first so summaries can be read without decoding geometry.
 
@@ -11,8 +11,8 @@ use ol_world::{Partition, WorldspaceId};
 use crate::FormatError;
 use crate::node::NodeKey;
 
-const NODE_MAGIC: [u8; 8] = *b"SFNODE2\0";
-const DIR_MAGIC: [u8; 8] = *b"SFFARD2\0";
+const NODE_MAGIC: [u8; 8] = *b"OLNODE2\0";
+const DIR_MAGIC: [u8; 8] = *b"OLFARD2\0";
 
 /// Exact `WorldPos` in binary forms.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]

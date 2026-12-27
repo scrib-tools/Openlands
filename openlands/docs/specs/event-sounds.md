@@ -19,14 +19,14 @@ Ours: OpenMW's events; Source's order of lookup (this one, its kind, the default
 
 ## Reuse check
 Bevy and the crates of audio.md "Backend" play sounds, none maps game events. In the engine already: the messages (`UseRefused`,
-`LockAttempted`, `ContainerOpened`, `StatMessage`), cues (`sf.audio.cue`), `PlaySound`. Ideas only from the sources above.
+`LockAttempted`, `ContainerOpened`, `StatMessage`), cues (`ol.audio.cue`), `PlaySound`. Ideas only from the sources above.
 
 ## Owner
 Page: `docs/reviews/sheet-event-sounds-2026-12-25.html`, not answered as such. 25 December 2026, 19:20, after listening to the page of sounds: "all the sounds seem very good. I think we can generally use both for diversity no?". So:
 both sounds for what repeats, the first alone for a signal (a lock that opens), on in the game.
 
 ## Design
-Record `sf.audio.event`, the id is the event: `cue` (on anything) and `on` (a word of the thing to a cue; `none` is silent). The host gives a
+Record `ol.audio.event`, the id is the event: `cue` (on anything) and `on` (a word of the thing to a cue; `none` is silent). The host gives a
 thing's words, the closest first: the id of its record, for a door the sound it opens with, then its kind (`door`, `container`). Events: `locked`, `opened`, `lock.opened`,
 `lock.failed`, `lock.tool_broken`, `lock.impossible`, `lock.jammed`, `lock.forced`, `lock.struck`, `trap.disarmed`, `trap.sprung`,
 `skill.raised` (not positional; several in one frame once).

@@ -1,7 +1,7 @@
 # Elves, orcs, cats and lizards from one human (`human-peoples`)
 
 The ready-made human ([`parametric-human.md`](parametric-human.md)) learned adult people. Pointed ears, a heavy brow, a jutting jaw are not in it. A *pull* adds such a feature: a text record that names a place on the
-body, a direction and a reach. For any game and any model. Code: `ol_human::pulls`; data: `sf.human.pull` records.
+body, a direction and a reach. For any game and any model. Code: `ol_human::pulls`; data: `ol.human.pull` records.
 
 ## Owner
 - 2026-12-25, page `docs/reviews/sheet-human-peoples-2026-12-25.html`, answered 19:20: **B** (elves and orcs pulled from the human head, orc tusks small teeth of their own, cats and lizards heads of their own on the
@@ -27,14 +27,14 @@ Opened 2026-12-25:
 - Crates: `parry3d` has no distance along a surface. The walk is a few dozen lines.
 
 ## Design
-A record `sf.human.pull`; its id is the name of the shape:
+A record `ol.human.pull`; its id is the name of the shape:
 - `within`: groups that may move, the first the model has counts (`["ears", "head"]`: a model without ears lends its head). None there: the pull is left out, and the log says so once.
 - `handles`: each picks the vertex **farthest along a direction** (`pick`) in its groups `on` (all the model has; none: in `within`), moves it by `by` metres at weight 1, and the skin around it less and less up to `reach` metres along the skin. Handles add up.
 - `both_sides` (default yes): written for the person's left (+X), done on the right as in a mirror. Each side takes its own vertex on its own half.
 
 Only vertices move, no joint: a pull is for skin, never for a longer limb. Expressions are offsets on top, so a pulled mouth still opens; whether it looks right is for the eye.
 
-When: once for each model, when the library makes it ready, off the frame. In play it costs what any shape costs. One more feature needs: a record. One more people: a `sf.human.race` with that name in `shape`.
+When: once for each model, when the library makes it ready, off the frame. In play it costs what any shape costs. One more feature needs: a record. One more people: a `ol.human.race` with that name in `shape`.
 
 ## Tests
 A finely cut made-up head with a flap for an ear: the tip moves by what is written, the skin behind it stays though it is near through the air; both sides mirrored; a handle that takes hold in a group of its own; a model without the group; bad numbers in a file; the

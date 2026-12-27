@@ -201,11 +201,11 @@ partition: L1 = streaming cell (shift −1, 128 m), L2 = cell >> 3 (1 km,
 the index page), L3 = cell >> 5 (4 km). Parents are integer shifts
 (world-coordinates.md: every partition is a power of two of the grid).
 
-**Node blob** (`.sfnode`, one per node, bake product): a small header
+**Node blob** (`.olnode`, one per node, bake product): a small header
 (magic, version, key, center as `WorldPos`, bounds relative to the
 center, geometric error, triangle/instance/light counts, max child
 offset `o`, list of impostor models) followed by:
-- **mesh**: a `.sfmesh` body (`ol_model::Cooked::Static`) with one LOD
+- **mesh**: a `.olmesh` body (`ol_model::Cooked::Static`) with one LOD
   and up to two submeshes (opaque, alpha-mask), positions relative to the
   node center (a `WorldPos`, so precision holds anywhere);
 - **impostor batch**: instances (position relative to the center, yaw,
@@ -289,7 +289,7 @@ lights. Runtime: "Measured on Morrowind" below.
 
 ## Runtime (`ol_lod_bevy`)
 
-- `FarFieldPlugin`: registers the `.sfnode` loader, the impostor and
+- `FarFieldPlugin`: registers the `.olnode` loader, the impostor and
   light-sprite materials, the residency pass, and a streaming hook so R2
   spawns L1 nodes. Per worldspace, the node directory (`lod.dir`) loads
   with the cell directory; L2/L3 nodes load at activation.

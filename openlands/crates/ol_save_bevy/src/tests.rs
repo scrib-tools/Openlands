@@ -48,13 +48,13 @@ pub(crate) struct Rpg(pub WorldRpg);
 pub(crate) struct Records(pub RecordOverlay);
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(crate) struct Party(pub Vec<CharacterSave>);
-/// The AI store (`ol_ai_bevy::AiDirectives` in a game), as its `sf/ai` value.
+/// The AI store (`ol_ai_bevy::AiDirectives` in a game), as its `ol/ai` value.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(crate) struct Ai(pub ol_ai::AiSave);
-/// The host's merchant purses (`mw_rpg_bevy::Rpg::services` in a game), as its `sf/services` value.
+/// The host's merchant purses (`mw_rpg_bevy::Rpg::services` in a game), as its `ol/services` value.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(crate) struct Services(pub ol_rpg::service::WorldServices);
-/// The host's dialogue memory and its tick (the game's rpg host in a game), as `sf/dialogue`.
+/// The host's dialogue memory and its tick (the game's rpg host in a game), as `ol/dialogue`.
 #[derive(Resource, Clone, Debug, PartialEq)]
 pub(crate) struct Dialogue {
     pub mem: ol_rpg::rules::DialogueMemory,
@@ -70,15 +70,15 @@ impl Default for Dialogue {
 pub(crate) const DIALOGUE_PARAMS: ol_rpg::rules::MemoryParams =
     ol_rpg::rules::MemoryParams { recency_window_ticks: 54_000, max_entries: 8_192, per_speaker: 16 };
 
-/// The host's open walking talks (the game's rpg host in a game), as `sf/walktalk`.
+/// The host's open walking talks (the game's rpg host in a game), as `ol/walktalk`.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(crate) struct WalkTalks(pub ol_rpg::walk::WalkTalksSave);
 
-/// The crime host's law state (`ol_crime_bevy::crime_save` in a game), as its `sf/crime` value.
+/// The crime host's law state (`ol_crime_bevy::crime_save` in a game), as its `ol/crime` value.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(crate) struct Crime(pub ol_crime::CrimeSave);
 
-/// The world's effect state (`ol_effects_bevy::EffectIds` in a game), as its `sf/effects` value.
+/// The world's effect state (`ol_effects_bevy::EffectIds` in a game), as its `ol/effects` value.
 #[derive(Resource, Clone, Debug, Default, PartialEq)]
 pub(crate) struct FxWorld(pub sections::EffectsWorldSave);
 /// The adapter's state (`test/globals`), like `MWScript` globals.
@@ -357,7 +357,7 @@ pub(crate) fn state(app: &App) -> State {
     }
 }
 
-/// (key, version, codec, hash) of every section but `sf/meta`.
+/// (key, version, codec, hash) of every section but `ol/meta`.
 pub(crate) fn sections_of(path: &Path) -> Vec<(String, u32, ol_save::Codec, [u8; 32])> {
     let f = SaveFile::open(std::fs::read(path).unwrap()).unwrap();
     f.entries().iter().skip(1).map(|e| (e.key.to_string(), e.version, e.codec, e.hash)).collect()
@@ -379,11 +379,11 @@ mod script_game {
         }
     }
 
-    const YARD: &str = "local timers = require('@sf/timers')\n\
-        local s = sf.storage() s.fired = s.fired or 0 s.visits = s.visits or 0\n\
-        timers.register('ring', function(p) sf.storage().fired += p.n end)\n\
-        require('@sf/events').on('arm', function() timers.after(2, 'ring', { n = 7 }) end)\n\
-        require('@sf/events').on('visit', function() sf.storage().visits += 1 end)";
+    const YARD: &str = "local timers = require('@ol/timers')\n\
+        local s = ol.storage() s.fired = s.fired or 0 s.visits = s.visits or 0\n\
+        timers.register('ring', function(p) ol.storage().fired += p.n end)\n\
+        require('@ol/events').on('arm', function() timers.after(2, 'ring', { n = 7 }) end)\n\
+        require('@ol/events').on('visit', function() ol.storage().visits += 1 end)";
 
     pub fn add_scripts(app: &mut App) {
         let mut scripts = Scripts::new(ScriptRuntime::default());
@@ -431,7 +431,7 @@ fn canonical_round_trip_in_the_test_level() {
     let first = save(&mut a, SaveRequest::slot(SaveReason::Manual));
     let played = state(&a);
     assert_eq!(first.sequence, 1);
-    assert!(first.per_owner.contains_key("sf") && first.per_owner.contains_key("test"));
+    assert!(first.per_owner.contains_key("ol") && first.per_owner.contains_key("test"));
 
     // A fresh game loads it: everything the sections cover comes back.
     let (mut b, _) = new_game(dir.path());
@@ -444,7 +444,7 @@ fn canonical_round_trip_in_the_test_level() {
     let session = b.world().resource::<SaveSession>().clone();
     assert_eq!((session.world_id, session.last_save, session.sequence), (report.meta.world_id, Some(first.save_id), 1));
 
-    // Save again: identical sections apart from sf/meta (save.md "Saving": equal state, equal bytes).
+    // Save again: identical sections apart from ol/meta (save.md "Saving": equal state, equal bytes).
     let second = save(&mut b, SaveRequest::slot(SaveReason::Manual));
     assert_eq!(second.sequence, 2);
     assert_eq!(sections_of(&first.path), sections_of(&second.path));
@@ -662,7 +662,7 @@ fn corrupt_saves_are_refused_and_change_nothing() {
     let rpg = f.entry(&sections::key(sections::RPG)).unwrap();
     let at = usize::try_from(f.preamble().area_start() + rpg.offset).unwrap();
     bytes[at] ^= 0x40;
-    let bad = dir.path().join("bad.sfsave");
+    let bad = dir.path().join("bad.olsave");
     std::fs::write(&bad, &bytes).unwrap();
     let (mut b, _) = new_game(dir.path());
     let before = state(&b);
@@ -671,11 +671,11 @@ fn corrupt_saves_are_refused_and_change_nothing() {
     assert_eq!(state(&b), before);
     std::fs::write(&bad, &bytes[..bytes.len() - 3]).unwrap();
     assert!(matches!(load(&mut b, LoadRequest::path(&bad)), Err(LoadError::Container(ContainerError::Length { .. }))));
-    assert!(matches!(load(&mut b, LoadRequest::path(dir.path().join("missing.sfsave"))), Err(LoadError::Read(_))));
+    assert!(matches!(load(&mut b, LoadRequest::path(dir.path().join("missing.olsave"))), Err(LoadError::Read(_))));
     assert_eq!(state(&b), before);
 }
 
-/// Flips a byte inside the `sf/rpg` section of the file at `path`.
+/// Flips a byte inside the `ol/rpg` section of the file at `path`.
 fn corrupt_rpg(path: &Path) {
     let mut bytes = std::fs::read(path).unwrap();
     let f = SaveFile::open(bytes.clone()).unwrap();
@@ -732,7 +732,7 @@ fn newest_passes_over_every_save_that_does_not_load_and_says_why() {
     let newer = save(&mut a, SaveRequest::slot(SaveReason::Manual));
     let cut = save(&mut a, SaveRequest::slot(SaveReason::Manual));
     let blind = save(&mut a, SaveRequest::slot(SaveReason::Manual));
-    let future = with_extra(&newer.path, &[(SectionKey::parse("sf/character/00ff").unwrap(), 9_999, SectionFlags::NONE, vec![1])]);
+    let future = with_extra(&newer.path, &[(SectionKey::parse("ol/character/00ff").unwrap(), 9_999, SectionFlags::NONE, vec![1])]);
     std::fs::rename(future, &newer.path).unwrap();
     let bytes = std::fs::read(&cut.path).unwrap();
     std::fs::write(&cut.path, &bytes[..bytes.len() / 2]).unwrap();
@@ -859,7 +859,7 @@ pub(crate) fn with_extra(path: &Path, extra: &[(SectionKey, u32, SectionFlags, V
     for (k, v, flags, raw) in extra {
         w.add(k.clone(), *v, *flags, raw).unwrap();
     }
-    let out = path.with_extension("extra.sfsave");
+    let out = path.with_extension("extra.olsave");
     std::fs::write(&out, w.finish()).unwrap();
     out
 }
@@ -888,7 +888,7 @@ fn a_corrupt_optional_section_is_skipped() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
-    let thumb = SectionKey::new("sf", "thumbnail").unwrap();
+    let thumb = SectionKey::new("ol", "thumbnail").unwrap();
     let extra = with_extra(&base.path, &[(thumb.clone(), 1, SectionFlags::OPTIONAL, vec![1, 2, 3])]);
     let mut bytes = std::fs::read(&extra).unwrap();
     let f = SaveFile::open(bytes.clone()).unwrap();
@@ -1044,9 +1044,9 @@ fn character_sections_are_keyed_by_player() {
     let y = yard();
     let c = new_character(&y);
     let key = sections::character_key(c.player);
-    assert_eq!(key.to_string(), "sf/character/00000000000000000000000000c0ffee");
+    assert_eq!(key.to_string(), "ol/character/00000000000000000000000000c0ffee");
     assert_eq!(sections::player_of(&key), Some(HERO));
-    assert_eq!(sections::player_of(&SectionKey::new("sf", "character/xyz").unwrap()), None);
+    assert_eq!(sections::player_of(&SectionKey::new("ol", "character/xyz").unwrap()), None);
 }
 
 #[test]
@@ -1278,7 +1278,7 @@ fn a_newer_or_cut_overlay_section_is_refused_before_anything_applies() {
     assert!(matches!(&cut, LoadError::Decode { key: k, .. } if *k == key), "{cut}");
     // The overlay inside says a format this build does not know: the header is the first thing after the length.
     let mut newer = raw.clone();
-    let at = newer.windows(4).position(|w| w == b"SFWO").unwrap() + 4;
+    let at = newer.windows(4).position(|w| w == b"OLWO").unwrap() + 4;
     newer[at] += 1;
     let err = refused(now, &newer);
     assert!(matches!(&err, LoadError::Decode { key: k, .. } if *k == key), "{err}");
@@ -1295,14 +1295,14 @@ fn with_section(path: &Path, key: &SectionKey, version: u32, raw: &[u8]) -> Path
             w.add_stored(e, f.stored(&e.key).unwrap(), e.flags).unwrap();
         }
     }
-    let out = path.with_extension("changed.sfsave");
+    let out = path.with_extension("changed.olsave");
     std::fs::write(&out, w.finish()).unwrap();
     out
 }
 
 /// A newer build's records made in play: the save is refused by name and this game's records stay.
 #[test]
-fn a_newer_sf_records_is_refused_before_anything_applies() {
+fn a_newer_ol_records_is_refused_before_anything_applies() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());

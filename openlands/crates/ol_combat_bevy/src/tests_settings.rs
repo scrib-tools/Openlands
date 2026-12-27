@@ -92,7 +92,7 @@ fn saved_values_apply_on_the_first_frame() {
     let (framework, _) = UiRegistry::build(&RecordDb::new());
     let mut store = SettingsStore::new(&framework);
     // A profile read before the combat rows existed: kept aside, picked up by `add_settings`.
-    let profile: std::collections::BTreeMap<String, toml::Table> = toml::from_str("[sf]\ncombat_difficulty = \"hard\"\ncombat_assist_slow_windups = true\n").unwrap();
+    let profile: std::collections::BTreeMap<String, toml::Table> = toml::from_str("[ol]\ncombat_difficulty = \"hard\"\ncombat_assist_slow_windups = true\n").unwrap();
     let _ = store.load_profile(&profile);
     app.insert_resource(UiSettingsStore(store)).insert_resource(UiRegistryRes(framework)).add_plugins(CombatSettingsPlugin);
     app.finish();

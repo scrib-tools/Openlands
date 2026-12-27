@@ -3,7 +3,7 @@
 // is absolute metres in the level's worldspace, off the middle of the top so that whoever stands there has room.
 // One more stop is a line here.
 [
-  define(kind: "sf.ai.schedule", id: "climb.rounds", value: (
+  define(kind: "ol.ai.schedule", id: "climb.rounds", value: (
     windows: [
       (from: "00:00", to: "00:30", place: At((worldspace: "level/climb-lab", pos: [9.0, 3.0, 1.5])), act: Stay(radius_m: 0.5)), // orange
       (from: "00:30", to: "01:00", place: At((worldspace: "level/climb-lab", pos: [-12.0, 1.0, 1.5])), act: Stay(radius_m: 0.5)), // green

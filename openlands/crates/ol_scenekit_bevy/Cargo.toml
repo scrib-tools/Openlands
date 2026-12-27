@@ -1,6 +1,6 @@
 [package]
 name = "ol_scenekit_bevy"
-description = "Bevy plugin for ol_scenekit: the test scene panel (bevy_ui_widgets rows bound to tunables or actions, tabs, Checks), its open chord and player-controls seam, the scene line, the toast and the sf.scenekit/press BRP method (test-scene-kit.md)"
+description = "Bevy plugin for ol_scenekit: the test scene panel (bevy_ui_widgets rows bound to tunables or actions, tabs, Checks), its open chord and player-controls seam, the scene line, the toast and the ol.scenekit/press BRP method (test-scene-kit.md)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -9,7 +9,7 @@ license.workspace = true
 doctest = false
 
 [features]
-# BRP method `sf.scenekit/press` (registered into Bevy Remote's `RemoteMethods` in `Plugin::finish`).
+# BRP method `ol.scenekit/press` (registered into Bevy Remote's `RemoteMethods` in `Plugin::finish`).
 remote = ["dep:bevy_remote"]
 
 # Minimal Bevy (ARCHITECTURE §8b rule 6).

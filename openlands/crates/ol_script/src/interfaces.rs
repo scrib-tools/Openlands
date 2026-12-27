@@ -1,4 +1,4 @@
-//! `@sf/interfaces`: synchronous calls between mods (scripting.md "Curated API"; Factorio's
+//! `@ol/interfaces`: synchronous calls between mods (scripting.md "Curated API"; Factorio's
 //! `remote.add_interface` / `remote.call`).
 //!
 //! A mod exports a table of functions at start (`export("api", { greet = fn })`); any mod gets a
@@ -21,7 +21,7 @@ use crate::state::StateValue;
 use crate::watchdog::Watchdog;
 
 /// Registry table: export name → function table.
-pub(crate) const EXPORTS: &str = "sf.exports";
+pub(crate) const EXPORTS: &str = "ol.exports";
 
 struct Export {
     lua: WeakLua,
@@ -72,7 +72,7 @@ impl Registry {
     }
 }
 
-/// `@sf/interfaces`.
+/// `@ol/interfaces`.
 pub struct InterfacesModule {
     pub(crate) registry: Arc<Registry>,
 }
@@ -154,7 +154,7 @@ impl Call<'_> {
 
 impl ApiModule for InterfacesModule {
     fn name(&self) -> &'static str {
-        "@sf/interfaces"
+        "@ol/interfaces"
     }
     fn version(&self) -> semver::Version {
         semver::Version::new(0, 1, 0)

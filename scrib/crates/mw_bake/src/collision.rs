@@ -369,7 +369,7 @@ pub struct CollisionReport {
 
 /// Origin in a [`CollisionReport`] of a shape without a (readable) `collision.surface` product.
 pub const NO_SHEET: &str = "no sheet of names";
-/// Origin in a [`CollisionReport`] of a shape its sheet does not fit: a mod's `.sfcol`.
+/// Origin in a [`CollisionReport`] of a shape its sheet does not fit: a mod's `.olcol`.
 pub const OTHER_SHAPE: &str = "a mod's own shape, unnamed";
 
 /// Reads every model's `collision.cook` and `collision.surface` products from the manifest.

@@ -56,9 +56,9 @@ pub struct ObjectUseChanged {
     pub generation: u64,
 }
 
-/// The validated object-use records (`sf.interact.prop_class`, `sf.interact.use`, `sf.anim.hand_pose`,
-/// `sf.anim.hand_frame`), the activities over them (`sf.interact.activity`), the mannerisms (`sf.interact.mannerism`)
-/// how the pose families' clips play (`sf.interact.clip_family`), and the pages to hold (`sf.interact.page`).
+/// The validated object-use records (`ol.interact.prop_class`, `ol.interact.use`, `ol.anim.hand_pose`,
+/// `ol.anim.hand_frame`), the activities over them (`ol.interact.activity`), the mannerisms (`ol.interact.mannerism`)
+/// how the pose families' clips play (`ol.interact.clip_family`), and the pages to hold (`ol.interact.page`).
 #[derive(Resource, Debug, Default)]
 pub struct ObjectUseData {
     table: Arc<ObjectUseTable>,
@@ -168,7 +168,7 @@ pub const LEFT: usize = 0;
 /// Right hand index in per-hand arrays.
 pub const RIGHT: usize = 1;
 
-/// A character that can run uses: its skeleton family (the `sf.anim.hand_frame` record) and handedness.
+/// A character that can run uses: its skeleton family (the `ol.anim.hand_frame` record) and handedness.
 #[derive(Component, Clone, Debug, PartialEq)]
 pub struct ObjectUser {
     pub skeleton: String,
@@ -178,7 +178,7 @@ pub struct ObjectUser {
 }
 
 /// The holder's animated bones this frame, world frames, written by the host before [`ObjectUseSystems::Step`]:
-/// at least the hand bones and the bones of the body points of its `sf.anim.hand_frame` record. A host writes them
+/// at least the hand bones and the bones of the body points of its `ol.anim.hand_frame` record. A host writes them
 /// only while a use runs on the holder, together with its [`UseClock`]: a run's first step waits for them
 /// ([`ActiveUse::awaits_host`]), so bones written before the run exists would start it without its clock.
 #[derive(Component, Clone, Debug, Default, PartialEq)]
@@ -283,7 +283,7 @@ pub enum UseProblem {
     UnknownUse,
     /// The use's class has no record.
     UnknownClass,
-    /// No `sf.anim.hand_frame` for the holder's skeleton family.
+    /// No `ol.anim.hand_frame` for the holder's skeleton family.
     NoHandFrame(String),
     /// A hand bone or body point bone the host did not give.
     NoBone(String),
@@ -387,12 +387,12 @@ pub struct UseProp {
 /// The holder link (interaction-carry.md "One link, two presentations", IN35): the one thing `prop` this holder
 /// holds, whatever presents it (the first-person spring, a third-person use on the hand, an NPC's hand). The
 /// host inserts it on a grab and removes it when the prop leaves the hands; saves, net, AI and hand-overs read
-/// it. `gates` are the class's (`sf.interact.carry_class` through the class's carry use): the host feeds them to
+/// it. `gates` are the class's (`ol.interact.carry_class` through the class's carry use): the host feeds them to
 /// the holder's moves.
 #[derive(Component, Clone, Debug, PartialEq)]
 pub struct HeldProp {
     pub prop: Entity,
-    /// The prop's class (`None`: no `sf.interact.prop_class` binds it; held on the spring only).
+    /// The prop's class (`None`: no `ol.interact.prop_class` binds it; held on the spring only).
     pub class: Option<RecordId>,
     pub gates: CarryGates,
 }
@@ -415,7 +415,7 @@ pub fn use_timeline(duration: f32, events: &[ol_anim::Event]) -> UseTimeline {
 /// Why a hand pose could not be laid on a skeleton.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum HandPoseMiss {
-    /// No `sf.anim.hand_pose` of that name for the family.
+    /// No `ol.anim.hand_pose` of that name for the family.
     UnknownPose,
     /// The pose is a clip (`clip:`): the post-pose finger step takes joint rotations only (not built).
     ClipSource(String),

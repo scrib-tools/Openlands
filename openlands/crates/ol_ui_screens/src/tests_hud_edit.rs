@@ -170,7 +170,7 @@ fn its_own_line_names_the_pads_buttons_and_the_legend_none() {
     open(&mut app);
     let hint = |app: &mut App| {
         let mut lines = app.world_mut().query::<(&UiClass, &Text)>();
-        lines.iter(app.world()).find(|(c, _)| c.0.split_whitespace().any(|c| c == "sf-hud-edit-hint")).expect("the line").1.0.clone()
+        lines.iter(app.world()).find(|(c, _)| c.0.split_whitespace().any(|c| c == "ol-hud-edit-hint")).expect("the line").1.0.clone()
     };
     let keys = hint(&mut app);
     let pad = app.world_mut().spawn(Gamepad::default()).id();
@@ -590,7 +590,7 @@ fn an_override_of_an_edit_tunable_changes_the_behaviour() {
     (0..4).for_each(|_| tap(&mut app, KeyCode::ArrowLeft));
     assert_eq!(opacity(&app), Some(0.4), "the faintest");
     tap(&mut app, KeyCode::KeyT);
-    let lines = |app: &mut App| app.world_mut().query::<&UiPart>().iter(app.world()).filter(|p| p.0 == "sf-hud-edit-grid-line").count();
+    let lines = |app: &mut App| app.world_mut().query::<&UiPart>().iter(app.world()).filter(|p| p.0 == "ol-hud-edit-grid-line").count();
     // The middle and every 200 on both sides of it: 4 across each half of 960, 2 down each half of 540.
     assert_eq!(lines(&mut app), 9 + 5);
 }

@@ -129,7 +129,7 @@ share one model, one focus rule, one footer. A view is never a window; nothing o
   the owner when there is one, and the stats whose row asks for it. No key opens more (owner 2026-12-20: the arrow already
   compares; a held *More* key was built and removed the same day).
   As built (INV3, 2026-12-20): `inv.stat` rows carry `facts: Never | Always | Below(n)` (default never; `ol_ui_inventory::Facts`);
-  `carry::facts_line` writes the shown stats in `order`, then weight, value and `ItemInfo::owner` (`sf-carry-facts`, Carry and Wear
+  `carry::facts_line` writes the shown stats in `order`, then weight, value and `ItemInfo::owner` (`ol-carry-facts`, Carry and Wear
   share it). Morrowind: condition is a stat fed by the adapter (`CarryCatalog::describe`, percent of the record's health) with
   `facts: Below(100)`, so it shows only on worn-down items; damage and armour stay the headline only.
 - The sortable table (SkyUI, StarUI) is a list arm of the same model, an option for later (INV12), not the default.
@@ -185,15 +185,15 @@ to a slot only when the mouse rests on it (`ui.inventory.slot_hover_s`) or keys/
 wide (`ui.inventory.scroll_glide_s`, 0.1 s). **See all:** R (pad Y) on a slot of the Wear view opens the bag cut to what fits the slot
 (`InventoryView::set_fit`, row field `fits.<slot>`); a chip "Only what fits: Head - Show all" (click) and R take the cut off; the
 Character tab returns to that slot, aimed. **"All" (C):** the Character view's first entry, an `inv.slot_layout` row with `all: true`: whole body, and a scrolling grid of every wearable of bag and body (wiki: ui-and-menus). Drops of one pause lie beside each other (`items.drop.spacing_m`).
-**As built (W3-A, 2026-12-16).** One dim for the whole screen: `sf-inventory-dim`, a child of the root behind both pages 
+**As built (W3-A, 2026-12-16).** One dim for the whole screen: `ol-inventory-dim`, a child of the root behind both pages 
 (`ViewSlide::dim`); it never moves, and `StageBackdrop` (`ol_stage_bevy` `backdrop.rs`) blends it between its `rest` colour (the bag's scrim) and
 the row's colour at `stage.backdrop.dim` x the row's `dim`, never through clear, so a slide or a turn-round never shows the place undimmed.
 The leaving page is placed one width from the arriving page after the motions (`slide::advance_leaving`) and goes when that motion ends;
 the body (`StageView`) stays until its page is gone. **Background = `inv.backdrop` rows** (`BackdropDef`: `label`, `colour`, `image`, `dim` factor,
 `glow_colour`, `glow_strength`/`glow_reach` factors; first by `order` is the default, `place` = the old look); the game picks by
 `BackdropChoice` (the lab's Stage > Background row, live); one more is one more row in any records file. **Slot mark:** one node
-`sf-wear-mark` that glides to the focused slot (`ui.feel` row `inventory.mark`); its look is theme only: `--quiet-mark-color`,
-`--quiet-mark-width` and the rule `.sf-wear-mark` (`border-left-width` = bar; `border-width` = box; `border-bottom-width` = underline;
+`ol-wear-mark` that glides to the focused slot (`ui.feel` row `inventory.mark`); its look is theme only: `--quiet-mark-color`,
+`--quiet-mark-width` and the rule `.ol-wear-mark` (`border-left-width` = bar; `border-width` = box; `border-bottom-width` = underline;
 `var()` works in per-side widths, tested in `ol_ui_css`). **Click on a slot** only selects it; right click or X (pad left stick click,
 `Context3`, hint only when something is worn there) takes off what the slot wears; Enter and a click on an item of the row still wear it.
 

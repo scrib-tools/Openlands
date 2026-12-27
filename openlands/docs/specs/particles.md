@@ -62,7 +62,7 @@ looked through step by step on the card; pictures of it for far ones only if the
 - **One flame, one card, for good.** Births go round the seats and `fx.amount` thins them, so a stream of single cards leaves gaps. `EffectDef::with_depth` makes the emitter one
   that stays (`Spawn::Stays`, no word of the files): born once a seat, going with its emitter, its noise from its place and the clock. hanabi drops the births of a frame in
   which the view has not the instance, so a birth that may be lost is tried again (`Group::retry`).
-- **Only what stands.** An effect asked for once (`FxRequest`) draws the sheet. A model's own flames, replaced by record (`sf.fx.stand_in`), do stand.
+- **Only what stands.** An effect asked for once (`FxRequest`) draws the sheet. A model's own flames, replaced by record (`ol.fx.stand_in`), do stand.
 - **The card** encloses the flame's box and faces the eye, so it holds from above too (an `Upright` one vanishes there). The way through the box is reckoned from the pixel;
   it ends at `SceneDepth`, so a log hides what is behind it. First step moved by noise a pixel. Leans by `lean`, at most 0.8 of its height.
 - **Brightness.** On screen `on_screen + nits x exposure` times white: the files' 6 and 40 give 6.3 at EV 12 and 7.5 at EV 4.5, where the sheet's 0.25 and 115.2 gave 0.27 and 4.5.
@@ -102,9 +102,9 @@ place). BG-611 the round splash: slice 2. BG-612 rain takes no lamp light: slice
 - **Tests**: `ol_fx` `a_coronet_stands_alone`; `coronet_tests.rs` on a card: it stands on its foot along the way it left, a ring from above; what lands by a lamp is lit, what is far from it not.
 
 ## File
-(D) Own RON, record kind `sf.fx.effect` (readable, patchable), a file each in `records/fx/` (`ol_mods/src/adapter.rs:149`).
+(D) Own RON, record kind `ol.fx.effect` (readable, patchable), a file each in `records/fx/` (`ol_mods/src/adapter.rs:149`).
 ```ron
-[define(kind: "sf.fx.effect", id: "ember_puff", value: (max_distance_m: 60, emitters: [(
+[define(kind: "ol.fx.effect", id: "ember_puff", value: (max_distance_m: 60, emitters: [(
   spawn: Burst(40), // Rate(per_s) | PerMetre(n)
   shape: Cone(radius: 0.1, angle_deg: 35), // Point | Sphere(radius: r) | Disc(radius: r) | Box(half: (x, y, z)); +Y = dir
   speed: (1.0, 4.0) /* below 0: backwards */, life_s: (0.4, 0.9), gravity: 0.3, drag: 1.5, wind: 0.0,
@@ -166,16 +166,16 @@ Tunables (`Group::Effects`, Live, `Guess`): `fx.enabled` true (master; owner 202
 
 ## Who asks
 Kinds in `ol_fx`; no own record = id `default`.
-- **`sf.fx.spell`** (built, `R/fx.rs`), id = magic effect key as in `projectiles.ron`: `cast`, `trail`, `burst`, `hit`; per field own,
+- **`ol.fx.spell`** (built, `R/fx.rs`), id = magic effect key as in `projectiles.ron`: `cast`, `trail`, `burst`, `hit`; per field own,
   else default; `"none"` = nothing. Tint = its colour. (D) Cast also on a fizzle, not a refusal: OpenMW plays it before the roll
   (`character.cpp:1590`, roll `spellcasting.cpp:343`). (D) Struck body: burst and hit; OpenMW: hit alone without an area
   (`:51`). Hit: `Applied.class` cast, power, item.
-- **`sf.combat.hit_feel`** (built, `mw_player_bevy/src/hit_feel.rs`): row per class, tier, material; `vfx` = effect id. From
+- **`ol.combat.hit_feel`** (built, `mw_player_bevy/src/hit_feel.rs`): row per class, tier, material; `vfx` = effect id. From
   `HitLanded`, feel on or off. Guard: its weapon's type; creature: blood type.
-- **`sf.fx.surface`** (built, `ol_combat_bevy/src/swing_world.rs`), id = surface name (`SurfaceNames`): `hit`. A ray a tick, body axis to
+- **`ol.fx.surface`** (built, `ol_combat_bevy/src/swing_world.rs`), id = surface name (`SurfaceNames`): `hit`. A ray a tick, body axis to
   tip; once a swing, none after a body. Baked statics, terrain: `default` (unnamed). A breakable: by
   its material's name (`BlowLanded`), and not as a wall as well.
-- **`sf.fx.water`** (built, `mw_environment_bevy/src/water_fx.rs`), id `default`: `splash: [(from_j, effect)]`, `max_size`; ½mv², highest
+- **`ol.fx.water`** (built, `mw_environment_bevy/src/water_fx.rs`), id `default`: `splash: [(from_j, effect)]`, `max_size`; ½mv², highest
   step. Size `(E/from_j)^¼`: the hollow costs π/4·ρgR⁴. Things: `EnteredWater`, once per floater, all its mass; people:
   the dry-to-wet edge, the last dry fall. Speed: the lesser of its own and that against the surface. Its `wade`: legs that go through water
   (`ol_water_fx_bevy/src/wading.rs`, fed by `mw_environment_bevy/src/wading.rs`).

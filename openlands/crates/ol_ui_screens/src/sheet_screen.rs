@@ -270,20 +270,20 @@ impl SheetScreenParts {
 pub(crate) fn spawn_sheet_screen(mut commands: Commands, colors: Res<ScreenColors>, roots: Query<Entity, Added<SheetScreen>>) {
     for root in &roots {
         let c = &mut commands;
-        let frame = kit::full_screen(c, root, "sf-sheet", "", &colors);
-        let about = c.spawn((kit::small_text("sf-sheet-about", "", &colors), ChildOf(frame.head))).insert(kit::reading_width()).id();
-        let columns = c.spawn((part("sf-sheet-columns"), columns_node(1), ChildOf(frame.body))).id();
-        let side = kit::list(c, frame.body, "sf-sheet-side", SHARES[1]);
+        let frame = kit::full_screen(c, root, "ol-sheet", "", &colors);
+        let about = c.spawn((kit::small_text("ol-sheet-about", "", &colors), ChildOf(frame.head))).insert(kit::reading_width()).id();
+        let columns = c.spawn((part("ol-sheet-columns"), columns_node(1), ChildOf(frame.body))).id();
+        let side = kit::list(c, frame.body, "ol-sheet-side", SHARES[1]);
         let detail = Node { flex_direction: FlexDirection::Column, flex_shrink: 0.0, ..Node::default() };
-        let detail = c.spawn((part("sf-sheet-detail"), detail, ChildOf(side))).id();
+        let detail = c.spawn((part("ol-sheet-detail"), detail, ChildOf(side))).id();
         let foot = Node { display: Display::None, flex_shrink: 0.0, max_width: kit::reading_width().max_width, ..column(GAP[0]) };
-        let foot = c.spawn((part("sf-sheet-foot"), foot, ChildOf(root))).id();
-        let label = c.spawn((kit::small_text("sf-sheet-field-label", "", &colors), ChildOf(foot))).id();
-        let field = c.spawn((part("sf-sheet-field-line"), Node { column_gap: text_px(GAP[1]), ..line() }, ChildOf(foot))).id();
-        let text = text_field(c, field, "sf-sheet-field", FIELD_MAX, &colors);
+        let foot = c.spawn((part("ol-sheet-foot"), foot, ChildOf(root))).id();
+        let label = c.spawn((kit::small_text("ol-sheet-field-label", "", &colors), ChildOf(foot))).id();
+        let field = c.spawn((part("ol-sheet-field-line"), Node { column_gap: text_px(GAP[1]), ..line() }, ChildOf(foot))).id();
+        let text = text_field(c, field, "ol-sheet-field", FIELD_MAX, &colors);
         c.entity(text).insert((SheetFieldPart::Text, TextLayout::no_wrap()));
         let button = Node { flex_shrink: 0.0, padding: UiRect::axes(Val::Px(12.0), Val::Px(6.0)), ..Node::default() };
-        let button = c.spawn((framed_button("sf-sheet-field-button", "", &colors), SheetFieldPart::Button, ChildOf(field))).insert(button).id();
+        let button = c.spawn((framed_button("ol-sheet-field-button", "", &colors), SheetFieldPart::Button, ChildOf(field))).insert(button).id();
         c.entity(root).insert(SheetScreenParts {
             heading: frame.title, about, columns, detail, foot, label, text, button, written: String::new(), rows: HashMap::new(), seen: None, seen_detail: None,
         });
@@ -302,23 +302,23 @@ fn build(c: &mut Commands, holder: Entity, model: &SheetScreenModel, colors: &Sc
     c.entity(holder).despawn_children().insert(columns_node(model.columns.len()));
     let mut rows = HashMap::new();
     for (column, sections) in model.columns.iter().enumerate() {
-        let list = kit::list(c, holder, "sf-sheet-column", 1.0);
+        let list = kit::list(c, holder, "ol-sheet-column", 1.0);
         let mut place = 0;
         for section in sections {
             if !section.title.is_empty() {
-                kit::group(c, list, "sf-sheet-section", section.title.clone(), colors);
+                kit::group(c, list, "ol-sheet-section", section.title.clone(), colors);
             }
             for view in &section.rows {
                 let at = SheetPart { column, row: place };
-                let row = kit::row(c, list, "sf-sheet-row", "", "", colors);
+                let row = kit::row(c, list, "ol-sheet-row", "", "", colors);
                 c.entity(row.button).insert(at);
                 c.entity(row.label).insert(breaks_as_measured());
                 // In the row's padding, right of the bar the focus draws at the edge.
                 let (gap, side) = (text_px(GAP[0]), text_px(GAP[1]));
                 let mark = Node { position_type: PositionType::Absolute, left: side, top: Val::Percent(50.0), margin: UiRect::top(text_px(-GAP[0] / 2.0)), width: gap, height: gap, ..Node::default() };
-                let mark = c.spawn((part("sf-sheet-mark"), mark, BackgroundColor(colors.text), Visibility::Hidden, Pickable::IGNORE, ChildOf(row.button))).id();
+                let mark = c.spawn((part("ol-sheet-mark"), mark, BackgroundColor(colors.text), Visibility::Hidden, Pickable::IGNORE, ChildOf(row.button))).id();
                 let bar = view.progress.map(|_| {
-                    let bar = spawn_bar(c, row.button, "sf-sheet-progress", StatBar { current: 0.0, max: 1.0, kind: String::new() }, colors);
+                    let bar = spawn_bar(c, row.button, "ol-sheet-progress", StatBar { current: 0.0, max: 1.0, kind: String::new() }, colors);
                     let side = text_px(GAP[1] * 2.0);
                     c.entity(bar).insert(Node { position_type: PositionType::Absolute, bottom: Val::Px(0.0), left: side, right: side, height: text_px(LINE), ..Node::default() });
                     bar
@@ -371,8 +371,8 @@ pub(crate) fn sync_sheet_screen(
                         SheetTone::Worse => colors.worse,
                     };
                     let states = [(role::ROW, true), ("chosen", view.chosen), ("selected", view.chosen), ("muted", view.muted)];
-                    commands.entity(at.row.button).insert(classes("sf-sheet-row", &states));
-                    commands.entity(at.row.value).insert(classes("sf-row-value", &[("better", view.tone == SheetTone::Better), ("worse", view.tone == SheetTone::Worse)]));
+                    commands.entity(at.row.button).insert(classes("ol-sheet-row", &states));
+                    commands.entity(at.row.value).insert(classes("ol-row-value", &[("better", view.tone == SheetTone::Better), ("worse", view.tone == SheetTone::Worse)]));
                     commands.entity(at.mark).insert(if view.chosen { Visibility::Inherited } else { Visibility::Hidden });
                     set_label(&mut commands, at.row.label, view.name.clone(), name);
                     set_label(&mut commands, at.row.value, view.value.clone(), value);

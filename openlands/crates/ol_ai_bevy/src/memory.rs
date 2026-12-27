@@ -6,7 +6,7 @@
 //!   (`ai.gossip.swap_period_s`) tell each other what they know; who only walks past hears nothing. Each talks to one other at
 //!   a time, the one it has not talked to for longest, so word needs time to cross a crowd. No dice.
 //! - [`AiNewsTold`]: somebody learned of a deed from somebody, for whoever shows it; [`AiNewsTold::cue`] makes it two people talking.
-//! - [`AiMemory::recall`]: dialogue's view. [`memory_save`], [`memory_load`]: the `sf/aimemory` section.
+//! - [`AiMemory::recall`]: dialogue's view. [`memory_save`], [`memory_load`]: the `ol/aimemory` section.
 //!
 //! Off (`ai.memory.enabled`), nothing is recorded, nothing is told and dialogue finds nothing; what is known stays.
 //! "Together" is by distance alone: a wall between two people is not seen, as spaces are not (`sight`). The date is
@@ -313,13 +313,13 @@ fn together(mut there: Vec<(ActorKey, WorldPos)>, near_m: f32) -> BTreeSet<Pair>
     pairs
 }
 
-/// `get` of the `sf/aimemory` section: `None` while nobody ever did anything.
+/// `get` of the `ol/aimemory` section: `None` while nobody ever did anything.
 #[must_use]
 pub fn memory_save(world: &World) -> Option<MemoryStore> {
     world.get_resource::<AiMemory>().map(|m| m.store.clone()).filter(|s| *s != MemoryStore::default())
 }
 
-/// `set` of the `sf/aimemory` section.
+/// `set` of the `ol/aimemory` section.
 pub fn memory_load(world: &mut World, store: MemoryStore) {
     world.get_resource_or_init::<AiMemory>().store = store;
 }

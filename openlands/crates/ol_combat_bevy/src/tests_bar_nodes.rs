@@ -147,8 +147,8 @@ fn a_colour_the_theme_sheet_writes_becomes_the_base_and_still_fades() {
     app.world_mut().entity_mut(me).insert(LockOn(dummy));
     frame(&mut app, 1);
     let (bar, ..) = root(&mut app, BarKind::Target);
-    assert_eq!(app.world().get::<Name>(bar.health).unwrap().as_str(), "sf-enemy-target-health");
-    // What `ol_ui_css` does for `#sf-enemy-target-health { background-color: ... }`.
+    assert_eq!(app.world().get::<Name>(bar.health).unwrap().as_str(), "ol-enemy-target-health");
+    // What `ol_ui_css` does for `#ol-enemy-target-health { background-color: ... }`.
     let themed = Color::srgb(0.1, 0.2, 0.9);
     app.world_mut().get_mut::<BackgroundColor>(bar.health).unwrap().0 = themed;
     frame(&mut app, 2);
@@ -216,7 +216,7 @@ fn what_a_blow_took_is_drawn_where_it_was() {
     let (node, colour) = part(&app, bar.taken);
     assert!((percent(node.left) - 40.0).abs() < 1e-3 && (percent(node.width) - 20.0).abs() < 1e-3, "{node:?}");
     assert_eq!((node.top, node.height, colour.0), (Val::Px(-style.taken_out), Val::Px(style.target_height + 2.0 * style.taken_out), style.taken));
-    assert_eq!(app.world().get::<Name>(bar.taken).unwrap().as_str(), "sf-enemy-target-taken");
+    assert_eq!(app.world().get::<Name>(bar.taken).unwrap().as_str(), "ol-enemy-target-taken");
     frame(&mut app, 2 + 33);
     let alpha = part(&app, bar.taken).1.0.alpha();
     assert!((0.05..0.95).contains(&alpha), "fading: {alpha}");

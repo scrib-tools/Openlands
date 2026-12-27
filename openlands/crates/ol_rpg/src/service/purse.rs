@@ -1,5 +1,5 @@
 //! Merchant purses on the world clock (services.md "Merchant purses on the world clock") and
-//! the `sf/services` save section.
+//! the `ol/services` save section.
 
 use std::collections::BTreeMap;
 
@@ -9,7 +9,7 @@ use crate::ids::ActorKey;
 use crate::quest::GameTime;
 
 /// Save section key of [`WorldServices`] (owner `ol_rpg`).
-pub const SERVICES_SECTION: &str = "sf/services";
+pub const SERVICES_SECTION: &str = "ol/services";
 /// Schema version of [`SERVICES_SECTION`].
 pub const SERVICES_VERSION: u32 = 1;
 
@@ -45,7 +45,7 @@ pub enum PurseRule {
     Inventory,
 }
 
-/// Host-owned service world state: the `sf/services` save section.
+/// Host-owned service world state: the `ol/services` save section.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorldServices {
     pub purses: BTreeMap<ActorKey, Purse>,

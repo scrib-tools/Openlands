@@ -244,7 +244,7 @@ pub struct ResumeRecord { pub speaker: ActorKey, pub player: PlayerId, pub topic
 Spec: `dialogue-exchanges.md` "Walking talks" (split out for size). A session opened in `SessionMode::Walking` keeps the
 gameplay camera (presenter `Walking`: HUD subtitles, DQ-39 reply panel), plays its NPC lines as a rule chain, **pauses**
 (not `Interrupt`) when the player falls past `dialogue.walk.pause_m` and resumes at the next unplayed line within
-`resume_m`; combat, damage and crime still end it (above) with `ResumeRecord.next`. It never blocks saving (`sf/walktalk`).
+`resume_m`; combat, damage and crime still end it (above) with `ResumeRecord.next`. It never blocks saving (`ol/walktalk`).
 This answers open question 3 below for walking talks only. Slices DQ-46a-b.
 
 ### Viseme bake

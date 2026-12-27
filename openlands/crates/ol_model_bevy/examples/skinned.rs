@@ -5,8 +5,8 @@
 //! ```
 //!
 //! The glTF is imported and cooked by `ol_model` (`Cooked::Skinned`, as the
-//! bake does), written as `.sfmesh` to a temp folder and loaded back through
-//! `SfMeshLoader`; its node tree becomes the skeleton (`spawn_rest_skeleton`
+//! bake does), written as `.olmesh` to a temp folder and loaded back through
+//! `OlMeshLoader`; its node tree becomes the skeleton (`spawn_rest_skeleton`
 //! scaffold) and `spawn_skinned` binds the meshes by joint name. Left: the
 //! cooked model. Right: the same file through `bevy_gltf`. Both should look
 //! identical (pose, proportions, normals; materials are flat colors on the
@@ -78,7 +78,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     let dir = std::env::temp_dir().join("ol_model_bevy_skinned");
     std::fs::create_dir_all(&dir)?;
-    std::fs::write(dir.join("model.sfmesh"), cooked.to_bytes())?;
+    std::fs::write(dir.join("model.olmesh"), cooked.to_bytes())?;
     std::fs::write(dir.join("model.glb"), &bytes)?;
 
     let mut app = App::new();
@@ -100,7 +100,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn setup(mut commands: Commands, assets: Res<AssetServer>, mut example: ResMut<Example>) {
-    example.cooked = assets.load("model.sfmesh");
+    example.cooked = assets.load("model.olmesh");
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(0.0, 1.2, 4.0).looking_at(Vec3::new(0.0, 0.9, 0.0), Vec3::Y),
@@ -138,7 +138,7 @@ fn spawn_cooked(
     };
     state.spawned = true;
     let Some(skin) = &asset.skin else {
-        error!("model.sfmesh is not skinned");
+        error!("model.olmesh is not skinned");
         return;
     };
     let root = commands

@@ -39,7 +39,7 @@ pub use ol_combat::hud::{TakenTuning, TargetTuning, TrailTuning, focus_alpha, ta
 use crate::lock::LockOn;
 use crate::{Combatant, HitLanded};
 
-/// The enemy bar options (settings `sf.combat_hud_enemy_bars`, `sf.combat_hud_poise`; the
+/// The enemy bar options (settings `ol.combat_hud_enemy_bars`, `ol.combat_hud_poise`; the
 /// settings bridge copies them in).
 #[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CombatHudSettings {

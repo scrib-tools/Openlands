@@ -54,16 +54,16 @@ fn ui_frames_css_has_one_class_per_frame() {
     assert_eq!(packed, [("thick_border", [16; 4]), ("button_frame", [16; 4]), ("head_block", [8; 4])]);
     let css = String::from_utf8(read(&mount(vfs(), &[]), FRAMES_CSS)).unwrap();
     assert!(css.contains(
-        ".mw-frame-thick, .sf-window, #sf-message-box-panel {\n    background-image: url(\"ol_ui_content://ui/themes/morrowind/frames/thick_border.png\");\n    \
+        ".mw-frame-thick, .ol-window, #ol-message-box-panel {\n    background-image: url(\"ol_ui_content://ui/themes/morrowind/frames/thick_border.png\");\n    \
          -bevy-image-mode: sliced(16px 16px 16px 16px stretch tile(0.375) 0.375);\n    -bevy-image-visual-box: border-box;\n}\n"
     ));
-    assert!(css.contains(".mw-frame-button, .sf-framed, #sf-message-box-button {\n    background-image: url(\"ol_ui_content://ui/themes/morrowind/frames/button_frame.png\");"));
+    assert!(css.contains(".mw-frame-button, .ol-framed, #ol-message-box-button {\n    background-image: url(\"ol_ui_content://ui/themes/morrowind/frames/button_frame.png\");"));
     assert!(css.contains("-bevy-image-mode: sliced(16px 16px 16px 16px stretch tile(0.375) 0.375);"));
     assert!(css.contains(".mw-frame-head {\n    background-image: url(\"ol_ui_content://ui/themes/morrowind/frames/head_block.png\");"));
     assert!(css.contains("-bevy-image-mode: sliced(8px 8px 8px 8px tile(0.375) tile(0.375) 0.375);"));
     assert_eq!(css.matches(".mw-frame-").count(), 3);
-    // The thin frame (and so `.sf-box`) is skipped in this VFS: no rule names it.
-    assert!(!css.contains(".sf-box"));
+    // The thin frame (and so `.ol-box`) is skipped in this VFS: no rule names it.
+    assert!(!css.contains(".ol-box"));
 }
 
 #[test]
@@ -107,9 +107,9 @@ fn ui_frames_golden_takes_the_line_only_where_a_frame_is() {
     let own = [Pieces { id: "own".into(), folder: "textures".into(), strip: false }];
     let sheet = |vfs: Vfs| String::from_utf8(read(&mount(vfs, &own), "ui/themes/golden/frames/own.css")).unwrap();
     let css = sheet(vfs());
-    assert!(css.contains(".sf-window, #sf-message-box-panel {") && css.contains(".sf-framed, #sf-message-box-button {"), "{css}");
+    assert!(css.contains(".ol-window, #ol-message-box-panel {") && css.contains(".ol-framed, #ol-message-box-button {"), "{css}");
     assert_eq!(css.matches("outline-width: 0px;").count(), 2, "{css}");
-    assert!(!css.contains(".sf-carry-key") && !css.contains(".sf-tip"), "no thin frame in the data: {css}");
+    assert!(!css.contains(".ol-carry-key") && !css.contains(".ol-tip"), "no thin frame in the data: {css}");
     assert!(!sheet(Vfs::builder().build()).contains('{'));
 }
 

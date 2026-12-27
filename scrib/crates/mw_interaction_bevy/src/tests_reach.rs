@@ -364,8 +364,8 @@ fn a_mod_file_gives_a_real_static_with_no_def_a_labelled_verb_and_its_removal_ta
     let file = dir.join("records").join("interact.ron");
     let text = format!(
         r#"[
-  define(kind: "sf.interact.verb", id: "read_sign", value: (label: "Read", priority: 1)),
-  define(kind: "sf.interact.def", id: "{record}", value: (verbs: {{ "read_sign": () }})),
+  define(kind: "ol.interact.verb", id: "read_sign", value: (label: "Read", priority: 1)),
+  define(kind: "ol.interact.def", id: "{record}", value: (verbs: {{ "read_sign": () }})),
 ]"#
     );
     std::fs::write(&file, text).expect("the mod file writes");

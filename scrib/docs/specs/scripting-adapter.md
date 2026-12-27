@@ -410,7 +410,7 @@ still says Talk; a `ForceGreeting` still opens, and whoever was fighting keeps o
 
 ## The Luau layer later (parked), and OpenMW Lua mods (option)
 
-- **Luau** (`openlands/docs/specs/scripting.md`, parked after L3) binds the framework operations as `@sf/*` and
+- **Luau** (`openlands/docs/specs/scripting.md`, parked after L3) binds the framework operations as `@ol/*` and
   `mw_rpg::api` as `@mw/*`. A Luau mod reads and writes MWScript locals, globals, journal and items through the
   same ops, so a mix of MWScript and Luau content shares one state. Luau later rewrites specific bits (events,
   rule overrides), never re-implements an op.

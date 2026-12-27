@@ -313,7 +313,7 @@ fn dialogue_syncs_entries_topics_and_choices_by_key() {
     let link = (0..8)
         .find_map(|run| parts.link(entries[0].0, run))
         .expect("a link span");
-    assert!(ui.class_of(link).contains("sf-dialogue-link"));
+    assert!(ui.class_of(link).contains("ol-dialogue-link"));
     // Topics sorted by name, one row each.
     let topics: Vec<String> = parts.topics().map(|(t, _)| t.as_str().to_owned()).collect();
     let mut sorted = topics.clone();
@@ -379,7 +379,7 @@ fn a_long_list_of_topics_shows_that_there_is_more() {
         open(ui.world_mut(), false);
         ui.frames(5);
         let world = ui.world_mut();
-        let topics = |class: &ol_ui_css::UiClass| class.0.contains("sf-dialogue-list");
+        let topics = |class: &ol_ui_css::UiClass| class.0.contains("ol-dialogue-list");
         let list = world.query::<(Entity, &ol_ui_css::UiClass)>().iter(world).find(|(_, c)| topics(c)).expect("the topics").0;
         let mark = world.query_filtered::<(Entity, &ChildOf, &Node), With<scroll_mark::ScrollMark>>().iter(world).find(|(_, l, n)| l.parent() == list && n.display == Display::Flex).map(|m| m.0);
         assert_eq!(mark.is_some(), more, "{case}");
@@ -425,15 +425,15 @@ fn a_long_list_has_one_mark_and_ends_at_its_last_row() {
     let list = {
         let colors = ui.world().resource::<ScreenColors>().clone();
         let mut commands = ui.world_mut().commands();
-        let frame = kit::full_screen(&mut commands, root, "sf-made-up", "Fifty", &colors);
-        kit::list(&mut commands, frame.body, "sf-made-up-list", 1.0)
+        let frame = kit::full_screen(&mut commands, root, "ol-made-up", "Fifty", &colors);
+        kit::list(&mut commands, frame.body, "ol-made-up-list", 1.0)
     };
     ui.world_mut().flush();
     let fill = |ui: &mut Ui, rows: usize| {
         let colors = ui.world().resource::<ScreenColors>().clone();
         let mut commands = ui.world_mut().commands();
         commands.entity(list).despawn_children();
-        let rows: Vec<Entity> = (0..rows).map(|i| kit::row(&mut commands, list, "sf-made-up-row", format!("Row {i}"), "", &colors).button).collect();
+        let rows: Vec<Entity> = (0..rows).map(|i| kit::row(&mut commands, list, "ol-made-up-row", format!("Row {i}"), "", &colors).button).collect();
         ui.world_mut().flush();
         ui.frames(5);
         rows
@@ -664,7 +664,7 @@ fn dialogue_unavailable_topic_names_are_plain_text() {
     let text = ui.world().get::<Children>(node).unwrap()[0];
     for span in ui.world().get::<Children>(text).unwrap() {
         if ui.world().get::<TextSpan>(*span).map(|s| s.0.as_str()) == Some("harbor") {
-            assert!(!ui.class_of(*span).contains("sf-dialogue-link"));
+            assert!(!ui.class_of(*span).contains("ol-dialogue-link"));
             assert!(ui.world().get::<DialogueTarget>(*span).is_none());
         }
     }
@@ -868,7 +868,7 @@ fn carry_cells_show_icon_count_and_one_marker_without_overlap() {
     let mut ui = Ui::new();
     let root = open_carry(&mut ui, 12);
     assert_eq!(rect_of(&ui, root), (Vec2::ZERO, TARGET.as_vec2()), "the whole screen");
-    assert!(with_class(&ui, root, "sf-inventory-name").is_empty(), "no names in the grid");
+    assert!(with_class(&ui, root, "ol-inventory-name").is_empty(), "no names in the grid");
     let (screen, parts) = inventory(&ui, root);
     let bound: Vec<(Entity, ol_rpg::StackId)> =
         parts.cells().filter_map(|c| Some((c, ui.world().get::<InventoryCell>(c)?.0?))).collect();
@@ -876,7 +876,7 @@ fn carry_cells_show_icon_count_and_one_marker_without_overlap() {
     for (cell, stack) in bound {
         let row = screen.view.row(stack).unwrap();
         let part = |class: &str| with_class(&ui, cell, class)[0];
-        let (icon, count, marker) = (part("sf-carry-icon"), part("sf-carry-count"), part("sf-carry-marker"));
+        let (icon, count, marker) = (part("ol-carry-icon"), part("ol-carry-count"), part("ol-carry-marker"));
         assert!(shown(&ui, icon), "{} has its icon", row.info.name);
         let expected = if row.stack.count > 1 { row.stack.count.to_string() } else { String::new() };
         assert_eq!(ui.text_of(count), expected, "{}", row.info.name);
@@ -906,7 +906,7 @@ fn carry_grid_stays_virtual_with_a_thousand_items() {
     assert!(screen.grid.scroll() > 0.0);
     assert!(parts.pool_len() <= pool + 2, "pool {} > {pool} + 2", parts.pool_len());
     let cell = parts.cell_of(screen.view.focus().unwrap()).expect("focused cell in the window");
-    let frames = with_class(&ui, root, "sf-carry-focus");
+    let frames = with_class(&ui, root, "ol-carry-focus");
     assert_eq!(frames.len(), 1, "one focus frame");
     assert!(shown(&ui, frames[0]));
     let ((a, b), (c, d)) = (rect_of(&ui, cell), rect_of(&ui, frames[0]));
@@ -926,7 +926,7 @@ fn carry_detail_and_footer_follow_the_focused_item() {
     assert_eq!(ui.text_of(view.delta), "");
     assert!(!shown(&ui, view.arrow) && shown(&ui, view.picture));
     assert_eq!(carry_verbs(&ui, root), ["Take off", "Sort", "Back"]);
-    assert!(ui.text_of(with_class(&ui, root, "sf-carry-money")[0]).ends_with("1234"));
+    assert!(ui.text_of(with_class(&ui, root, "ol-carry-money")[0]).ends_with("1234"));
     // bread: eaten, no number.
     ui.tap(GamepadButton::DPadRight);
     ui.tap(GamepadButton::DPadRight);
@@ -952,7 +952,7 @@ fn carry_tabs_are_icons_and_the_sort_control_cycles() {
     let view = carry(&ui, root);
     let tab = |ui: &Ui, i| inventory(ui, root).1.tab(i).unwrap();
     assert_eq!(ui.text_of(tab(&ui, 0)), "", "an icon, no word");
-    assert_eq!(with_class(&ui, tab(&ui, 1), "sf-carry-tab-icon").len(), 1);
+    assert_eq!(with_class(&ui, tab(&ui, 1), "ol-carry-tab-icon").len(), 1);
     assert_eq!(ui.text_of(tab(&ui, 2)), "Odds", "no icon: the word");
     assert_eq!(ui.text_of(view.tab_name), "All");
     ui.tap(GamepadButton::RightTrigger);
@@ -1039,8 +1039,8 @@ fn carry_scrollbar(interface: f32) {
     ui.world_mut().resource_mut::<UiSettings>().interface_scale = interface;
     let root = open_carry(&mut ui, 1000);
     assert_eq!(ui.world().resource::<UiScale>().0.to_bits(), interface.to_bits());
-    let track = with_class(&ui, root, "sf-carry-scroll")[0];
-    let thumb = with_class(&ui, root, "sf-carry-scroll-thumb")[0];
+    let track = with_class(&ui, root, "ol-carry-scroll")[0];
+    let thumb = with_class(&ui, root, "ol-carry-scroll-thumb")[0];
     let width = |ui: &Ui| rect_of(ui, thumb).1.x - rect_of(ui, thumb).0.x;
     let middle = |ui: &Ui| rect_of(ui, thumb).1.x.midpoint(rect_of(ui, thumb).0.x);
     let (thin, centre) = (width(&ui), middle(&ui));
@@ -1087,8 +1087,8 @@ fn carry_scrollbar_glides_between_thin_and_wide() {
             ui.world_mut().resource_mut::<ol_ui_bevy::motion::UiFeel>().style.reduce = true;
         }
         let root = open_carry(&mut ui, 1000);
-        let track = with_class(&ui, root, "sf-carry-scroll")[0];
-        let thumb = with_class(&ui, root, "sf-carry-scroll-thumb")[0];
+        let track = with_class(&ui, root, "ol-carry-scroll")[0];
+        let thumb = with_class(&ui, root, "ol-carry-scroll-thumb")[0];
         let width = |ui: &Ui| rect_of(ui, thumb).1.x - rect_of(ui, thumb).0.x;
         let thin = width(&ui);
         hover(&mut ui, track);
@@ -1176,7 +1176,7 @@ fn carry_new_marker_clears_on_focus_and_an_empty_bag_says_so() {
     ui.frames(2);
     let marker = |ui: &Ui| {
         let cell = inventory(ui, root).1.cell_of(second).unwrap();
-        ui.class_of(with_class(ui, cell, "sf-carry-marker")[0])
+        ui.class_of(with_class(ui, cell, "ol-carry-marker")[0])
     };
     assert!(marker(&ui).contains("new"), "{}", marker(&ui));
     ui.tap(GamepadButton::DPadRight);
@@ -1340,7 +1340,7 @@ fn inventory_tooltip_follows_focus_with_comparison() {
     assert!(screen.compare.is_some());
     let text = ui.text_of(tooltip);
     assert!(text.contains("blade 4"), "{text}");
-    let lines: Vec<String> = with_class(&ui, tooltip, "sf-tooltip-line").into_iter().map(|e| ui.text_of(e)).collect();
+    let lines: Vec<String> = with_class(&ui, tooltip, "ol-tooltip-line").into_iter().map(|e| ui.text_of(e)).collect();
     assert!(lines.contains(&"one-handed".to_owned()), "its text on a line of its own: {lines:?}");
     assert!(text.contains("damage"), "{text}");
 }
@@ -1409,7 +1409,7 @@ fn container_lists_both_panes_and_moves_whole_stacks() {
             .cell_of(ContainerSide::Container, *stack)
             .unwrap_or_else(|| panic!("{} has no cell", row.info.name));
         let count = if row.stack.count > 1 { row.stack.count.to_string() } else { String::new() };
-        assert_eq!(ui.text_of(with_class(&ui, cell, "sf-carry-count")[0]), count, "{}", row.info.name);
+        assert_eq!(ui.text_of(with_class(&ui, cell, "ol-carry-count")[0]), count, "{}", row.info.name);
         assert_eq!(
             parts.cells(ContainerSide::Player).find(|c| *c == cell),
             None
@@ -1510,7 +1510,7 @@ fn open_container_full(stacks: usize) -> (Ui, Entity) {
 fn container_cells_are_the_bags_and_no_name_covers_a_picture() {
     use crate::inventory::InventoryGridStyle;
     let (mut ui, root) = open_container_full(12);
-    assert!(with_class(&ui, root, "sf-inventory-name").is_empty(), "no names in the grids");
+    assert!(with_class(&ui, root, "ol-inventory-name").is_empty(), "no names in the grids");
     let bound = |ui: &Ui, side| -> Vec<(Entity, ol_rpg::StackId)> {
         container(ui, root).1.cells(side).filter_map(|c| Some((c, ui.world().get::<InventoryCell>(c)?.0?))).collect()
     };
@@ -1521,7 +1521,7 @@ fn container_cells_are_the_bags_and_no_name_covers_a_picture() {
         for (cell, stack) in cells {
             let row = container(&ui, root).0.view(side).row(stack).unwrap();
             let part = |class: &str| with_class(&ui, cell, class)[0];
-            let (icon, marker) = (part("sf-carry-icon"), part("sf-carry-marker"));
+            let (icon, marker) = (part("ol-carry-icon"), part("ol-carry-marker"));
             assert!(shown(&ui, icon), "{} has its icon", row.info.name);
             assert_eq!(shown(&ui, marker), row.is_equipped(), "{}: worn", row.info.name);
             let ((icon_min, icon_max), (_, marker_max)) = (rect_of(&ui, icon), rect_of(&ui, marker));
@@ -1532,7 +1532,7 @@ fn container_cells_are_the_bags_and_no_name_covers_a_picture() {
             assert!(cell_min.x >= pane_min.x && cell_max.x <= pane_max.x, "cell inside its pane");
         }
     }
-    let frames = |ui: &Ui| with_class(ui, root, "sf-carry-focus").into_iter().filter(|f| shown(ui, *f)).collect::<Vec<_>>();
+    let frames = |ui: &Ui| with_class(ui, root, "ol-carry-focus").into_iter().filter(|f| shown(ui, *f)).collect::<Vec<_>>();
     for button in [GamepadButton::LeftTrigger, GamepadButton::RightTrigger] {
         ui.tap(button);
         let (screen, parts) = container(&ui, root);
@@ -1602,7 +1602,7 @@ fn container_each_pane_scrolls_alone_and_hover_never_does() {
         hover(&mut ui, cell);
         assert!((scroll(&ui)[1] - at[1]).abs() < 0.01, "hover scrolled");
     }
-    let track = with_class(&ui, container(&ui, root).1.pane(ContainerSide::Player), "sf-carry-scroll")[0];
+    let track = with_class(&ui, container(&ui, root).1.pane(ContainerSide::Player), "ol-carry-scroll")[0];
     let (top, bottom) = rect_of(&ui, track);
     let y = |share: f32| Vec2::new(top.x + 2.0, top.y + (bottom.y - top.y) * share);
     let (mut pointer, hit) = pointer_hit(&mut ui);
@@ -2509,7 +2509,7 @@ fn pause_menu_lists_windows_without_a_key_aside() {
     let aside = |choices: &[PauseChoice]| choices.iter().copied().map(PauseEntry::new).collect::<Vec<_>>();
     let shown = |ui: &mut Ui| {
         let mut lists = ui.world_mut().query::<(&Name, &Node)>();
-        lists.iter(ui.world()).find(|(n, _)| n.as_str() == "sf-pause-aside").expect("the list").1.display != Display::None
+        lists.iter(ui.world()).find(|(n, _)| n.as_str() == "ol-pause-aside").expect("the list").1.display != Display::None
     };
     let (mut ui, root) = open_pause(PauseMenuModel::default());
     assert!(!shown(&mut ui), "nothing aside, no gap for it");
@@ -3339,7 +3339,7 @@ fn options_slider_drag_snaps_to_steps_and_steps_move_the_thumb() {
     let thumb = parts.thumb("demo.difficulty").unwrap();
     assert!(parts.checkbox("demo.difficulty").is_none());
     assert!(ui.world().get::<bevy_ui_widgets::Slider>(slider).is_some());
-    assert!(ui.class_of(slider).contains("sf-options-slider"));
+    assert!(ui.class_of(slider).contains("ol-options-slider"));
     assert_eq!(slider_value(&ui, slider), bevy_ui_widgets::SliderValue(50.0));
     let range = *ui
         .world()
@@ -3911,7 +3911,7 @@ fn carry_band_shows_its_keys() {
     let root = open_carry(&mut ui, 40);
     let [before, after] = carry(&ui, root).tab_keys;
     assert_eq!((ui.text_of(before), ui.text_of(after)), ("Q".to_owned(), "E".to_owned()));
-    let band = rect_of(&ui, with_class(&ui, root, "sf-carry-tabs")[0]);
+    let band = rect_of(&ui, with_class(&ui, root, "ol-carry-tabs")[0]);
     assert!(rect_of(&ui, before).1.x <= band.0.x && rect_of(&ui, after).0.x >= band.1.x, "one at each end");
     ui.world_mut().resource_mut::<UiKeymap>().0.key_names = ol_ui::KeyNames::for_windows_layout(0x040C);
     ui.frames(2);
@@ -3950,13 +3950,13 @@ fn carry_feel_plays_its_rows() {
     ui.world_mut().get_mut::<InventoryScreen>(root).unwrap().view.set_focus(Some(second));
     ui.frames(1);
     assert_eq!(cues(&mut ui), ["inventory.focus"], "on the same frame");
-    let frame = with_class(&ui, root, "sf-carry-focus")[0];
+    let frame = with_class(&ui, root, "ol-carry-focus")[0];
     assert!(ui.world().get::<UiMotion>(frame).is_some(), "the frame slides");
 
     ui.world_mut().get_mut::<InventoryScreen>(root).unwrap().answer(second, InventoryOutcome::Refused("a reason".into()));
     ui.frames(1);
     assert_eq!(cues(&mut ui), ["inventory.refuse"]);
-    let moving = |ui: &Ui| with_class(ui, root, "sf-carry-icon").into_iter().filter(|e| ui.world().get::<UiMotion>(*e).is_some()).count();
+    let moving = |ui: &Ui| with_class(ui, root, "ol-carry-icon").into_iter().filter(|e| ui.world().get::<UiMotion>(*e).is_some()).count();
     assert_eq!(moving(&ui), 1, "its cell shakes");
     assert_eq!(ui.text_of(carry(&ui, root).line), "a reason");
     ui.world_mut().get_mut::<InventoryScreen>(root).unwrap().grid.scroll_to(4000.0);
@@ -4272,7 +4272,7 @@ mod slide_tests {
     fn the_header_is_the_same_node_in_both_views_and_a_click_or_the_key_switches() {
         let (mut ui, root) = dressed(0.0);
         let (row, tabs, glyph) = header(&ui, root);
-        let words = |ui: &Ui| tabs.map(|t| ui.text_of(with_class(ui, t, "sf-inventory-view-tab-name")[0]));
+        let words = |ui: &Ui| tabs.map(|t| ui.text_of(with_class(ui, t, "ol-inventory-view-tab-name")[0]));
         assert_eq!(words(&ui), ["Equipment", "Inventory"]);
         assert!(shown(&ui, row));
         let edge = |ui: &Ui| tabs.map(|t| ui.class_of(t).contains("selected"));
@@ -4499,7 +4499,7 @@ mod slide_tests {
         cut.sort_by_key(|s| s.0);
         want.sort_by_key(|s| s.0);
         assert_eq!(cut, want, "only what fits the slot");
-        let chip = with_class(&ui, root, "sf-carry-fit")[0];
+        let chip = with_class(&ui, root, "ol-carry-fit")[0];
         assert!(shown(&ui, chip), "the cut is visible");
         assert!(carry_verbs(&ui, root).iter().any(|v| v == "Show all"), "{:?}", carry_verbs(&ui, root));
 
@@ -4644,7 +4644,7 @@ mod slot_tests {
     }
 
     fn mark_top(ui: &Ui, root: Entity) -> (Val, Display) {
-        let mark = with_class(ui, root, "sf-wear-mark")[0];
+        let mark = with_class(ui, root, "ol-wear-mark")[0];
         let node = ui.world().get::<Node>(mark).unwrap();
         (node.top, node.display)
     }
@@ -4678,7 +4678,7 @@ mod slot_tests {
 
     /// Where the mark stands for slot `i`: the same arithmetic as the host's, from the slot cells' own size.
     fn mark_top_of_slot(ui: &Ui, root: Entity, i: usize) -> Val {
-        let mark = with_class(ui, root, "sf-wear-mark")[0];
+        let mark = with_class(ui, root, "ol-wear-mark")[0];
         let node = ui.world().get::<Node>(mark).unwrap();
         let Val::Vh(side) = node.height else { panic!("{:?}", node.height) };
         Val::Vh((side + wear::GAP) * f32::from(u8::try_from(i).unwrap_or(0)))
@@ -4729,7 +4729,7 @@ mod all_tests {
     fn the_view_opens_on_all_with_the_whole_body_and_the_marker_there() {
         let (ui, root) = opened(12);
         assert_eq!((at(&ui, root), screen(&ui, root).on_all(), screen(&ui, root).wear_aimed()), ("all".to_owned(), true, false));
-        let mark = with_class(&ui, root, "sf-wear-mark")[0];
+        let mark = with_class(&ui, root, "ol-wear-mark")[0];
         let node = ui.world().get::<Node>(mark).unwrap();
         assert_eq!((node.top, node.display), (Val::Vh(0.0), Display::Flex), "the marker stands on the first entry");
         assert!(screen(&ui, root).focused().is_some(), "the grid has a focused item");
@@ -4877,18 +4877,18 @@ mod all_tests {
     fn panel_rects(size: UVec2) -> (usize, Vec<Named>) {
         let (mut ui, root) = laid_out(size);
         let one = |ui: &Ui, class: &str| with_class(ui, root, class)[0];
-        let (name, line) = (one(&ui, "sf-carry-name"), one(&ui, "sf-carry-line"));
+        let (name, line) = (one(&ui, "ol-carry-name"), one(&ui, "ol-carry-line"));
         ui.world_mut().entity_mut(name).insert(Text::new(LONG_NAME));
         ui.world_mut().entity_mut(line).insert(Text::new(LONG_LINE));
         ui.frames(4);
         let rects = [
-            ("header", "sf-inventory-header"),
-            ("slot name", "sf-carry-tab-name"),
-            ("grid", "sf-wear-items"),
-            ("detail", "sf-carry-detail"),
-            ("detail name", "sf-carry-name"),
-            ("detail numbers", "sf-carry-numbers"),
-            ("detail line", "sf-carry-line"),
+            ("header", "ol-inventory-header"),
+            ("slot name", "ol-carry-tab-name"),
+            ("grid", "ol-wear-items"),
+            ("detail", "ol-carry-detail"),
+            ("detail name", "ol-carry-name"),
+            ("detail numbers", "ol-carry-numbers"),
+            ("detail line", "ol-carry-line"),
         ]
         .map(|(what, class)| (what, rect_of(&ui, one(&ui, class))));
         let mut rects = rects.to_vec();

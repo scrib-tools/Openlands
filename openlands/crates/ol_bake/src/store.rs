@@ -48,7 +48,7 @@ const LZ4_MOST: usize = 255; // tunables: const (format: LZ4 block format)
 /// The trace log's file name under the store root.
 pub(crate) const TRACE_LOG: &str = "traces.log";
 /// First bytes of a trace log; a file without them is discarded.
-const LOG_MAGIC: &[u8; 8] = b"SFTRLOG1";
+const LOG_MAGIC: &[u8; 8] = b"OLTRLOG1";
 /// Record header: payload length (u32 LE) + the first bytes of its blake3.
 const RECORD_HEADER: usize = 4 + RECORD_CHECK;
 const RECORD_CHECK: usize = 8;

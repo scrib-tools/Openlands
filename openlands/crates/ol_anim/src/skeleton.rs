@@ -267,7 +267,7 @@ pub struct Skeleton {
     lod: [JointMask; 3],
 }
 
-const MAGIC: &[u8; 4] = b"SFSK";
+const MAGIC: &[u8; 4] = b"OLSK";
 /// Version of the cooked skeleton format.
 pub const SKELETON_FORMAT: u32 = 1;
 

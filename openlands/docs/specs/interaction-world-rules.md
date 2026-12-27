@@ -27,7 +27,7 @@ parked, (b)), fluid fire or smoke simulation, rendered light feeding gameplay (n
 ## Rules layer (IN17)
 
 ```rust
-// Illustrative, not compiled. Records `sf.interact.rule` and `sf.interact.material`, mod-patchable.
+// Illustrative, not compiled. Records `ol.interact.rule` and `ol.interact.material`, mod-patchable.
 pub struct InteractionRule { pub id: RecordId, pub source: TagFilter /* element, tool, projectile, impact, spell */,
                              pub target: TagFilter /* material + required / forbidden states */, pub result: RuleResult }
 pub struct RuleResult {

@@ -203,12 +203,12 @@ What people say comes in two files. One has the rules, who says what and when:
 
 ```ron
 [
-    define(kind: "sf.dialogue.rule", id: "mira/hello", value: (
+    define(kind: "ol.dialogue.rule", id: "mira/hello", value: (
         concept: Greeting,
         criteria: ["speaker.id is tea/mira"],
         line: (topic: "greeting", response: "mira-hello"),
     )),
-    define(kind: "sf.dialogue.rule", id: "mira/found", value: (
+    define(kind: "ol.dialogue.rule", id: "mira/found", value: (
         concept: Greeting,
         criteria: ["speaker.id is tea/mira", "player.item.tea/teapot >= 1"],
         line: (topic: "greeting", response: "mira-found"),

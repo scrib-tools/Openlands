@@ -224,9 +224,9 @@ fn a_second_file_adds_a_word_and_a_spell() {
     let taken = crate::effects::test_records::HEAL_SPELL;
     let file = format!(
         r#"[
-        define(kind: "sf.effects.word", id: "frugal", value: (word: Changes(what: [(of: Magnitude, times: 0.5)]), cost_times: 0.6)),
-        define(kind: "sf.effects.spell", id: "thrifty_breath", value: (words: ["self", "mend", "frugal"], casting: Instant)),
-        define(kind: "sf.effects.spell", id: "{taken}", value: (words: ["self", "mend"])),
+        define(kind: "ol.effects.word", id: "frugal", value: (word: Changes(what: [(of: Magnitude, times: 0.5)]), cost_times: 0.6)),
+        define(kind: "ol.effects.spell", id: "thrifty_breath", value: (words: ["self", "mend", "frugal"], casting: Instant)),
+        define(kind: "ol.effects.spell", id: "{taken}", value: (words: ["self", "mend"])),
     ]"#
     );
     let mut r = rig(true, &[&file], &["thrifty_breath"]);
@@ -269,7 +269,7 @@ fn death_and_travel_break_a_cast() {
 /// What a ward releases flies at the attacker, though its carrier looks the other way.
 #[test]
 fn a_released_bolt_flies_at_the_attacker() {
-    let file = r#"[define(kind: "sf.effects.spell", id: "spit_ward", value: (words: ["self", "when_struck", "bolt", "flame"], casting: Instant))]"#;
+    let file = r#"[define(kind: "ol.effects.spell", id: "spit_ward", value: (words: ["self", "when_struck", "bolt", "flame"], casting: Instant))]"#;
     let mut r = rig(true, &[file], &["spit_ward"]);
     let away = ol_action::ViewDir { yaw: std::f32::consts::PI, pitch: 0.0 };
     r.app.world_mut().get_mut::<ol_action_bevy::ActionCharacter>(r.body).unwrap().command.view = away;
@@ -283,7 +283,7 @@ fn a_released_bolt_flies_at_the_attacker() {
 /// A held touch strikes who stands in front at each pulse.
 #[test]
 fn a_held_touch_follows_a_new_target() {
-    let file = r#"[define(kind: "sf.effects.spell", id: "hot_hand", value: (words: ["touch", "flame"], casting: Held(every_s: 0.5, longest_s: 8.0), cost: 1.0))]"#;
+    let file = r#"[define(kind: "ol.effects.spell", id: "hot_hand", value: (words: ["touch", "flame"], casting: Held(every_s: 0.5, longest_s: 8.0), cost: 1.0))]"#;
     let mut r = rig(true, &[file], &["hot_hand"]);
     assert!(r.press("hot_hand"));
     let well = r.rat_health();
@@ -362,9 +362,9 @@ fn an_arrival_before_the_press_breaks_nothing() {
 #[test]
 fn a_bolt_of_fire_sets_a_made_up_state_going_on_the_body_it_strikes() {
     const MADE_UP: &str = r#"[
-      define(kind: "sf.effects.spell", id: "zz_sting", value: (words: ["self", "flame"], casting: Instant)),
-      define(kind: "sf.effects.state", id: "zz_itching", value: (tag: "state.zz_itching", pace: 0.5, pulse: (spell: "zz_sting", every_s: 0.5))),
-      define(kind: "sf.effects.reaction", id: "zz_itch", value: (on: ["element.fire"], has: ["body.living"], gives: "zz_itching")),
+      define(kind: "ol.effects.spell", id: "zz_sting", value: (words: ["self", "flame"], casting: Instant)),
+      define(kind: "ol.effects.state", id: "zz_itching", value: (tag: "state.zz_itching", pace: 0.5, pulse: (spell: "zz_sting", every_s: 0.5))),
+      define(kind: "ol.effects.reaction", id: "zz_itch", value: (on: ["element.fire"], has: ["body.living"], gives: "zz_itching")),
     ]"#;
     let after = |on: bool| {
         let mut r = rig(true, &[MADE_UP], &["ember_dart"]);
@@ -386,7 +386,7 @@ fn a_bolt_of_fire_sets_a_made_up_state_going_on_the_body_it_strikes() {
 #[test]
 fn a_shape_strikes_whom_it_reaches_on_the_tick_it_leaves() {
     const SHAPES: [&str; 4] = ["ember_ring", "ember_breath", "ember_ray", "ember_fall"];
-    const WIDE_RING: &str = r#"[define(kind: "sf.effects.spell", id: "wide_ring", value: (title: "spell-ember-ring", words: ["around", "flame", "wide"], casting: Instant))]"#;
+    const WIDE_RING: &str = r#"[define(kind: "ol.effects.spell", id: "wide_ring", value: (title: "spell-ember-ring", words: ["around", "flame", "wide"], casting: Instant))]"#;
     for (spell, hurt) in SHAPES.into_iter().zip([false, true, true, true]).chain([("wide_ring", true)]) {
         let mut rig = rig(true, &[WIDE_RING], &[spell]);
         let (well, full, own) = (rig.rat_health(), rig.magicka(), stat(&rig.app, rig.hero, "health").1);

@@ -158,7 +158,7 @@ pub(crate) fn spawn_death_screen(
 ) {
     for root in &roots {
         commands.entity(root).insert((
-            part("sf-death"),
+            part("ol-death"),
             Node {
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
@@ -174,13 +174,13 @@ pub(crate) fn spawn_death_screen(
         let column = |display| Node { display, flex_direction: FlexDirection::Column, flex_shrink: 0.0, row_gap: text_px(GAP[0]), ..Node::default() };
         let c = &mut commands;
         let window = Node { width: text_px(COLUMN_WIDTH), max_width: Val::Percent(100.0), ..column(Display::None) };
-        let window = c.spawn((part("sf-death-column"), window, ChildOf(root))).id();
+        let window = c.spawn((part("ol-death-column"), window, ChildOf(root))).id();
         let below = Node { margin: UiRect::bottom(text_px(GAP[2])), ..Node::default() };
-        c.spawn((kit::title_text("sf-death-title", labels.death_title.clone(), &colors), below, ChildOf(window)));
-        let load = c.spawn((part("sf-death-load"), column(Display::Flex), ChildOf(window))).id();
+        c.spawn((kit::title_text("ol-death-title", labels.death_title.clone(), &colors), below, ChildOf(window)));
+        let load = c.spawn((part("ol-death-load"), column(Display::Flex), ChildOf(window))).id();
         let under = Node { display: Display::None, margin: UiRect { left: text_px(GAP[1] * 2.0), bottom: text_px(GAP[2]), ..UiRect::ZERO }, ..Node::default() };
-        let recent = c.spawn((kit::small_text("sf-death-recent", "", &colors), under, ChildOf(window))).id();
-        let list = c.spawn((part("sf-death-entries"), column(Display::Flex), ChildOf(window))).id();
+        let recent = c.spawn((kit::small_text("ol-death-recent", "", &colors), under, ChildOf(window))).id();
+        let list = c.spawn((part("ol-death-entries"), column(Display::Flex), ChildOf(window))).id();
         commands.entity(root).insert(DeathScreenParts {
             window,
             load: KeyedChildren::new(load),
@@ -225,7 +225,7 @@ pub(crate) fn sync_death_screen(
             let spawn = |commands: &mut Commands, choice: &DeathChoice| {
                 commands
                     .spawn((
-                        button("sf-death-entry", choice.label(&labels).to_owned(), colors),
+                        button("ol-death-entry", choice.label(&labels).to_owned(), colors),
                         DeathScreenPart::Entry(*choice),
                     ))
                     .id()

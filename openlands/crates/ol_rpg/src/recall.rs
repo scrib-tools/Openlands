@@ -243,7 +243,7 @@ pub enum RecallVoice {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KnownView {
     pub fact: FactRef,
-    /// The fact kind id (`sf.ai.fact_kind`).
+    /// The fact kind id (`ol.ai.fact_kind`).
     pub kind: RecordId,
     /// 0 = witnessed.
     pub hops: u8,

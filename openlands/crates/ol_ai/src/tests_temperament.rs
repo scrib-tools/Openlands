@@ -50,16 +50,16 @@ fn picks_follow_the_key_order_and_unknown_temperaments_are_refused() {
     let mut db = db_with_defaults();
     let m = db.add_source("a mod", &[]);
     let text = r#"[
-        define(kind: "sf.ai.temperament", id: "skittish", value: (remap: [(from: Glance, to: Flee)])),
-        define(kind: "sf.ai.temperament_of", id: "role:guard", value: (temperament: "fight")),
-        define(kind: "sf.ai.temperament_of", id: "role:scholar", value: (temperament: "flee")),
-        define(kind: "sf.ai.temperament_of", id: "who:bob", value: (temperament: "skittish")),
-        define(kind: "sf.ai.temperament_of", id: "role:bard", value: (temperament: "brave")),
+        define(kind: "ol.ai.temperament", id: "skittish", value: (remap: [(from: Glance, to: Flee)])),
+        define(kind: "ol.ai.temperament_of", id: "role:guard", value: (temperament: "fight")),
+        define(kind: "ol.ai.temperament_of", id: "role:scholar", value: (temperament: "flee")),
+        define(kind: "ol.ai.temperament_of", id: "who:bob", value: (temperament: "skittish")),
+        define(kind: "ol.ai.temperament_of", id: "role:bard", value: (temperament: "brave")),
     ]"#;
     let out = apply_record_file(&mut db, m, text, RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
     let (t, errors) = Temperaments::from_db(&db);
-    assert_eq!(errors, ["sf.ai.temperament_of role:bard: unknown temperament \"brave\"; ignored"]);
+    assert_eq!(errors, ["ol.ai.temperament_of role:bard: unknown temperament \"brave\"; ignored"]);
     assert_eq!(t.assigned(), 3);
     let name = |id: Option<TemperamentId>| id.and_then(|i| t.name(i));
     // The individual wins over the role; a missing individual falls to the role; nothing matches: none.

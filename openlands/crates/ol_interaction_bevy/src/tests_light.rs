@@ -29,7 +29,7 @@ impl ScriptSource for MemSource {
 
 /// Answers nothing: every use reaches the default.
 const NO_SCRIPT: &str = r#"
-local events = require("@sf/events")
+local events = require("@ol/events")
 events.on("activated", function(e)
     return nil
 end)

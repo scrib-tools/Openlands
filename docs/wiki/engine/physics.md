@@ -44,9 +44,9 @@ layer meets no static). Proxies: `proxies.rs`. Carry: `carry.rs`.
 4e718b50): skinned models none; `NC` markers; non-empty `RootCollisionNode` subtree; models `mesh.cook` skips and
 markers use the rest-pose geometry; everything else all NIF triangles (not the render LOD). `.glb` derives from LOD0.
 `StaticProbe` reads the products. Beside each mesh lies `collision.surface` (`ol_controller/src/surface_sheet.rs` `SurfaceSheet`): its textures'
-file stems and one place in them per triangle, after weld and dedupe; a mod's `.sfcol` takes a `.sfsheet`, else it is unnamed where the counts differ. The bake
+file stems and one place in them per triangle, after weld and dedupe; a mod's `.olcol` takes a `.olsheet`, else it is unnamed where the counts differ. The bake
 prints the unnamed triangles by origin (`mw_bake/src/collision.rs` `report`). In play the
-shape source gives each name its surface word (`mw_walkers_bevy/src/texture_surfaces.rs`, records `sf.surface.texture`,
+shape source gives each name its surface word (`mw_walkers_bevy/src/texture_surfaces.rs`, records `ol.surface.texture`,
 `ol_controller/src/surface_table.rs` `SurfaceTable`): one shared number per texture name, which a cast or a contact reads through
 `TriangleSurfaces` and a saved file rewrites, so no shape is rebuilt. No sheet, a damaged or an unfitting one: all `default`; so are
 `support.cook` meshes, rocks and capsule casts. Generated library rocks (`rockgen/<class>/<index>`) have no cook: the game's shape

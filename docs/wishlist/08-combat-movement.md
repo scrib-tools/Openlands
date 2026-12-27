@@ -44,17 +44,17 @@ stance, swimming (no swim animation yet), waist mantle with follow-ups (D).
 
 ## Feature table
 
-`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. C IDs are `docs/roadmaps/combat.md`, AN `anim.md`,
+`ol/` = `openlands/crates/`, `mw/` = `scrib/crates/`. C IDs are `docs/roadmaps/combat.md`, AN `anim.md`,
 LW `crime.md`, IN `interaction.md`, B `action.md` build plan. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Combat
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Fixed-tick data moves, cancel windows, input buffer | FromSoft | built | `sf/ol_action/src/{step,rule,windows}.rs` | V | | | |
-| Melee core: swept hits, stamina, tiers by side, hit-stop | Elden Ring | built | `sf/ol_combat/src/{step,sheet,react,hitstop}.rs`, `mw/mw_player_bevy/src/combat.rs` | V | proven only against the sparring dummy | | |
+| Fixed-tick data moves, cancel windows, input buffer | FromSoft | built | `ol/ol_action/src/{step,rule,windows}.rs` | V | | | |
+| Melee core: swept hits, stamina, tiers by side, hit-stop | Elden Ring | built | `ol/ol_combat/src/{step,sheet,react,hitstop}.rs`, `mw/mw_player_bevy/src/combat.rs` | V | proven only against the sparring dummy | | |
 | Dodge roll with i-frames | Elden Ring | built | `mw_combat` sheet, CB-6 | V | first-person side dash (C18) | S | |
-| Lock-on, first-person soft aim | Elden Ring | built | `sf/ol_combat/src/{lock,aim}.rs` | V | flick switch (C4c); soft aim awaits owner | S | |
+| Lock-on, first-person soft aim | Elden Ring | built | `ol/ol_combat/src/{lock,aim}.rs` | V | flick switch (C4c); soft aim awaits owner | S | |
 | Guard | all | partial | `ol_combat` guard, CB-3b | D | jumpy held pose, regen hides the guard break | S | C2b2 |
 | Attack clips that look good | all | partial | UAL chain in `mw_combat/data/movesets/sword_1h.ron` | V | owner rejects them; Morrowind clips specced | L | AN32-35 |
 | Weapon classes with own movesets | KCD2, Elden Ring | partial | one sheet, `sword_1h.ron` | V | no 2H, spear, fist, axe/blunt | M | C3d |
@@ -76,7 +76,7 @@ LW `crime.md`, IN `interaction.md`, B `action.md` build plan. Size: S days, M 1-
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Kinematic mover: steps, slopes, coyote and jump buffer, moving bases | all | built | `sf/ol_controller/src/mover.rs` | V | yaw-only bases | | |
+| Kinematic mover: steps, slopes, coyote and jump buffer, moving bases | all | built | `ol/ol_controller/src/mover.rs` | V | yaw-only bases | | |
 | Sneak, walk, run, sprint | all | built | `ol_action/src/step.rs` | V | | | |
 | Start, stop, pivot; weight | GASP, RDR2 | partial | `mw_player_bevy/src/feel.rs` | D | near-instant brake, no transition clips | M | 05 |
 | Mantle and vault | AC, GASP | partial | `ol_action/src/traversal_rules.ron`, player only | V | vault stall; NPCs can't | M | AI33 |
@@ -95,7 +95,7 @@ LW `crime.md`, IN `interaction.md`, B `action.md` build plan. Size: S days, M 1-
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Third-person rig: arm collision, pivot spring | God of War | built | `sf/ol_camera/src/{orbit,collision}.rs` | V | | | |
+| Third-person rig: arm collision, pivot spring | God of War | built | `ol/ol_camera/src/{orbit,collision}.rs` | V | | | |
 | True first person and view model | CP2077, KCD2 | partial | `ol_camera/src/{first_person,view_model}.rs` | V | fixed eye height, view model off, awaiting owner | M | F2 |
 | Framed cameras (finishers, paired moves) | God of War | specced | camera.md "Framed cameras" | D | | M | C2e |
 | Camera rigs and transitions as moddable data | UE Gameplay Cameras | partial | `RigMode` distances | D | no data-driven director | M | mods |
@@ -105,7 +105,7 @@ LW `crime.md`, IN `interaction.md`, B `action.md` build plan. Size: S days, M 1-
 | Controller rumble, adaptive triggers | PS5 titles | missing | no use of rumble found; Bevy has a request API (check 0.20) | V | | S | |
 | Slow motion (finisher, focus, Sandevistan) | CP2077 | missing | no time scaling found | V | co-op needs a host rule | M | net |
 | Difficulty levels, aim assist, combat accessibility | all | partial | shake scale in `comfort.rs`; C6 decision 16 | D | no difficulty setting | M | C6 |
-| Light, stance, speed detection | AC Shadows, TLOU2 | built | `sf/ol_crime/src/stealth.rs`, `mw_walkers_bevy/src/visibility.rs` | V | disguise, size, noise factors ignored | S | |
+| Light, stance, speed detection | AC Shadows, TLOU2 | built | `ol/ol_crime/src/stealth.rs`, `mw_walkers_bevy/src/visibility.rs` | V | disguise, size, noise factors ignored | S | |
 | Detection HUD (sneak eye) | all | specced | LW12 | D | player can't see exposure | S | 13 |
 | Silent takedowns and knockouts | Hitman, AC | specced | C2e, C21 | D | | M | C17 |
 | Throw to distract | Hitman, TLOU2 | specced | interaction-world-rules.md "Distraction" | D | | M | IN36 |

@@ -1,8 +1,8 @@
 // A spell takes hold of somebody: slow motes that rise round the body, unlike the sparks of spell_burst.ron, which can play at the
 // same moment. White here: it takes the spell's colour.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "spell_hit", value: (
+  define(kind: "ol.fx.effect", id: "spell_hit", value: (
     max_distance_m: 60.0,
     emitters: [
       (

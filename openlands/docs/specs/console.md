@@ -227,7 +227,7 @@ Tests: `overlay::tests` (an uploaded mesh, a click through a real `Window` and `
 **Nobody has seen it in the running game yet.**
 
 **Names from files (2026-12-24, ROADMAP 1.13).** A game's or a mod's own words for commands are records, not Rust: kind
-`sf.console.alias`, id = the name (one word, any case), `(runs: "<one command or variable, with arguments>")`; what is typed
+`ol.console.alias`, id = the name (one word, any case), `(runs: "<one command or variable, with arguments>")`; what is typed
 after the name follows it. `Console::set_aliases` replaces the whole list and returns what it refused and why (a name already
 taken, nothing or several commands to run, no such command with "did you mean"); the rest works. One level: a name can't run
 another. Looked up after commands and variables, before the fallback language; offered by completion, explained by `help <name>`.

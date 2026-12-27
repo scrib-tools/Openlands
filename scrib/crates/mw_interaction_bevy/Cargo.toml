@@ -65,7 +65,7 @@ ol_bake.workspace = true
 ol_coords.workspace = true
 # `GameClock`: the overlay reset's clock (IN15b, module `reset`).
 ol_ids = { workspace = true, features = ["bevy"] }
-# The tags of the states of `sf.effects.state`: a verb may ask for them.
+# The tags of the states of `ol.effects.state`: a verb may ask for them.
 ol_effects.workspace = true
 ol_interaction.workspace = true
 ol_interaction_bevy.workspace = true

@@ -270,7 +270,7 @@ impl Plugin for FarFieldPlugin {
                     world
                         .get_resource::<FarWorldspaces>()
                         .is_none_or(|f| f.contains(ws))
-                        .then(|| baked_path(NEAR_STEP, &node_subject(ws, NodeKey::of_cell(cell)), Some("sfnear")))
+                        .then(|| baked_path(NEAR_STEP, &node_subject(ws, NodeKey::of_cell(cell)), Some("olnear")))
                 }),
             })
             .insert_resource(self.settings.clone())

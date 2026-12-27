@@ -15,7 +15,7 @@ pub use ol_records::glob;
 use ol_records::{RecordDb, RecordError};
 
 /// Record kind of an emitter class; the record id is the class name.
-pub const KIND: &str = "sf.render.emitter_class";
+pub const KIND: &str = "ol.render.emitter_class";
 
 /// Registers [`KIND`] with `db`.
 pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
@@ -213,9 +213,9 @@ mod tests {
         register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         let text = r#"[
-            define(kind: "sf.render.emitter_class", id: "glow", value: (nits: 100.0, min_on_screen: 0.5, sources: ["made_up.glow"])),
-            define(kind: "sf.render.emitter_class", id: "window", value: (nits: 40.0, matches: ["textures/tx_win*.dds"])),
-            define(kind: "sf.render.emitter_class", id: "broken", value: (nits: -1.0)),
+            define(kind: "ol.render.emitter_class", id: "glow", value: (nits: 100.0, min_on_screen: 0.5, sources: ["made_up.glow"])),
+            define(kind: "ol.render.emitter_class", id: "window", value: (nits: 40.0, matches: ["textures/tx_win*.dds"])),
+            define(kind: "ol.render.emitter_class", id: "broken", value: (nits: -1.0)),
         ]"#;
         let out = apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);
@@ -236,8 +236,8 @@ mod tests {
         register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         let text = r#"[
-            define(kind: "sf.render.emitter_class", id: "hologram", value: (nits: 30.0, min_on_screen: 0.5, self_lit: true, matches: ["textures/tx_made_up_holo_*"])),
-            define(kind: "sf.render.emitter_class", id: "lamp", value: (nits: 30.0, sources: ["made_up.glow"])),
+            define(kind: "ol.render.emitter_class", id: "hologram", value: (nits: 30.0, min_on_screen: 0.5, self_lit: true, matches: ["textures/tx_made_up_holo_*"])),
+            define(kind: "ol.render.emitter_class", id: "lamp", value: (nits: 30.0, sources: ["made_up.glow"])),
         ]"#;
         let out = apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);
@@ -261,9 +261,9 @@ mod tests {
         register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         let text = r#"[
-            define(kind: "sf.render.emitter_class", id: "blue", value: (nits: 38.4, min_on_screen: 0.75, tint: (0.25, 0.45, 1.0))),
-            define(kind: "sf.render.emitter_class", id: "plain", value: (nits: 38.4, min_on_screen: 0.75)),
-            define(kind: "sf.render.emitter_class", id: "bad", value: (nits: 1.0, tint: (-1.0, 0.0, 1.0))),
+            define(kind: "ol.render.emitter_class", id: "blue", value: (nits: 38.4, min_on_screen: 0.75, tint: (0.25, 0.45, 1.0))),
+            define(kind: "ol.render.emitter_class", id: "plain", value: (nits: 38.4, min_on_screen: 0.75)),
+            define(kind: "ol.render.emitter_class", id: "bad", value: (nits: 1.0, tint: (-1.0, 0.0, 1.0))),
         ]"#;
         let out = apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);

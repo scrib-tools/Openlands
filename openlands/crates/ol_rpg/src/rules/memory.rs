@@ -1,6 +1,6 @@
 //! `DialogueMemory`: once marks, last-fired stamps (recency and cooldown) and `memory.*` facts
 //! (dialogue-rules.md "Memory, once, cooldown, writes"; Valve response groups `speakonce`,
-//! `respeakdelay`, `applycontext`). Host world state, saved as `sf/dialogue` v1 with ticks as
+//! `respeakdelay`, `applycontext`). Host world state, saved as `ol/dialogue` v1 with ticks as
 //! ages so no global tick persists ("Co-op, determinism, saves").
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -17,7 +17,7 @@ use crate::checks::{CheckMark, check_key};
 use crate::ids::{ActorKey, MAX_PLAYERS, PlayerId, PlayerKey};
 
 /// The save section ([`DialogueMemorySave`]); `ol_save_bevy` registers it.
-pub const DIALOGUE_SECTION: &str = "sf/dialogue";
+pub const DIALOGUE_SECTION: &str = "ol/dialogue";
 /// Schema version of [`DIALOGUE_SECTION`].
 pub const DIALOGUE_VERSION: u32 = 1;
 /// Player-scope memory name of a heard exchange line: `heard.<rule id>` = 1, no expiry
@@ -457,7 +457,7 @@ impl MemoryView for DialogueMemory {
     }
 }
 
-/// `sf/dialogue` v1: ages (ticks before the save) and remaining ticks, never absolute ticks.
+/// `ol/dialogue` v1: ages (ticks before the save) and remaining ticks, never absolute ticks.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DialogueMemorySave {
     pub once: Vec<(MemScopeKey, RecordId)>,

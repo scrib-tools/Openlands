@@ -10,7 +10,7 @@
 //! - **Back** goes back to the folder there was, where there was one. It never closes the screen and never stops the work.
 //! - **Busy:** a folder is looked at; what was on the screen stays, only "Quit" answers.
 //!
-//! Parts: `sf-setup` (the opaque root, on `kit::full_screen`, whose title it uses), `-page`, `-body`, `-note`, `-bad`, `-paths`, `-hint`, `-field`, `-list-title`,
+//! Parts: `ol-setup` (the opaque root, on `kit::full_screen`, whose title it uses), `-page`, `-body`, `-note`, `-bad`, `-paths`, `-hint`, `-field`, `-list-title`,
 //! `-list`, `-folder`, `-more`, `-stage`, `-bar`, `-bar-fill`, `-left`, `-foot`, `-buttons`, `-button`.
 
 use std::path::{Path, PathBuf};
@@ -424,31 +424,31 @@ fn spawn_small(commands: &mut Commands, parent: Entity, name: &'static str, colo
 
 pub(crate) fn spawn_setup_screen(mut commands: Commands, colors: Res<ScreenColors>, roots: Query<Entity, Added<SetupScreen>>) {
     for root in &roots {
-        let frame = kit::full_screen(&mut commands, root, "sf-setup", "", &colors);
+        let frame = kit::full_screen(&mut commands, root, "ol-setup", "", &colors);
         // Nothing lies behind the first screen: its ground hides the window whole, also without a theme.
         commands.entity(root).insert(BackgroundColor(colors.panel.with_alpha(1.0)));
         let title = frame.title;
         let page = Node { width: text_px(PAGE_WIDTH), max_width: Val::Percent(100.0), min_height: Val::Px(0.0), ..column(GAP[2]) };
-        let page = commands.spawn((part("sf-setup-page"), page, ChildOf(frame.body))).id();
+        let page = commands.spawn((part("ol-setup-page"), page, ChildOf(frame.body))).id();
         let body = Node { flex_grow: 0.0, flex_basis: Val::Auto, min_height: Val::Px(0.0), row_gap: text_px(GAP[1] * 2.0), padding: UiRect::right(text_px(GAP[1] * 2.0)), ..scroll_box() };
-        let body = commands.spawn((part("sf-setup-body"), body, ScrollArea, WholeLines::default(), ScrollPosition::default(), ChildOf(page))).id();
-        let [note, bad, paths] = ["sf-setup-note", "sf-setup-bad", "sf-setup-paths"].map(|name| spawn_text(&mut commands, body, name, &colors));
-        let hint = spawn_small(&mut commands, body, "sf-setup-hint", &colors);
-        let field_line = commands.spawn((part("sf-setup-field-line"), line(), ChildOf(body))).id();
-        let field = text_field(&mut commands, field_line, "sf-setup-field", PATH_MAX, &colors);
+        let body = commands.spawn((part("ol-setup-body"), body, ScrollArea, WholeLines::default(), ScrollPosition::default(), ChildOf(page))).id();
+        let [note, bad, paths] = ["ol-setup-note", "ol-setup-bad", "ol-setup-paths"].map(|name| spawn_text(&mut commands, body, name, &colors));
+        let hint = spawn_small(&mut commands, body, "ol-setup-hint", &colors);
+        let field_line = commands.spawn((part("ol-setup-field-line"), line(), ChildOf(body))).id();
+        let field = text_field(&mut commands, field_line, "ol-setup-field", PATH_MAX, &colors);
         // A long path is one line, along which one moves.
         commands.entity(field).insert((SetupPart::Field, TextLayout::no_wrap()));
-        let list_title = spawn_small(&mut commands, body, "sf-setup-list-title", &colors);
-        let list = commands.spawn((part("sf-setup-list"), Node { flex_shrink: 0.0, ..column(2.0) }, ChildOf(body))).id();
-        let more = spawn_small(&mut commands, body, "sf-setup-more", &colors);
-        let stage = spawn_text(&mut commands, body, "sf-setup-stage", &colors);
+        let list_title = spawn_small(&mut commands, body, "ol-setup-list-title", &colors);
+        let list = commands.spawn((part("ol-setup-list"), Node { flex_shrink: 0.0, ..column(2.0) }, ChildOf(body))).id();
+        let more = spawn_small(&mut commands, body, "ol-setup-more", &colors);
+        let stage = spawn_text(&mut commands, body, "ol-setup-stage", &colors);
         let bar = Node { height: Val::Px(14.0), flex_shrink: 0.0, overflow: Overflow::clip(), ..Node::default() };
-        let bar = commands.spawn((part_as("sf-setup-bar", role::BOX), bar, BackgroundColor(colors.bar_track), ChildOf(body))).id();
+        let bar = commands.spawn((part_as("ol-setup-bar", role::BOX), bar, BackgroundColor(colors.bar_track), ChildOf(body))).id();
         let fill = Node { position_type: PositionType::Absolute, left: Val::Px(0.0), top: Val::Px(0.0), width: Val::Percent(0.0), height: Val::Percent(100.0), ..Node::default() };
-        let fill = commands.spawn((part("sf-setup-bar-fill"), fill, BackgroundColor(colors.bar_fill), ChildOf(bar))).id();
-        let [left, foot] = ["sf-setup-left", "sf-setup-foot"].map(|name| spawn_small(&mut commands, body, name, &colors));
+        let fill = commands.spawn((part("ol-setup-bar-fill"), fill, BackgroundColor(colors.bar_fill), ChildOf(bar))).id();
+        let [left, foot] = ["ol-setup-left", "ol-setup-foot"].map(|name| spawn_small(&mut commands, body, name, &colors));
         let buttons = Node { flex_shrink: 0.0, flex_wrap: FlexWrap::Wrap, row_gap: text_px(GAP[1]), column_gap: text_px(GAP[1]), ..line() };
-        let buttons = commands.spawn((part("sf-setup-buttons"), buttons, ChildOf(page))).id();
+        let buttons = commands.spawn((part("ol-setup-buttons"), buttons, ChildOf(page))).id();
         let (rows, acts) = (KeyedChildren::new(list), KeyedChildren::new(buttons));
         commands.entity(root).insert(SetupScreenParts {
             body, title, note, bad, paths, hint, field_line, field, list_title, more, stage, bar, fill, left, foot, rows, acts, written: String::new(), seen: None,
@@ -641,7 +641,7 @@ fn write_page(
                 Row::Up => (labels.up.clone(), SetupPart::Up),
                 Row::Folder(n, path) => (path.file_name().map_or_else(|| path_text(path), |name| name.to_string_lossy().into_owned()), SetupPart::Folder(*n)),
             };
-            commands.spawn((button("sf-setup-folder", text, colors), part)).id()
+            commands.spawn((button("ol-setup-folder", text, colors), part)).id()
         });
     }
     if let Some(up) = parts.rows.get(&Row::Up) {
@@ -650,7 +650,7 @@ fn write_page(
     let acts = model.acts();
     parts.acts.sync(commands, acts.iter().copied(), |commands, act| {
         let node = Node { max_width: Val::Percent(100.0), justify_content: JustifyContent::Center, padding: UiRect::axes(Val::Px(12.0), Val::Px(6.0)), ..Node::default() };
-        commands.spawn((framed_button("sf-setup-button", "", colors), SetupPart::Act(*act))).insert(node).id()
+        commands.spawn((framed_button("ol-setup-button", "", colors), SetupPart::Act(*act))).insert(node).id()
     });
     for act in acts {
         let Some(entity) = parts.acts.get(&act) else { continue };

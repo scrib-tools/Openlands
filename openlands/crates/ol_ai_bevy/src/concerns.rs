@@ -42,7 +42,7 @@ use crate::witness::AiWitnesses;
 
 /// The board's worldspace for changes that name none, until the host sets the active one.
 // tunables: const (an id, not a trade-off)
-pub const ACTIVE_SPACE: &str = "sf.active";
+pub const ACTIVE_SPACE: &str = "ol.active";
 
 pub const CAP_PER_CELL: Def<u32> = def!(count "ai.concern.cap_per_cell" = 16)
     .range(1, 256)

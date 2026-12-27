@@ -158,7 +158,7 @@ fn words_changed(content: Res<ContentSources>, limits: Res<WordLimits>, live: Op
     content.words.as_ref().is_none_or(|(was, _)| *was != limits.0) || live.is_some_and(|l| l.is_changed())
 }
 
-/// The effects and spells of the text files (`sf.effects.*`) join the content's own tables, at the start and again when
+/// The effects and spells of the text files (`ol.effects.*`) join the content's own tables, at the start and again when
 /// the records or the limits of a sentence change. What the content has already keeps its name.
 fn read_words(world: &mut World) {
     let live = world.get_resource::<LiveRecords>().map(|l| l.0.clone());

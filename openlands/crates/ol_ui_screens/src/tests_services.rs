@@ -246,13 +246,13 @@ fn trade_screen_roles() {
         let all = class(name);
         !all.is_empty() && all.iter().all(|c| c.split_whitespace().any(|x| x == role))
     };
-    assert!(has("sf-trade", role::SCREEN));
-    assert!(has("sf-trade-row", role::ROW));
+    assert!(has("ol-trade", role::SCREEN));
+    assert!(has("ol-trade-row", role::ROW));
     // Accept keeps its frame through the disabled-state rewrite.
-    assert!(has("sf-trade-accept", role::FRAMED));
-    assert!(has("sf-trade-offer-reset", role::FRAMED));
-    assert!(!class("sf-trade-offer").is_empty());
-    assert!(!has("sf-trade-offer", role::FRAMED), "the balance is no button to press");
+    assert!(has("ol-trade-accept", role::FRAMED));
+    assert!(has("ol-trade-offer-reset", role::FRAMED));
+    assert!(!class("ol-trade-offer").is_empty());
+    assert!(!has("ol-trade-offer", role::FRAMED), "the balance is no button to press");
 }
 
 #[test]

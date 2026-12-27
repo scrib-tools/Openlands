@@ -7,7 +7,7 @@
 //! ellipsis: cut on the lines the text system drew, whatever font a theme gives, and hidden for those few frames.
 //!
 //! Its own node under the HUD root, in the slot `hud.quest`: [`QuestLineStyle`] places it once, at spawn, and a sheet
-//! (`.sf-hud-quest`, `.changed` while highlighted) or whoever fills the slot may move it after that.
+//! (`.ol-hud-quest`, `.changed` while highlighted) or whoever fills the slot may move it after that.
 
 use bevy_app::{App, Plugin, PostUpdate, Update};
 use bevy_camera::visibility::Visibility;
@@ -165,10 +165,10 @@ fn spawn(
             display: Display::None,
             ..Node::default()
         };
-        let line = commands.spawn((part("sf-hud-quest"), HudSlot("hud.quest"), ol_ui_bevy::HudPart::new("hud.quest"), node, Pickable::IGNORE, ChildOf(root))).id();
+        let line = commands.spawn((part("ol-hud-quest"), HudSlot("hud.quest"), ol_ui_bevy::HudPart::new("hud.quest"), node, Pickable::IGNORE, ChildOf(root))).id();
         let right = || (TextLayout { justify: Justify::End, ..TextLayout::default() }, Node { width: Val::Percent(100.0), ..Node::default() });
-        let quest = commands.spawn((label_in("sf-hud-quest-name", "", colors.muted, &colors), right(), Pickable::IGNORE, ChildOf(line))).id();
-        let step = commands.spawn((label("sf-hud-quest-step", "", &colors), right(), Pickable::IGNORE, ChildOf(line))).id();
+        let quest = commands.spawn((label_in("ol-hud-quest-name", "", colors.muted, &colors), right(), Pickable::IGNORE, ChildOf(line))).id();
+        let step = commands.spawn((label("ol-hud-quest-step", "", &colors), right(), Pickable::IGNORE, ChildOf(line))).id();
         let parts = QuestLineParts { quest, step, seen: view.changes, since: None, line: QuestLine::default(), look: None, cut: Cut::default() };
         commands.entity(line).insert(parts);
     }
@@ -229,7 +229,7 @@ fn sync(
         if let Some(look) = look.filter(|look| parts.look != Some(*look)) {
             let changed = |l: &LineLook| l.changed;
             if parts.look.as_ref().is_some_and(changed) != look.changed {
-                commands.entity(entity).insert(classes("sf-hud-quest", &[("changed", look.changed)]));
+                commands.entity(entity).insert(classes("ol-hud-quest", &[("changed", look.changed)]));
                 if let Ok((_, mut color)) = texts.get_mut(parts.step) {
                     color.0 = if look.changed { colors.new } else { colors.text };
                 }

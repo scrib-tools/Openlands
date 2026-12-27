@@ -6,10 +6,10 @@
 //! family, so a rebind or a pad pick-up relabels it the same frame.
 //!
 //! Quiet marks ([`HudMarks`]): any system shows a short line in the top-right corner while a state lasts (a level-up
-//! ready); keyed by id, in id order, one muted text each (`.sf-hud-mark.<id>`).
+//! ready); keyed by id, in id order, one muted text each (`.ol-hud-mark.<id>`).
 //!
 //! The reticle ([`HudReticle`]): a ring round the screen's centre while a shot is aimed or drawn. It closes in as the draw
-//! grows and at full draw it takes the accent's colour (`.sf-hud-reticle-ring.full`). `#sf-hud-reticle` is its box at no
+//! grows and at full draw it takes the accent's colour (`.ol-hud-reticle-ring.full`). `#ol-hud-reticle` is its box at no
 //! draw, so a theme sets its size there; how small it gets is [`ScreenColors::reticle_closed`].
 
 use bevy_ecs::prelude::*;
@@ -28,7 +28,7 @@ use crate::widgets::{ScreenColors, StatBar, classes, label, label_in, part, show
 /// A value bar of the HUD.
 #[derive(Clone, Debug, PartialEq)]
 pub struct HudBar {
-    /// Stable id, also a class on the bar (`health` → `.sf-hud-bar.health`).
+    /// Stable id, also a class on the bar (`health` → `.ol-hud-bar.health`).
     pub id: String,
     /// Shown beside the bar (already localized); empty hides it.
     pub label: String,
@@ -212,7 +212,7 @@ pub(crate) fn spawn_hud(
 ) {
     for root in &roots {
         commands.entity(root).insert((
-            part("sf-hud"),
+            part("ol-hud"),
             Node {
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
@@ -225,7 +225,7 @@ pub(crate) fn spawn_hud(
         ));
         let bars = commands
             .spawn((
-                (part("sf-hud-bars"), HudPart::new("hud.bars")),
+                (part("ol-hud-bars"), HudPart::new("hud.bars")),
                 Node {
                     position_type: PositionType::Absolute,
                     left: Val::Percent(HUD_EDGE_PERCENT),
@@ -239,7 +239,7 @@ pub(crate) fn spawn_hud(
             .id();
         let compass = commands
             .spawn((
-                (part("sf-hud-compass"), HudPart::new("hud.compass")),
+                (part("ol-hud-compass"), HudPart::new("hud.compass")),
                 HudSlot("hud.compass"),
                 Node {
                     position_type: PositionType::Absolute,
@@ -252,13 +252,13 @@ pub(crate) fn spawn_hud(
             .id();
         let compass_heading = commands
             .spawn((
-                label("sf-hud-compass-heading", "", &colors),
+                label("ol-hud-compass-heading", "", &colors),
                 ChildOf(compass),
             ))
             .id();
         let crosshair = commands
             .spawn((
-                (part("sf-hud-crosshair"), HudPart::new("hud.crosshair")),
+                (part("ol-hud-crosshair"), HudPart::new("hud.crosshair")),
                 Node {
                     position_type: PositionType::Absolute,
                     left: Val::Percent(50.0),
@@ -275,7 +275,7 @@ pub(crate) fn spawn_hud(
         let reticle = spawn_reticle(&mut commands, root, &colors);
         let prompt = commands
             .spawn((
-                (part("sf-hud-prompt"), HudPart::new("hud.prompt"), ClearOfToasts),
+                (part("ol-hud-prompt"), HudPart::new("hud.prompt"), ClearOfToasts),
                 // A full-width row centred under the crosshair, whatever the text's width.
                 Node {
                     position_type: PositionType::Absolute,
@@ -328,13 +328,13 @@ fn spawn_prompt_parts(
             .spawn((label(name, "", colors), ChildOf(prompt)))
             .id()
     };
-    let glyph = text("sf-glyph");
-    let words = text("sf-hud-prompt-text");
-    let secondary_glyph = text("sf-glyph");
-    let secondary_text = text("sf-hud-prompt-secondary");
+    let glyph = text("ol-glyph");
+    let words = text("ol-hud-prompt-text");
+    let secondary_glyph = text("ol-glyph");
+    let secondary_text = text("ol-hud-prompt-secondary");
     let ring = commands
         .spawn((
-            part("sf-hud-prompt-ring"),
+            part("ol-hud-prompt-ring"),
             Node {
                 width: Val::Px(24.0),
                 height: Val::Px(4.0),
@@ -348,7 +348,7 @@ fn spawn_prompt_parts(
         .id();
     let ring_fill = commands
         .spawn((
-            part("sf-hud-prompt-ring-fill"),
+            part("ol-hud-prompt-ring-fill"),
             Node {
                 width: Val::Percent(0.0),
                 height: Val::Percent(100.0),
@@ -360,7 +360,7 @@ fn spawn_prompt_parts(
         .id();
     let list = commands
         .spawn((
-            part("sf-hud-prompt-list"),
+            part("ol-hud-prompt-list"),
             // 4 % of the height under the prompt, as the two nodes stand.
             HudPart::below("hud.prompt", 43.2),
             ClearOfToasts,
@@ -533,12 +533,12 @@ fn sync_prompt(
     tags.extend(prompt.state.iter().map(|s| (s.as_str(), true)));
     commands
         .entity(hud.prompt)
-        .insert(classes("sf-hud-prompt", &tags));
+        .insert(classes("ol-hud-prompt", &tags));
     for (entity, glyph) in [(hud.prompt_glyph, glyph), (hud.secondary_glyph, second)] {
         let icon = glyph.and_then(|g| g.1.as_deref());
         commands.entity(entity).insert((
             Text::new(glyph.map(|g| g.0.clone()).unwrap_or_default()),
-            classes("sf-glyph", &[(icon.unwrap_or(""), icon.is_some())]),
+            classes("ol-glyph", &[(icon.unwrap_or(""), icon.is_some())]),
         ));
     }
     commands.entity(hud.secondary_text).insert((
@@ -555,10 +555,10 @@ fn sync_prompt(
         let color = if lit { colors.text } else { colors.muted };
         commands
             .spawn((
-                label_in("sf-hud-prompt-row", row.clone(), color, colors),
+                label_in("ol-hud-prompt-row", row.clone(), color, colors),
                 ChildOf(hud.list),
             ))
-            .insert(classes("sf-hud-prompt-row", &[("highlight", lit)]));
+            .insert(classes("ol-hud-prompt-row", &[("highlight", lit)]));
     }
 }
 
@@ -566,9 +566,9 @@ fn sync_prompt(
 pub(crate) fn spawn_bar_row(commands: &mut Commands, id: &str, colors: &ScreenColors) -> Entity {
     let row = commands
         .spawn((
-            Name::new("sf-hud-bar-row"),
-            ol_ui_bevy::UiPart("sf-hud-bar-row"),
-            UiClass(format!("sf-hud-bar-row {id}")),
+            Name::new("ol-hud-bar-row"),
+            ol_ui_bevy::UiPart("ol-hud-bar-row"),
+            UiClass(format!("ol-hud-bar-row {id}")),
             Node {
                 column_gap: Val::Px(6.0),
                 align_items: AlignItems::Center,
@@ -576,13 +576,13 @@ pub(crate) fn spawn_bar_row(commands: &mut Commands, id: &str, colors: &ScreenCo
             },
         ))
         .id();
-    commands.spawn((label("sf-hud-bar-label", "", colors), ChildOf(row)));
+    commands.spawn((label("ol-hud-bar-label", "", colors), ChildOf(row)));
     let bar = StatBar {
         current: 0.0,
         max: 0.0,
         kind: id.to_owned(),
     };
-    spawn_bar(commands, row, "sf-hud-bar", bar, colors);
+    spawn_bar(commands, row, "ol-hud-bar", bar, colors);
     row
 }
 
@@ -639,8 +639,8 @@ pub(crate) fn sync_hud_marks(
 
 /// A mark's text, without a parent yet.
 pub(crate) fn spawn_mark(commands: &mut Commands, id: &str, colors: &ScreenColors) -> Entity {
-    let mark = commands.spawn((label("sf-hud-mark", "", colors), Pickable::IGNORE)).id();
-    commands.entity(mark).insert(UiClass(format!("sf-hud-mark {id}")));
+    let mark = commands.spawn((label("ol-hud-mark", "", colors), Pickable::IGNORE)).id();
+    commands.entity(mark).insert(UiClass(format!("ol-hud-mark {id}")));
     mark
 }
 
@@ -650,7 +650,7 @@ fn spawn_reticle(commands: &mut Commands, root: Entity, colors: &ScreenColors) -
     let whole = Val::Percent(100.0);
     let screen = commands
         .spawn((
-            part("sf-hud-reticle-screen"),
+            part("ol-hud-reticle-screen"),
             HudPart::new("hud.crosshair"),
             Node { position_type: PositionType::Absolute, width: whole, height: whole, ..centred.clone() },
             Pickable::IGNORE,
@@ -659,11 +659,11 @@ fn spawn_reticle(commands: &mut Commands, root: Entity, colors: &ScreenColors) -
         .id();
     let size = Val::Px(colors.reticle);
     let area = commands
-        .spawn((part("sf-hud-reticle"), Node { width: size, height: size, display: Display::None, ..centred }, Pickable::IGNORE, ChildOf(screen)))
+        .spawn((part("ol-hud-reticle"), Node { width: size, height: size, display: Display::None, ..centred }, Pickable::IGNORE, ChildOf(screen)))
         .id();
     let ring = commands
         .spawn((
-            part("sf-hud-reticle-ring"),
+            part("ol-hud-reticle-ring"),
             Node { width: whole, height: whole, border: UiRect::all(Val::Px(colors.reticle_line)), border_radius: BorderRadius::MAX, ..Node::default() },
             BorderColor::all(colors.text),
             Pickable::IGNORE,
@@ -697,7 +697,7 @@ pub(crate) fn sync_reticle(
         }
         let full = share >= 1.0;
         let color = if full { colors.accent } else { colors.text };
-        commands.entity(ring).insert((classes("sf-hud-reticle-ring", &[("full", full)]), BorderColor::all(color)));
+        commands.entity(ring).insert((classes("ol-hud-reticle-ring", &[("full", full)]), BorderColor::all(color)));
     }
 }
 
@@ -705,7 +705,7 @@ pub(crate) fn sync_reticle(
 fn spawn_marks(commands: &mut Commands, root: Entity) -> Entity {
     commands
         .spawn((
-            part("sf-hud-marks"),
+            part("ol-hud-marks"),
             HudPart::new("hud.marks"),
             Node {
                 position_type: PositionType::Absolute,

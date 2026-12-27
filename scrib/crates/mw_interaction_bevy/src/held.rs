@@ -2,7 +2,7 @@
 //! `interaction-object-use.md`): what the player holds.
 //!
 //! - **Grab.** When the player body's carrier picks something up, [`link`] finds its item (the pivot whose body
-//!   it holds), resolves its prop class through the data layers' bindings (`sf.interact.bind` → a layer's
+//!   it holds), resolves its prop class through the data layers' bindings (`ol.interact.bind` → a layer's
 //!   `prop_class`) and puts a [`HeldProp`] on the body: the class's `<class>.carry` use gives its carry gates
 //!   (`mw_walkers_bevy` `carry_commands` applies them). One thing held: the carrier refuses a second grab.
 //! - **Presentation (owner 2026-12-03, grip lab).** The player carries in front of the character on the physics

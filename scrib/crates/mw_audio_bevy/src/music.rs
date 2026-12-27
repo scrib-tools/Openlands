@@ -1,4 +1,4 @@
-//! The music's moods (openlands `docs/specs/audio.md` "Moods"): `sf.audio.music` records with their tracks out of the VFS,
+//! The music's moods (openlands `docs/specs/audio.md` "Moods"): `ol.audio.music` records with their tracks out of the VFS,
 //! again when a dev build reloads its records, and each frame what the moods ask: does somebody fight the player, is the
 //! player dead. `OpenMW` (`files/data/scripts/omw/music/actor.lua` at 4e718b50) counts the same actors: those with a
 //! combat target, until they are dead or out of the range they are processed in.

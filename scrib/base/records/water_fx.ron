@@ -1,4 +1,4 @@
-// The splash where something or somebody falls into water (`sf.fx.water`, openlands/docs/specs/particles.md "Who asks"): one record,
+// The splash where something or somebody falls into water (`ol.fx.water`, openlands/docs/specs/particles.md "Who asks"): one record,
 // `default`. A dev build takes a saved file at the next splash. Drawn while `fx.enabled` and `fx.water.enabled` are on; every number is a Guess until the owner looked.
 //
 // `splash`: one step per effect, in any order. The energy of the fall is mass x speed x speed / 2 (kg, m/s, joules): a 0.5 kg bottle
@@ -7,7 +7,7 @@
 // Size: 1 at `from_j`, twice as large at 16 times that energy, never over `max_size`. So the next step's effect should look like this
 // one at the size where it takes over: the small one is 3 times its file's size at 80 J.
 [
-  define(kind: "sf.fx.water", id: "default", value: (
+  define(kind: "ol.fx.water", id: "default", value: (
     splash: [
       (from_j: 1.0, effect: "splash_small"),
       (from_j: 80.0, effect: "splash_large"),

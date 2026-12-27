@@ -16,10 +16,10 @@ use ol_people_bevy::doing::LifePlaces;
 
 /// Sitting, standing about, and sitting by a cup (which this room has no cup near enough a chair for).
 const THINGS: &str = r#"[
-    define(kind: "sf.interact.clip_family", id: "loiter", value: (base: (at: spot))),
-    define(kind: "sf.interact.activity", id: "t.perch", value: (bases: ["seat"], roles: {"seat": slot(all: ["seat"])}, moves: [(rest: (60.0, 60.0))])),
-    define(kind: "sf.interact.activity", id: "t.loiter", value: (bases: ["loiter"], moves: [(rest: (60.0, 60.0))])),
-    define(kind: "sf.interact.activity", id: "t.by_a_cup", value: (
+    define(kind: "ol.interact.clip_family", id: "loiter", value: (base: (at: spot))),
+    define(kind: "ol.interact.activity", id: "t.perch", value: (bases: ["seat"], roles: {"seat": slot(all: ["seat"])}, moves: [(rest: (60.0, 60.0))])),
+    define(kind: "ol.interact.activity", id: "t.loiter", value: (bases: ["loiter"], moves: [(rest: (60.0, 60.0))])),
+    define(kind: "ol.interact.activity", id: "t.by_a_cup", value: (
         roles: {"seat": slot(all: ["seat"]), "cup": prop(any: ["tankard"], near: "seat", within_m: 0.5)},
         bases: ["seat"], moves: [(rest: (60.0, 60.0))],
     )),
@@ -42,11 +42,11 @@ impl ScheduleRules for Everybody {
     }
 }
 
-/// Toil at home from 09:00 to 20:00 with `offers` (a `sf.ai.place`'s) 6 m around it, at 08:59.
+/// Toil at home from 09:00 to 20:00 with `offers` (a `ol.ai.place`'s) 6 m around it, at 08:59.
 fn toil(app: &mut App, radius_m: f32, offers: &str) {
     let records = format!(
-        r#"[define(kind: "sf.ai.schedule", id: "t.day", value: (windows: [(from: "09:00", to: "20:00", place: Anchor("loft"), occasion: "toil", act: Do(radius_m: {radius_m:.1}))])),
-            define(kind: "sf.ai.place", id: "net_loft", value: (offers: {{{offers}}}))]"#
+        r#"[define(kind: "ol.ai.schedule", id: "t.day", value: (windows: [(from: "09:00", to: "20:00", place: Anchor("loft"), occasion: "toil", act: Do(radius_m: {radius_m:.1}))])),
+            define(kind: "ol.ai.place", id: "net_loft", value: (offers: {{{offers}}}))]"#
     );
     let mut db = RecordDb::new();
     ol_ai::register_schedule_kinds(&mut db).unwrap();
@@ -141,8 +141,8 @@ fn far_off(app: &mut App) -> Entity {
 }
 
 const PACE: &str = r#"[
-    define(kind: "sf.interact.clip_family", id: "loiter", value: (base: (at: spot))),
-    define(kind: "sf.interact.activity", id: "t.pace", value: (bases: ["loiter"], spot: (away_m: (0.5, 1.5)), moves: [(rest: (60.0, 60.0))])),
+    define(kind: "ol.interact.clip_family", id: "loiter", value: (base: (at: spot))),
+    define(kind: "ol.interact.activity", id: "t.pace", value: (bases: ["loiter"], spot: (away_m: (0.5, 1.5)), moves: [(rest: (60.0, 60.0))])),
 ]"#;
 
 /// The time somebody stays at something is the time they are at it, however far the walk there was (real Balmora,
@@ -250,12 +250,12 @@ fn a_place_with_nothing_to_do_is_a_plain_stay() {
 #[test]
 fn an_offer_at_a_landmark_needs_one_in_its_area() {
     let more = r#"[
-        define(kind: "sf.interact.clip_family", id: "loiter", value: (base: (at: spot))),
-        define(kind: "sf.interact.landmark", id: "t_brazier", value: (is: "glow")),
-        define(kind: "sf.interact.activity", id: "t.glow", value: (
+        define(kind: "ol.interact.clip_family", id: "loiter", value: (base: (at: spot))),
+        define(kind: "ol.interact.landmark", id: "t_brazier", value: (is: "glow")),
+        define(kind: "ol.interact.activity", id: "t.glow", value: (
             bases: ["loiter"], roles: {"it": landmark(is: "glow", within_m: 1.0)}, spot: (before: "it", off_m: 1.2), moves: [(rest: (60.0, 60.0))],
         )),
-        define(kind: "sf.interact.activity", id: "t.pace", value: (bases: ["loiter"], spot: (away_m: (4.0, 9.0)), moves: [(rest: (60.0, 60.0))])),
+        define(kind: "ol.interact.activity", id: "t.pace", value: (bases: ["loiter"], spot: (away_m: (4.0, 9.0)), moves: [(rest: (60.0, 60.0))])),
     ]"#;
     let offers = r#""glow": (activity: "t.glow", for: ["toil"], weight: 100000.0), "pace": (activity: "t.pace", for: ["toil"], weight: 0.001, stay_min: (10.0, 10.0))"#;
     let (mut app, _) = room(more);
@@ -315,7 +315,7 @@ fn an_actor_has_the_facts_of_its_record() {
 /// One that wants nothing of the body leaves it to its routine: it is at it (and counted), and walks about as before.
 #[test]
 fn an_offer_that_wants_nothing_of_the_body_leaves_it_to_its_routine() {
-    let (mut app, _) = room(r#"[define(kind: "sf.interact.activity", id: "t.about", value: (moves: [(rest: (9.0, 9.0))]))]"#);
+    let (mut app, _) = room(r#"[define(kind: "ol.interact.activity", id: "t.about", value: (moves: [(rest: (9.0, 9.0))]))]"#);
     let npc = sitter(&mut app, 1, Vec3::new(1.0, 0.0, 1.0));
     toil(&mut app, 3.0, r#""about": (activity: "t.about", for: ["toil"], stay_min: (10.0, 10.0))"#);
     set_clock(&mut app, at(9, 0));

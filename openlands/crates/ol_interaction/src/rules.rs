@@ -36,7 +36,7 @@ use crate::def::{TagFilter, TagId};
 use crate::params::InteractParams;
 use crate::states::{ObjectStates, Ttl};
 
-/// One rule record (`sf.interact.rule`, mod-patchable): which causes on which targets give what.
+/// One rule record (`ol.interact.rule`, mod-patchable): which causes on which targets give what.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct InteractionRule {
     pub id: RecordId,
@@ -70,7 +70,7 @@ pub struct RuleResult {
     pub noise: Option<TagId>,
 }
 
-/// A material record (`sf.interact.material`): wood, cloth, straw, glass, stone, grass.
+/// A material record (`ol.interact.material`): wood, cloth, straw, glass, stone, grass.
 #[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct MaterialDef {
     pub id: TagId,

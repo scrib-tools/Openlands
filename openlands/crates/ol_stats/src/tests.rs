@@ -552,7 +552,7 @@ fn load_reports_dropped_and_missing_keys() {
     assert_eq!(missing, ["blade", "health", "mana", "stamina", "level", "blade_progress", "tally", "bounty"]);
 }
 
-/// The saved shape of [`SheetSave`] (wired into `sf.character` v3 in S8). Bless a new golden with
+/// The saved shape of [`SheetSave`] (wired into `ol.character` v3 in S8). Bless a new golden with
 /// `OL_SAVE_BLESS=1`; a changed shape needs a save-section version bump, never a re-bless.
 #[test]
 fn sheet_save_shape_matches_its_golden() {

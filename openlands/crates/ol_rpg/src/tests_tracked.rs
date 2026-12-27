@@ -134,13 +134,13 @@ fn the_step_follows_the_stage_down_too() {
     };
     apply(
         "base",
-        r#"[define(kind: "sf.quest.steps", id: "kettle", value: (steps: [
+        r#"[define(kind: "ol.quest.steps", id: "kettle", value: (steps: [
             (from: 40, text: "Bring the kettle to Oda."),
             (from: 10, text: "Ask the miller about the kettle."),
         ]))]"#,
     );
     // One more step is one more row, from a mod too.
-    apply("mod", r#"[patch(kind: "sf.quest.steps", id: "kettle", append: {"steps": [(from: 60, text: "kettle-thanks")]})]"#);
+    apply("mod", r#"[patch(kind: "ol.quest.steps", id: "kettle", append: {"steps": [(from: 60, text: "kettle-thanks")]})]"#);
     let steps = db.get::<QuestSteps>(&id("kettle"));
 
     let mut world = world(&[("kettle", 5)]);

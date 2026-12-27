@@ -7,7 +7,7 @@
 //!
 //! The grid, the focus and the input are the inventory screen's (`inventory.rs`); this module spawns the layout
 //! ([`spawn`]) and fills what is not the grid ([`sync_carry`]). Edges, gaps and text sizes are the kit's (`kit.rs`), the cells
-//! a share of the screen's height; colours and fonts are fallbacks a theme sheet overrides (`.sf-carry-*`).
+//! a share of the screen's height; colours and fonts are fallbacks a theme sheet overrides (`.ol-carry-*`).
 
 use bevy_asset::AssetServer;
 use bevy_color::Color;
@@ -178,7 +178,7 @@ pub(crate) fn spawn(commands: &mut Commands, root: Entity, colors: &ScreenColors
     let wrapper = commands
         .spawn((
             // Its ground comes and goes with the page; the screen's dim stays still behind both.
-            part_as("sf-carry", role::SCREEN),
+            part_as("ol-carry", role::SCREEN),
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::Px(0.0),
@@ -200,30 +200,30 @@ pub(crate) fn spawn(commands: &mut Commands, root: Entity, colors: &ScreenColors
     let top = row(
         commands,
         root,
-        "sf-carry-top",
+        "ol-carry-top",
         Node { width: Val::Percent(GRID_WIDTH), flex_wrap: FlexWrap::Wrap, column_gap: text_px(GAP[2]), row_gap: text_px(GAP[0]), flex_shrink: 0.0, ..Node::default() },
     );
     let before = spawn_key(commands, top, colors);
-    let tabs = row(commands, top, "sf-carry-tabs", Node { column_gap: text_px(GAP[1]), ..Node::default() });
+    let tabs = row(commands, top, "ol-carry-tabs", Node { column_gap: text_px(GAP[1]), ..Node::default() });
     let after = spawn_key(commands, top, colors);
-    let tab_name = text(commands, top, "sf-carry-tab-name", 1.0, colors.text, colors);
-    let (sort, sort_name) = spawn_button(commands, Some(top), "sf-carry-sort", "", colors);
+    let tab_name = text(commands, top, "ol-carry-tab-name", 1.0, colors.text, colors);
+    let (sort, sort_name) = spawn_button(commands, Some(top), "ol-carry-sort", "", colors);
     commands.entity(sort).insert((
         Node { margin: UiRect::left(Val::Auto), flex_shrink: 0.0, ..Node::default() },
         InventoryButton::Sort,
     ));
-    commands.entity(sort_name).insert((part("sf-carry-sort-name"), colors.font(1.0)));
+    commands.entity(sort_name).insert((part("ol-carry-sort-name"), colors.font(1.0)));
     // The cut of the list to one slot ("see all" of the Character view): shown only while there is one; a click takes it off.
-    let (chip, chip_name) = spawn_button(commands, Some(top), "sf-carry-fit", "", colors);
+    let (chip, chip_name) = spawn_button(commands, Some(top), "ol-carry-fit", "", colors);
     commands.entity(chip).insert((
         Node { display: Display::None, flex_shrink: 0.0, ..Node::default() },
         InventoryButton::ClearFit,
     ));
-    commands.entity(chip_name).insert((part("sf-carry-fit-name"), colors.font(1.0)));
+    commands.entity(chip_name).insert((part("ol-carry-fit-name"), colors.font(1.0)));
 
     let body = commands
         .spawn((
-            part("sf-carry-body"),
+            part("ol-carry-body"),
             // The grid scrolls inside it; the view never grows past the screen.
             Node { flex_grow: 1.0, min_height: Val::Px(0.0), column_gap: text_px(GAP[3]), ..Node::default() },
             ChildOf(root),
@@ -231,7 +231,7 @@ pub(crate) fn spawn(commands: &mut Commands, root: Entity, colors: &ScreenColors
         .id();
     let left = commands
         .spawn((
-            part("sf-carry-left"),
+            part("ol-carry-left"),
             Node { width: Val::Percent(GRID_WIDTH), flex_shrink: 0.0, column_gap: text_px(GAP[1]), ..Node::default() },
             ChildOf(body),
         ))
@@ -297,7 +297,7 @@ pub(crate) fn glyphs(
 pub(crate) fn spawn_detail(commands: &mut Commands, body: Entity, colors: &ScreenColors, picture_height: f32) -> Detail {
     let root = commands
         .spawn((
-            part("sf-carry-detail"),
+            part("ol-carry-detail"),
             Node {
                 flex_direction: FlexDirection::Column,
                 flex_grow: 1.0,
@@ -315,7 +315,7 @@ pub(crate) fn spawn_detail(commands: &mut Commands, body: Entity, colors: &Scree
         .id();
     let stage = commands
         .spawn((
-            part("sf-carry-stage"),
+            part("ol-carry-stage"),
             Node {
                 // A small window with large text has no room for all of it: the picture gives way, never the words.
                 height: Val::Vh(picture_height),
@@ -329,7 +329,7 @@ pub(crate) fn spawn_detail(commands: &mut Commands, body: Entity, colors: &Scree
         .id();
     let picture = commands
         .spawn((
-            part("sf-carry-picture"),
+            part("ol-carry-picture"),
             Node { height: Val::Percent(100.0), aspect_ratio: Some(1.0), display: Display::None, ..Node::default() },
             ImageNode::default(),
             Pickable::IGNORE,
@@ -339,26 +339,26 @@ pub(crate) fn spawn_detail(commands: &mut Commands, body: Entity, colors: &Scree
     // Room for a name of two lines and for the number of an item that has none, so that what stands below keeps its place from item to
     // item. A box around the text: a least height on the text itself cuts larger text.
     let boxed = |height| Node { min_height: text_px(height), flex_direction: FlexDirection::Column, row_gap: text_px(GAP[1]), flex_shrink: 0.0, ..Node::default() };
-    let name_room = commands.spawn((part("sf-carry-name-room"), boxed(NAME_ROOM), ChildOf(root))).id();
-    let name = text(commands, name_room, "sf-carry-name", kit::TITLE, colors.text, colors);
+    let name_room = commands.spawn((part("ol-carry-name-room"), boxed(NAME_ROOM), ChildOf(root))).id();
+    let name = text(commands, name_room, "ol-carry-name", kit::TITLE, colors.text, colors);
     let numbers = Node { min_height: text_px(NAME_ROOM), flex_shrink: 0.0, column_gap: text_px(GAP[1]), ..Node::default() };
-    let numbers = row(commands, root, "sf-carry-numbers", numbers);
-    let number = text(commands, numbers, "sf-carry-number", 1.0, colors.text, colors);
+    let numbers = row(commands, root, "ol-carry-numbers", numbers);
+    let number = text(commands, numbers, "ol-carry-number", 1.0, colors.text, colors);
     commands.entity(number).insert(TextFont { font_size: FontSize::Px(NUMBER), ..TextFont::default() });
     // Its picture (a triangle up or down) is the theme's; without one the delta's sign says the direction.
     let arrow = commands
         .spawn((
-            part("sf-carry-arrow"),
+            part("ol-carry-arrow"),
             Node { width: text_px(GAP[2]), height: text_px(GAP[2]), display: Display::None, ..Node::default() },
             ImageNode::default(),
             Pickable::IGNORE,
             ChildOf(numbers),
         ))
         .id();
-    let delta = text(commands, numbers, "sf-carry-delta", kit::TITLE, colors.text, colors);
-    let words = commands.spawn((part("sf-carry-words-room"), boxed(WORDS_ROOM), ChildOf(root))).id();
-    let line = text(commands, words, "sf-carry-line", 1.0, colors.text, colors);
-    let facts = text(commands, words, "sf-carry-facts", 1.0, colors.text, colors);
+    let delta = text(commands, numbers, "ol-carry-delta", kit::TITLE, colors.text, colors);
+    let words = commands.spawn((part("ol-carry-words-room"), boxed(WORDS_ROOM), ChildOf(root))).id();
+    let line = text(commands, words, "ol-carry-line", 1.0, colors.text, colors);
+    let facts = text(commands, words, "ol-carry-facts", 1.0, colors.text, colors);
     for text in [name, number, delta, line, facts] {
         commands.entity(text).insert((Node { flex_shrink: 0.0, ..Node::default() }, breaks_words()));
     }
@@ -369,25 +369,25 @@ pub(crate) fn spawn_detail(commands: &mut Commands, body: Entity, colors: &Scree
 pub(crate) fn spawn_key(commands: &mut Commands, parent: Entity, colors: &ScreenColors) -> (Entity, Entity) {
     let plate = commands
         .spawn((
-            part("sf-carry-key"),
+            part("ol-carry-key"),
             Node { padding: UiRect::horizontal(text_px(GAP[1])), flex_shrink: 0.0, ..Node::default() },
             BackgroundColor(colors.text),
             Pickable::IGNORE,
             ChildOf(parent),
         ))
         .id();
-    (plate, text(commands, plate, "sf-carry-glyph", kit::SMALL, colors.ink, colors))
+    (plate, text(commands, plate, "ol-carry-glyph", kit::SMALL, colors.ink, colors))
 }
 
 pub(crate) fn spawn_hint(commands: &mut Commands, line: Entity, colors: &ScreenColors) -> Hint {
     let root = row(
         commands,
         line,
-        "sf-carry-hint",
+        "ol-carry-hint",
         Node { column_gap: text_px(GAP[1]), display: Display::None, ..Node::default() },
     );
     let (_, glyph) = spawn_key(commands, root, colors);
-    let word = text(commands, root, "sf-carry-verb", kit::SMALL, colors.text, colors);
+    let word = text(commands, root, "ol-carry-verb", kit::SMALL, colors.text, colors);
     Hint { root, glyph, word }
 }
 
@@ -569,7 +569,7 @@ fn sync_tabs(
     tabs.sync(commands, 0..counts.len(), |commands, i| {
         commands
             .spawn((
-                part("sf-carry-tab"),
+                part("ol-carry-tab"),
                 Node {
                     min_height: text_px(TAB),
                     min_width: text_px(TAB),
@@ -592,21 +592,21 @@ fn sync_tabs(
         commands
             .entity(entity)
             .insert((
-                classes("sf-carry-tab", &[("selected", selected), ("empty", counts[i] == 0)]),
+                classes("ol-carry-tab", &[("selected", selected), ("empty", counts[i] == 0)]),
                 BorderColor::all(if selected { colors.text } else { Color::NONE }),
             ))
             .despawn_related::<Children>();
         let image = tab.icon.as_ref().and_then(|icon| images.as_deref_mut().and_then(|images| images.resolve(icon, server)));
         if let Some(image) = image {
             commands.spawn((
-                part("sf-carry-tab-icon"),
+                part("ol-carry-tab-icon"),
                 Node { width: text_px(GAP[2]), height: text_px(GAP[2]), ..Node::default() },
                 ImageNode::new(image).with_color(color),
                 Pickable::IGNORE,
                 ChildOf(entity),
             ));
         } else {
-            let word = text(commands, entity, "sf-carry-tab-word", 1.0, color, colors);
+            let word = text(commands, entity, "ol-carry-tab-word", 1.0, color, colors);
             commands.entity(word).insert(Text::new(words_for(&tab.label)));
         }
     }
@@ -656,8 +656,8 @@ impl Detail {
         let (word, class, color) = change_words(change, colors);
         let up = change.filter(|(_, v)| *v != Verdict::Same).map(|(d, _)| d > 0.0);
         let state = [("down", up == Some(false)), (class, !class.is_empty())];
-        commands.entity(self.delta).insert((Text::new(word), TextColor(color), classes("sf-carry-delta", &state)));
-        commands.entity(self.arrow).insert(classes("sf-carry-arrow", &state));
+        commands.entity(self.delta).insert((Text::new(word), TextColor(color), classes("ol-carry-delta", &state)));
+        commands.entity(self.arrow).insert(classes("ol-carry-arrow", &state));
         if let Ok(mut node) = nodes.get_mut(self.arrow) {
             show(&mut node, up.is_some());
         }

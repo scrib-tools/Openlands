@@ -204,8 +204,8 @@ fn one_more_material_needs_only_a_saved_file() {
     assert_eq!(blow(&mut app, hit, GuardResult::Unguarded), [""; 0], "no row");
     for (vfx, want) in [("my_made_up_goo", vec!["my_made_up_goo"]), ("not_there", vec![]), ("none", vec![])] {
         let text = format!(
-            r#"[define(kind: "sf.fx.effect", id: "my_made_up_goo", value: (emitters: [(spawn: Burst(3), life_s: (0.1, 0.2), size_m: [(0.0, 0.1)], color: [(0.0, (1.0, 1.0, 1.0, 1.0))])])),
-                define(kind: "sf.combat.hit_feel", id: "anything", value: (material: "zorpstuff", feel: (vfx: "{vfx}")))]"#
+            r#"[define(kind: "ol.fx.effect", id: "my_made_up_goo", value: (emitters: [(spawn: Burst(3), life_s: (0.1, 0.2), size_m: [(0.0, 0.1)], color: [(0.0, (1.0, 1.0, 1.0, 1.0))])])),
+                define(kind: "ol.combat.hit_feel", id: "anything", value: (material: "zorpstuff", feel: (vfx: "{vfx}")))]"#
         );
         app.insert_resource(LiveRecords(records(&text)));
         frames(&mut app, 1);

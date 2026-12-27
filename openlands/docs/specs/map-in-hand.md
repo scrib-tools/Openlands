@@ -18,7 +18,7 @@ logic in third and first person, with mouse or gamepad. Readable at night and on
 
 ## Design
 
-1. **A real prop.** Opening spawns a paper sheet held in both hands, placed by an `sf.interact.use` record (`map.read`), as `book.read`
+1. **A real prop.** Opening spawns a paper sheet held in both hands, placed by an `ol.interact.use` record (`map.read`), as `book.read`
    already describes one (two palms, page toward the mouth). The arms reach it by IK over the idle. `book.read` has a grip but no clip
    today, so the idle + IK pose is what we have: **check that it looks held before building on it** (slice H2).
 2. **Two distances.** *Glance*: the sheet at chest height, the world around it visible. *Reading*: the camera eases to face the page,
@@ -61,7 +61,7 @@ As built they are the held page's, for every page: `ui.held_page.*` (`lean_s`, `
 | MAP3b2 | Image target, mips, virtual pointer (mouse ray and stick). Test: a click at a known UV hits the pin there, on all three targets | no |
 | H2a (built) | `prop_motion: before_body(point, at)`: a prop held up before the body, both hands on its grips, turned by `keep`; records `map`, `map.read` (Guess; decided by the agents, owner to confirm). `book.read`'s way could not do it: a prop that follows the hand hangs at the hip over the idle | no, exact tests |
 | H2b (built, awaiting owner) | Test level `map-hold`, scene `level-map-hold`, check IN-MAP-hold: a sheet for the player and one for an NPC, one panel switch hold / let go. A level file names any held box (`held:` on an object). The sheet is 0.60 x 0.42 m, goes to and from the hands at once, and the NPC faces the player (decided by the agents, owner to confirm). Known: the player's arms drop at once on letting go (the NPC's ease) | **yes, first look** |
-| MAP3b3a (built 2026-12-23) | The generic part, `ol_held_page_bevy`: record `sf.interact.page` (use, sheet, UI size, paper, `fill`, cues; read with the uses), `HeldPages::take`, sheet, camera frame, image as sharp as the screen, mouse on the page, page light (a constant emission after the exposure, `ui.held_page.min_page_luminance`: Guess), and all that puts it away. The game's seam is `mw_player_bevy::held_page`. Refused while the body runs another use | no, exact tests |
+| MAP3b3a (built 2026-12-23) | The generic part, `ol_held_page_bevy`: record `ol.interact.page` (use, sheet, UI size, paper, `fill`, cues; read with the uses), `HeldPages::take`, sheet, camera frame, image as sharp as the screen, mouse on the page, page light (a constant emission after the exposure, `ui.held_page.min_page_luminance`: Guess), and all that puts it away. The game's seam is `mw_player_bevy::held_page`. Refused while the body runs another use | no, exact tests |
 | MAP3b3b (built 2026-12-23, awaiting owner) | The map on it: `toggle` in `mw_rpg_bevy/map_ui.rs` behind `map.hand.enabled` (off), page record `map` in `object_use.ron`, the first-person arms in the world's projection by `CameraPose::framed`, check IN-MAP-page in the real game (a test level has no map). No sound: no cue for a book or a sheet exists | **yes** |
 | MAP2b, MAP3c, MAP5 | unchanged (map.md) | MAP2b and MAP5 yes |
 

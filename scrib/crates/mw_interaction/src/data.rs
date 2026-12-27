@@ -1,16 +1,16 @@
 //! The pack's interaction vocabulary (`IN48d`; interaction-adapter.md "Defs from data (IN48)"): the
-//! names `sf.interact.*` record files may use, which the shell validates them against.
+//! names `ol.interact.*` record files may use, which the shell validates them against.
 //!
 //! - **Verbs**: every offered activation row's verb with its prompt as label (the first offered row
 //!   of a verb wins: `open` is "Open"), at the priority the code defs give it (pose verbs
 //!   [`POSE_VERB_PRIORITY`], `take` [`TAKE_PRIORITY`], `bash` [`BASH_PRIORITY`], every other class
 //!   verb [`CLASS_VERB_PRIORITY`]). The verbs no offered row names (`pickpocket`, `browse`,
-//!   `pass`, `carry`) are the builtin mod's `sf.interact.verb` records (`scrib/base/records/interaction.ron`),
+//!   `pass`, `carry`) are the builtin mod's `ol.interact.verb` records (`scrib/base/records/interaction.ron`),
 //!   so a mod relabels any verb the same way.
 //! - **Tags** (filters): the state tags the code sets (`lit`, `locked`, `burning`, `wet`, `charred`,
 //!   `door.open`) and the user tag `npc` ([`TAGS`]).
 //! - **Materials**: the eight [`Material`] names. **Families** and **clip families** are data: the
-//!   `sf.interact.clip_family` records (`Vocabulary::add_records`: each record's kind, its family, the families its
+//!   `ol.interact.clip_family` records (`Vocabulary::add_records`: each record's kind, its family, the families its
 //!   `measured` shapes give the census furniture defs); data defs may add any of a known family's kind, and
 //!   [`clip_families`] gathers what a host loads.
 
@@ -49,7 +49,7 @@ pub const VERB_PROBE: &str = "probe";
 
 /// The clip families a host loads and plays, from the record db: the census furniture defs' (the records' `measured`
 /// shapes), every one an
-/// `sf.interact.def` record names, and each kind's fallback (`sf.interact.clip_fallback` records: the builtin mod's
+/// `ol.interact.def` record names, and each kind's fallback (`ol.interact.clip_fallback` records: the builtin mod's
 /// `seat` -> `seat.chair`, `counter` -> `counter.bar`). The issues are the fallbacks skipped (not of their kind).
 #[must_use]
 pub fn clip_families(db: &RecordDb) -> (ClipFamilies, Vec<DataIssue>) {
@@ -102,7 +102,7 @@ fn priority(name: &str, action: DefaultAction) -> i16 {
     }
 }
 
-/// The pack's base vocabulary (module docs); the shell adds the `sf.interact.verb` records.
+/// The pack's base vocabulary (module docs); the shell adds the `ol.interact.verb` records.
 #[must_use]
 pub fn vocabulary() -> Vocabulary {
     let mut v = Vocabulary::default();

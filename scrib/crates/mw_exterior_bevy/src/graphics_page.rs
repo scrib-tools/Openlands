@@ -4,7 +4,7 @@
 //! no level.
 //!
 //! - **Rows are records**: [`RECORDS`], `ui.setting`s whose keys are the preset drivers' tunable
-//!   names (`sf.graphics_preset`, `sg.view_distance`, ...), page `graphics`, options the drivers'
+//!   names (`ol.graphics_preset`, `sg.view_distance`, ...), page `graphics`, options the drivers'
 //!   (`extremely_low` .. `ultra` and `custom`, which the screen shows but never steps onto),
 //!   `scope = "Machine"` (graphics belong to the machine, UE's `GameUserSettings.ini`; menus.md
 //!   "Settings v2"). `pause_menu::add` adds them to the game's registry; labels come from the
@@ -49,7 +49,7 @@ pub const PAGE: &str = "graphics";
 pub const RECORDS: &str = r#"
 [[define]]
 kind = "ui.setting"
-id = "sf.graphics_preset"
+id = "ol.graphics_preset"
 value = { label = "set-graphics-preset", description = "set-graphics-preset-desc", page = "graphics", group = "preset", scope = "Machine", kind = { Choice = { default = "high", options = ["extremely_low", "low", "medium", "high", "ultra", "custom"] } } }
 
 [[define]]

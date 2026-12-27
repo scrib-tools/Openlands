@@ -310,9 +310,9 @@ fn a_made_up_model_is_the_effect_it_was_written_as() {
 /// Records of a made-up game: its picture is a new effect from 0.5 m on, and nothing from 5 m on.
 fn stand_ins(life_s: f32) -> Modern {
     let text = format!(
-        r#"[define(kind: "sf.fx.effect", id: "glimm", value: (max_distance_m: 500, emitters: [(spawn: Rate(3), life_s: ({life_s}, {life_s}), size_m: [(0.0, 0.1)],
+        r#"[define(kind: "ol.fx.effect", id: "glimm", value: (max_distance_m: 500, emitters: [(spawn: Rate(3), life_s: ({life_s}, {life_s}), size_m: [(0.0, 0.1)],
             color: [(0.0, (1.0, 1.0, 1.0, 1.0))], capacity: 8)])),
-        define(kind: "sf.fx.stand_in", id: "glimms", value: (pictures: ["fx/made_*.png"], play: [
+        define(kind: "ol.fx.stand_in", id: "glimms", value: (pictures: ["fx/made_*.png"], play: [
             (from_m: 0.5, effect: "glimm", height_m: 0.5), (from_m: 5.0, effect: "none", height_m: 1.0), (from_m: 20.0, effect: "forgotten", height_m: 1.0)]))]"#
     );
     let mut db = ol_records::RecordDb::new();

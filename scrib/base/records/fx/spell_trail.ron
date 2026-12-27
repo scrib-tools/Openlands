@@ -1,8 +1,8 @@
 // Behind any flying spell: motes that stay where the bolt was. By the metre, so as dense at any speed. White here: it takes
 // the spell's colour.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "spell_trail", value: (
+  define(kind: "ol.fx.effect", id: "spell_trail", value: (
     max_distance_m: 80.0,
     emitters: [
       (

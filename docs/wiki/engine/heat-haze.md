@@ -7,7 +7,7 @@ Plumes over fires and vents, layers over lava and hot ground: the picture behind
 
 ## How it works
 
-- **Record** `sf.heat.source` (`HeatDef`, `openlands/crates/ol_heat/src/def.rs:19`): a `Plume` or a `Layer`. A wrong number is refused at its line.
+- **Record** `ol.heat.source` (`HeatDef`, `openlands/crates/ol_heat/src/def.rs:19`): a `Plume` or a `Layer`. A wrong number is refused at its line.
 - **In the world:** `HeatSource` (record id, size, area) on any entity, `HotGround` for the land under the sun (`openlands/crates/ol_heat_bevy/src/lib.rs:37`).
   The host fills `HeatLibrary`: the game from `scrib/base/records/heat.ron` and any mod's records, again on a live edit
   (`GameHeatPlugin`, `scrib/crates/mw_fx_bevy/src/heat.rs:49`). A hidden source (`InheritedVisibility`) or one whose `RenderLayers` the camera does not see has no haze.

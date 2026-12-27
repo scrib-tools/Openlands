@@ -224,28 +224,28 @@ struct HtnFixture {
 
 fn build_htn_fixture() -> HtnFixture {
     const RECORDS: &str = r#"[
-      define(kind: "sf.ai.task", id: "root", value: Compound),
-      define(kind: "sf.ai.task", id: "t_move", value: Primitive(
+      define(kind: "ol.ai.task", id: "root", value: Compound),
+      define(kind: "ol.ai.task", id: "t_move", value: Primitive(
         operator: "move_to",
         pre: [Bit(key: "can_patrol", value: true)]
       )),
-      define(kind: "sf.ai.task", id: "t_face", value: Primitive(operator: "face")),
-      define(kind: "sf.ai.task", id: "t_wait", value: Primitive(operator: "wait")),
-      define(kind: "sf.ai.task", id: "t_alert_face", value: Primitive(operator: "face")),
+      define(kind: "ol.ai.task", id: "t_face", value: Primitive(operator: "face")),
+      define(kind: "ol.ai.task", id: "t_wait", value: Primitive(operator: "wait")),
+      define(kind: "ol.ai.task", id: "t_alert_face", value: Primitive(operator: "face")),
 
-      define(kind: "sf.ai.method", id: "m_alert", value: (
+      define(kind: "ol.ai.method", id: "m_alert", value: (
         task: "root",
         priority: 20,
         pre: [Bit(key: "alert", value: true)],
         subtasks: [Task("t_alert_face")]
       )),
-      define(kind: "sf.ai.method", id: "m_patrol", value: (
+      define(kind: "ol.ai.method", id: "m_patrol", value: (
         task: "root",
         priority: 10,
         pre: [Bit(key: "can_patrol", value: true)],
         subtasks: [Task("t_move"), Task("t_face"), Pause, Task("t_wait")]
       )),
-      define(kind: "sf.ai.method", id: "m_fallback", value: (
+      define(kind: "ol.ai.method", id: "m_fallback", value: (
         task: "root",
         priority: 1,
         subtasks: [Task("t_wait")]

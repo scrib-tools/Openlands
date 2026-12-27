@@ -198,13 +198,13 @@ fn settings_round_trip_through_a_profile_file() {
     );
     assert_eq!(fresh.get_bool("reword.loud"), Some(true));
     assert_eq!(
-        fresh.get_f64("sf.audio_music_volume"),
+        fresh.get_f64("ol.audio_music_volume"),
         Some(0.6),
-        "built-in volumes persist under [settings.sf]"
+        "built-in volumes persist under [settings.ol]"
     );
-    assert_eq!(fresh.get_bool("sf.audio_ui_muted"), Some(false), "a mute has no row");
-    assert_eq!(fresh.get_f64("sf.audio_ui_volume"), Some(0.0), "it is a volume of 0, which has one");
-    assert_eq!(fresh.get_f64("sf.audio_master_volume"), Some(1.0));
+    assert_eq!(fresh.get_bool("ol.audio_ui_muted"), Some(false), "a mute has no row");
+    assert_eq!(fresh.get_f64("ol.audio_ui_volume"), Some(0.0), "it is a volume of 0, which has one");
+    assert_eq!(fresh.get_f64("ol.audio_master_volume"), Some(1.0));
     assert_eq!(
         fresh.get("base.subtitles"),
         Some(&SettingValue::Text("on".into()))

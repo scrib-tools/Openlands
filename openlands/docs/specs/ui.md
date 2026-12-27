@@ -79,7 +79,7 @@ Binds the mod contract ([full text](archive/ui-history.md#r2b-bevy_flair-licence
 - **Fallback**: the mod contract is *the CSS subset and property names documented here*, not flair's API;
   flair types never leave `ol_ui_css`. Lagging flair → a `[patch]` fork; abandoned → `ol_ui_css` on
   `cssparser` + `selectors` (or `lightningcss`), mod files untouched.
-- **Buttons and states** (uipolish 2026-10-25): every `bevy_ui_widgets::Button` gets the class `sf-button`
+- **Buttons and states** (uipolish 2026-10-25): every `bevy_ui_widgets::Button` gets the class `ol-button`
   and picking's `Hovered` (required component, `ol_ui_css`), so themes style `:hover`, `:active` (the widget's
   `Pressed`) and `:focus-visible` (`InputFocusVisible`: on for pad and arrow-key navigation, off once the mouse
   is used, `ol_ui_bevy` device/nav). The code focus ring (`ScreenColors::focus_ring`) follows the same rule;
@@ -117,8 +117,8 @@ All UI content comes through `ol_vfs` / `ol_records` / `ol_mods` (everything is 
   root sheet per (theme, preset, mod set) through an asset source, e.g.:
 
   ```css
-  @layer sf, preset, theme, mods, user;
-  @import "ui/sf/base.css" layer(sf);
+  @layer ol, preset, theme, mods, user;
+  @import "ui/ol/base.css" layer(ol);
   @import "ui/presets/pc_dense.css" layer(preset);
   @import "ui/themes/classic/theme.css" layer(theme);
   @import "ui/better_inventory/style.css" layer(mods.better_inventory);  /* load order */
@@ -192,7 +192,7 @@ pub struct UiCommands<'w, 's> { /* push/pop/replace screen on its layer, open wi
 // Root classes: preset-*, theme-*, a11y flags; attribute `input=kbm|gamepad`.
 ```
 
-Luau surface (`@sf/ui`; placeholder until `ol_script`'s API rules apply, `api_version`-gated; Lua is
+Luau surface (`@ol/ui`; placeholder until `ol_script`'s API rules apply, `api_version`-gated; Lua is
 parked): slot contributions and columns (`ui.slot(..):add`), elements from scenes with fine-grained setters
 on their handles (no tree re-diff), virtualized lists, settings pages, screen replacement, UI events and
 synchronous text measuring. Sketch: [archive](archive/ui-history.md#luau-surface-sketch-from-interfaces).
@@ -250,9 +250,9 @@ overrides are saved; the rebinding sample offers swap on duplicates).
 - The aim: layout in `Rem`/`Em`; root size = reference (1080p) × UI scale × text scale; separate HUD,
   menu and text scales. Defaults meet XAG 101 (18 px PC, 26 px controller preset); every screen
   lays out at 1280×720 with 200 % text (a test). Icons mipmapped.
-- **Role classes** (2026-11-11, `widgets::role`): after its part name a stock part may carry `sf-window` (a
-  screen's main framed panel, modals, popups), `sf-box` (a framed area inside: lists, panes, text areas) or
-  `sf-framed` (a button drawn with a frame; bare text buttons: topics, rows, tabs, have none), so a theme frames
+- **Role classes** (2026-11-11, `widgets::role`): after its part name a stock part may carry `ol-window` (a
+  screen's main framed panel, modals, popups), `ol-box` (a framed area inside: lists, panes, text areas) or
+  `ol-framed` (a button drawn with a frame; bare text buttons: topics, rows, tabs, have none), so a theme frames
   every window with one rule. Helpers `part_as`, `panel_as`, `framed_button`; state rewrites keep the role.
   Reuse: the BEM/utility-class idiom; OpenMW assigns one frame skin per widget role. Gap: frames draw at image
   pixels (1 px = 1 logical px), so an HD pack's thicker pieces draw thicker (pixel density, follow-up).
@@ -340,8 +340,8 @@ What the code does where it differs from the sketches above. Details, tests and 
   `ol_ui_content`, screen roots carry the preset/theme/a11y classes and `input=kbm|gamepad`, and
   each sheet is also probed alone to attribute errors to their mod (`UiCssReport`). Hot reload
   needs no extra code.
-- **Built-in settings** (2026-10-22): framework settings without records, like the presets (owner `sf`,
-  values in `[settings.sf]`): the audio page's volume slider and mute per bus (`AUDIO_BUSES`,
+- **Built-in settings** (2026-10-22): framework settings without records, like the presets (owner `ol`,
+  values in `[settings.ol]`): the audio page's volume slider and mute per bus (`AUDIO_BUSES`,
   `audio_volume_key`/`audio_muted_key`; audio.md "Volume mixer"). A record with a built-in's id retunes it.
 - **Not done yet**: `UiSettings` isn't fed from `ui.setting` values; Lua (parked). (The game app now calls
   `insert_from_profile`; U6 added PlayStation/Switch glyph names.)
@@ -357,8 +357,8 @@ define(kind: "ui.theme", id: "dusk", value: (name: "Dusk at sea", stylesheet: "u
 - `based_on`: the base's sheets first, then this one's, all in layer `theme`; high contrast sheets after all of them. The root
   class is the picked theme's only (`theme-dusk`).
 - `shows_focus`: the sheet lights the focused part, so no framework ring; not said: as the base, else the ring.
-- `styles_loading`: the sheet draws the loading screen too (`.sf-loading*`); not said: as the base, else its plain look.
-- `ui.theme.active` holds the pick, live. The game names its own with an `sf.tunable` record. An unknown id shows the game's own,
+- `styles_loading`: the sheet draws the loading screen too (`.ol-loading*`); not said: as the base, else its plain look.
+- `ui.theme.active` holds the pick, live. The game names its own with an `ol.tunable` record. An unknown id shows the game's own,
   stays stored and is offered as "(not installed)".
 - A mod's `[ui] styles` sheets lie over every theme. Not read yet: `fonts` (it would repaginate books), `icons`, `sounds`, `presets`.
 
@@ -397,8 +397,8 @@ The HUD's parts stand where a layout puts them (2026-12-22; the player's file, t
   The player's own stays on top when another arrangement is picked (decided by the agents, owner to confirm).
 - **A part a record makes** (2026-12-23): `shows` draws something the game has: `Mark(id)`, `Bar(id)`, `Text(key or text)`,
   `Image(VFS path)`. The mark or bar leaves the common column, also while a layout hides the part. Gone while its mark or bar is not
-  up. Classes: `.sf-hud-part.hud-tide` for `hud.tide`, inside it the usual `.sf-hud-mark.<id>` and `.sf-hud-bar.<id>`, `.sf-hud-text`,
-  `.sf-hud-image`. It always has a place: without an anchor top left, and `move: false` or `resize: false` keep the record's own.
+  up. Classes: `.ol-hud-part.hud-tide` for `hud.tide`, inside it the usual `.ol-hud-mark.<id>` and `.ol-hud-bar.<id>`, `.ol-hud-text`,
+  `.ol-hud-image`. It always has a place: without an anchor top left, and `move: false` or `resize: false` keep the record's own.
   Records reloaded live add and remove it. `shows` belongs under a new id: on a part code draws it adds a second node.
 - **Edit mode** (2026-12-23, `ol_ui/src/hud_edit.rs`, `ol_ui_screens/src/hud_edit.rs`, screen record `hud_edit`): a full screen over
   the HUD, which stays in view. A box per part, as drawn or as large as `sample`, with its name when it is empty or hidden. Rows: part, size, opacity, shown; reset part,
@@ -466,7 +466,7 @@ hides only covered screens on the same layer: `covers`, menus.md §7, MF-1a). `U
 Main menu (2026-10-26, framework only): `MainMenuScreen` over `MainMenuModel` (app-ordered `MainMenuEntry { id,
 label (localized), enabled }`, optional `quit` id that asks Yes/No first, optional `back` id Back chooses (else Back
 does nothing), `title_image` / `background` image slots, `title_text`). Sends `MainMenuEvent { screen, id }`; never
-closes itself. Parts `sf-main-menu-*`, each entry classed by its id. L2: optional per-entry `MainMenuImages` (normal,
+closes itself. Parts `ol-main-menu-*`, each entry classed by its id. L2: optional per-entry `MainMenuImages` (normal,
 over = hover or visible focus, pressed) shown in `-entry-image` instead of the label (class `image`; no art: the label),
 and a `version` text part `-version`.
 Container (2026-10-26, framework only): `ContainerScreen` over two `InventoryView`s (container left, player right) on
@@ -504,8 +504,8 @@ with a submenu opens it on activate (no request) and the submenu is modal (`SubA
 closes it). Activation yields `DialogueRequest::Action { action, option }`, not a session step (`apply`
 is a no-op): the host routes it, `service_open(offers)` → `ServiceRequest::Open`. Picking an option
 closes the submenu, focus back on its button; host changes that leave it no live option close it too.
-Screen (`ol_ui_screens`, same status): keyed `sf-dialogue-action` buttons above the topics; the open submenu
-is a `sf-dialogue-submenu` backdrop (dims the window, blocks the pointer) centring its option rows.
+Screen (`ol_ui_screens`, same status): keyed `ol-dialogue-action` buttons above the topics; the open submenu
+is a `ol-dialogue-submenu` backdrop (dims the window, blocks the pointer) centring its option rows.
 
 ### Inventory logic (U5, 2026-10-22)
 

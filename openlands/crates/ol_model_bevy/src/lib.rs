@@ -1,6 +1,6 @@
 //! Bevy glue for cooked models.
 //!
-//! - [`SfMeshLoader`] loads `.sfmesh` bytes into a [`CookedModelAsset`]: one
+//! - [`OlMeshLoader`] loads `.olmesh` bytes into a [`CookedModelAsset`]: one
 //!   Bevy `Mesh` per LOD and material (labeled `lod<k>/<i>`), with Bevy's own
 //!   vertex compression applied by default (quantized positions, octahedral
 //!   normals, 16-bit UVs, 16-bit indices where possible).
@@ -20,8 +20,8 @@ mod source;
 mod spawn;
 
 pub use loader::{
-    CookedLodMeshes, CookedModelAsset, CookedRayTracing, GiSkipEmissive, NoRayTracing, RayTracingMesh, SfMeshLoadError, SfMeshLoader,
-    SfMeshLoaderSettings, compression_args, static_model_asset, submesh_to_mesh,
+    CookedLodMeshes, CookedModelAsset, CookedRayTracing, GiSkipEmissive, NoRayTracing, RayTracingMesh, OlMeshLoadError, OlMeshLoader,
+    OlMeshLoaderSettings, compression_args, static_model_asset, submesh_to_mesh,
     submesh_to_ray_tracing_mesh,
 };
 pub use skinned::{
@@ -46,7 +46,7 @@ impl Plugin for OlModelPlugin {
     fn build(&self, app: &mut App) {
         let gate = app.world_mut().get_resource_or_init::<ol_arrivals_bevy::ArrivalGate>().clone();
         app.init_asset::<CookedModelAsset>()
-            .register_asset_loader(SfMeshLoader { gate })
+            .register_asset_loader(OlMeshLoader { gate })
             .add_systems(PostUpdate, sync_morph_weights);
     }
 }

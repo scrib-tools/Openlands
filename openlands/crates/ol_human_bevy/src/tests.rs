@@ -224,7 +224,7 @@ fn a_model_that_is_missing_shows_the_made_up_one_and_a_new_library_makes_people_
     model.positions = evaluate(&model, &weights(&[("legs", 1.0)])).positions;
     let all: Vec<_> = (0..).zip(&model.positions).map(|(i, _)| (i, [0.0, 0.1, 0.0])).collect();
     model.add_shape(Shape { name: "hover".to_owned(), kind: ShapeKind::Expression, vertices: Deltas::sparse(all), joints: Deltas::default() }).unwrap();
-    std::fs::write(folder.join("tall.sfhuman"), model.to_bytes().unwrap()).unwrap();
+    std::fs::write(folder.join("tall.olhuman"), model.to_bytes().unwrap()).unwrap();
     app.world_mut().resource_mut::<HumanLibrary>().set_folder(&folder);
     let model_is = |app: &mut App, name: &str| {
         for _ in 0..1000 {

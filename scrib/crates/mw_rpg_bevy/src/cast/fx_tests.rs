@@ -1,4 +1,4 @@
-//! What a spell asks to be drawn, headless, on the rig of [`super::bolt_look_tests`] with made-up `sf.fx.spell` records: which effect,
+//! What a spell asks to be drawn, headless, on the rig of [`super::bolt_look_tests`] with made-up `ol.fx.spell` records: which effect,
 //! where, how often. Nothing is drawn here.
 
 use std::sync::Arc;
@@ -23,7 +23,7 @@ use super::bolts_tests::{A_WHOLE_FLIGHT, Rig};
 use super::tests::HERO;
 use crate::effects::test_records::{BURST_SPELL, TARGET_SPELL};
 
-const DEFAULTS: &str = r#"[define(kind: "sf.fx.spell", id: "default", value: (cast: "a_cast", trail: "a_trail", burst: "a_burst", hit: "a_hit"))]"#;
+const DEFAULTS: &str = r#"[define(kind: "ol.fx.spell", id: "default", value: (cast: "a_cast", trail: "a_trail", burst: "a_burst", hit: "a_hit"))]"#;
 /// The side of the road: whoever stands here is not hit.
 const ASIDE: Vec3 = Vec3::new(30.0, 0.0, 0.0);
 
@@ -185,9 +185,9 @@ fn a_potion_shows_no_hit() {
 fn one_more_look_needs_only_a_saved_file() {
     let mut rig = Rig::asking(&COMET, forward(0.0) * 10.0);
     assert_eq!(rig.shown(), ["a_cast", "a_trail", "a_burst", "a_hit"]);
-    rig.save(r#"[define(kind: "sf.fx.spell", id: "drainattribute", value: (trail: "my_made_up_comet", hit: "none"))]"#);
+    rig.save(r#"[define(kind: "ol.fx.spell", id: "drainattribute", value: (trail: "my_made_up_comet", hit: "none"))]"#);
     assert_eq!(rig.shown(), ["a_cast", "my_made_up_comet", "a_burst"]);
-    rig.save(r#"[patch(kind: "sf.fx.spell", id: "default", set: { "burst": "another" })]"#);
+    rig.save(r#"[patch(kind: "ol.fx.spell", id: "default", set: { "burst": "another" })]"#);
     assert_eq!(rig.shown(), ["a_cast", "my_made_up_comet", "another"]);
 }
 

@@ -21,13 +21,13 @@ use ol_console_bevy::{ConsolePlugin, console_closed};
 use ol_records::{RecordDb, RecordFormat, apply_record_file};
 
 const LIBRARY: &str = r#"[
-  define(kind: "sf.ai.task", id: "be_guard", value: Compound),
-  define(kind: "sf.ai.task", id: "p_moveto", value: Primitive(operator: "MoveTo")),
-  define(kind: "sf.ai.task", id: "p_wander", value: Primitive(operator: "Wander")),
-  define(kind: "sf.ai.task", id: "p_wait", value: Primitive(operator: "Wait")),
-  define(kind: "sf.ai.method", id: "patrol", value: (task: "be_guard", priority: 10,
+  define(kind: "ol.ai.task", id: "be_guard", value: Compound),
+  define(kind: "ol.ai.task", id: "p_moveto", value: Primitive(operator: "MoveTo")),
+  define(kind: "ol.ai.task", id: "p_wander", value: Primitive(operator: "Wander")),
+  define(kind: "ol.ai.task", id: "p_wait", value: Primitive(operator: "Wait")),
+  define(kind: "ol.ai.method", id: "patrol", value: (task: "be_guard", priority: 10,
     pre: [Bit(key: "on_duty", value: true)], subtasks: [Task("p_moveto"), Task("p_wait")])),
-  define(kind: "sf.ai.method", id: "idle", value: (task: "be_guard",
+  define(kind: "ol.ai.method", id: "idle", value: (task: "be_guard",
     subtasks: [Task("p_wander"), Pause, Task("p_wait")])),
 ]"#;
 
@@ -37,7 +37,7 @@ fn main() {
     let mut app = App::new();
     app.add_plugins((DefaultPlugins, ConsolePlugin, ConsoleOverlayPlugin, AiPlugin { timings: false }));
     let mut db = RecordDb::new();
-    register_kinds(&mut db).expect("sf.ai kinds register");
+    register_kinds(&mut db).expect("ol.ai kinds register");
     let src = db.add_source("ai_overlay", &[]);
     apply_record_file(&mut db, src, LIBRARY, RecordFormat::Ron).expect("library records parse");
     let mut keys = StateKeys::new();

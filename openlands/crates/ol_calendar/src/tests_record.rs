@@ -9,7 +9,7 @@ use ol_records::{RecordDb, RecordFormat, apply_record_file};
 use crate::*;
 
 const BASE: &str = r#"[
-  define(kind: "sf.calendar", id: "main", value: (
+  define(kind: "ol.calendar", id: "main", value: (
     months: [
       (name: "Thaw", days: 30),
       (name: "Feast", days: 1, in_week: false),
@@ -23,7 +23,7 @@ const BASE: &str = r#"[
 ]"#;
 
 const MOD: &str = r#"[
-  define(kind: "sf.calendar", id: "main", value: (
+  define(kind: "ol.calendar", id: "main", value: (
     hours_per_day: 20.0,
     months: [(name: "Only", days: 100)],
     epoch: (year: 1, month: 0, day: 1, start_hour: 6.5),

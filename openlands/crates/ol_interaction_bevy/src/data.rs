@@ -33,7 +33,7 @@ pub enum Resolved {
     None,
 }
 
-/// The resolved interaction data (`sf.interact.*` records).
+/// The resolved interaction data (`ol.interact.*` records).
 ///
 /// The cache keys on (layer, record): hooks build one code default per base record, so a record's
 /// overlay is the same for each of its placements.
@@ -53,7 +53,7 @@ pub struct InteractionData {
 
 impl InteractionData {
     /// Rebuilds from `db` over the adapter's `base` vocabulary (its code verbs, tags and families; the
-    /// db's `sf.interact.verb` records are added). Returns whether anything changed (then the cache is
+    /// db's `ol.interact.verb` records are added). Returns whether anything changed (then the cache is
     /// cleared and the generation moves on). The issues are replaced either way.
     pub fn rebuild(&mut self, db: &RecordDb, base: &Vocabulary) -> bool {
         let mut vocab = base.clone();

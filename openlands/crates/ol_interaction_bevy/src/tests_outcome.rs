@@ -17,26 +17,26 @@ const HZ: f64 = 60.0;
 
 /// A gong hums once, rings for half a second, and is stilled by hand; chalk is needed to mark it.
 const BASE: &str = r#"[
-    define(kind: "sf.interact.verb", id: "hum", value: (label: "Hum", priority: 2)),
-    define(kind: "sf.interact.verb", id: "still", value: (label: "Still")),
-    define(kind: "sf.interact.verb", id: "mark", value: (label: "Mark")),
-    define(kind: "sf.interact.verb", id: "snuff", value: (label: "Snuff")),
-    define(kind: "sf.interact.def", id: "gongs", value: (verbs: {
+    define(kind: "ol.interact.verb", id: "hum", value: (label: "Hum", priority: 2)),
+    define(kind: "ol.interact.verb", id: "still", value: (label: "Still")),
+    define(kind: "ol.interact.verb", id: "mark", value: (label: "Mark")),
+    define(kind: "ol.interact.verb", id: "snuff", value: (label: "Snuff")),
+    define(kind: "ol.interact.def", id: "gongs", value: (verbs: {
         "hum": (requires: (none: ["ringing"])), "still": (requires: (all: ["ringing"])), "mark": (),
     })),
-    define(kind: "sf.interact.bind", id: "gongs", value: (match: (prefix: "gong_"), def: "gongs")),
-    define(kind: "sf.interact.outcome", id: "gong_hum", value: (
+    define(kind: "ol.interact.bind", id: "gongs", value: (match: (prefix: "gong_"), def: "gongs")),
+    define(kind: "ol.interact.outcome", id: "gong_hum", value: (
         verb: "hum", match: (class: "brass"), adds: { "ringing": Secs(0.5) },
         say: "gong-hums", noise: (reach_m: 25.0), gives: { "flake": 1 },
     )),
-    define(kind: "sf.interact.outcome", id: "gong_still", value: (verb: "still", def: "gongs", removes: ["ringing"])),
-    define(kind: "sf.interact.outcome", id: "gong_mark", value: (
+    define(kind: "ol.interact.outcome", id: "gong_still", value: (verb: "still", def: "gongs", removes: ["ringing"])),
+    define(kind: "ol.interact.outcome", id: "gong_mark", value: (
         verb: "mark", needs: [(tags: (all: ["holding.chalk"]), say: "gong-no-chalk")], adds: { "marked": UntilRemoved },
     )),
-    define(kind: "sf.interact.def", id: "wick", value: (slots: { "flame": (
+    define(kind: "ol.interact.def", id: "wick", value: (slots: { "flame": (
         kind: Light((radius_m: 4.0, intensity: 1.0, lit_default: true)), verb: "snuff", requires: (all: ["lit"]),
     ) })),
-    define(kind: "sf.interact.outcome", id: "wick_out", value: (verb: "snuff", match: (record: "wick"), adds: { "smoking": Secs(1.0) })),
+    define(kind: "ol.interact.outcome", id: "wick_out", value: (verb: "snuff", match: (record: "wick"), adds: { "smoking": Secs(1.0) })),
 ]"#;
 
 #[derive(Resource, Default)]
@@ -211,7 +211,7 @@ fn a_verb_with_its_own_default_keeps_it_and_the_outcome_adds() {
 /// A script's `Activate` names no verb: the needs of what the default would do still count.
 #[test]
 fn a_use_without_a_verb_meets_the_needs_of_the_default_it_runs() {
-    let guard = r#"[define(kind: "sf.interact.outcome", id: "wick_guard", value: (
+    let guard = r#"[define(kind: "ol.interact.outcome", id: "wick_guard", value: (
         verb: "snuff", match: (record: "wick"), needs: [(tags: (all: ["holding.chalk"]), say: "wick-guarded")], say: "wick-out",
     ))]"#;
     let mut app = app(&[BASE, guard]);
@@ -229,8 +229,8 @@ fn a_use_without_a_verb_meets_the_needs_of_the_default_it_runs() {
 #[test]
 fn a_patch_changes_one_field_and_a_typo_costs_only_its_record() {
     let patch = r#"[
-        patch(kind: "sf.interact.outcome", id: "gong_hum", set: { "gives.flake": 3 }),
-        define(kind: "sf.interact.outcome", id: "typo", value: (verb: "still", say: "x", removes: ["rnging"])),
+        patch(kind: "ol.interact.outcome", id: "gong_hum", set: { "gives.flake": 3 }),
+        define(kind: "ol.interact.outcome", id: "typo", value: (verb: "still", say: "x", removes: ["rnging"])),
     ]"#;
     let mut app = app(&[BASE, patch]);
     let data = app.world().resource::<InteractionData>();

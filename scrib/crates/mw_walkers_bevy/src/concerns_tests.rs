@@ -110,7 +110,7 @@ fn an_owner_investigates_its_opened_door_unless_a_mod_row_says_ignore() {
         assert!(ol_ai::apply_default_drives(&mut db, drives).unwrap().errors.is_empty());
         if ignore {
             let m = db.add_source("a mod", &[]);
-            let row = r#"[ define(kind: "sf.ai.concern_rule", id: "trespass.owner.known", value: (rung: Ignore)) ]"#;
+            let row = r#"[ define(kind: "ol.ai.concern_rule", id: "trespass.owner.known", value: (rung: Ignore)) ]"#;
             assert!(apply_record_file(&mut db, m, row, RecordFormat::Ron).unwrap().errors.is_empty());
         }
         assert_eq!(ol_ai_bevy::load_concern_feeds(app.world_mut(), &db), 0);
@@ -436,7 +436,7 @@ fn people_get_their_cover_style_and_creatures_none() {
     let mut app = app();
     let mut db = game_db();
     let base = db.add_source("cover", &[]);
-    let made_up = r#"[define(kind: "sf.ai.cover_of", id: "npc:t_shy", value: (cover: "seldom"))]"#;
+    let made_up = r#"[define(kind: "ol.ai.cover_of", id: "npc:t_shy", value: (cover: "seldom"))]"#;
     for rows in [&*mw_base::GAME.text("records/cover.ron"), made_up] {
         assert!(apply_record_file(&mut db, base, rows, RecordFormat::Ron).unwrap().errors.is_empty());
     }

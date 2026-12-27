@@ -343,7 +343,7 @@ impl ExpectedOffset {
 }
 
 /// Record kind of [`ExposurePlace`]: the id is the place's (the worldspace's).
-pub const PLACE_KIND: &str = "sf.exposure.place";
+pub const PLACE_KIND: &str = "ol.exposure.place";
 
 /// What one place wants of the camera, where it differs from [`INDOOR`] and [`INDOOR_EXPECTED`]
 /// (a record of [`PLACE_KIND`]; any mod may add one).

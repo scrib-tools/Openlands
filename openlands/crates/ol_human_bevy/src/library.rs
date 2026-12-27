@@ -166,7 +166,7 @@ impl HumanLibrary {
     /// The garment made for this model as a file; none when there is no such file. One of another body is refused: it would sit beside the skin.
     fn garment_file(&self, model: &HumanModel, name: &str) -> Result<Option<Arc<Garment>>, String> {
         let Some(folder) = self.folder.as_ref().filter(|_| is_file_name(name) && is_file_name(&model.name)) else { return Ok(None) };
-        let path = folder.join(&model.name).join(format!("{name}.sfgarment"));
+        let path = folder.join(&model.name).join(format!("{name}.olgarment"));
         let at = |e: String| format!("{}: {e}", path.display());
         let bytes = match std::fs::read(&path) {
             Ok(bytes) => bytes,
@@ -194,8 +194,8 @@ impl HumanLibrary {
         Ok(())
     }
 
-    /// Where `<name>.sfhuman` stands for every other model, `<name>.sliders.ron` with its fitted sliders beside it, and the garments made for it
-    /// as `<name>/<garment>.sfgarment`, before those of the wardrobe. What was read before is read again.
+    /// Where `<name>.olhuman` stands for every other model, `<name>.sliders.ron` with its fitted sliders beside it, and the garments made for it
+    /// as `<name>/<garment>.olgarment`, before those of the wardrobe. What was read before is read again.
     pub fn set_folder(&mut self, folder: impl Into<PathBuf>) {
         self.folder = Some(folder.into());
         self.read = Arc::default();
@@ -246,7 +246,7 @@ impl HumanLibrary {
 
     /// The file of the model called `name`.
     fn path(&self, name: &str) -> Result<PathBuf, String> {
-        self.file(name, "", "sfhuman")
+        self.file(name, "", "olhuman")
     }
 
     fn file(&self, name: &str, below: &str, ending: &str) -> Result<PathBuf, String> {

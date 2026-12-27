@@ -51,7 +51,7 @@ const NIGHT_SALT: u64 = 0x4E49_4748_5453; // tunables: const (seed layout: "NIGH
 // spec: openlands/docs/specs/rest.md
 /// `rest.visitors.enabled`: somebody can break off a rest.
 pub const ENABLED: Def<bool> = def!(bool "rest.visitors.enabled" = false)
-    .help("Somebody may come by while the player sleeps or waits and break it off (records `sf.rpg.visitor`); off: nobody comes")
+    .help("Somebody may come by while the player sleeps or waits and break it off (records `ol.rpg.visitor`); off: nobody comes")
     .source(Source::Guess)
     .scope(Scope::Dev)
     .net(Net::Gameplay)

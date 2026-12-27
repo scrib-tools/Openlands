@@ -69,7 +69,7 @@ function presets(ron) {
 }
 function baseMod(ron) {
   const out = new Map();
-  for (const m of ron.replace(/^\s*\/\/.*$/gm, "").matchAll(/kind:\s*"sf\.tunable",\s*id:\s*"([^"]+)",\s*value:\s*\(\s*value:\s*"([^"]*)"/g)) out.set(m[1], m[2]);
+  for (const m of ron.replace(/^\s*\/\/.*$/gm, "").matchAll(/kind:\s*"ol\.tunable",\s*id:\s*"([^"]+)",\s*value:\s*\(\s*value:\s*"([^"]*)"/g)) out.set(m[1], m[2]);
   return out;
 }
 
@@ -100,8 +100,8 @@ function selfTest() {
   const src = (t) => [["k/src/lib.rs", t]];
   const run = (t, more = {}) => analyse({ sources: src(t), presetsRon: "", tunablesRon: "", ledgers: [""], ...more });
   const A = 'pub const A: Def<bool> = def!(bool "kite.a" = true);';
-  const level = (l, v) => `define(kind: "sf.tunable_preset", id: "sg.k", value: (levels: { "${l}": { "kite.a": ${v} } }, sources: { "high": { "kite.a": "measured" } }))`;
-  const mod = (v) => `define(kind: "sf.tunable", id: "kite.a", value: (\n value: "${v}", source: "x"))`;
+  const level = (l, v) => `define(kind: "ol.tunable_preset", id: "sg.k", value: (levels: { "${l}": { "kite.a": ${v} } }, sources: { "high": { "kite.a": "measured" } }))`;
+  const mod = (v) => `define(kind: "ol.tunable", id: "kite.a", value: (\n value: "${v}", source: "x"))`;
   const cases = [
     ["on by default", run(A), ["kite.a"]],
     ["off by default", run(A.replace("true", "false")), []],

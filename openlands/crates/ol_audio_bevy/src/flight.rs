@@ -73,7 +73,7 @@ impl Sounding {
             None => bank.get(cue).is_some(),
         };
         if !there && self.unknown.insert(cue.clone()) {
-            warn!("audio: a sf.audio.flight record names {}, which is no sound here", cue.as_str());
+            warn!("audio: a ol.audio.flight record names {}, which is no sound here", cue.as_str());
         }
         there.then_some(cue)
     }

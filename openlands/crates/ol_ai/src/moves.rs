@@ -1,5 +1,5 @@
 //! Which moves a body may make on a navmesh link, and how high, as data (`docs/specs/nav.md`, "Links"):
-//! `sf.ai.moves_of` rows, each a [`LinkLimits`] under an opaque host key (a record, a role, a kind of
+//! `ol.ai.moves_of` rows, each a [`LinkLimits`] under an opaque host key (a record, a role, a kind of
 //! body: the framework never reads it). The host asks [`MovesOf::pick`] with its keys in priority order,
 //! the individual first. The first key with a row decides alone: rows are not merged.
 
@@ -9,7 +9,7 @@ use ol_nav::LinkLimits;
 use ol_records::{RecordDb, RecordError};
 
 /// `ol_records` kind of the host key -> moves rows.
-pub const MOVES_OF_KIND: &str = "sf.ai.moves_of";
+pub const MOVES_OF_KIND: &str = "ol.ai.moves_of";
 
 /// Registers [`MOVES_OF_KIND`]. Call once before loading mods.
 ///
@@ -57,10 +57,10 @@ mod tests {
         register_move_kinds(&mut db).unwrap();
         let m = db.add_source("a mod", &[]);
         let text = r#"[
-            define(kind: "sf.ai.moves_of", id: "who:bo", value: (mantle_m: 0.8)),
-            define(kind: "sf.ai.moves_of", id: "role:roofer", value: (mantle_m: 2.0, drop_m: 3.0, jump_m: 2.5, vault: true)),
-            define(kind: "sf.ai.moves_of", id: "beast", value: ()),
-            define(kind: "sf.ai.moves_of", id: "role:odd", value: (drop_m: -1.0)),
+            define(kind: "ol.ai.moves_of", id: "who:bo", value: (mantle_m: 0.8)),
+            define(kind: "ol.ai.moves_of", id: "role:roofer", value: (mantle_m: 2.0, drop_m: 3.0, jump_m: 2.5, vault: true)),
+            define(kind: "ol.ai.moves_of", id: "beast", value: ()),
+            define(kind: "ol.ai.moves_of", id: "role:odd", value: (drop_m: -1.0)),
         ]"#;
         let out = apply_record_file(&mut db, m, text, RecordFormat::Ron).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);

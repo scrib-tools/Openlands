@@ -1,4 +1,4 @@
-// What a model is made of, by a word in the names of its textures (`sf.surface.texture`), so that an arrow bounces off a stone wall and
+// What a model is made of, by a word in the names of its textures (`ol.surface.texture`), so that an arrow bounces off a stone wall and
 // sticks in a wooden one (`projectiles.ron`), and a blow or a fall sounds and looks like it (`surface_fx.ron`, `impact_sounds.ron`; the
 // surface words are theirs). The bake keeps the texture's name of every collision triangle; this file is read as a model loads.
 //
@@ -10,14 +10,14 @@
 // NOT CHECKED ON AN INSTALL: the words come from the few texture names this repository mentions. Which names the game's models really have,
 // and how many triangles have none, the bake prints. Make ids long rather than short: "ash" is in "wash", "wood" in "wormwood".
 [
-  define(kind: "sf.surface.texture", id: "_rock_", value: (surface: "stone")),
-  define(kind: "sf.surface.texture", id: "cobblestone", value: (surface: "stone")),
-  define(kind: "sf.surface.texture", id: "sandstone", value: (surface: "stone")),
-  define(kind: "sf.surface.texture", id: "doorbricks", value: (surface: "stone")),
-  define(kind: "sf.surface.texture", id: "tx_dwe_brick", value: (surface: "stone")),
-  define(kind: "sf.surface.texture", id: "carvedwood", value: (surface: "wood")),
-  define(kind: "sf.surface.texture", id: "tx_wood", value: (surface: "wood")),
-  define(kind: "sf.surface.texture", id: "dwrv_metal", value: (surface: "metal")),
-  define(kind: "sf.surface.texture", id: "tx_window_", value: (surface: "glass")),
-  define(kind: "sf.surface.texture", id: "tx_banner_", value: (surface: "cloth")),
+  define(kind: "ol.surface.texture", id: "_rock_", value: (surface: "stone")),
+  define(kind: "ol.surface.texture", id: "cobblestone", value: (surface: "stone")),
+  define(kind: "ol.surface.texture", id: "sandstone", value: (surface: "stone")),
+  define(kind: "ol.surface.texture", id: "doorbricks", value: (surface: "stone")),
+  define(kind: "ol.surface.texture", id: "tx_dwe_brick", value: (surface: "stone")),
+  define(kind: "ol.surface.texture", id: "carvedwood", value: (surface: "wood")),
+  define(kind: "ol.surface.texture", id: "tx_wood", value: (surface: "wood")),
+  define(kind: "ol.surface.texture", id: "dwrv_metal", value: (surface: "metal")),
+  define(kind: "ol.surface.texture", id: "tx_window_", value: (surface: "glass")),
+  define(kind: "ol.surface.texture", id: "tx_banner_", value: (surface: "cloth")),
 ]

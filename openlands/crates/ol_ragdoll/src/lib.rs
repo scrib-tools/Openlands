@@ -117,7 +117,7 @@ pub struct RagdollDef {
     pub owner: Vec<Option<u16>>,
 }
 
-const MAGIC: &[u8; 4] = b"SFRD";
+const MAGIC: &[u8; 4] = b"OLRD";
 /// The bake step id (`steps::RagdollCookStep`, feature `bake`).
 pub const RAGDOLL_COOK: &str = "ragdoll.cook";
 /// Version of the cooked ragdoll format.

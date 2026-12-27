@@ -197,7 +197,7 @@ stays unmodified.
 
 ## Crates and tool
 
-- `openlands/crates/ol_worldgen`: guides, stage graph, recipes (`sf.worldgen.recipe` records), CPU stages, the
+- `openlands/crates/ol_worldgen`: guides, stage graph, recipes (`ol.worldgen.recipe` records), CPU stages, the
   CPU detail twin, preview products (hillshade, region and flow panels as PNG). Bevy-free, cold build in seconds.
 - `openlands/crates/ol_worldgen_gpu`: wgpu compute kernels (erosion, detail) on the workspace's pinned wgpu,
   CPU reference for each.

@@ -103,7 +103,7 @@ pub struct WaterBody {
 }
 
 impl WaterBody {
-    pub const KIND: &'static str = "sf.water_body";
+    pub const KIND: &'static str = "ol.water_body";
 
     /// The default body of a worldspace from `Worldspace::sea_level`: an infinite ocean for
     /// worldspaces with terrain, a whole-worldspace pool otherwise (interiors).
@@ -155,7 +155,7 @@ pub struct WaterOptics {
 }
 
 impl WaterOptics {
-    pub const KIND: &'static str = "sf.water_optics";
+    pub const KIND: &'static str = "ol.water_optics";
 }
 
 impl Default for WaterOptics {

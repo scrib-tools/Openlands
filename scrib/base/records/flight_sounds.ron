@@ -1,4 +1,4 @@
-// What a projectile sounds like (`sf.audio.flight`; openlands/docs/specs/combat-delivery.md "Sounds of a shot"). A shot takes the record
+// What a projectile sounds like (`ol.audio.flight`; openlands/docs/specs/combat-delivery.md "Sounds of a shot"). A shot takes the record
 // named after its ammunition's own record, else after its type (`arrow`, `bolt`, `thrown`), as in `projectiles.ron`. A dev build reads a
 // saved file at the next shot. Heard where shots exist (`combat.ranged.enabled`).
 //
@@ -9,15 +9,15 @@
 //     the words of `surface_fx.ron`. Which one a wall of the game has: `texture_surfaces.ron`. A hit on a body is hit feel's (`hit_feel.ron`).
 //
 // The owner's sounds (25 December 2026); nothing fitted for an arrow in the air, so `loop` is silent. One arrow of its own:
-// `define(kind: "sf.audio.flight", id: "<the arrow's record id in lower case>", value: (loop: ".."))`.
+// `define(kind: "ol.audio.flight", id: "<the arrow's record id in lower case>", value: (loop: ".."))`.
 [
-  define(kind: "sf.audio.cue", id: "throw_release", value: (sounds: ["SwishM", "SwishL"], pitch: (0.95, 1.05), volume: (0.757, 0.926))),
-  define(kind: "sf.audio.cue", id: "shot_stone", value: (sounds: ["scrib_item_blunt", "Item Weapon Spear Down"], levels: [1.0, 0.97], rates: [1.0, 0.80], pitch: (1.15, 1.35), volume: (0.818, 1.000))),
-  define(kind: "sf.audio.cue", id: "shot_wood", value: (sounds: ["scrib_leftwod1", "scrib_leftwod2_v222", "scrib_item_cbowshoot2"], levels: [1.0, 1.0, 0.99], pitch: (0.95, 1.05), volume: (0.818, 1.000))),
-  define(kind: "sf.audio.cue", id: "shot_metal", value: (sounds: ["scrib_item_armrhevy", "Medium Armor Hit"], levels: [1.0, 0.92], rates: [1.0, 0.80], pitch: (1.15, 1.35), volume: (0.478, 0.584))),
-  define(kind: "sf.audio.cue", id: "shot_ground", value: (sounds: ["Body Fall Small", "scrib_foot_dirtfoot_land_hv1"], levels: [1.0, 2.86], rates: [1.0, 0.77], pitch: (1.2, 1.4), volume: (1.224, 1.496))),
+  define(kind: "ol.audio.cue", id: "throw_release", value: (sounds: ["SwishM", "SwishL"], pitch: (0.95, 1.05), volume: (0.757, 0.926))),
+  define(kind: "ol.audio.cue", id: "shot_stone", value: (sounds: ["scrib_item_blunt", "Item Weapon Spear Down"], levels: [1.0, 0.97], rates: [1.0, 0.80], pitch: (1.15, 1.35), volume: (0.818, 1.000))),
+  define(kind: "ol.audio.cue", id: "shot_wood", value: (sounds: ["scrib_leftwod1", "scrib_leftwod2_v222", "scrib_item_cbowshoot2"], levels: [1.0, 1.0, 0.99], pitch: (0.95, 1.05), volume: (0.818, 1.000))),
+  define(kind: "ol.audio.cue", id: "shot_metal", value: (sounds: ["scrib_item_armrhevy", "Medium Armor Hit"], levels: [1.0, 0.92], rates: [1.0, 0.80], pitch: (1.15, 1.35), volume: (0.478, 0.584))),
+  define(kind: "ol.audio.cue", id: "shot_ground", value: (sounds: ["Body Fall Small", "scrib_foot_dirtfoot_land_hv1"], levels: [1.0, 2.86], rates: [1.0, 0.77], pitch: (1.2, 1.4), volume: (1.224, 1.496))),
 
-  define(kind: "sf.audio.flight", id: "arrow", value: (world: { "default": "shot_ground", "stone": "shot_stone", "metal": "shot_metal", "wood": "shot_wood" })),
-  define(kind: "sf.audio.flight", id: "bolt", value: (world: { "default": "shot_ground", "stone": "shot_stone", "metal": "shot_metal", "wood": "shot_wood" })),
-  define(kind: "sf.audio.flight", id: "thrown", value: (release: "throw_release", world: { "default": "shot_ground", "stone": "shot_stone", "metal": "shot_metal", "wood": "shot_wood" })),
+  define(kind: "ol.audio.flight", id: "arrow", value: (world: { "default": "shot_ground", "stone": "shot_stone", "metal": "shot_metal", "wood": "shot_wood" })),
+  define(kind: "ol.audio.flight", id: "bolt", value: (world: { "default": "shot_ground", "stone": "shot_stone", "metal": "shot_metal", "wood": "shot_wood" })),
+  define(kind: "ol.audio.flight", id: "thrown", value: (release: "throw_release", world: { "default": "shot_ground", "stone": "shot_stone", "metal": "shot_metal", "wood": "shot_wood" })),
 ]

@@ -80,14 +80,14 @@ fn a_mod_row_overrides_and_bad_rows_are_refused_alone() {
     let mut db = db_with_defaults();
     let m = db.add_source("a mod", &[]);
     let text = r#"[
-        define(kind: "sf.ai.concern_rule", id: "trespass.owner.known", value: (rung: Report)),
-        define(kind: "sf.ai.concern_kind", id: "mod.mess", value: ()),
-        define(kind: "sf.ai.concern_rule", id: "mod.mess.owner.any", value: (rung: Tidy)),
-        define(kind: "sf.ai.concern_rule", id: "trespass.stranger.unknown", value: (rung: Glance)),
-        define(kind: "sf.ai.concern_rule", id: "nope.owner.any", value: (rung: Flee)),
-        define(kind: "sf.ai.concern_rule", id: "harm.boss.any", value: (rung: Flee)),
-        define(kind: "sf.ai.concern_rule", id: "harm.owner.maybe", value: (rung: Flee)),
-        define(kind: "sf.ai.concern_rule", id: "harm", value: (rung: Flee)),
+        define(kind: "ol.ai.concern_rule", id: "trespass.owner.known", value: (rung: Report)),
+        define(kind: "ol.ai.concern_kind", id: "mod.mess", value: ()),
+        define(kind: "ol.ai.concern_rule", id: "mod.mess.owner.any", value: (rung: Tidy)),
+        define(kind: "ol.ai.concern_rule", id: "trespass.stranger.unknown", value: (rung: Glance)),
+        define(kind: "ol.ai.concern_rule", id: "nope.owner.any", value: (rung: Flee)),
+        define(kind: "ol.ai.concern_rule", id: "harm.boss.any", value: (rung: Flee)),
+        define(kind: "ol.ai.concern_rule", id: "harm.owner.maybe", value: (rung: Flee)),
+        define(kind: "ol.ai.concern_rule", id: "harm", value: (rung: Flee)),
     ]"#;
     let out = apply_record_file(&mut db, m, text, RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
@@ -109,7 +109,7 @@ fn a_mod_row_overrides_and_bad_rows_are_refused_alone() {
 fn a_bad_rung_fails_at_record_apply() {
     let mut db = db_with_defaults();
     let m = db.add_source("a mod", &[]);
-    let text = r#"[ define(kind: "sf.ai.concern_rule", id: "harm.owner.any", value: (rung: Shout)) ]"#;
+    let text = r#"[ define(kind: "ol.ai.concern_rule", id: "harm.owner.any", value: (rung: Shout)) ]"#;
     let out = apply_record_file(&mut db, m, text, RecordFormat::Ron).unwrap();
     assert_eq!(out.errors.len(), 1, "{:?}", out.errors);
     let (feeds, rules, _) = load(&db);

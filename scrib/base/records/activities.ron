@@ -3,12 +3,12 @@
 // weighted moves. Roles are found around the actor when it starts (a slot by its tags, a resting prop by its class near
 // that slot); a move names what it wants, the game finds the way there and back. Dev builds mount
 // this file from disk: a save applies to the next start. A mod adds its own or patches one
-// (`patch(kind: "sf.interact.activity", id: "tavern.drink_and_sit", set: { ... })`).
+// (`patch(kind: "ol.interact.activity", id: "tavern.drink_and_sit", set: { ... })`).
 [
   // At the table: sit, take the tankard in front of the seat, drink until it is empty, put it back; then stand up. A
   // base (the seat) with one rider; the take and the put-back reach from the seat (a stand-in while no seated clip
   // exists), the drink plays its upper-body clip over the seat's loop.
-  define(kind: "sf.interact.activity", id: "tavern.drink_and_sit", value: (
+  define(kind: "ol.interact.activity", id: "tavern.drink_and_sit", value: (
     bases: ["seat"],
     roles: {
       "seat": slot(all: ["seat"]),
@@ -23,7 +23,7 @@
   // put it back. The base is the body's own feet before the tankard; the seat is only where the table is (never claimed).
   // `spot`: before the thing of a role, `off_m` from it on the side the body comes from (left out: where its pick-up
   // reaches it from); no `spot`: where the body is.
-  define(kind: "sf.interact.activity", id: "tavern.drink_standing", value: (
+  define(kind: "ol.interact.activity", id: "tavern.drink_standing", value: (
     bases: ["stand"],
     spot: (before: "drink"),
     roles: {
@@ -35,25 +35,25 @@
     moves: [(use: "drink", role: "drink", weight: 2.0), (rest: (1.0, 2.0))],
   )),
   // Nothing in particular: no base and no role, so the body stays with its routine (the wander or the post, the gestures).
-  define(kind: "sf.interact.activity", id: "life.about", value: (moves: [(rest: (10.0, 30.0))])),
+  define(kind: "ol.interact.activity", id: "life.about", value: (moves: [(rest: (10.0, 30.0))])),
   // Sitting, leaning: a base and nothing else, as long as the place's offer says.
-  define(kind: "sf.interact.activity", id: "rest.sit", value: (bases: ["seat"], roles: { "seat": slot(all: ["seat"]) }, moves: [(rest: (10.0, 30.0))])),
+  define(kind: "ol.interact.activity", id: "rest.sit", value: (bases: ["seat"], roles: { "seat": slot(all: ["seat"]) }, moves: [(rest: (10.0, 30.0))])),
   // At a bar, a counter or a table's edge.
-  define(kind: "sf.interact.activity", id: "rest.counter", value: (bases: ["counter"], roles: { "counter": slot(all: ["counter"]) }, moves: [(rest: (10.0, 30.0))])),
+  define(kind: "ol.interact.activity", id: "rest.counter", value: (bases: ["counter"], roles: { "counter": slot(all: ["counter"]) }, moves: [(rest: (10.0, 30.0))])),
   // Against what there is: a wall (a level places these spots; Morrowind's records have none), a counter, a table's edge.
-  define(kind: "sf.interact.activity", id: "rest.lean", value: (bases: ["lean", "counter"], roles: { "at": slot(all: ["lean"]) }, moves: [(rest: (10.0, 30.0))])),
+  define(kind: "ol.interact.activity", id: "rest.lean", value: (bases: ["lean", "counter"], roles: { "at": slot(all: ["lean"]) }, moves: [(rest: (10.0, 30.0))])),
 
   // On one's feet, with the clips of the everyday gestures (`life.*`). `play`: a clip once over the standing body, its `channels` as
   // in `mannerisms.ron` (left out: the gaze too); among several never the same twice in a row. `spot`: before a `landmark` (an object
   // by its row in `mannerisms.ron`; several people share it), or `away_m`, somewhere that far off. `length_s`: how long a body
   // without the clip stands for it (Guess).
-  define(kind: "sf.interact.activity", id: "rest.warm_hands", value: (
+  define(kind: "ol.interact.activity", id: "rest.warm_hands", value: (
     bases: ["stand"], spot: (before: "fire", off_m: 1.2),
     roles: { "fire": landmark(is: "fire", within_m: 15.0) },
     moves: [(play: "life.warm_hands", weight: 3.0, length_s: 5.0), (rest: (2.0, 6.0))],
   )),
   // Standing and watching who comes by.
-  define(kind: "sf.interact.activity", id: "rest.watch", value: (
+  define(kind: "ol.interact.activity", id: "rest.watch", value: (
     bases: ["stand"], spot: (away_m: (2.0, 8.0)),
     moves: [
       (play: "life.look_around", weight: 3.0, length_s: 5.0),
@@ -62,7 +62,7 @@
       (rest: (4.0, 12.0), weight: 4.0),
     ],
   )),
-  define(kind: "sf.interact.activity", id: "rest.take_the_air", value: (
+  define(kind: "ol.interact.activity", id: "rest.take_the_air", value: (
     bases: ["stand"], spot: (away_m: (2.0, 8.0)),
     moves: [
       (play: "life.look_sky", weight: 3.0, length_s: 5.0),
@@ -72,28 +72,28 @@
     ],
   )),
   // One drink too many.
-  define(kind: "sf.interact.activity", id: "rest.tipsy", value: (
+  define(kind: "ol.interact.activity", id: "rest.tipsy", value: (
     bases: ["stand"], spot: (away_m: (1.0, 4.0)),
     moves: [(play: "life.drunk_sway", weight: 4.0, length_s: 5.0), (rest: (1.0, 4.0))],
   )),
   // Something on the ground is worth a look: a few of them, then on.
-  define(kind: "sf.interact.activity", id: "rest.kneel_inspect", value: (
+  define(kind: "ol.interact.activity", id: "rest.kneel_inspect", value: (
     bases: ["stand"], spot: (away_m: (2.0, 6.0)),
     moves: [(play: "life.kneel_inspect", weight: 2.0, length_s: 5.0), (play: "life.look_around", length_s: 5.0), (rest: (3.0, 8.0))],
   )),
 
   // On stand-ins (no clip of the use yet): offered in the group `stand_in_work` (`places.ron`), which takes them all out.
-  define(kind: "sf.interact.activity", id: "rest.read", value: (
+  define(kind: "ol.interact.activity", id: "rest.read", value: (
     bases: ["seat"],
     roles: { "seat": slot(all: ["seat"]), "book": prop(any: ["book"], near: "seat", within_m: 1.5) },
     moves: [(use: "read", role: "book", weight: 4.0), (rest: (1.0, 3.0))],
   )),
-  define(kind: "sf.interact.activity", id: "work.sweep", value: (
+  define(kind: "ol.interact.activity", id: "work.sweep", value: (
     bases: ["stand"], spot: (before: "broom"),
     roles: { "broom": prop(any: ["broom"], within_m: 10.0) },
     moves: [(use: "sweep", role: "broom", weight: 5.0), (rest: (1.0, 3.0))],
   )),
-  define(kind: "sf.interact.activity", id: "work.hammer", value: (
+  define(kind: "ol.interact.activity", id: "work.hammer", value: (
     bases: ["stand"], spot: (before: "hammer", off_m: 0.65),
     roles: { "hammer": prop(any: ["hammer"], within_m: 10.0) },
     moves: [(use: "strike", role: "hammer", weight: 6.0), (rest: (1.0, 3.0))],

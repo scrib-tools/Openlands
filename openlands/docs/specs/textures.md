@@ -266,7 +266,7 @@ one `CookedTextureLayer`, bake line `texture.cook:`; detail: `archive/textures-h
 
 **T4 as built** (2026-11-11, three parts): bake-side companions (`mw_bake::cook::normal_companion`, BC5 / rewrapped
 linear with the profile's Y flip, `cooked/texture_normals.postcard`), the runtime material (`cooked_material_with`), and
-MikkTSpace tangents in `mesh.cook`/`mesh.rest`/`mesh.rig` (adapter hook `ol_model::steps::TangentRule`, `.sfmesh` v4).
+MikkTSpace tangents in `mesh.cook`/`mesh.rest`/`mesh.rig` (adapter hook `ol_model::steps::TangentRule`, `.olmesh` v4).
 Actors (ol_character assembly) don't carry tangents yet. Detail: `archive/textures-history.md` "T4".
 
 **T4d as built** (2026-11-13, tx-pom; checks in §7 item 4). Bake: `mw_bake::cook::plan_normals` gives a winning
@@ -398,7 +398,7 @@ queue, counters), `wanted` (`wanted_level`, `merge_wanted`, `uv_texel_density`, 
 `stream_gpu` keeps the old texture across `prepare_assets::<GpuImage>` and copies / writes after it. S4c:
 `texture.stream.enabled` + `floor_px` read at start (`quality_presets::start_values`), the rest bound live to
 `TextureStreamSettings`; `exterior.rs` adds the plugin when on; `ol_scene_bevy::texture_demand` (`DemandAsset` loader on
-`baked://`, `.sftd`; `want_scene_demand`: clusters in a view's frustum, the space's frame offset, ids by path stem;
+`baked://`, `.oltd`; `want_scene_demand`: clusters in a view's frustum, the space's frame offset, ids by path stem;
 `hold_reveal_for_promotions`). S4d: `mw_exterior_bevy/src/level/texture_stream_lab.rs` + `levels/texture-stream-lab.ron`
 (test-levels.md "Texture-stream lab"): 16 unlit 4 m `Mesh3d` panels at 3-200 m, each its own 4096² BC1 `chart` (tinted +
 neutral, 32 files written once to `<bake cache>/labs/texture-stream-lab`), served as a loose `DirSource` top layer of the
@@ -413,7 +413,7 @@ check); VFS reads are whole-file (BG-117); the lab's perf entry needs an owner r
 per LOD0 triangle `d = sqrt(A / a)` m per UV weighted by `sqrt(A)`, lowest and highest 10 % of the weight dropped, `ρ = 1/d`;
 areas ≤ 1e-8 ignored, no valid triangle = `None`), one value per material, step `mesh.uv_density` reading `mesh.cook`
 (rule version in its key, so a rule change never re-cooks meshes). Demand: `ol_scene::demand` product `texture.demand`
-per streaming cell (subject as `scene.cells`; magic `SFTD`, format 1): clusters (cell-relative sphere, radius ≤ 16 m; a
+per streaming cell (subject as `scene.cells`; magic `OLTD`, format 1): clusters (cell-relative sphere, radius ≤ 16 m; a
 larger single placement is its own cluster) each with its textures by id and their densest ρ. Ids: FNV-1a 64 of the VFS
 path without extension (bake hashes the material's reference, runtime the loaded `.ktx2`, same id). Clustering rule 1:
 spheres sorted by (x, z, y, radius, index), each joins the cluster whose bounding-box sphere grows least within the

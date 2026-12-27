@@ -614,7 +614,7 @@ mod tests {
     /// A message box or a menu on screen: the talk opens once it is gone.
     #[test]
     fn a_scripts_talk_waits_for_a_box_and_a_menu() {
-        for screen in ["sf.message_box", "journal"] {
+        for screen in ["ol.message_box", "journal"] {
             let (mut app, ..) = with_bodies();
             app.world_mut().resource_mut::<ScreenStackRes>().0.push(&mw_boot_bevy::ui_screens::screens(), screen).unwrap();
             force(&mut app, "clerk");

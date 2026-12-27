@@ -1,6 +1,6 @@
 //! Cluster proxies: merge many meshes into node space, weld, simplify to an
 //! absolute error budget with meshoptimizer, optimize, encode as a one-level
-//! `.sfmesh` model (far-field.md, "Bake steps").
+//! `.olmesh` model (far-field.md, "Bake steps").
 
 use glam::{Affine3A, Mat3, Vec3};
 use meshopt::{SimplifyOptions, VertexDataAdapter};

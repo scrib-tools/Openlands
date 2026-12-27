@@ -34,7 +34,7 @@ plan for a prop table in the generator repo (MG7b, `motiongen/props.toml`, never
 | Step | Finding | Verdict |
 |---|---|---|
 | Bevy 0.20 | `file_watcher` hot-reloads one typed asset per handle (`examples/asset/hot_asset_reloading.rs`); no notion of mods patching one record, no grip, prop or hand-IK system (Bevy's `AnimationGraph` has no IK; wiki [animation](../../../docs/wiki/engine/animation.md) "Bevy features used") | reload: ours already covers it (next row); grips: build |
-| Our pipeline | `ol_records` record files (RON, TOML) with define/patch/delete and mod layers; dev reload already wired: `ol_vfs` watcher (`mw_boot_bevy/src/hot_reload.rs`) → `LiveRecords` replaced → `sf.interact.*` rebuilt ([interaction-data.md](interaction-data.md) "Reload, saves, net") | **reuse**: three new record kinds on the same path, no new loader or watcher |
+| Our pipeline | `ol_records` record files (RON, TOML) with define/patch/delete and mod layers; dev reload already wired: `ol_vfs` watcher (`mw_boot_bevy/src/hot_reload.rs`) → `LiveRecords` replaced → `ol.interact.*` rebuilt ([interaction-data.md](interaction-data.md) "Reload, saves, net") | **reuse**: three new record kinds on the same path, no new loader or watcher |
 | Our IK | graph ops `HandIk` (target slot + weight param; compiles to a `LimbIk`), `FullBodyIk` (`ol_anim_graph/src/asset.rs`), solver `two_bone_ik` (`ol_anim/src/ik.rs:138`); host grip feed `mw_player_bevy/src/grip.rs` (ledge, wall brace) writes the `hand_l`/`hand_r` targets and `hand_ik_l`/`hand_ik_r` weights (`mw_graphs` `build.rs`) of the player, dummy and NPC fighters only (corrected 2026-12-03 OU0: the ops are `ol_anim_graph`'s, not `ol_anim`'s) | **reuse**; held props become a fourth grip source. **Corrected 2026-12-07:** no feed reached a walker until "Reach and place" (`held_host::walker_hands`), so NPC uses ran with no hand IK at all, and the humanoid graph had no `FullBodyIk` node |
 | Our attach | rigid props on a socket joint (`held.rs`, wiki [characters](../../../docs/wiki/engine/characters.md) "Held items"; MG7a one-prop hand attach in preview) | **reuse**, offset now read from the use's grip |
 | Our defs | `CarryDef { grips: SmallVec<[Grip; 2]>, .. }`, `Grip { local: Frame }` (`ol_interaction/src/def.rs:260-275`): a frame, no use, hand side, finger pose or orientation rule | **extend**: `CarryDef.grips` becomes the `carry` use of this spec |
@@ -53,17 +53,17 @@ found (searched; titles only), so they are not claimed here.
 | Where timing lives | UE Motion Warping: the montage names a warp target, the system supplies its transform at runtime [MW]; Final IK: weight curves and events (pick-up, pause) on the object [FIK] | clips carry timing as events (attach, contact, release, tilt window) and name the keypoint they align to; the object supplies the transform | **match** (UE split: clip = when, object = where). **Corrected 2026-12-07:** "the object supplies the transform" was not built: nothing moved the hand to the object's transform before "Reach and place" |
 | Several uses per object | Smart Objects: several slots, per-slot behaviour definition, tag filters [SO]; Contextual Animation: several Sets per scene asset, picked by criteria (driver vs passenger car entry) [CAS] | uses keyed by name on the class (`carry`, `drink`, `pull_out`), each with its own grip and clip family, picked by the verb | **match** |
 | Approach from any side | Final IK target `pivot`: the hand target twists/swings about it so one target serves any approach angle [FIK-T] | `pivot` + `twist` allowance per grip | **match** |
-| Finger pose | Final IK `HandPoser` copies a posed hand [FIK]; UE forum: one single-frame pose animation per grip class [UEF2] | named hand poses (`sf.anim.hand_pose`), one-frame poses per skeleton, weighted in by the grip | **match** |
+| Finger pose | Final IK `HandPoser` copies a posed hand [FIK]; UE forum: one single-frame pose animation per grip class [UEF2] | named hand poses (`ol.anim.hand_pose`), one-frame poses per skeleton, weighted in by the grip | **match** |
 | Functional orientation (opening up) | kPAM: task goals as constraints on named semantic keypoints, category-level (mugs) (arxiv 1903.06684); AffordPose: palm translation + quaternion relative to the object per part affordance (github.com/GentlesJan/AffordPose); OakInk2: affordance → primitive task → hand mode (left/right/both) + text (arxiv 2403.19417) | named keypoints on the class (`opening`, `base`, `handle`, ...) + per-use `keep` rules (`opening` up within N deg) and grips in the object frame | **match** (kPAM keypoints, AffordPose grip frame, OakInk2 hand mode) |
 | Data reload | not sourced for UE/Unity editors | dev hot reload of the records in the running game | ours |
 
 ## Model
 
-Four record kinds (`sf.interact.prop_class`, `sf.interact.use`, `sf.anim.hand_pose`, `sf.anim.hand_frame`), registered
-by `ol_interaction::data::register_kinds` beside `sf.interact.def` (so every adapter that registers IN48's kinds has
+Four record kinds (`ol.interact.prop_class`, `ol.interact.use`, `ol.anim.hand_pose`, `ol.anim.hand_frame`), registered
+by `ol_interaction::data::register_kinds` beside `ol.interact.def` (so every adapter that registers IN48's kinds has
 them). Names, never hashes; every number a field. Units: m, degrees in files (radians in memory).
 
-**`sf.interact.prop_class`**: a kind of object, independent of any game's model ids.
+**`ol.interact.prop_class`**: a kind of object, independent of any game's model ids.
 - `keypoints`: named points (and optional axes) in the class frame. A value is a point, or an **expression over the
   model's cooked bounds** (`"top"`, `"bottom+0.02"`, `"centre"`, `"max_x"`), as `furniture.toml` already does for
   furniture sizes (MQ22), so one `cup` class fits every cup model of a pack without per-model numbers. Common names:
@@ -71,7 +71,7 @@ them). Names, never hashes; every number a field. Units: m, degrees in files (ra
   framework's up; corrected 2026-12-03 OU0, was +Z).
 - `mass_class`, `material` come from the def as today; the class only names geometry.
 
-**`sf.interact.use`**: one use of one class, record id `<class>.<use>` (`cup.drink`, `chair.pull_out`).
+**`ol.interact.use`**: one use of one class, record id `<class>.<use>` (`cup.drink`, `chair.pull_out`).
 - `hands`: `right | left | either | both`; `dominant` for `either` (the holder's handedness, adapter).
 - `grips`: per hand a **grip**: `at` (a keypoint name or a point), `palm` frame relative to it (translation +
   rotation in the hand frame convention below), `pose` (a hand pose name) + `curl` (0-1 weight toward it), `pivot`
@@ -94,18 +94,18 @@ them). Names, never hashes; every number a field. Units: m, degrees in files (ra
   prop as a physics body with the hand's velocity; `keep` for things strapped on). Covers what ai.md "Held prop
   under pre-emption" says for AI pre-emption, now for any interruption.
 - `users`: the def's `TagFilter` (body type, size class), so a creature or child gets its own row.
-- `carry_class`: a `sf.interact.carry_class` record (`speed_mul`, `can_sprint`, `can_roll`) that gates the holder
+- `carry_class`: a `ol.interact.carry_class` record (`speed_mul`, `can_sprint`, `can_roll`) that gates the holder
   while it holds for this use (IN35, interaction-carry.md "As built (IN35)"); `layer`: `upper` (default, over
   locomotion) or `full` (the pull-out's feet step), the montage slot its clip plays in.
 
-**`sf.anim.hand_pose`**: a named finger pose per skeleton family: a one-frame pose (a clip reference, or joint
+**`ol.anim.hand_pose`**: a named finger pose per skeleton family: a one-frame pose (a clip reference, or joint
 rotations in the skeleton's hand joints), `wrap_cyl`, `pinch`, `hook_handle`, `pole_two_hand`, `flat_palm`. The
 pack ships the library for its skeletons. Until generated fingers arrive (MQ17, UniMate), this is the only finger
 source; afterwards generated fingers win inside clips and the poses serve runtime-only holds.
 
 **Hand frame convention** (framework, fixed): origin at the palm centre, +Y toward the middle fingertip, +Z out of
 the palm, +X toward the thumb for the right hand (mirrored for the left). Each skeleton's adapter data gives the hand
-bone → palm frame offset per side (one record per skeleton, `sf.anim.hand_frame`), so a grip row is skeleton-free.
+bone → palm frame offset per side (one record per skeleton, `ol.anim.hand_frame`), so a grip row is skeleton-free.
 
 **Bindings**: which models or base records are which class goes through IN48's bindings (base id, model path, tag),
 so a pack or mod maps its tankards, cups and goblets to `cup` without touching grips.
@@ -115,19 +115,19 @@ OU0 fixed the names):
 
 ```ron
 [
-  define(kind: "sf.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "base": "bottom", "body": "centre" })),
-  define(kind: "sf.interact.use", id: "cup.carry", value: (
+  define(kind: "ol.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "base": "bottom", "body": "centre" })),
+  define(kind: "ol.interact.use", id: "cup.carry", value: (
     hands: either,
     grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.04), r: (0.0, 90.0, 0.0)), pose: "wrap_cyl", curl: 0.9, pivot: "body", twist: 180.0) },
     keep: [(axis: "up", toward: "world_up", within: 15.0)],
     clips: "use.carry.cup",
   )),
-  define(kind: "sf.interact.use", id: "cup.drink", value: (
+  define(kind: "ol.interact.use", id: "cup.drink", value: (
     grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.04), r: (0.0, 90.0, 0.0)), pose: "wrap_cyl", curl: 1.0) },
     keep: [(keypoint: "opening", toward: "bone:mouth", during: "tilt")],
     clips: "use.drink.cup",
   )),
-  define(kind: "sf.interact.use", id: "chair.pull_out", value: (
+  define(kind: "ol.interact.use", id: "chair.pull_out", value: (
     hands: both,
     grips: {
       "left":  (at: "back_top", palm: (t: (-0.18, 0.0, 0.0), r: (0.0, 0.0, -90.0)), pose: "hook_handle", curl: 0.8),
@@ -319,11 +319,11 @@ For a use that carries its prop (`follow_hand`), the clip does the reach and the
 code: every body's mass is collision volume x a fixed density (`ol_physics/src/body.rs:252`, 1000 kg/m3), the
 Strength-to-limits curves are literals (`mw_physics/src/lib.rs:47-55`), and a third-person drag has no data. OU6
 moves all of it into the same record files, hot-reloaded:
-- `sf.interact.prop_class` gains `mass_kg` (or `density` by `material`, from a `sf.physics.material` table) and
+- `ol.interact.prop_class` gains `mass_kg` (or `density` by `material`, from a `ol.physics.material` table) and
   `move`: `carry | drag | slide | fixed` (a chair or a table slides on the floor, a wardrobe is `fixed`), overriding the
   mass-threshold default. **`mass_kg` built with IN6b (2026-12-03)**: a loose furniture piece's mass (interaction-carry.md
   "As built (IN6b)"); items keep their item records' mass; `density`/`material` and `move` are still OU6's.
-- `sf.interact.drag_class` records beside `carry_class`: `speed_mul`, `hands`, `push_pull` (pull back vs push
+- `ol.interact.drag_class` records beside `carry_class`: `speed_mul`, `hands`, `push_pull` (pull back vs push
   ahead), `clips` (`use.drag.<class>`), floor friction feel. A use names its drag class as it names its carry class.
 - The holder-limits curves (carry force, carry mass, drag mass, throw impulse per Strength) become one adapter record
   (`mw.physics.holder_limits`), coefficients as data.
@@ -379,7 +379,7 @@ pull-out) is the animation lane's (AN27, AN29), against these records.
 | OU3 | Pack data: hand frames + hand pose library for the humanoid skeleton, classes and uses for cup/tankard, bottle, chair, stool, broom, book, hammer, bucket; bindings to the pack's records | `mw_interaction`, base mod data | OU0 | exact: every bound record resolves a class; counts printed |
 | OU4 | Resolved export command + motiongen reads it (pose fit hand targets, preview attach) | game CLI, scrib-motiongen | OU0 | exact: export round trip; motiongen selftest reads a grip |
 | OU5 | Test scene `level-object-use`: table, cup, chair, broom; one NPC runs carry → drink → put down, pull out → sit; dev reload live | levels, `mw_exterior_bevy` | OU2, OU3, AN27 clips | reachability test over the scene's records; owner IN-OU |
-| OU6 | Movables as data: `mass_kg`/material density, `move` (carry, drag, slide, fixed), `sf.interact.drag_class`, holder-limits curves as an adapter record; reload applies on next activation | `ol_interaction(_bevy)`, `ol_physics`, `mw_physics`, base mod data | OU3, IN6a | headless: an edited `mass_kg` flips a chair carry -> drag; the census drops the literals |
+| OU6 | Movables as data: `mass_kg`/material density, `move` (carry, drag, slide, fixed), `ol.interact.drag_class`, holder-limits curves as an adapter record; reload applies on next activation | `ol_interaction(_bevy)`, `ol_physics`, `mw_physics`, base mod data | OU3, IN6a | headless: an edited `mass_kg` flips a chair carry -> drag; the census drops the literals |
 | IN45b | Synced hand-over: `give`/`receive` two-role use on one hand-over point, `offer`/`exchange`/`release` marks, receiver's grip IK at `exchange` | `ol_interaction_bevy`, `mw_walkers_bevy` | IN45, OU2 | headless: the item is in both hands only inside the window, never loose |
 
 IN35 (player) and IN9 (NPC) build on OU2 instead of MG7b; MG7b's runtime grip table is this spec.
@@ -397,7 +397,7 @@ IN35 (player) and IN9 (NPC) build on OU2 instead of MG7b; MG7b's runtime grip ta
   `slot:<verb>`. **Bounds expressions:** `anchor (±metres[x|y|z])*`, anchors `centre`/`center`, `top`, `bottom`
   (faces along `up`), `min_x`..`max_z`; an offset without an axis letter runs along `up` (`"bottom+0.02"`).
   **Hand poses** are authored for the right hand, joint rotations relative to the bind pose (or a one-frame clip);
-  the left mirrors through the family's `sf.anim.hand_frame` `mirror` map. **`sf.anim.hand_frame`** (id = skeleton
+  the left mirrors through the family's `ol.anim.hand_frame` `mirror` map. **`ol.anim.hand_frame`** (id = skeleton
   family): `left_bone`, `right_bone`, palm frames `left`/`right`, `mirror`, and named body `points` (`mouth` = a bone
   + offset) that `bone:<point>` targets name, so no skeleton bone name lives in a use. Skipping: a use whose class,
   grips or grip point is bad is skipped; an unknown pose drops to no pose, curl outside 0-1 is clamped, a bad `keep`
@@ -424,13 +424,13 @@ IN35 (player) and IN9 (NPC) build on OU2 instead of MG7b; MG7b's runtime grip ta
   position and a hand rotation, there is no forearm twist to drive); finger poses are an output only (the graph has
   no finger-pose layer yet: the host applies `UseHands.pose`, IN35/IN9); `hinge` tracks are computed but untested.
 - **OU3 (2026-12-03)** pack data `scrib/base/records/object_use.ron` (in `scrib/base/records/`, so dev
-  builds mount it from disk and hot-reload it): `sf.anim.hand_frame` `humanoid` (Bip01 hands; palm rotation from the
+  builds mount it from disk and hot-reload it): `ol.anim.hand_frame` `humanoid` (Bip01 hands; palm rotation from the
   rig's measured axes, fingers along the hand's local +X and the palm facing local -Z on every humanoid skeleton,
   `mw_graphs` tests/it/real_install.rs; palm offsets Guess), 6 hand poses (`flat_palm`, `wrap_cyl`, `pole_two_hand`,
   `hook_handle`, `pinch`, `flat_support`; curls Guess), 8 classes (cup, bottle, chair, stool, broom, book, hammer,
   bucket; tankards bind to `cup`), 14 uses, 15 bindings. **Bindings**: a def layer field `prop_class`
   (`DefData.prop_class`, `Layer.prop_class`; not overlaid on the def, so a layer with only it keeps the code default)
-  reached through IN48's `sf.interact.bind` (prefix or class tag); `InteractionData::prop_class(facts)`.
+  reached through IN48's `ol.interact.bind` (prefix or class tag); `InteractionData::prop_class(facts)`.
   **Seat frame**: the host passes a seat's measured facing as the prop frame (front +Z), so `back_top =
   "top&min_z+0.03z-0.03"` and `pull_out` slides along -Z; bounds expressions gained `&` (several anchors) for it.
 - **OU5a (2026-12-03)** grip lab, scene `level-grip-lab` (`scrib/levels/grip-lab.ron` + `.kit.ron`,

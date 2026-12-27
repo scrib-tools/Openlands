@@ -2,7 +2,7 @@
 //
 // The last record of the kind counts; a mod patches it. One more colour needs a line in `colours`. Lengths in metres, on the new head.
 [
-  define(kind: "sf.human.face_fit", id: "face", value: (
+  define(kind: "ol.human.face_fit", id: "face", value: (
     // What may change: the model's own face numbers, each a standard normal number among people.
     numbers: ["face_*"],
     // The skin that is laid on the old head: vertices that are in all of these groups.

@@ -44,7 +44,7 @@ read in full); several are press coverage or vendor claims.
 
 ## Feature table
 
-`sf/` = `openlands/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
+`ol/` = `openlands/crates/`. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Lighting, GI, shadows, reflections
 
@@ -52,8 +52,8 @@ read in full); several are press coverage or vendor claims.
 |---|---|---|---|---|---|---|---|
 | Physical lights, GPU clustered shading | all | built | `mw_assets/src/lights.rs` (records to `PointLight`) | V | no light draw-distance budget beyond shadows | S | |
 | Area lights (rect, tube, textured) | UE5 MegaLights | missing | Bevy `RectLight` unused | V | no area light placed or authored | S raster, M shadowed | content hook |
-| Sun cascades, soft (PCSS), far-cascade hold | UE5 VSM | built | `sf/ol_sky_bevy` (`cascades.rs`, `cascade_hold.rs`), vendored `bevy_pbr` | V | no static caster caching or virtual shadow pages; no object shadows past 160-280 m | L | caster rules (audit J4) |
-| Distant terrain shadow | RDR2, Decima | built | `sf/ol_terrain_bevy/src/far_map.rs` | V | terrain only: far forests and towns cast nothing | M | 03 far field |
+| Sun cascades, soft (PCSS), far-cascade hold | UE5 VSM | built | `ol/ol_sky_bevy` (`cascades.rs`, `cascade_hold.rs`), vendored `bevy_pbr` | V | no static caster caching or virtual shadow pages; no object shadows past 160-280 m | L | caster rules (audit J4) |
+| Distant terrain shadow | RDR2, Decima | built | `ol/ol_terrain_bevy/src/far_map.rs` | V | terrain only: far forests and towns cast nothing | M | 03 far field |
 | Screen-space contact shadows | Days Gone, UE5 | built | vendored `bevy_pbr` `contact_shadows.rs` | V | screen-only casters | | |
 | Many shadowed local lights | MegaLights, RTXDI | partial | 2D shadow atlas + cache: `ol_sky_bevy/src/shadow_atlas.rs`, vendored `bevy_pbr/src/render/point_shadow_atlas.rs` | V | tens of lamps, not hundreds; unmapped lamps light through walls | XL | Solari punctual lights or own stochastic pass |
 | Dynamic diffuse GI, raster | AC Shadows, idTech 8, Lumen | partial | probes `ol_gi_bevy`; plugin added only if the session starts in an interior (`exterior.rs:474-481`); ray-query GPU | V | none for a game started outdoors, no exterior cascades; owner GI-1/2: too weak to judge | L | gi.md |
@@ -72,7 +72,7 @@ read in full); several are press coverage or vendor claims.
 | Albedo de-lighting of legacy art | RTX Remix tools | built | `mw_bake/src/delight.rs` (audit #35 still says missing: stale) | V | terrain layers not de-lit | S | |
 | PBR generation for legacy textures | RTX Remix PBRFusion | missing | WISHLIST §10 | D | no height, roughness or metal for vanilla | L | bake step, owner look |
 | Texture streaming under a VRAM budget | UE5, id Tech | partial | planner `ol_texture/src/residency.rs`, baked demand data; no streamer (S4) | V | HD packs will exceed 8 GB | L | textures.md S4 |
-| Layered materials (coat, wetness, dirt, cloth) | UE Substrate | partial | surface weather layer `sf/ol_surface_bevy`; Bevy coat/anisotropy never set | V | no authored layer stack or material graph | XL | 14 tools |
+| Layered materials (coat, wetness, dirt, cloth) | UE Substrate | partial | surface weather layer `ol/ol_surface_bevy`; Bevy coat/anisotropy never set | V | no authored layer stack or material graph | XL | 14 tools |
 | Skin, eye and cloth shading | RAGE, Decima, UE | missing | `StandardMaterial` only | V | no subsurface skin, eye or fabric model | M-L | 10 characters; Bevy |
 | Strand or good card hair | GTA VI, IJGC | missing | | V | no hair shading at all | L (cards M) | 10, assets |
 | Foliage back-lighting | Decima, RDR2 | built | `diffuse_transmission` 0.5, `mw_assets/src/lib.rs:502` | V | | | |

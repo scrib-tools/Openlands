@@ -6,40 +6,40 @@
     --key: rgb(255, 200, 90);
 }
 
-#sf-hud-prompt-text {
+#ol-hud-prompt-text {
     color: var(--text);
     text-shadow: 1px 1px black;
 }
 
-.blocked #sf-hud-prompt-text {
+.blocked #ol-hud-prompt-text {
     color: var(--muted);
 }
 
-.sf-glyph {
+.ol-glyph {
     color: var(--key);
     text-shadow: 1px 1px black;
 }
 
-.sf-hud-bar-label {
+.ol-hud-bar-label {
     color: var(--text);
     text-shadow: 1px 1px black;
 }
 
-.sf-hud-bar.health .sf-bar-fill {
+.ol-hud-bar.health .ol-bar-fill {
     background-color: rgb(200, 60, 50);
 }
 
-.sf-hud-bar.breath .sf-bar-fill {
+.ol-hud-bar.breath .ol-bar-fill {
     background-color: rgb(60, 190, 190);
 }
 
 /* What somebody says, over their head. */
-#sf-words-over-head {
+#ol-words-over-head {
     color: var(--text);
     text-shadow: 1px 1px black;
 }
 
 /* The level stands still behind the main menu; it is not to be seen. */
-#sf-main-menu {
+#ol-main-menu {
     background-color: rgb(35, 35, 40);
 }

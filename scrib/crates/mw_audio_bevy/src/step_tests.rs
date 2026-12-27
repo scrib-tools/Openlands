@@ -160,7 +160,7 @@ fn a_file_can_name_a_sound_the_game_never_used() {
     let source = db.add_source("zorp", &[]);
     let text = r#"[
         define(kind: "SOUN", id: "zorp_gurgle", value: (flags: "", id: "zorp_gurgle", sound_path: "Fx\\zorp\\gurgle.wav", data: (volume: 51, range: (0, 0)))),
-        define(kind: "sf.audio.cue", id: "zorp_talks", value: (sounds: ["zorp_gurgle"])),
+        define(kind: "ol.audio.cue", id: "zorp_talks", value: (sounds: ["zorp_gurgle"])),
     ]"#;
     let shipped = mw_base::GAME.text("records/sounds.ron");
     for file in [text, &*shipped] {

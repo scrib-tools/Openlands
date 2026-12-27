@@ -33,6 +33,6 @@ END {
   if (W>0) printf " | work median %.2f worst %.1f (%.2fx) over %d", W, wworst, wworst/W, nw
   dur=0; for(i=1;i<=n;i++) dur+=f[i]; mins=dur/60000
   sf=stut(f,f,FF); sw=(W>0? stut(wk,wk,WF) : -1); swf=(W>0? stut(wk,f,XF) : -1); both=0; for(i=1;i<=n;i++) if (FF[i] && (WF[i-1] || WF[i] || WF[i+1])) both++
-  printf " | stut/min frame %.1f work %.1f work>frame %.1f frame+work %.1f | p99.9 %.1f", sf/mins, sw/mins, swf/mins, both/mins, pct(f,0.999)
+  printf " | stut/min frame %.1f work %.1f work>frame %.1f frame+work %.1f | p99.9 %.1f", ol/mins, sw/mins, swf/mins, both/mins, pct(f,0.999)
   printf "\n"
 }

@@ -1,5 +1,5 @@
 //! Emitter classes on the NIF content's glowing surfaces (`openlands/docs/specs/emitters.md` E1): a NIF emissive
-//! colour (glowing through the base texture) or a glow map takes the terms of its `sf.render.emitter_class` instead of
+//! colour (glowing through the base texture) or a glow map takes the terms of its `ol.render.emitter_class` instead of
 //! the classic "fully lit at the interior exposure" ([`crate::emissive_nits`], weight 1).
 //!
 //! - `render.emitters` ([`EMITTERS`]): `classic` = the materials exactly as before; `classes` = the class terms.
@@ -174,7 +174,7 @@ pub struct EmitterRegistry {
     pub tagged: HashMap<AssetId<StandardMaterial>, Tag>,
 }
 
-/// The content's emitter classes (`sf.render.emitter_class` records); the game sets it from its records (and again
+/// The content's emitter classes (`ol.render.emitter_class` records); the game sets it from its records (and again
 /// after a records reload). Empty: `classes` has no class, every surface stays classic.
 #[derive(Resource, Default, Clone, Debug, PartialEq)]
 pub struct EmitterClasses(pub Classes);

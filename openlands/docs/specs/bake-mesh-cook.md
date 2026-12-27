@@ -6,7 +6,7 @@ Moved verbatim from [bake.md](bake.md) (doc cleanup S12c, 2026-10-26): the cooke
 
 **Cooking LOD0 too.** Models without animated parts (most statics) are
 cooked whole, so streaming never parses a legacy format at runtime: it
-decodes `.sfmesh` at GB/s on the task pool. Models with controllers or
+decodes `.olmesh` at GB/s on the task pool. Models with controllers or
 particles are skipped (`Cooked::Skipped`) and keep the runtime importer
 path; models with skins or morph targets cook to `Cooked::Skinned` (M3, see
 "Skinned and morphed models" below). Flattening
@@ -53,7 +53,7 @@ main branch but not on crates.io (2026-10-11). Pure-Rust ports such as
 loader, but `bevy_gltf` supports neither `EXT_meshopt_compression` nor
 `KHR_mesh_quantization`, so GLB would lose the codec's size and decode
 speed. Bevy 0.20's `SerializedMesh` is documented as "for short-term
-transfer", not a stable on-disk format. Hence `.sfmesh`. Its Bevy loader
+transfer", not a stable on-disk format. Hence `.olmesh`. Its Bevy loader
 builds plain `Mesh`es and can apply Bevy's own `Mesh::compressed_mesh`
 vertex compression for GPU memory.
 
@@ -174,7 +174,7 @@ No morph data on a submesh with empty `targets` (never call
 (`MAX_JOINTS`), 256 targets per mesh (`MAX_MORPH_WEIGHTS`), and
 `vertices × 9 ≤ 2048²` per target layer when Bevy falls back to morph
 textures (`MorphTargetImage::new`); above any of them the load fails with
-`SfMeshLoadError::Limit` (no silent truncation; splitting is future work).
+`OlMeshLoadError::Limit` (no silent truncation; splitting is future work).
 
 **As built (skinloader, 2026-10-12).** The loader returns the same
 `CookedModelAsset` with `skin: Some(CookedSkin)` (palette names, one

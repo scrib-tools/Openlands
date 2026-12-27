@@ -415,7 +415,7 @@ fn the_host_defaults_are_the_tunable_defaults() {
     assert_eq!(HOST_TUNABLES.len(), 9);
 }
 
-/// `IN49b`: an object whose use needs something (`sf.interact.outcome`) and is locked says it is locked, not what is
+/// `IN49b`: an object whose use needs something (`ol.interact.outcome`) and is locked says it is locked, not what is
 /// missing; unlocked, it says that.
 #[test]
 fn a_lock_speaks_before_the_need_of_a_uses_record() {
@@ -423,10 +423,10 @@ fn a_lock_speaks_before_the_need_of_a_uses_record() {
     use ol_interaction_bevy::{IndexChange, InteractionData, Resolved, rebuild_interaction_data};
     use ol_records::{RecordDb, RecordFormat, apply_record_file};
     const RECORDS: &str = r#"[
-        define(kind: "sf.interact.verb", id: "ring", value: (label: "Ring")),
-        define(kind: "sf.interact.def", id: "box", value: (verbs: { "ring": () })),
-        define(kind: "sf.interact.bind", id: "box", value: (match: (record: "strongbox"), def: "box")),
-        define(kind: "sf.interact.outcome", id: "ring", value: (
+        define(kind: "ol.interact.verb", id: "ring", value: (label: "Ring")),
+        define(kind: "ol.interact.def", id: "box", value: (verbs: { "ring": () })),
+        define(kind: "ol.interact.bind", id: "box", value: (match: (record: "strongbox"), def: "box")),
+        define(kind: "ol.interact.outcome", id: "ring", value: (
             verb: "ring", needs: [(tags: (all: ["polished"]), say: "not-polished")], adds: { "polished": UntilRemoved },
         )),
     ]"#;

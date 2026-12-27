@@ -8,11 +8,11 @@ use crate::{Digest, Manifest, Store};
 
 /// The fingerprint of no profile: a bake of it began, or its products are looked over.
 pub(crate) fn unfinished() -> Digest {
-    Digest::of(b"sf_bake: not finished")
+    Digest::of(b"ol_bake: not finished")
 }
 
 fn without(fingerprint: &Digest) -> Digest {
-    Digest::of(&[b"sf_bake: but for what was left ".as_slice(), &fingerprint.0].concat())
+    Digest::of(&[b"ol_bake: but for what was left ".as_slice(), &fingerprint.0].concat())
 }
 
 impl Store {

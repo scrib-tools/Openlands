@@ -1,5 +1,5 @@
 //! The guide towns as a scatter exclusion (WG-X5): flora and rocks stay out of a guide's own towns (`<guide>/mods/*`,
-//! `sf.placement_group`s streamed as `town:<id>`) as they stay out of the stamped anchors. A guide town has no stamp
+//! `ol.placement_group`s streamed as `town:<id>`) as they stay out of the stamped anchors. A guide town has no stamp
 //! (`worldgen-derive` drops the vanilla settlement's), so its area comes from its placements.
 //!
 //! **Area:** the standard exclusion mask from placed buildings (UE PCG's "Difference" against building bounds,

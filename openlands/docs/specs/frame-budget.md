@@ -174,7 +174,7 @@ switch cannot pass.
 **Enforcement** (built 2026-12-23, never run on a graphics card). (1) Budgets as data: `scrib/benchmarks/budget.high.json` and
 `budget.medium.json`, one `max_sum` gate per line of §2 (the sum of its passes' medians) plus the floors of §1. A scenario names them
 (`"budgets": { "high": "budget.high.json", .. }`: `exterior_balmora`, `_walk`, `exterior_seyda_neen`), and a run gets those of the
-`sf.graphics_preset` it ends at, beside the scenario's own gates; `custom` gets none. One file per preset, not per scenario and preset
+`ol.graphics_preset` it ends at, beside the scenario's own gates; `custom` gets none. One file per preset, not per scenario and preset
 as first planned, so a budget line stands once. A pass that reports nothing counts as 0 and is named; a line with no timer at all
 fails. One `max_rest` gate holds every timed GPU pass that no line names to §2's "small passes" budget and names the five largest, so a new
 pass cannot hide (a timer inside another timer counts twice there). No gate: the untimed line. The budgets are targets, so today's runs fail several of them.

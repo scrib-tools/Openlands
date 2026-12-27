@@ -59,7 +59,7 @@
     price_rule: "mw.travel.price", time_rule: Some("mw.travel.time.classic"), modern_time_rule: None,
     cue: Some("mw.travel.cue.fade"),
   )),
-  // Which checks refuse a paid trip (`sf.travel.gates`, travel-adapter.md "Gates (TV10)"); a check left out never refuses.
+  // Which checks refuse a paid trip (`ol.travel.gates`, travel-adapter.md "Gates (TV10)"); a check left out never refuses.
   // The modern preset's set: no trip while enemies hunt the player (owner 2026-11-26). The classic one has no HostilesAlerted.
-  define(kind: "sf.travel.gates", id: "service", value: (on: [HostilesAlerted, OperatorAbsent, CannotAfford])),
+  define(kind: "ol.travel.gates", id: "service", value: (on: [HostilesAlerted, OperatorAbsent, CannotAfford])),
 ]

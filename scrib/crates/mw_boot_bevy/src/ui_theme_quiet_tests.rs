@@ -79,12 +79,12 @@ fn quiet_draws_no_original_picture_and_the_base_has_them_back() {
     let dir = tempfile::tempdir().unwrap();
     let mut app = app(&loaded(dir.path()), Some("morrowind"));
     let root = app.world_mut().query_filtered::<Entity, With<UiScreenRoot>>().single(app.world()).unwrap();
-    let pictured = ["sf-journal-spread", "sf-reading-book", "sf-reading-scroll", "sf-pause sf-window", "sf-keybinds-rows sf-box", "sf-message-box-panel"]
+    let pictured = ["ol-journal-spread", "ol-reading-book", "ol-reading-scroll", "ol-pause ol-window", "ol-keybinds-rows ol-box", "ol-message-box-panel"]
         .map(|c| part(&mut app, root, c, false));
     let [journal, book, scroll, ..] = pictured;
-    let buttons = ["sf-options-reset sf-framed", "sf-message-box-button", "sf-inventory-cell equipped"].map(|c| part(&mut app, root, c, true));
+    let buttons = ["ol-options-reset ol-framed", "ol-message-box-button", "ol-inventory-cell equipped"].map(|c| part(&mut app, root, c, true));
     let drawn: Vec<Entity> = pictured.into_iter().chain(buttons).collect();
-    let boxes = [part(&mut app, journal, "sf-reader-page", false), part(&mut app, book, "sf-reader-page", false), part(&mut app, scroll, "sf-reader-scroll", false)];
+    let boxes = [part(&mut app, journal, "ol-reader-page", false), part(&mut app, book, "ol-reader-page", false), part(&mut app, scroll, "ol-reader-scroll", false)];
     let all = |app: &App| drawn.iter().all(|e| picture(app, *e).is_some());
     until(&mut app, "the base's pictures", all);
     let before: Vec<_> = drawn.iter().map(|e| picture(&app, *e)).collect();
@@ -115,8 +115,8 @@ fn quiet_shows_the_focus_by_colour_and_shape() {
     let mut app = app(&loaded(dir.path()), Some("quiet"));
     let root = app.world_mut().query_filtered::<Entity, With<UiScreenRoot>>().single(app.world()).unwrap();
     let kinds = [
-        "sf-options-row", "sf-options-reset sf-framed", "sf-message-box-button", "sf-inventory-cell", "sf-inventory-cell equipped",
-        "sf-dialogue-choice", "sf-reader-next", "sf-sheet-row muted", "sf-journal-row selected", "sf-options-tab sf-tab selected", "sf-saveload-row disabled",
+        "ol-options-row", "ol-options-reset ol-framed", "ol-message-box-button", "ol-inventory-cell", "ol-inventory-cell equipped",
+        "ol-dialogue-choice", "ol-reader-next", "ol-sheet-row muted", "ol-journal-row selected", "ol-options-tab ol-tab selected", "ol-saveload-row disabled",
     ];
     let buttons = kinds.map(|c| part(&mut app, root, c, true));
     let look = |app: &App, e: Entity| {
@@ -149,7 +149,7 @@ fn no_mark_stays_on_a_row_the_focus_and_the_choice_have_left() {
     for theme in ["quiet", "morrowind"] {
         let mut app = app(&loaded, Some(theme));
         let root = app.world_mut().query_filtered::<Entity, With<UiScreenRoot>>().single(app.world()).unwrap();
-        let kinds = ["sf-list-row sf-row", "sf-options-tab sf-tab", "sf-setup-button sf-framed"];
+        let kinds = ["ol-list-row ol-row", "ol-options-tab ol-tab", "ol-setup-button ol-framed"];
         let buttons = kinds.map(|c| part(&mut app, root, c, true));
         let default = TextColor::default().0;
         until(&mut app, "the sheet", |app| buttons.iter().all(|b| text_color(app, *b) != default));
@@ -221,8 +221,8 @@ fn no_mark_stays_on_a_row_the_focus_and_the_choice_have_left() {
 fn only_quiet_draws_the_loading_screen() {
     let dir = tempfile::tempdir().unwrap();
     let mut app = app(&loaded(dir.path()), Some("morrowind"));
-    let screen = app.world_mut().spawn((LoadingScreen::new(LoadingModel::default()), UiClass::new("sf-loading"))).id();
-    let splash = app.world_mut().spawn((UiClass::new("sf-loading-backdrop"), Node::default(), ChildOf(screen))).id();
+    let screen = app.world_mut().spawn((LoadingScreen::new(LoadingModel::default()), UiClass::new("ol-loading"))).id();
+    let splash = app.world_mut().spawn((UiClass::new("ol-loading-backdrop"), Node::default(), ChildOf(screen))).id();
     for _ in 0..20 {
         app.update();
     }
@@ -290,7 +290,7 @@ fn golden_is_the_look_nobody_picked_over_all_sheets_of_quiet() {
     assert!(places.is_sorted(), "{css}");
     // The shared parts' sheet is the second: once it draws, the first was read too.
     let root = app.world_mut().query_filtered::<Entity, With<UiScreenRoot>>().single(app.world()).unwrap();
-    let tip = part(&mut app, root, "sf-x sf-tip", false);
+    let tip = part(&mut app, root, "ol-x ol-tip", false);
     until(&mut app, "the frames", |app| picture(app, tip).is_some());
     for _ in 0..20 {
         app.update();
@@ -322,7 +322,7 @@ fn golden_has_the_frames_and_a_strip_for_the_focus() {
     for frames in [true, false] {
         let mut app = app(&if frames { loaded(dir.path()) } else { with_the_mod(dir.path()) }, Some("golden"));
         let root = app.world_mut().query_filtered::<Entity, With<UiScreenRoot>>().single(app.world()).unwrap();
-        let parts = ["sf-x sf-window", "sf-x sf-box", "sf-x sf-tip", "sf-carry-key", "sf-x sf-framed"].map(|c| part(&mut app, root, c, c.contains("framed")));
+        let parts = ["ol-x ol-window", "ol-x ol-box", "ol-x ol-tip", "ol-carry-key", "ol-x ol-framed"].map(|c| part(&mut app, root, c, c.contains("framed")));
         let lined = |app: &App, e: Entity| app.world().get::<Outline>(e).is_some_and(|o| o.width != Val::Px(0.0));
         until(&mut app, "the frames or the lines", |app| parts.iter().all(|e| picture(app, *e).is_some() == frames && lined(app, *e) != frames));
         let issues = &app.world().resource::<UiCssReport>().issues;
@@ -334,12 +334,12 @@ fn golden_has_the_frames_and_a_strip_for_the_focus() {
     app.world_mut().resource_mut::<InputFocusVisible>().0 = true;
     let (gold, ink) = (Color::srgb_u8(202, 165, 96), Color::srgb_u8(10, 7, 4));
     let kinds = [
-        "sf-list-row sf-row", "sf-list-row sf-row selected", "sf-sheet-row sf-row muted", "sf-options-tab sf-tab selected", "sf-pause-entry", "sf-dialogue-topic",
-        "sf-x sf-framed", "sf-chargen-tab missing selected", "sf-chargen-option picked", "sf-keybinds-slot unbound", "sf-reader-next", "sf-journal-row selected",
+        "ol-list-row ol-row", "ol-list-row ol-row selected", "ol-sheet-row ol-row muted", "ol-options-tab ol-tab selected", "ol-pause-entry", "ol-dialogue-topic",
+        "ol-x ol-framed", "ol-chargen-tab missing selected", "ol-chargen-option picked", "ol-keybinds-slot unbound", "ol-reader-next", "ol-journal-row selected",
     ];
     for kind in kinds {
         let button = part(&mut app, root, kind, true);
-        let value = app.world_mut().spawn((UiClass::new("sf-row-value"), Node::default(), Text::new("7"), TextColor::default(), ChildOf(button))).id();
+        let value = app.world_mut().spawn((UiClass::new("ol-row-value"), Node::default(), Text::new("7"), TextColor::default(), ChildOf(button))).id();
         until(&mut app, "the sheet", |app| app.world().get::<TextColor>(value).unwrap().0 != TextColor::default().0);
         let look = |app: &App| (text_color(app, button), app.world().get::<TextColor>(value).unwrap().0, app.world().get::<BackgroundGradient>(button).cloned());
         let same = |a: Color, b: Color| a.to_srgba().to_u8_array() == b.to_srgba().to_u8_array();
@@ -375,7 +375,7 @@ fn a_frame_set_may_draw_the_strip() {
     let mut app = app(&content, Some("golden"));
     let root = app.world_mut().query_filtered::<Entity, With<UiScreenRoot>>().single(app.world()).unwrap();
     app.world_mut().resource_mut::<InputFocusVisible>().0 = true;
-    for kind in ["sf-list-row sf-row", "sf-options-tab sf-tab selected"] {
+    for kind in ["ol-list-row ol-row", "ol-options-tab ol-tab selected"] {
         let button = part(&mut app, root, kind, true);
         until(&mut app, "the sheet", |app| text_color(app, button) != TextColor::default().0);
         let look = |app: &App| (text_color(app, button), picture(app, button));

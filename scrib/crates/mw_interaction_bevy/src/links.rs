@@ -221,8 +221,8 @@ mod tests {
         register_kinds(&mut db).expect("kinds");
         let source = db.add_source("mod", &[]);
         let text = r#"[
-            define(kind: "sf.interact.verb", id: "heave", value: (label: "Heave")),
-            define(kind: "sf.interact.link", id: "a", value: (from: "level:mill/crank", to: ["ref:Made Up.esm#42", "ref:nothing"], runs: { "heave": "heave" })),
+            define(kind: "ol.interact.verb", id: "heave", value: (label: "Heave")),
+            define(kind: "ol.interact.link", id: "a", value: (from: "level:mill/crank", to: ["ref:Made Up.esm#42", "ref:nothing"], runs: { "heave": "heave" })),
         ]"#;
         assert!(apply_record_file(&mut db, source, text, RecordFormat::Ron).expect("parses").errors.is_empty());
         app.world_mut().resource_mut::<InteractionData>().rebuild(&db, &mw_interaction::data::vocabulary());
@@ -234,14 +234,14 @@ mod tests {
     }
 
     const MILL: &str = r#"[
-        define(kind: "sf.interact.verb", id: "heave", value: (label: "Heave")),
-        define(kind: "sf.interact.def", id: "crank", value: (verbs: { "heave": () })),
-        define(kind: "sf.interact.def", id: "sluice", value: (verbs: { "heave": () })),
-        define(kind: "sf.interact.outcome", id: "sluice_up", value: (verb: "heave", def: "sluice", adds: { "raised": UntilRemoved })),
-        define(kind: "sf.interact.link", id: "flow", value: (from: "ref:Mill.esp#1", to: ["ref:Mill.esp#2"], runs: { "heave": "heave" })),
-        define(kind: "sf.interact.link", id: "gone_file", value: (from: "ref:Mill.esp#1", to: ["ref:Other.esp#2"], runs: { "heave": "heave" })),
-        define(kind: "sf.interact.link", id: "gone_ref", value: (from: "ref:Mill.esp#1", to: ["ref:Mill.esp#99"], runs: { "heave": "heave" })),
-        define(kind: "sf.interact.link", id: "gone_source", value: (from: "ref:Mill.esp#98", to: ["ref:Mill.esp#2"], runs: { "heave": "heave" })),
+        define(kind: "ol.interact.verb", id: "heave", value: (label: "Heave")),
+        define(kind: "ol.interact.def", id: "crank", value: (verbs: { "heave": () })),
+        define(kind: "ol.interact.def", id: "sluice", value: (verbs: { "heave": () })),
+        define(kind: "ol.interact.outcome", id: "sluice_up", value: (verb: "heave", def: "sluice", adds: { "raised": UntilRemoved })),
+        define(kind: "ol.interact.link", id: "flow", value: (from: "ref:Mill.esp#1", to: ["ref:Mill.esp#2"], runs: { "heave": "heave" })),
+        define(kind: "ol.interact.link", id: "gone_file", value: (from: "ref:Mill.esp#1", to: ["ref:Other.esp#2"], runs: { "heave": "heave" })),
+        define(kind: "ol.interact.link", id: "gone_ref", value: (from: "ref:Mill.esp#1", to: ["ref:Mill.esp#99"], runs: { "heave": "heave" })),
+        define(kind: "ol.interact.link", id: "gone_source", value: (from: "ref:Mill.esp#98", to: ["ref:Mill.esp#2"], runs: { "heave": "heave" })),
     ]"#;
 
     #[derive(Resource, Default)]

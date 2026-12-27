@@ -20,9 +20,9 @@ use crate::*;
 pub(crate) fn kinds(drop: f32, weight: f32) -> String {
     format!(
         r#"[
-        define(kind: "sf.cloth.kind", id: "pennon", value: (size_m: (1.5, {drop:.3}), held: (edges: [Left]), weight_kg_m2: {weight:.3},
+        define(kind: "ol.cloth.kind", id: "pennon", value: (size_m: (1.5, {drop:.3}), held: (edges: [Left]), weight_kg_m2: {weight:.3},
             air_grip: 0.2, flutter_deg: 30, light_through: 0.3, wind_height_m: 5)),
-        define(kind: "sf.cloth.kind", id: "cut_out", value: (held: (edges: [Top]), weight_kg_m2: 0.3, air_grip: 1.2, flutter_deg: 20, wind_height_m: 2)),
+        define(kind: "ol.cloth.kind", id: "cut_out", value: (held: (edges: [Top]), weight_kg_m2: 0.3, air_grip: 1.2, flutter_deg: 20, wind_height_m: 2)),
     ]"#
     )
 }

@@ -1,6 +1,6 @@
 //! Finds the ready-made human's build and skin tones for every race of the installed game (openlands `docs/specs/human-races.md`):
 //!
-//! `cargo run --release -p mw_bake --example old_bodies -- target/human/gnm_body.sfhuman [part of a race's id]`
+//! `cargo run --release -p mw_bake --example old_bodies -- target/human/gnm_body.olhuman [part of a race's id]`
 //!
 //! Writes into `races/` beside the model: `human_races.ron` (records, ready for `scrib/base/records/`) and `page.html` with old and new side
 //! by side. Uses `<model>.sliders.ron` when it is this model's, else fits it (seconds) and writes it. How the bodies are read:
@@ -69,7 +69,7 @@ struct Game {
 
 fn main() -> Result<(), Error> {
     let mut args = env::args().skip(1);
-    let path = args.next().ok_or("name the human model: target/human/gnm_body.sfhuman")?;
+    let path = args.next().ok_or("name the human model: target/human/gnm_body.olhuman")?;
     let only = args.next().unwrap_or_default().to_ascii_lowercase();
     let human = HumanModel::from_bytes(&fs::read(&path).map_err(|e| format!("{path}: {e}"))?)?;
     let mut records = RecordDb::new();
@@ -80,7 +80,7 @@ fn main() -> Result<(), Error> {
         done.map_err(|e| e.to_string())?.errors.iter().for_each(|e| println!("RECORD {e}"));
     }
     let book = Book::from_records(&records);
-    let rule = race_rule_of(&records).ok_or("no sf.human.race_fit record")?;
+    let rule = race_rule_of(&records).ok_or("no ol.human.race_fit record")?;
     let map: JointMap = ron::from_str(&ol_base::FRAMEWORK.read("framework/human/gnm_joints.ron")?)?;
     let sliders = sliders(Path::new(&path), &human, &book)?;
     sliders.left_out.iter().for_each(|l| println!("LEFT OUT {l}"));

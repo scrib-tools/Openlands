@@ -221,7 +221,7 @@ fn extend_settings_appends_record_settings_not_builtins() {
         r#"
 [[define]]
 kind = "ui.setting"
-id = "sf.audio_master_volume"
+id = "ol.audio_master_volume"
 value = { label = "set-loud", page = "audio", kind = { Float = { default = 0.5, min = 0.0, max = 1.0 } } }
 
 [[define]]
@@ -251,7 +251,7 @@ value = { label = "set-shadows", page = "graphics", kind = { Choice = { default 
     assert_eq!(after[..before.len()], before[..], "existing keys keep their place");
     assert_eq!(after.last().map(String::as_str), Some("sg.shadows"), "a new key goes last");
     assert_eq!(after.len(), before.len() + 1);
-    let master = host.setting("sf.audio_master_volume").expect("master");
+    let master = host.setting("ol.audio_master_volume").expect("master");
     assert_eq!(master.def.label, "set-loud", "the host's replaced built-in stays");
     assert_eq!(host.setting("m.speed").expect("speed").def.label, "set-speed-2", "the later set wins a key");
 }

@@ -149,7 +149,7 @@ impl SkyConfig {
 
 /// The world's one game clock (`ol_ids`, clock.md), a resource here: [`SkyPlugin`] inserts
 /// [`SkyPlugin::clock`] when the app has none and advances it on the fixed tick; the sky,
-/// weather, AI, effects and dialogue read views of its instant. Saved as `sf/clock`.
+/// weather, AI, effects and dialogue read views of its instant. Saved as `ol/clock`.
 pub use ol_ids::{self, GameClock, GameInstant};
 
 /// Current weather (M2: cloud dimming, haze, wind; M6 blends presets here).

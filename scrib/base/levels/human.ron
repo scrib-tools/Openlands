@@ -1,7 +1,7 @@
 // Synthetic test level (docs/specs/test-levels.md): people of the ready-made human side by side (openlands parametric-human.md; visual
 // check HUM-1). Metres, y up, x east, z south; a person at yaw 0 faces south, at the cameras. The panel changes the first of `humans`.
 // They walk on the spot (`does`: a name of `human/moves.ron`) and are dressed (`worn`: garments of framework/human/wardrobe.ron). `made-up` is a
-// figure of square tubes, only there to test the sliders. A converted model is its file's name without the ending, `target/human/<name>.sfhuman`:
+// figure of square tubes, only there to test the sliders. A converted model is its file's name without the ending, `target/human/<name>.olhuman`:
 // put that word in place of `made-up`. Open with `scrib scene level-human`.
 (
     name: "human",

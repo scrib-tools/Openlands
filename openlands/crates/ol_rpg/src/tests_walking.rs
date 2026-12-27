@@ -2,7 +2,7 @@
 //! `pause_m` (line cut, nothing played, no `talk.interrupted`), resumes within `resume_m` at the cut
 //! line (hysteresis between), ends on an interrupt or the pause timeout with the unplayed step in
 //! the resume record, freezes a timed choice while paused, holds on a host pause; walking claims
-//! never block saving; `sf/walktalk` round trip loads paused and resumes at the same line.
+//! never block saving; `ol/walktalk` round trip loads paused and resumes at the same line.
 
 use crate::exchange::{LinePacing, LineTiming};
 use crate::interrupt::{InterruptReason, ResumeParams, ResumeRecords, TALK_INTERRUPTED, interrupt};

@@ -88,15 +88,15 @@ while paused); a later style could add it through `ViewportNode` on the same dat
 
 ```rust
 pub struct MapLayerId(pub RecordId);  // a worldspace (later an interior); stable across mods
-pub struct MapLayer { id: MapLayerId, bounds_m: Rect2, reveal_cell_m: f32, m_per_px: f32, style: RecordId } // `sf.map.layer`
-pub struct MapPlace {                  // `sf.map.place`
+pub struct MapLayer { id: MapLayerId, bounds_m: Rect2, reveal_cell_m: f32, m_per_px: f32, style: RecordId } // `ol.map.layer`
+pub struct MapPlace {                  // `ol.map.place`
     id: RecordId, layer: MapLayerId, name: LocKey, match_name: String, // match_name: language-free, for prefix filters
     kind: RecordId, pos: Vec2, footprint: Option<Vec<Vec2>>, region: Option<RecordId>, discover: DiscoverRule,
 }
 pub enum DiscoverRule { Always, Near { radius_m: Option<f32> }, Inside, Scripted }
 pub struct MapRegion { id: RecordId, layer: MapLayerId, name: LocKey }   // geometry: `map.regions` product
 pub enum RevealShape { Disc { at: Vec2, r_m: f32 }, Polygon(Vec<Vec2>), Region(RecordId), PlaceFootprint(RecordId), Layer }
-pub struct RevealRecord { id: RecordId, layer: MapLayerId, shapes: Vec<RevealShape>, places: Vec<RecordId> } // `sf.map.reveal`
+pub struct RevealRecord { id: RecordId, layer: MapLayerId, shapes: Vec<RevealShape>, places: Vec<RecordId> } // `ol.map.reveal`
 pub struct MapReveal { players: BTreeMap<PlayerId, PlayerMap> }          // host state, saved
 pub struct PlayerMap { fog: BTreeMap<MapLayerId, RevealGrid>, places: BTreeSet<RecordId>,
                        applied: BTreeSet<RecordId>, pins: PinBook, last_stamp: Option<(MapLayerId, Vec2)> }
@@ -122,7 +122,7 @@ Places, roads, regions, pins, fog, players and the route are **overlays** drawn 
 (`MapOverlay` flags), not layers of their own. Roads and coast are baked into the tiles (static); places, regions'
 names, pins and fog are live.
 
-**Place kinds** (`sf.map.place_kind`): icon (VFS path), label class (CSS `map-label.<class>`), label priority (u8),
+**Place kinds** (`ol.map.place_kind`): icon (VFS path), label class (CSS `map-label.<class>`), label priority (u8),
 zoom range, compass rule (`Never | Discovered | NearHint`), whether discovering it reveals its footprint.
 
 ## Reveal and discovery (MAP1)
@@ -189,7 +189,7 @@ zoom range, compass rule (`Never | Discovered | NearHint`), whether discovering 
   levels).
 - **The cover as built (CHAIN-5, 2026-12-22)** replaces the planned `UiMaterial`: one `ImageNode` over the tiles, one texel a grid
   cell (white, alpha 0 where explored), made on the CPU when the explored land changes, coloured by the theme
-  (`.sf-map-cover`, token `--map-cover`; `ScreenColors.map_cover` without a theme). Why: a custom shader would buy only a
+  (`.ol-map-cover`, token `--map-cover`; `ScreenColors.map_cover` without a theme). Why: a custom shader would buy only a
   styled edge or a paper texture, and would not take the theme's colour; the picture needs no pipeline, is styled like every
   other part and can be tested without a GPU. Sampling is linear, set on the picture: at the opening zoom a 64 m cell is
   ~60 px wide, so nearest would show a staircase of squares. A cell's middle keeps its own value and the edge fades over one
@@ -248,7 +248,7 @@ zoom range, compass rule (`Never | Discovered | NearHint`), whether discovering 
   table); `map.coop.shared_reveal = true` makes the host OR every stamp and discovery into the whole party.
 - **Pins:** personal, saved with the player; a **beacon** (one per player, not saved) is shared with the party
   (Elden Ring beacon). Tracked pins are personal.
-- **Save section `sf/map` v1** (host): per player: per layer `{ origin, cell_m, w, h, runs }` (alternating
+- **Save section `ol/map` v1** (host): per player: per layer `{ origin, cell_m, w, h, runs }` (alternating
   run lengths, varint), sorted place ids, applied record ids, pins, next pin id, the last stamp (where a load indoors shows
   the player). Typical < 16 KiB. Load: a removed
   place, record or layer is dropped with one log line; a changed grid (cell size, bounds) is resampled
@@ -298,7 +298,7 @@ Exact (synthetic layers, places and styles; no game data):
 
 - MAP1: a disc reveals exactly the cells with centres within r; a move under `step_m` stamps nothing; `Apply` twice
   = once; `Region` reveals exactly its raster cells; players and layers isolated; `shared_reveal` = union; each
-  discover rule fires one `PlaceDiscovered` per player and place; `NamePrefix` case-insensitive; `All`; `sf/map`
+  discover rule fires one `PlaceDiscovered` per player and place; `NamePrefix` case-insensitive; `All`; `ol/map`
   round trip bit-identical; load drops removed places/records/layers and resamples a changed grid (conservative OR).
 - MAP2a: hillshade of a synthetic cone is brightest on the north-west flank; two bakes give identical object
   hashes (determinism); tile count per level and `max_mib` coarsening; an authored image replaces the raster pass;
@@ -321,7 +321,7 @@ Roadmap IDs unchanged; sub-IDs MAP1b, MAP2a/b and MAP3a/b/c are new (one deliver
 
 | ID | Deliverable | Crate | Depends | Verify |
 |---|---|---|---|---|
-| MAP1 | `ol_map` core: layers, places, `MapReveal`, `RevealRecord`, `MapCommand`, discovery, `sf/map` codec | `ol_map` | MAP0 | exact; round trip |
+| MAP1 | `ol_map` core: layers, places, `MapReveal`, `RevealRecord`, `MapCommand`, discovery, `ol/map` codec | `ol_map` | MAP0 | exact; round trip |
 | MAP1b | Plugin: fixed-tick stamping, `PlaceDiscovered` message, save provider, `DiscoverySource` for travel | `ol_map_bevy` | MAP1 | headless app test |
 | MAP2a | Bake steps `map.index/tile/regions`, `MapStyle` record, synthetic world | `ol_map_bake` | MAP0 | exact determinism; log |
 | MAP2b | Game wiring: terrain pyramid, water, route graph, places into the bake; bake.md budget row | `mw_bake` | MAP2a | log ms, MiB; owner MAP-1 |

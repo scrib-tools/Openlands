@@ -1,7 +1,7 @@
 // A blow on stone: small chips and a puff of dust, aside along the wall as well (hit_dust.ron).
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "hit_stone", value: (
+  define(kind: "ol.fx.effect", id: "hit_stone", value: (
     max_distance_m: 40.0,
     emitters: [
       (

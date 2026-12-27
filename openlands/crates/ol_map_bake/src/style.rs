@@ -1,4 +1,4 @@
-//! `MapStyle`, record `sf.map.style` (map.md "Map bake"): everything about how a layer looks that is
+//! `MapStyle`, record `ol.map.style` (map.md "Map bake"): everything about how a layer looks that is
 //! not geometry. Colours, strokes, light direction and the colour rule are data; nothing here is a
 //! constant of a particular game.
 
@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordError};
 
 /// Record kind of a [`MapStyle`].
-pub const STYLE_KIND: &str = "sf.map.style";
+pub const STYLE_KIND: &str = "ol.map.style";
 
 /// An sRGB colour.
 pub type Rgb = [u8; 3];
@@ -65,7 +65,7 @@ pub struct PaperStyle {
     pub seed: u32,
 }
 
-/// Record `sf.map.style`.
+/// Record `ol.map.style`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MapStyle {
     /// Colour outside the layer's bounds and for what no rule colours.

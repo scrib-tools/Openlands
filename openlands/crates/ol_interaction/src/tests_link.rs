@@ -22,10 +22,10 @@ fn load(text: &str) -> (Links, Vec<DataIssue>) {
 #[test]
 fn a_link_names_its_objects_and_pairs_verbs() {
     let (links, issues) = load(r#"[
-        define(kind: "sf.interact.link", id: "hatch", value: (from: "yard/crank", to: ["yard/hatch", "yard/hatch"], runs: { "heave": "lift" })),
-        define(kind: "sf.interact.link", id: "typo", value: (from: "a", to: ["", "b"], runs: { "heave": "lift", "haeve": "lift" })),
-        define(kind: "sf.interact.link", id: "nowhere", value: (from: "a", runs: { "heave": "lift" })),
-        define(kind: "sf.interact.link", id: "no_verb", value: (from: "a", to: ["b"], runs: { "heave": "lfit" })),
+        define(kind: "ol.interact.link", id: "hatch", value: (from: "yard/crank", to: ["yard/hatch", "yard/hatch"], runs: { "heave": "lift" })),
+        define(kind: "ol.interact.link", id: "typo", value: (from: "a", to: ["", "b"], runs: { "heave": "lift", "haeve": "lift" })),
+        define(kind: "ol.interact.link", id: "nowhere", value: (from: "a", runs: { "heave": "lift" })),
+        define(kind: "ol.interact.link", id: "no_verb", value: (from: "a", to: ["b"], runs: { "heave": "lfit" })),
     ]"#);
     let of = |id: &str| links.iter().find(|l| l.id.as_str() == id);
     let hatch = of("hatch").expect("valid");

@@ -3,7 +3,7 @@
 //! further away than [`FAR_M`]; else the picture stays clean. It fades in and out.
 //!
 //! Walls do not hide it: names are there to find each other. It stands under every screen (their roots begin far above
-//! z 0), and its nodes exist only while a name is seen. A sheet styles `.sf-name-tag`; the fade goes on top of its colours.
+//! z 0), and its nodes exist only while a name is seen. A sheet styles `.ol-name-tag`; the fade goes on top of its colours.
 
 use std::marker::PhantomData;
 
@@ -246,7 +246,7 @@ fn draw<C: Component>(
         let Some((true, at)) = seen(tag, body).filter(|_| !has_node.contains(&of)) else { continue };
         let (ink, dark) = (Ink::new(colors.text), Ink::new(Color::BLACK));
         commands.spawn((
-            part("sf-name-tag"),
+            part("ol-name-tag"),
             NameTagNode { of, alpha: 0.0, unwanted_s: 0.0, text: ink, shadow: dark },
             UiStyleRoot,
             UiTargetCamera(camera),

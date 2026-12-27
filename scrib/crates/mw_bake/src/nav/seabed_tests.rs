@@ -259,7 +259,7 @@ fn a_records_height_error_changes_the_tiles() {
         keys().iter().map(tile).sum::<usize>()
     };
     let shipped = bytes("[]");
-    let coarse = bytes(r#"[patch(kind: "sf.nav.agent", id: "humanoid", set: { "detail_error": 0.6 })]"#);
-    let sparse = bytes(r#"[patch(kind: "sf.nav.agent", id: "humanoid", set: { "detail_spacing": 3.0 })]"#);
+    let coarse = bytes(r#"[patch(kind: "ol.nav.agent", id: "humanoid", set: { "detail_error": 0.6 })]"#);
+    let sparse = bytes(r#"[patch(kind: "ol.nav.agent", id: "humanoid", set: { "detail_spacing": 3.0 })]"#);
     assert!(coarse < shipped && sparse < shipped, "{shipped} bytes, {coarse} with 0.6 m, {sparse} every 3 m");
 }

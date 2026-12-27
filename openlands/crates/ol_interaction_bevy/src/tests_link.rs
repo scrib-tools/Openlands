@@ -19,32 +19,32 @@ const WHEELS: [PlacementId; 2] = [PlacementId(83), PlacementId(84)];
 const COGS: [PlacementId; 4] = [PlacementId(90), PlacementId(91), PlacementId(92), PlacementId(93)];
 
 const BASE: &str = r#"[
-    define(kind: "sf.interact.verb", id: "heave", value: (label: "Heave")),
-    define(kind: "sf.interact.verb", id: "ease", value: (label: "Ease")),
-    define(kind: "sf.interact.verb", id: "spin", value: (label: "Spin")),
-    define(kind: "sf.interact.verb", id: "open", value: (label: "Open")),
-    define(kind: "sf.interact.verb", id: "close", value: (label: "Close")),
-    define(kind: "sf.interact.verb", id: "snuff", value: (label: "Snuff")),
-    define(kind: "sf.interact.def", id: "crank", value: (verbs: {
+    define(kind: "ol.interact.verb", id: "heave", value: (label: "Heave")),
+    define(kind: "ol.interact.verb", id: "ease", value: (label: "Ease")),
+    define(kind: "ol.interact.verb", id: "spin", value: (label: "Spin")),
+    define(kind: "ol.interact.verb", id: "open", value: (label: "Open")),
+    define(kind: "ol.interact.verb", id: "close", value: (label: "Close")),
+    define(kind: "ol.interact.verb", id: "snuff", value: (label: "Snuff")),
+    define(kind: "ol.interact.def", id: "crank", value: (verbs: {
         "heave": (requires: (none: ["thrown"])), "ease": (requires: (all: ["thrown"])),
     })),
-    define(kind: "sf.interact.outcome", id: "crank_on", value: (verb: "heave", def: "crank", adds: { "thrown": UntilRemoved })),
-    define(kind: "sf.interact.outcome", id: "crank_off", value: (verb: "ease", def: "crank", removes: ["thrown"])),
-    define(kind: "sf.interact.def", id: "hatch", value: (
+    define(kind: "ol.interact.outcome", id: "crank_on", value: (verb: "heave", def: "crank", adds: { "thrown": UntilRemoved })),
+    define(kind: "ol.interact.outcome", id: "crank_off", value: (verb: "ease", def: "crank", removes: ["thrown"])),
+    define(kind: "ol.interact.def", id: "hatch", value: (
         slots: { "leaf": (kind: Door((hinge: (0.0, 0.0, 0.0), axis: (0.0, 1.0, 0.0), open_deg: 90.0, both_ways: false, close_behind: false)), verb: "spin", requires: (all: ["thrown"])) },
         verbs: { "open": (requires: (none: ["door.open"])), "close": (requires: (all: ["door.open"])) },
     )),
-    define(kind: "sf.interact.def", id: "wick", value: (slots: { "flame": (
+    define(kind: "ol.interact.def", id: "wick", value: (slots: { "flame": (
         kind: Light((radius_m: 4.0, intensity: 1.0, lit_default: true)), verb: "snuff", requires: (all: ["lit"]),
     ) })),
-    define(kind: "sf.interact.def", id: "wheel", value: (verbs: { "spin": () })),
-    define(kind: "sf.interact.link", id: "hatch", value: (from: "crank", to: ["hatch"], runs: { "heave": "open", "ease": "close" })),
-    define(kind: "sf.interact.link", id: "dark", value: (from: "crank", to: ["lamp"], runs: { "heave": "snuff" })),
-    define(kind: "sf.interact.link", id: "ring_a", value: (from: "wheel_0", to: ["wheel_1"], runs: { "spin": "spin" })),
-    define(kind: "sf.interact.link", id: "ring_b", value: (from: "wheel_1", to: ["wheel_0"], runs: { "spin": "spin" })),
-    define(kind: "sf.interact.link", id: "cog_0", value: (from: "cog_0", to: ["cog_1"], runs: { "spin": "spin" })),
-    define(kind: "sf.interact.link", id: "cog_1", value: (from: "cog_1", to: ["cog_2"], runs: { "spin": "spin" })),
-    define(kind: "sf.interact.link", id: "cog_2", value: (from: "cog_2", to: ["cog_3"], runs: { "spin": "spin" })),
+    define(kind: "ol.interact.def", id: "wheel", value: (verbs: { "spin": () })),
+    define(kind: "ol.interact.link", id: "hatch", value: (from: "crank", to: ["hatch"], runs: { "heave": "open", "ease": "close" })),
+    define(kind: "ol.interact.link", id: "dark", value: (from: "crank", to: ["lamp"], runs: { "heave": "snuff" })),
+    define(kind: "ol.interact.link", id: "ring_a", value: (from: "wheel_0", to: ["wheel_1"], runs: { "spin": "spin" })),
+    define(kind: "ol.interact.link", id: "ring_b", value: (from: "wheel_1", to: ["wheel_0"], runs: { "spin": "spin" })),
+    define(kind: "ol.interact.link", id: "cog_0", value: (from: "cog_0", to: ["cog_1"], runs: { "spin": "spin" })),
+    define(kind: "ol.interact.link", id: "cog_1", value: (from: "cog_1", to: ["cog_2"], runs: { "spin": "spin" })),
+    define(kind: "ol.interact.link", id: "cog_2", value: (from: "cog_2", to: ["cog_3"], runs: { "spin": "spin" })),
 ]"#;
 
 #[derive(Resource, Default)]
@@ -260,9 +260,9 @@ fn a_hosts_saved_uses_replace_those_in_memory() {
 #[test]
 fn a_name_or_a_verb_that_does_not_exist_is_reported_once() {
     let more = r#"[
-        define(kind: "sf.interact.link", id: "lost", value: (from: "crank", to: ["hutch"], runs: { "heave": "open" })),
-        define(kind: "sf.interact.link", id: "mute", value: (from: "crank", to: ["lamp"], runs: { "heave": "open" })),
-        define(kind: "sf.interact.link", id: "elsewhere", value: (from: "far", to: ["farther"], runs: { "heave": "open" })),
+        define(kind: "ol.interact.link", id: "lost", value: (from: "crank", to: ["hutch"], runs: { "heave": "open" })),
+        define(kind: "ol.interact.link", id: "mute", value: (from: "crank", to: ["lamp"], runs: { "heave": "open" })),
+        define(kind: "ol.interact.link", id: "elsewhere", value: (from: "far", to: ["farther"], runs: { "heave": "open" })),
     ]"#;
     let mut app = yard(more);
     let first = std::mem::take(&mut app.world_mut().resource_mut::<Seen>().reports);

@@ -149,7 +149,7 @@ pub struct WaterInputs {
     cells: Option<CellRegions>,
     /// A generated world's lakes and rivers (`worldgen_water`, GW-3).
     guide: Option<ol_worldgen::water::GuideWater>,
-    /// The records' running waters (`sf.water.network`) the bake has solved, and the rivers they stand for.
+    /// The records' running waters (`ol.water.network`) the bake has solved, and the rivers they stand for.
     pub(crate) running: Vec<(crate::water_network::Waters, Vec<String>)>,
     /// The river files some of them stand for, by path: drawn after all where the running water is not there ([`add`]).
     stood_for: Vec<(String, ol_worldgen::water::GuideWater)>,
@@ -179,7 +179,7 @@ pub fn foam_textures(vfs: &ol_vfs::Vfs) -> Vec<String> {
         .collect()
 }
 
-/// The baked ground's shapes (`sf.terrain.ground_shape`) on the `LAND` heights, which know nothing of them: a bed cut
+/// The baked ground's shapes (`ol.terrain.ground_shape`) on the `LAND` heights, which know nothing of them: a bed cut
 /// below the sea is sea.
 #[allow(clippy::cast_possible_truncation, clippy::cast_precision_loss)]
 pub(crate) fn shape_lands(lands: &mut [((i32, i32), Vec<f32>)], ground: &ol_terrain_bevy::ol_terrain::GroundShapes) {

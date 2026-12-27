@@ -85,7 +85,7 @@ fn settle(app: &mut App, handle: &Handle<SceneTableAsset>) -> LoadState {
     panic!("the load never resolved");
 }
 
-/// The whole path: the extensions map strips `.sfscene` for `BakedReader`, the
+/// The whole path: the extensions map strips `.olscene` for `BakedReader`, the
 /// extension picks `SceneTableLoader`, the asset owns the bytes verbatim and
 /// its view borrows them back.
 #[test]

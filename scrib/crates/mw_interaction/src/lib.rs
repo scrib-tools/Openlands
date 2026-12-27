@@ -25,7 +25,7 @@
 //!   shell's [`bash_rules`], [`fragile`] contents, [`wear_points`] and the `bash` verb ([`with_bash`],
 //!   [`bash_def`]: last on the hold list, only while `locked`), `IN37c1`.
 //! - [`data`]: the pack's interaction [`vocabulary`](data::vocabulary) (the offered rows' verbs and
-//!   prompts, the code's tags, materials and families) that `sf.interact.*` record files are
+//!   prompts, the code's tags, materials and families) that `ol.interact.*` record files are
 //!   validated against, `IN48d`.
 //! - [`tunables`]: `mw.rules.interaction.sit`, `.snuff`, `.break` and `.bash` (+ the `break_*` healths and
 //!   factors, [`BreakParams`]), the `mw.interact.*` furniture lengths

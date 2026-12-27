@@ -17,7 +17,7 @@ Opened 2026-12-25. Papers on Killzone and The Last of Us, and Unreal's and CryEn
 | F.E.A.R. ([AINode.cpp](https://github.com/xfw5/Fear-SDK-1.08/blob/master/Game/ObjectDLL/AINode.cpp)) | placed nodes; one person each; closed 10 s after somebody left; 2 s before being aimed at spoils it | same claims and times, no placed nodes |
 | Doom 3 ([AI.cpp](https://github.com/id-Software/DOOM-3/blob/master/neo/game/ai/AI.cpp)) | an attack place is one from which the shot itself flies, tested at the muzzle | the place to come out to is tested from the muzzle |
 | The Dark Mod ([AI.cpp](https://github.com/stgatilov/darkmod_src/blob/trunk/game/ai/AI.cpp)) | two rays: eyes and floor must both be hidden; stays a random time between two numbers per character | same |
-| Fallout: New Vegas ([its data fields](https://github.com/TES5Edit/TES5Edit/blob/dev-4.1.6/Core/wbDefinitionsFNV.pas)) | cover radius and chance belong to a combat style | `sf.ai.cover` records |
+| Fallout: New Vegas ([its data fields](https://github.com/TES5Edit/TES5Edit/blob/dev-4.1.6/Core/wbDefinitionsFNV.pas)) | cover radius and chance belong to a combat style | `ol.ai.cover` records |
 | OpenMW ([aicombat.cpp](https://github.com/OpenMW/openmw/blob/5e8f286aea5adb154b3086fa22db95cd84068fc8/apps/openmw/mwmechanics/aicombat.cpp)) | no cover; steps back from a near blade | that stays, with no cover near |
 
 ## Reuse check
@@ -49,7 +49,7 @@ or no path: given up, closed, not counted as a move. A better place is compared 
 
 **Claims.** One book: a place belongs to one fighter; another's must be 1.5 m off. A claim goes with its holder (death, despawn, sleep, the fight's end, the switch).
 
-**Data.** `sf.ai.cover` (a style: `chance`, `hidden_s`, `out_s`, `leave_m`, `moves`), `sf.ai.cover_of` (host key → style, as `sf.ai.temperament_of`). No row: no cover.
+**Data.** `ol.ai.cover` (a style: `chance`, `hidden_s`, `out_s`, `leave_m`, `moves`), `ol.ai.cover_of` (host key → style, as `ol.ai.temperament_of`). No row: no cover.
 One more style, or one more kind of person who does it, needs: a file. Creatures of the game have no row.
 
 **Seams.** `ol_ai_bevy::cover` runs after `AiFighterSystems` and beside the chase: while a fighter goes to or stands in a place, it owns `NpcSteer`, and the chase leaves

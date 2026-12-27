@@ -401,7 +401,7 @@ impl Stage {
 }
 
 /// Boxes that hide their overflow and move their rows by themselves, with a bar beside them: what is above or below is one turn of the wheel away.
-const SCROLLS_ITSELF: [&str; 1] = ["sf-carry-grid"];
+const SCROLLS_ITSELF: [&str; 1] = ["ol-carry-grid"];
 
 /// A word up to this long has room in any box made for words; a longer one may break.
 const WHOLE_WORD: usize = 20;

@@ -1,7 +1,7 @@
 // The cloud of air somebody takes down who dives or falls in (`below: plunge` in `water_fx.ron`): it goes down (speeds below 0), slows and rises.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "plunge_bubbles", value: (
+  define(kind: "ol.fx.effect", id: "plunge_bubbles", value: (
     max_distance_m: 40.0,
     emitters: [
       (

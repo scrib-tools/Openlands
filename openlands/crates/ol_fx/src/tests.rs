@@ -3,7 +3,7 @@ use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 use super::*;
 
 /// The example of `particles.md`, word for word.
-const EXAMPLE: &str = r#"[define(kind: "sf.fx.effect", id: "ember_puff", value: (max_distance_m: 60, emitters: [(
+const EXAMPLE: &str = r#"[define(kind: "ol.fx.effect", id: "ember_puff", value: (max_distance_m: 60, emitters: [(
   spawn: Burst(40), // Rate(per_s) | PerMetre(n)
   shape: Cone(radius: 0.1, angle_deg: 35), // Point | Sphere(radius: r) | Disc(radius: r) | Box(half: (x, y, z)); +Y = dir
   speed: (1.0, 4.0), life_s: (0.4, 0.9), gravity: 0.3, drag: 1.5, wind: 0.0,
@@ -50,12 +50,12 @@ fn example_reads() {
 
     // The least a file can say, the other shapes, a picture; and a patch from another file.
     let short = r#"[
-        define(kind: "sf.fx.effect", id: "made_up_dust", value: (emitters: [
+        define(kind: "ol.fx.effect", id: "made_up_dust", value: (emitters: [
             (spawn: Rate(20), life_s: (1, 2), size_m: [(0, 0.5)], color: [(0, (1, 1, 1, 0.2))]),
             (spawn: PerMetre(3.5), shape: Box(half: (1, 2, 3)), life_s: (1, 2), size_m: [(0, 0.5)], color: [(0, (1, 1, 1, 0.2))], texture: "fx/puff.png",
              erode: (cell_m: 0.12, rise_m_s: 1.5, bend: 0.3, feather: 0.2), core: (1, 0.8, 0.3), cover: 0.4, facing: Upright, tall: 2, lean: 0.05),
         ])),
-        patch(kind: "sf.fx.effect", id: "ember_puff", set: { "max_distance_m": 25.0 }),
+        patch(kind: "ol.fx.effect", id: "ember_puff", set: { "max_distance_m": 25.0 }),
     ]"#;
     let (db, errors) = read(&[EXAMPLE, short]);
     assert!(errors.is_empty(), "{errors:?}");
@@ -214,11 +214,11 @@ fn own_record_then_default() {
     register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     let text = r#"[
-        define(kind: "sf.fx.spell", id: "default", value: (cast: "a", trail: "b", burst: "c")),
-        define(kind: "sf.fx.spell", id: "made_up", value: (trail: "own", burst: "none")),
-        define(kind: "sf.fx.spell", id: "patched", value: (trail: "own")),
-        patch(kind: "sf.fx.spell", id: "patched", set: { "cast": "none", "hit": "mine" }),
-        define(kind: "sf.fx.spell", id: "typo", value: (trial: "own")),
+        define(kind: "ol.fx.spell", id: "default", value: (cast: "a", trail: "b", burst: "c")),
+        define(kind: "ol.fx.spell", id: "made_up", value: (trail: "own", burst: "none")),
+        define(kind: "ol.fx.spell", id: "patched", value: (trail: "own")),
+        patch(kind: "ol.fx.spell", id: "patched", set: { "cast": "none", "hit": "mine" }),
+        define(kind: "ol.fx.spell", id: "typo", value: (trial: "own")),
     ]"#;
     let applied = apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap();
     assert_eq!(applied.errors.len(), 1, "a wrong word is told: {:?}", applied.errors);
@@ -236,15 +236,15 @@ fn a_surface_without_an_answer_is_the_default() {
         let (db, errors) = read(&[text]);
         (SurfaceFx::hit(&db, name).map(|id| id.as_str().to_owned()), errors.len())
     };
-    let text = r#"[define(kind: "sf.fx.surface", id: "default", value: (hit: "puff")), define(kind: "sf.fx.surface", id: "zorpstuff", value: (hit: "goo")),
-        define(kind: "sf.fx.surface", id: "bare", value: ()), define(kind: "sf.fx.surface", id: "still", value: (hit: "none"))]"#;
+    let text = r#"[define(kind: "ol.fx.surface", id: "default", value: (hit: "puff")), define(kind: "ol.fx.surface", id: "zorpstuff", value: (hit: "goo")),
+        define(kind: "ol.fx.surface", id: "bare", value: ()), define(kind: "ol.fx.surface", id: "still", value: (hit: "none"))]"#;
     let told = ["zorpstuff", "ZorpStuff", "bare", "unknown", "default", "still"].map(|n| of(text, n).0);
     assert_eq!(told.each_ref().map(Option::as_deref), [Some("goo"), Some("goo"), Some("puff"), Some("puff"), Some("puff"), None]);
     assert_eq!(of("[]", "zorpstuff"), (None, 0), "no records at all");
-    assert_eq!(of(r#"[define(kind: "sf.fx.surface", id: "typo", value: (hti: "goo"))]"#, "typo"), (None, 1), "a wrong word is told");
+    assert_eq!(of(r#"[define(kind: "ol.fx.surface", id: "typo", value: (hti: "goo"))]"#, "typo"), (None, 1), "a wrong word is told");
 }
 
-const WATER: &str = r#"[define(kind: "sf.fx.water", id: "default", value: (max_size: 3.0, splash: [
+const WATER: &str = r#"[define(kind: "ol.fx.water", id: "default", value: (max_size: 3.0, splash: [
     (from_j: 100.0, effect: "a_wave"), (from_j: 2.0, effect: "a_drop"), (from_j: 5000.0, effect: "none"),
 ]))]"#;
 
@@ -289,7 +289,7 @@ fn no_number_makes_an_endless_splash() {
 #[test]
 fn a_wrong_splash_record_is_told() {
     for bad in ["max_size: 3.0, splash: [(from_j: 0.0, effect: \"a_drop\")]", "max_size: -1.0, splash: []", "max_size: 3.0, splash: [], splish: 1.0", "max_size: 3.0, splash: [(form_j: 2.0, effect: \"a_drop\")]"] {
-        let (db, errors) = read(&[&format!("[define(kind: \"sf.fx.water\", id: \"default\", value: ({bad}))]")]);
+        let (db, errors) = read(&[&format!("[define(kind: \"ol.fx.water\", id: \"default\", value: ({bad}))]")]);
         assert_eq!((errors.len(), WaterFx::of(&db)), (1, None), "{bad}: {errors:?}");
     }
 }
@@ -297,7 +297,7 @@ fn a_wrong_splash_record_is_told() {
 /// A box that aims, a pull, a turning card, seconds of growing: read, and refused when they are no numbers.
 #[test]
 fn aim_pull_and_spin_read() {
-    let text = r#"[define(kind: "sf.fx.effect", id: "flame", value: (max_distance_m: 60, emitters: [(
+    let text = r#"[define(kind: "ol.fx.effect", id: "flame", value: (max_distance_m: 60, emitters: [(
       spawn: Rate(40), shape: Aimed(half: (0.1, 0.0, 0.1), tilt_deg: (-10, 10), turn_deg: (0, 180)), life_s: (0.5, 1.5), speed: (0.5, 1.0),
       pull: (0.0, 1.0, 0.0), grow_s: 0.2, fade_s: 0.3, start_deg: (0, 360), spin_deg_s: 90, clings: true, capacity: 30,
       size_m: [(0, 0.1)], color: [(0, (1, 1, 1, 0)), (0.1, (1, 1, 1, 1)), (0.2, (1, 1, 1, 1)), (0.3, (1, 1, 1, 1)), (1, (1, 1, 1, 0))],
@@ -324,8 +324,8 @@ fn aim_pull_and_spin_read() {
 }
 
 const STAND_INS: &str = r#"[
-    define(kind: "sf.fx.stand_in", id: "b_all", value: (pictures: ["art/*"], play: [(effect: "haze", height_m: 1.0)])),
-    define(kind: "sf.fx.stand_in", id: "a_glimm", value: (pictures: ["art/glimm_?.png", "other.png"], play: [
+    define(kind: "ol.fx.stand_in", id: "b_all", value: (pictures: ["art/*"], play: [(effect: "haze", height_m: 1.0)])),
+    define(kind: "ol.fx.stand_in", id: "a_glimm", value: (pictures: ["art/glimm_?.png", "other.png"], play: [
         (from_m: 2.0, effect: "blaze", height_m: 4.0), (from_m: 0.5, effect: "wick", height_m: 0.25), (from_m: 9.0, effect: "none", height_m: 1.0),
     ])),
 ]"#;
@@ -346,7 +346,7 @@ fn a_stand_in_goes_by_picture_and_height() {
     assert_eq!([0.0, -1.0, f32::NAN, f32::INFINITY].map(|high| of("art/else.png", high)), ["own"; 4]);
     assert_eq!(StandIns::of(&RecordDb::new()).pick("other.png", 1.0), StandIn::Own, "no records at all");
     for wrong in ["height_m: 0.0", "height_m: 1.0, from_m: -1.0", "from_m: 1.0"] {
-        let text = format!(r#"[define(kind: "sf.fx.stand_in", id: "wrong", value: (pictures: [], play: [(effect: "x", {wrong})]))]"#);
+        let text = format!(r#"[define(kind: "ol.fx.stand_in", id: "wrong", value: (pictures: [], play: [(effect: "x", {wrong})]))]"#);
         assert_eq!(read(&[&text]).1.len(), 1, "{wrong}");
     }
 }

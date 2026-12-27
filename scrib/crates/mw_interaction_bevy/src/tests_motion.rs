@@ -38,19 +38,19 @@ const ROCK: PlacementId = PlacementId(71);
 /// A piece a use may carry, with motions of its own that lose to its body.
 const STOOL: PlacementId = PlacementId(72);
 const RECORDS: &str = r#"[
-    define(kind: "sf.interact.verb", id: "heave", value: (label: "Heave")),
-    define(kind: "sf.interact.prop_class", id: "t_stool", value: (keypoints: { "seat": "top" })),
-    define(kind: "sf.interact.def", id: "t_crank", value: (
+    define(kind: "ol.interact.verb", id: "heave", value: (label: "Heave")),
+    define(kind: "ol.interact.prop_class", id: "t_stool", value: (keypoints: { "seat": "top" })),
+    define(kind: "ol.interact.def", id: "t_crank", value: (
         verbs: { "heave": Some(()) },
         motions: { "tilt": Some((
             while: (all: ["thrown"]), move: Some((0.0, 0.25, 0.0)), turn: Some((axis: (1.0, 0.0, 0.0), degrees: 90.0)), in_s: Some(0.5),
         )) },
     )),
-    define(kind: "sf.interact.def", id: "t_stool", value: (
+    define(kind: "ol.interact.def", id: "t_stool", value: (
         prop_class: Some("t_stool"), verbs: { "heave": Some(()) },
         motions: { "tilt": Some((while: (all: ["thrown"]), move: Some((0.0, 0.25, 0.0)))) },
     )),
-    define(kind: "sf.interact.outcome", id: "t_throw", value: (verb: "heave", def: Some("t_crank"), adds: { "thrown": UntilRemoved })),
+    define(kind: "ol.interact.outcome", id: "t_throw", value: (verb: "heave", def: Some("t_crank"), adds: { "thrown": UntilRemoved })),
 ]"#;
 /// Where the player stands: at the crank; its cell loaded, not active; nothing near.
 const AT_X: f64 = 20.0;

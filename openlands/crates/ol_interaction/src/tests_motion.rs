@@ -12,7 +12,7 @@ fn load(motions: &str) -> (Vec<Motion>, Vec<DataIssue>) {
     let mut db = RecordDb::new();
     register_kinds(&mut db).expect("kinds");
     let source = db.add_source("mod_0", &[]);
-    let text = format!(r#"[define(kind: "sf.interact.def", id: "yard/thing", value: (motions: {{ {motions} }}))]"#);
+    let text = format!(r#"[define(kind: "ol.interact.def", id: "yard/thing", value: (motions: {{ {motions} }}))]"#);
     let done = apply_record_file(&mut db, source, &text, RecordFormat::Ron).expect("parses");
     assert!(done.errors.is_empty(), "{:?}", done.errors);
     let mut v = Vocabulary::default();

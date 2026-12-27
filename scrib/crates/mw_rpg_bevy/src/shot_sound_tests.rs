@@ -11,7 +11,7 @@ use ol_combat_bevy::HitFeelCue;
 use super::*;
 
 pub(crate) const BY_TYPE: &str =
-    r#"[define(kind: "sf.audio.flight", id: "arrow", value: (release: "twang", loop: "whirr", world: { "default": "tock" }))]"#;
+    r#"[define(kind: "ol.audio.flight", id: "arrow", value: (release: "twang", loop: "whirr", world: { "default": "tock" }))]"#;
 
 /// The game's sounds with a few made-up ones, no sound card.
 pub(crate) fn add(app: &mut App) {
@@ -73,10 +73,10 @@ fn shot(rig: &mut Rig) -> (Vec<String>, Vec<Entity>) {
 fn an_arrow_sounds_by_its_own_record_then_by_its_type_as_last_saved() {
     let mut rig = archer(&[BY_TYPE], true);
     assert_eq!(shot(&mut rig).0, ["twang", "tock"], "its type's");
-    let patch = r#"[patch(kind: "sf.audio.flight", id: "arrow", set: { "world.default": "own_tock" })]"#;
+    let patch = r#"[patch(kind: "ol.audio.flight", id: "arrow", set: { "world.default": "own_tock" })]"#;
     save(&mut rig.app, &[BY_TYPE, patch]);
     assert_eq!(shot(&mut rig).0, ["twang", "own_tock"], "a patch counts at the next shot");
-    let own = r#"[define(kind: "sf.audio.flight", id: "blunt_twig", value: (release: "own_twang"))]"#;
+    let own = r#"[define(kind: "ol.audio.flight", id: "blunt_twig", value: (release: "own_twang"))]"#;
     save(&mut rig.app, &[BY_TYPE, own]);
     assert_eq!(shot(&mut rig).0, ["own_twang"], "its own, all of it");
 }

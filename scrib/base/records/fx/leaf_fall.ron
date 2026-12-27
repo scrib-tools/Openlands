@@ -1,9 +1,9 @@
-// Leaves that come loose from a crown, rock and turn on their way down, lie about 8 seconds and fade (`sf.fx.shed` in
+// Leaves that come loose from a crown, rock and turn on their way down, lie about 8 seconds and fade (`ol.fx.shed` in
 // `../falling_leaves.ron` says which tree sheds them and how many; openlands/docs/specs/fall-leaves.md). The place, the crown's size and the ground
-// come from who asks. (`sf.fx.effect`; words in spark_burst.ron, `Tumble`, `sway`, `lies_s` in the wiki page "Particles".)
+// come from who asks. (`ol.fx.effect`; words in spark_burst.ron, `Tumble`, `sway`, `lies_s` in the wiki page "Particles".)
 // Falls at about gravity x 9.8 / drag: 1.2 m/s. The rates only share the leaves out: two green ones for a yellow one. Every value is a Guess
 // until the owner looked, but for the 8 seconds.
-[define(kind: "sf.fx.effect", id: "leaf_fall", value: (max_distance_m: 220, emitters: [
+[define(kind: "ol.fx.effect", id: "leaf_fall", value: (max_distance_m: 220, emitters: [
   (
     spawn: Rate(2), shape: Box(half: (1, 1, 1)), speed: (0.0, 0.3), life_s: (16, 20),
     gravity: 0.37, drag: 3.0, wind: 0.7,

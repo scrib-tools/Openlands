@@ -16,8 +16,8 @@ fn lab(more: &str) -> Lab {
 /// A spell on oneself whose mark answers `on` with a touch of flame.
 fn ward(on: &str) -> String {
     format!(
-        r#"define(kind: "sf.effects.word", id: "answer", value: (word: Then(effect: "lab_ward", duration_s: 20.0, {on}))),
-        define(kind: "sf.effects.spell", id: "x", value: (words: ["self", "answer", "touch", "flame"])),"#
+        r#"define(kind: "ol.effects.word", id: "answer", value: (word: Then(effect: "lab_ward", duration_s: 20.0, {on}))),
+        define(kind: "ol.effects.spell", id: "x", value: (words: ["self", "answer", "touch", "flame"])),"#
     )
 }
 
@@ -96,8 +96,8 @@ fn a_trigger_asks_its_conditions_and_its_chance() {
 
 #[test]
 fn every_counts_from_the_landing() {
-    let more = r#"define(kind: "sf.effects.word", id: "beat", value: (word: Then(effect: "lab_ward", duration_s: 2.0, on: Every(0.5), to: Me))),
-        define(kind: "sf.effects.spell", id: "x", value: (words: ["self", "beat", "self", "flame"])),"#;
+    let more = r#"define(kind: "ol.effects.word", id: "beat", value: (word: Then(effect: "lab_ward", duration_s: 2.0, on: Every(0.5), to: Me))),
+        define(kind: "ol.effects.spell", id: "x", value: (words: ["self", "beat", "self", "flame"])),"#;
     let mut lab = lab(more);
     lab.tick = 7;
     start(&mut lab, "x");
@@ -142,10 +142,10 @@ fn a_ring_needs_a_cooldown_somewhere() {
     let ring = |cooldown| vec![chain("a", "b", 0), chain("b", "c", 0), chain("c", "a", cooldown), chain("self", "self", 0), chain("lead", "a", 0), chain("end", "gone", 0)];
     let (issues, left) = refused(ring(0));
     assert_eq!(issues, [
-        "sf.effects.spell `a`: releases itself through `b`, `c`; one of them needs a cooldown_s",
-        "sf.effects.spell `b`: releases itself through `c`, `a`; one of them needs a cooldown_s",
-        "sf.effects.spell `c`: releases itself through `a`, `b`; one of them needs a cooldown_s",
-        "sf.effects.spell `self`: releases itself; its trigger needs a cooldown_s",
+        "ol.effects.spell `a`: releases itself through `b`, `c`; one of them needs a cooldown_s",
+        "ol.effects.spell `b`: releases itself through `c`, `a`; one of them needs a cooldown_s",
+        "ol.effects.spell `c`: releases itself through `a`, `b`; one of them needs a cooldown_s",
+        "ol.effects.spell `self`: releases itself; its trigger needs a cooldown_s",
     ]);
     assert_eq!(left, ["lead", "end"]);
     let (issues, left) = refused(ring(1));
@@ -180,7 +180,7 @@ fn what_flies_is_aimed_at_the_other_party_and_what_is_gone_releases_nothing() {
 
 #[test]
 fn a_landing_reports_itself_once_and_only_when_it_did_something() {
-    let mut lab = lab(r#"define(kind: "sf.effects.effect", id: "lab_ward", value: (does: Mark, needs: ["target.tag.never present"])),"#);
+    let mut lab = lab(r#"define(kind: "ol.effects.effect", id: "lab_ward", value: (does: Mark, needs: ["target.tag.never present"])),"#);
     let dart = inflict(&lab.sources, "ember_dart", ME);
     lab.run(FOE, &[dart]);
     let [fact] = lab.facts.as_slice() else { panic!("{:?}", lab.facts) };
@@ -209,8 +209,8 @@ fn the_same_ticks_release_the_same_bytes() {
 /// A mark of 30 s with a beat of 20 s, saved at 19 s and loaded by a game that has just started, beats once, a second later.
 #[test]
 fn a_beat_goes_on_over_a_load_and_a_restart() {
-    let more = r#"define(kind: "sf.effects.word", id: "beat", value: (word: Then(effect: "lab_ward", duration_s: 30.0, on: Every(20.0), to: Me))),
-        define(kind: "sf.effects.spell", id: "x", value: (words: ["self", "beat", "self", "flame"])),"#;
+    let more = r#"define(kind: "ol.effects.word", id: "beat", value: (word: Then(effect: "lab_ward", duration_s: 30.0, on: Every(20.0), to: Me))),
+        define(kind: "ol.effects.spell", id: "x", value: (words: ["self", "beat", "self", "flame"])),"#;
     let mut before = lab(more);
     before.tick = 5000;
     start(&mut before, "x");
@@ -233,8 +233,8 @@ fn a_beat_goes_on_over_a_load_and_a_restart() {
 /// The dead neither answer a blow nor beat; what they cast before still lands and releases.
 #[test]
 fn the_dead_answer_nothing_but_what_they_cast_lands() {
-    let more = r#"define(kind: "sf.effects.word", id: "beat", value: (word: Then(effect: "lab_ward", duration_s: 9.0, on: Every(0.5), to: Me))),
-        define(kind: "sf.effects.spell", id: "x", value: (words: ["self", "beat", "self", "flame"])),"#;
+    let more = r#"define(kind: "ol.effects.word", id: "beat", value: (word: Then(effect: "lab_ward", duration_s: 9.0, on: Every(0.5), to: Me))),
+        define(kind: "ol.effects.spell", id: "x", value: (words: ["self", "beat", "self", "flame"])),"#;
     let mut lab = lab(more);
     lab.sources = SourceTable::new(lab.sources.defs().iter().cloned().chain([chain("echo", "answer", 0), chain("answer", "none", 0)]).collect()).unwrap();
     start(&mut lab, "x");

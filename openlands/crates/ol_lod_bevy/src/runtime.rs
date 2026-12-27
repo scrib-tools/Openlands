@@ -243,7 +243,7 @@ impl FarShared {
 
 fn ensure_world<'a>(state: &'a mut FarState, assets: &AssetServer, ws: &WorldspaceId) -> &'a mut FarWorld {
     state.worlds.entry(ws.clone()).or_insert_with(|| FarWorld {
-        dir_handle: assets.load(baked_path(DIR_STEP, &directory_subject(ws), Some("sffar"))),
+        dir_handle: assets.load(baked_path(DIR_STEP, &directory_subject(ws), Some("olfar"))),
         dir: None,
         failed: false,
         l1: HashMap::new(),
@@ -255,7 +255,7 @@ fn ensure_world<'a>(state: &'a mut FarState, assets: &AssetServer, ws: &Worldspa
 }
 
 fn node_path(ws: &WorldspaceId, key: NodeKey) -> String {
-    baked_path(level_step(key.level), &node_subject(ws, key), Some("sfnode"))
+    baked_path(level_step(key.level), &node_subject(ws, key), Some("olnode"))
 }
 
 fn visibility(r: &FadeRange) -> VisibilityRange {
@@ -533,7 +533,7 @@ pub(crate) fn load_directories(
         w.atlases = dir
             .impostor_models
             .iter()
-            .map(|m| (m.model.clone(), assets.load(baked_path(IMPOSTOR_STEP, &m.model, Some("sfimp")))))
+            .map(|m| (m.model.clone(), assets.load(baked_path(IMPOSTOR_STEP, &m.model, Some("olimp")))))
             .collect();
         if w.atlases.is_empty() {
             w.impostors_failed = true;

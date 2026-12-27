@@ -1,8 +1,8 @@
 // Where a drop meets open water: the little jet that stands up after it. No ring: a card cannot lie flat on the water.
 // Played around the eye by the rain (`rain_splash.ron` says how), as much as it rains.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "rain_water", value: (
+  define(kind: "ol.fx.effect", id: "rain_water", value: (
     max_distance_m: 60.0,
     emitters: [
       (

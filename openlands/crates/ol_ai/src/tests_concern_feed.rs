@@ -46,11 +46,11 @@ fn a_mod_patches_a_row_adds_a_kind_and_bad_rows_are_refused_alone() {
     let mut db = db_with_defaults();
     let m = db.add_source("a mod", &[]);
     let text = r#"[
-        patch(kind: "sf.ai.concern_feed", id: "change.snuffed", set: { "severity": 0.5 }),
-        define(kind: "sf.ai.concern_kind", id: "mess", value: ()),
-        define(kind: "sf.ai.concern_feed", id: "change.dropped", value: (raise: "mess", severity: 0.1, ttl_s: 30.0)),
-        define(kind: "sf.ai.concern_feed", id: "change.spilled", value: (raise: "nope", severity: 0.1, ttl_s: 30.0)),
-        define(kind: "sf.ai.concern_feed", id: "change.burnt", value: (raise: "harm", severity: 1.5, ttl_s: 30.0)),
+        patch(kind: "ol.ai.concern_feed", id: "change.snuffed", set: { "severity": 0.5 }),
+        define(kind: "ol.ai.concern_kind", id: "mess", value: ()),
+        define(kind: "ol.ai.concern_feed", id: "change.dropped", value: (raise: "mess", severity: 0.1, ttl_s: 30.0)),
+        define(kind: "ol.ai.concern_feed", id: "change.spilled", value: (raise: "nope", severity: 0.1, ttl_s: 30.0)),
+        define(kind: "ol.ai.concern_feed", id: "change.burnt", value: (raise: "harm", severity: 1.5, ttl_s: 30.0)),
     ]"#;
     let out = apply_record_file(&mut db, m, text, RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
@@ -77,7 +77,7 @@ fn a_concern_kind_carries_the_bark_concept_a_mod_may_change() {
     }
     let mut db = db_with_defaults();
     let m = db.add_source("a mod", &[]);
-    let text = r#"[ patch(kind: "sf.ai.concern_kind", id: "fire", set: { "say": "bark.alarm" }) ]"#;
+    let text = r#"[ patch(kind: "ol.ai.concern_kind", id: "fire", set: { "say": "bark.alarm" }) ]"#;
     let out = apply_record_file(&mut db, m, text, RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);
     let (feeds, errors) = ConcernFeeds::from_db(&db);

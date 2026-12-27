@@ -6,7 +6,7 @@
 //! ```
 //!
 //! The file's skin is cooked by `ol_model` and loaded through
-//! `SfMeshLoader` (as the bake does); its skeleton and clips are imported
+//! `OlMeshLoader` (as the bake does); its skeleton and clips are imported
 //! and cooked by `ol_anim`, and a graph with one `BlendSpace2D` over the
 //! locomotion clips it has is compiled by `ol_anim_graph`. The rig is
 //! spawned by `spawn_rig` and the skin bound to it by joint name. Made for
@@ -164,7 +164,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let dir = std::env::temp_dir().join("ol_anim_bevy_blendspace");
     std::fs::create_dir_all(&dir)?;
-    std::fs::write(dir.join("model.sfmesh"), cooked.to_bytes())?;
+    std::fs::write(dir.join("model.olmesh"), cooked.to_bytes())?;
 
     App::new()
         .add_plugins(DefaultPlugins.set(AssetPlugin {
@@ -198,7 +198,7 @@ fn setup(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    example.model = assets.load("model.sfmesh");
+    example.model = assets.load("model.olmesh");
     commands.spawn((
         Camera3d::default(),
         Transform::from_xyz(1.6, 1.4, 3.2).looking_at(Vec3::new(0.0, 0.9, 0.0), Vec3::Y),

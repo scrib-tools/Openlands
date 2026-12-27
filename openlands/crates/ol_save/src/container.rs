@@ -4,7 +4,7 @@
 //!
 //! | Bytes | Preamble field |
 //! |---|---|
-//! | 0..4 | magic `SFSV` |
+//! | 0..4 | magic `OLSV` |
 //! | 4..6 | container version (u16) |
 //! | 6 | file kind (0 world, 1 character) |
 //! | 7 | reserved, 0 |
@@ -26,7 +26,7 @@ use crate::codec::encode;
 use crate::key::SectionKey;
 use crate::meta::{META_VERSION, MetaError, SaveMeta};
 
-pub const MAGIC: [u8; 4] = *b"SFSV";
+pub const MAGIC: [u8; 4] = *b"OLSV";
 /// The container version this build writes and reads.
 pub const CONTAINER_VERSION: u16 = 1;
 pub const PREAMBLE_LEN: usize = 64;
@@ -35,17 +35,17 @@ const LZ4_MIN: usize = 128;
 /// LZ4 block's best ratio is just under 255:1: a larger declared raw length is corrupt.
 const LZ4_MAX_RATIO: u64 = 255;
 
-/// The owner and name of `sf/meta`.
+/// The owner and name of `ol/meta`.
 pub fn meta_key() -> SectionKey {
-    SectionKey::new("sf", "meta").expect("valid key")
+    SectionKey::new("ol", "meta").expect("valid key")
 }
 
 /// What a file holds (save.md "Co-op").
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FileKind {
-    /// A host world save (`.sfsave`).
+    /// A host world save (`.olsave`).
     World,
-    /// A guest's character file (`.sfchar`).
+    /// A guest's character file (`.olchar`).
     Character,
 }
 
@@ -167,7 +167,7 @@ pub enum ContainerError {
     TooManySections { count: usize, max: usize },
     #[error("section {0} appears twice")]
     DuplicateKey(SectionKey),
-    #[error("the first section must be sf/meta, stored raw")]
+    #[error("the first section must be ol/meta, stored raw")]
     MetaFirst,
     #[error("section {key} is out of place or out of bounds")]
     Layout { key: SectionKey },
@@ -179,14 +179,14 @@ pub enum ContainerError {
     Decompress { key: SectionKey, message: String },
     #[error("no section {0}")]
     Missing(SectionKey),
-    #[error("sf/meta: {0}")]
+    #[error("ol/meta: {0}")]
     Meta(#[from] MetaError),
     #[error("read: {0}")]
     Io(String),
 }
 
 impl ContainerError {
-    /// The file is whole but a newer build wrote it (its container or `sf/meta` version): refused, not damaged.
+    /// The file is whole but a newer build wrote it (its container or `ol/meta` version): refused, not damaged.
     pub fn is_newer(&self) -> bool {
         match self {
             Self::UnsupportedVersion { found } => *found > CONTAINER_VERSION,
@@ -266,7 +266,7 @@ impl Preamble {
     }
 }
 
-/// Decodes and checks a TOC: hash, limits, unique keys, `sf/meta` first and raw, sections
+/// Decodes and checks a TOC: hash, limits, unique keys, `ol/meta` first and raw, sections
 /// contiguous from the area start to `total_len`, plausible raw lengths.
 fn decode_toc(p: &Preamble, toc: &[u8], limits: &Limits) -> Result<Vec<TocEntry>, ContainerError> {
     if toc_hash(&p.encode(), toc) != p.toc_hash {
@@ -306,7 +306,7 @@ fn decode_toc(p: &Preamble, toc: &[u8], limits: &Limits) -> Result<Vec<TocEntry>
     Ok(entries)
 }
 
-/// Builds a save file in memory. Sections are written in key order (`sf/meta` first), so equal
+/// Builds a save file in memory. Sections are written in key order (`ol/meta` first), so equal
 /// state gives equal bytes.
 pub struct SaveWriter {
     kind: FileKind,
@@ -319,7 +319,7 @@ pub struct SaveWriter {
 pub enum WriteError {
     #[error("section {0} added twice")]
     Duplicate(SectionKey),
-    #[error("sf/meta is written by the writer itself")]
+    #[error("ol/meta is written by the writer itself")]
     Reserved,
     #[error("copied section {0} doesn't match its hash")]
     CopyHash(SectionKey),
@@ -460,7 +460,7 @@ impl SaveFile {
         &self.bytes
     }
 
-    /// Every section, `sf/meta` first.
+    /// Every section, `ol/meta` first.
     pub fn entries(&self) -> &[TocEntry] {
         &self.toc
     }
@@ -551,7 +551,7 @@ fn read_stored<R: Read>(reader: &mut R, e: &TocEntry) -> Result<Vec<u8>, Contain
     if *blake3::hash(&stored).as_bytes() == e.hash { Ok(stored) } else { Err(ContainerError::SectionHash { key: e.key.clone() }) }
 }
 
-/// Reads only the preamble, the TOC and `sf/meta` (a few KiB): what a save list needs. Checks
+/// Reads only the preamble, the TOC and `ol/meta` (a few KiB): what a save list needs. Checks
 /// the file length, the TOC and the meta hash, not the other sections.
 pub fn read_meta<R: Read + Seek>(reader: &mut R, limits: &Limits) -> Result<(FileKind, SaveMeta), ContainerError> {
     let (preamble, toc) = read_toc(reader, limits)?;

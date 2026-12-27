@@ -59,7 +59,7 @@ research of 25 November says of them was not checked again; no claim on the page
 
 - **A station is data** in `ShipDef::stations`: `(name, place: (size, at), interact: "<def>", works: [(what: Wheel | Anchor | Set(sail) | Yard(sail),
   by: Ahead | Right, per_s)])`. Its box is solid like a part of the hull. `per_s` under 0 works the other way round.
-- **Taking one is a held use** (`ol_interaction_bevy/src/held.rs`): the record's `sf.interact.outcome` is `held: (until: [Jump, Hit])` and adds a state
+- **Taking one is a held use** (`ol_interaction_bevy/src/held.rs`): the record's `ol.interact.outcome` is `held: (until: [Jump, Hit])` and adds a state
   (`manned` in the sample); a second verb that `requires` the state removes it. Without `Move` in `until` the stick is free for the station.
 - `ol_ship_bevy::crew` (`CrewPlugin`; the host puts `Stations::of(def, name)` on the ship). `work`, in `ActionSystems::Command` after
   `InteractionSystems::Apply`: the stick of whoever holds a station, read against their view, goes to `ol_ship::Station::work` and no longer to

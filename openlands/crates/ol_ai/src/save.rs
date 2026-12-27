@@ -1,4 +1,4 @@
-//! The `sf/ai` save section (ai.md "Saves", save.md "What is saved", slice AI5): the shape, its
+//! The `ol/ai` save section (ai.md "Saves", save.md "What is saved", slice AI5): the shape, its
 //! key and schema version, and the checks a loaded section must pass. Bevy-free and
 //! save-agnostic like every owner crate: `ol_save_bevy::sections::ai` registers it and the shell
 //! (`ol_ai_bevy`) supplies the accessors.
@@ -28,7 +28,7 @@
 //!
 //! **Clock:** a stack ignores clock readings older than its own (`DirectiveStack::advance`), so
 //! its timers would freeze after a load that put the host clock behind it. Stacks are only ever
-//! advanced with the host's logical clock, and `sf/clock` is snapshotted at the same tick
+//! advanced with the host's logical clock, and `ol/clock` is snapshotted at the same tick
 //! boundary, so a load restores both consistently; whoever converts the host clock to
 //! [`GameTime`](crate::GameTime) must round down (ai-as-built.md "AI5").
 
@@ -44,8 +44,8 @@ use crate::combat::Hostilities;
 use crate::directive::{DirectiveStack, SavedStack, StackError};
 use crate::logical::LogicalState;
 
-/// Section key (owner `sf`, ai.md "Saves").
-pub const AI_SECTION: &str = "sf/ai";
+/// Section key (owner `ol`, ai.md "Saves").
+pub const AI_SECTION: &str = "ol/ai";
 /// Schema version of [`AI_SECTION`]. A shape or meaning change bumps it, freezes the old types
 /// in [`legacy`] and adds a typed step (save.md "Versioning and migration").
 ///
@@ -64,7 +64,7 @@ pub const AI_SECTION: &str = "sf/ai";
 /// holding it are frozen in [`legacy::v6`].
 pub const AI_VERSION: u32 = 7;
 
-/// The stored form of `sf/ai`: every actor the host holds AI state for, by stable key.
+/// The stored form of `ol/ai`: every actor the host holds AI state for, by stable key.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct AiSave {
     pub actors: BTreeMap<ActorKey, ActorSave>,
@@ -180,10 +180,10 @@ impl AiSave {
     }
 }
 
-/// Frozen older `sf/ai` shapes, one module per version, each with its step to the next
+/// Frozen older `ol/ai` shapes, one module per version, each with its step to the next
 /// (`ol_save_bevy::sections::ai` registers the steps).
 pub mod legacy {
-    /// `sf.ai.v1` (AI5 until `MA22b`): stacks only, no tier-0 states.
+    /// `ol.ai.v1` (AI5 until `MA22b`): stacks only, no tier-0 states.
     pub mod v1 {
         use std::collections::BTreeMap;
 
@@ -216,7 +216,7 @@ pub mod legacy {
         }
     }
 
-    /// `sf.ai.v2` (`MA22b` until `AI14b`): the directive kinds before `UseNear`. Sources are v3's
+    /// `ol.ai.v2` (`MA22b` until `AI14b`): the directive kinds before `UseNear`. Sources are v3's
     /// frozen ones; the other types the bump did not change (limits, serving, tier-0 states) are
     /// the live ones.
     pub mod v2 {
@@ -330,7 +330,7 @@ pub mod legacy {
         }
     }
 
-    /// `sf.ai.v3` (`AI14b` until `AI27a`): the directive sources before `Ambient`. Kinds are v4's
+    /// `ol.ai.v3` (`AI14b` until `AI27a`): the directive sources before `Ambient`. Kinds are v4's
     /// frozen ones; the other types the bump did not change (limits, serving, tier-0 states) are the live ones.
     pub mod v3 {
         use std::collections::BTreeMap;
@@ -438,7 +438,7 @@ pub mod legacy {
         }
     }
 
-    /// `sf.ai.v4` (`AI27a` until `AI20b`): the directive sources before `Reaction` and the kinds before
+    /// `ol.ai.v4` (`AI27a` until `AI20b`): the directive sources before `Reaction` and the kinds before
     /// `Investigate`. The types the bump did not change (slot wants, limits, serving, tier-0 states) are the
     /// live ones.
     pub mod v4 {
@@ -577,7 +577,7 @@ pub mod legacy {
         }
     }
 
-    /// `sf.ai.v5` (`AI20b` until `AI15a`): no hostilities; its stacks are v6's, its tier-0 states today's.
+    /// `ol.ai.v5` (`AI20b` until `AI15a`): no hostilities; its stacks are v6's, its tier-0 states today's.
     pub mod v5 {
         use std::collections::BTreeMap;
 
@@ -611,7 +611,7 @@ pub mod legacy {
         }
     }
 
-    /// `sf.ai.v6` (`AI15a` until LF-3): the directive kinds before `Do`. The types the bump did not change (sources, slot
+    /// `ol.ai.v6` (`AI15a` until LF-3): the directive kinds before `Do`. The types the bump did not change (sources, slot
     /// wants, limits, serving, tier-0 states, hostilities) are the live ones.
     pub mod v6 {
         use std::collections::BTreeMap;

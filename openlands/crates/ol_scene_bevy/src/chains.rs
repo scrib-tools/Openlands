@@ -1,5 +1,5 @@
 //! A chain's geometry on the Bevy side: its `scene.chains` product (an
-//! `ol_model` `.sfmesh`, read by `ol_model_bevy`'s loader), one mesh per
+//! `ol_model` `.olmesh`, read by `ol_model_bevy`'s loader), one mesh per
 //! chain level, and its material.
 
 use std::collections::HashMap;

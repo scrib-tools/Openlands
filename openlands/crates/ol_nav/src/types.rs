@@ -47,7 +47,7 @@ impl ClassMask {
     }
 }
 
-/// What an agent class is (adapter data, record `sf.nav.agent`): the bake's walkable radius,
+/// What an agent class is (adapter data, record `ol.nav.agent`): the bake's walkable radius,
 /// height, climb and slope.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AgentClass {
@@ -123,7 +123,7 @@ pub struct PolyState {
     pub flags: PolyFlags,
 }
 
-/// One area type in the adapter's table (`sf.nav.area`).
+/// One area type in the adapter's table (`ol.nav.area`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AreaDef {
     pub id: AreaId,

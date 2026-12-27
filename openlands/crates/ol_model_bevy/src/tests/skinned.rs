@@ -210,7 +210,7 @@ fn joint_palettes_over_the_bevy_limit_fail_loudly() {
     skinned.joints.resize(MAX_JOINTS + 1, joint);
     assert!(matches!(
         inverse_bindposes(&skinned),
-        Err(SfMeshLoadError::Limit(_))
+        Err(OlMeshLoadError::Limit(_))
     ));
 }
 
@@ -218,7 +218,7 @@ fn joint_palettes_over_the_bevy_limit_fail_loudly() {
 fn loaded_skinned_models_spawn_bound_by_joint_name() {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(
-        dir.path().join("strip.sfmesh"),
+        dir.path().join("strip.olmesh"),
         Cooked::Skinned(cooked()).to_bytes(),
     )
     .unwrap();
@@ -236,7 +236,7 @@ fn loaded_skinned_models_spawn_bound_by_joint_name() {
     let handle = app
         .world()
         .resource::<AssetServer>()
-        .load::<CookedModelAsset>("strip.sfmesh");
+        .load::<CookedModelAsset>("strip.olmesh");
     for _ in 0..10_000 {
         app.update();
         if app

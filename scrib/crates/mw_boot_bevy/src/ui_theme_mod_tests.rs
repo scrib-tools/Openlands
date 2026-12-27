@@ -38,7 +38,7 @@ pub(super) fn with_a_mod(dir: &std::path::Path, id: &str, files: &[(&str, &[u8])
 pub(super) fn with_the_mod(dir: &std::path::Path) -> ol_mods::LoadedProfile {
     let files = [
         ("assets/ui/dusk/theme.css", ":root { --mw-normal: rgb(1, 2, 3); }"),
-        ("assets/ui/dusk/extra.css", ".sf-button { left: 1px; }"),
+        ("assets/ui/dusk/extra.css", ".ol-button { left: 1px; }"),
         (
             "assets/records/look.ron",
             r#"[define(kind: "ui.theme", id: "dusk", value: (name: "Dusk at sea", stylesheet: "ui/dusk/theme.css", based_on: "morrowind")),
@@ -77,7 +77,7 @@ pub(super) fn app(loaded: &ol_mods::LoadedProfile, stored: Option<&str>) -> App 
     }
     app.insert_resource(UiSettingsStore(store));
     add(&mut app, &loaded.records);
-    // The game's own theme, as its `sf.tunable` record says.
+    // The game's own theme, as its `ol.tunable` record says.
     let own = loaded.records.get::<ol_tunables::presets::TunableRecord>(&KEY.into()).expect("the game names its theme").value.clone();
     set(&mut app, &own.text(), SetBy::Mod);
     if let Some(stored) = stored {
@@ -148,7 +148,7 @@ fn a_mods_theme_is_offered_picked_and_left_again() {
     let own = "@import url(\"ol_ui_content://ui/themes/morrowind/theme.css\") layer(theme);\n";
     let dusk = "@import url(\"ol_ui_content://ui/dusk/theme.css\") layer(theme);\n";
     let before = css(&app);
-    assert!(before.ends_with(&format!("@layer sf, preset, theme, user;\n{own}")), "{before}");
+    assert!(before.ends_with(&format!("@layer ol, preset, theme, user;\n{own}")), "{before}");
     assert!(app.world().resource::<ScreenColors>().theme_shows_focus);
 
     pick(&mut app, "dusk");

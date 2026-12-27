@@ -15,7 +15,7 @@ use mlua::{Lua, MetaMethod, Table, UserData, UserDataMethods, Value};
 use serde::{Deserialize, Serialize};
 
 /// Registry table: method name → function taking the handle first.
-pub(crate) const HANDLE_METHODS: &str = "sf.handle_methods";
+pub(crate) const HANDLE_METHODS: &str = "ol.handle_methods";
 
 /// A stable placement id as seen by scripts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]

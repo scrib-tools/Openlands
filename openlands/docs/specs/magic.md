@@ -131,7 +131,7 @@ depth), so rule 1 counts it. A trigger that did not fire (chance, conditions, a 
 | Shape | Who is struck | Stands on |
 |---|---|---|
 | `OnSelf`, `Touch` | the caster; whoever stands in front | `Range` (`op.rs`) |
-| `Bolt(projectile)` | the body it hits, and by an entry's area whoever is near | an `sf.combat.projectile` record |
+| `Bolt(projectile)` | the body it hits, and by an entry's area whoever is near | an `ol.combat.projectile` record |
 | `Around(radius_m)` | everybody round the caster's middle | `ol_combat::field` |
 | `Cone(angle_deg, length_m)` | everybody in front, as far as it goes | the same |
 | `Beam(length_m, radius_m)` | everybody along a line, up to the first wall | the same |
@@ -161,10 +161,10 @@ system, hit and splash"). Which shapes, and their numbers: decided by the agents
 
 Kinds registered by `ol_effects::register_kinds`; ids are record ids; every struct is `deny_unknown_fields` with defaults, so a file says only what differs.
 
-**`sf.effects.effect`** = `EffectDef` in file form: `does: Archetype` (required), `tags`, `grants`, `needs`, `flags`, `arg`, `base_cost`, `resisted_by`, `weakened_by`,
+**`ol.effects.effect`** = `EffectDef` in file form: `does: Archetype` (required), `tags`, `grants`, `needs`, `flags`, `arg`, `base_cost`, `resisted_by`, `weakened_by`,
 `stack`, `title` (`EffectFlags` gets `#[serde(default)]`, so a file names only the flags it sets). The archetypes stay as they are plus **`Mark`**: does nothing itself, carries tags and triggers while it runs.
 
-**`sf.effects.word`**:
+**`ol.effects.word`**:
 
 ```rust
 pub struct WordData { pub title: String, pub text: String, pub word: Word, pub tags: Vec<Tag>,
@@ -179,7 +179,7 @@ pub enum Word {
 pub struct Change { pub of: Quantity /* Magnitude | Duration | Area | WindUp */, pub plus: f32 /* 0 */, pub times: f32 /* 1 */ }
 ```
 
-**`sf.effects.spell`**: `title`, `words: Vec<String>` (required), `casting: Option<Casting>` (else the travel word's, else `Instant`), `cost: Option<f32>` (else from the words),
+**`ol.effects.spell`**: `title`, `words: Vec<String>` (required), `casting: Option<Casting>` (else the travel word's, else `Instant`), `cost: Option<f32>` (else from the words),
 `cost_of: Option<String>` (a pool's stat key; else the sheet's `Mana` role), `skill`, `cooldown_s`, `tags` (`spares` comes with M4; until then it is an unknown field).
 
 ### Adding, patching, merging
@@ -190,10 +190,10 @@ both hold, a clash is in the conflict report.
 ```ron
 [
   // one more word, one more spell, one change to somebody else's word
-  define(kind: "sf.effects.word", id: "frugal", value: (
+  define(kind: "ol.effects.word", id: "frugal", value: (
     title: "word-frugal", word: Changes(what: [(of: Magnitude, times: 0.5)]), cost_times: 0.6, learn: Rare)),
-  define(kind: "sf.effects.spell", id: "thrifty_dart", value: (title: "spell-thrifty-dart", words: ["bolt", "flame", "frugal"])),
-  patch(kind: "sf.effects.word", id: "flame", set: { "cost": 9.0 }),
+  define(kind: "ol.effects.spell", id: "thrifty_dart", value: (title: "spell-thrifty-dart", words: ["bolt", "flame", "frugal"])),
+  patch(kind: "ol.effects.word", id: "flame", set: { "cost": 9.0 }),
 ]
 ```
 
@@ -203,16 +203,16 @@ both hold, a clash is in the conflict report.
 field and cure:
 
 ```
-sf.effects.word `flame`: effect `burning` is not defined
-sf.effects.word `mourn`: on: `Dies` is not built yet
-sf.effects.spell `ember_dart`: word 2 `lost` is not defined
-sf.effects.word `ward`: when[0] `self.stat.life <`: malformed condition
-sf.effects.spell `ember_dart`: word 1 `flame` does not travel; a sentence starts with a word that says how it travels
-sf.effects.spell `ember_dart`: word 3 `longer` fits [timed], but `flame` has [element.fire]
-sf.effects.spell `ember_dart`: `stronger` is used 4 times, at most 3
-sf.effects.word `flame`: cost: must be 0 or more, not -3
-sf.effects.spell `ward/then`: another spell releases a sentence of this name; give this one another id
-sf.effects.spell `echo_a`: releases itself through `echo_b`; one of them needs a cooldown_s
+ol.effects.word `flame`: effect `burning` is not defined
+ol.effects.word `mourn`: on: `Dies` is not built yet
+ol.effects.spell `ember_dart`: word 2 `lost` is not defined
+ol.effects.word `ward`: when[0] `self.stat.life <`: malformed condition
+ol.effects.spell `ember_dart`: word 1 `flame` does not travel; a sentence starts with a word that says how it travels
+ol.effects.spell `ember_dart`: word 3 `longer` fits [timed], but `flame` has [element.fire]
+ol.effects.spell `ember_dart`: `stronger` is used 4 times, at most 3
+ol.effects.word `flame`: cost: must be 0 or more, not -3
+ol.effects.spell `ward/then`: another spell releases a sentence of this name; give this one another id
+ol.effects.spell `echo_a`: releases itself through `echo_b`; one of them needs a cooldown_s
 ```
 
 ## Way B: words on top
@@ -255,7 +255,7 @@ for the window.
 - `learn: Basic` words are what a trainer may sell; `Rare` ones are never on a trainer's list, only on things in the world (book, stone, a creature's spell: which is content's); `Hidden` is not
   offered to players (enemies, items).
 - A known **spell** is castable without knowing its words; making one needs every word known (agents). Learning a finished spell does not teach its words (agents).
-- **Saved**: `SpellBook` gains `words: Vec<RecordId>`; a made spell is an `sf.effects.spell` record in the save's created-records overlay, i.e. its **sentence**, never the compiled
+- **Saved**: `SpellBook` gains `words: Vec<RecordId>`; a made spell is an `ol.effects.spell` record in the save's created-records overlay, i.e. its **sentence**, never the compiled
   result, so a mod that changes a word changes the spell too. Active effects keep their rolled numbers as today.
 - **A word is gone** (mod removed): the spell stays in the book, cannot be cast and says which word is missing; it works again when the word is back.
 
@@ -369,25 +369,25 @@ Declared in `ol_effects`, registered by `OlEffectsPlugin`, listed in the game's 
 
 ```ron
 [
-  define(kind: "sf.combat.projectile", id: "word_bolt", value: (speed: (15.0, 15.0), radius: 0.15, life_s: 10.0, owner_grace_s: 0.25)), // `spell_bolt` leaves its speed to the old effect records
-  define(kind: "sf.effects.effect", id: "lab_burn", value: (does: Pool(pool: Fixed("health"), mode: Hurt), tags: ["element.fire"], flags: (harmful: true), title: "effect-lab-burn")),
-  define(kind: "sf.effects.effect", id: "lab_mend", value: (does: Pool(pool: Fixed("health"), mode: Heal), tags: ["timed"], title: "effect-lab-mend")),
-  define(kind: "sf.effects.effect", id: "lab_ward", value: (does: Mark, grants: ["state.warded"], title: "effect-lab-ward")),
+  define(kind: "ol.combat.projectile", id: "word_bolt", value: (speed: (15.0, 15.0), radius: 0.15, life_s: 10.0, owner_grace_s: 0.25)), // `spell_bolt` leaves its speed to the old effect records
+  define(kind: "ol.effects.effect", id: "lab_burn", value: (does: Pool(pool: Fixed("health"), mode: Hurt), tags: ["element.fire"], flags: (harmful: true), title: "effect-lab-burn")),
+  define(kind: "ol.effects.effect", id: "lab_mend", value: (does: Pool(pool: Fixed("health"), mode: Heal), tags: ["timed"], title: "effect-lab-mend")),
+  define(kind: "ol.effects.effect", id: "lab_ward", value: (does: Mark, grants: ["state.warded"], title: "effect-lab-ward")),
 
-  define(kind: "sf.effects.word", id: "self", value: (title: "word-self", word: Travels(shape: OnSelf))),
-  define(kind: "sf.effects.word", id: "bolt", value: (title: "word-bolt", word: Travels(shape: Bolt("word_bolt")), cost_times: 1.5)),
-  define(kind: "sf.effects.word", id: "touch", value: (title: "word-touch", word: Travels(shape: Touch))),
-  define(kind: "sf.effects.word", id: "flame", value: (title: "word-flame", word: Does(effect: "lab_burn", magnitude: (8.0, 12.0)), tags: ["element.fire"], cost: 6.0, max: 3)),
-  define(kind: "sf.effects.word", id: "mend", value: (title: "word-mend", word: Does(effect: "lab_mend", magnitude: (5.0, 5.0), duration_s: 0.6), tags: ["timed"], cost: 2.0)),
-  define(kind: "sf.effects.word", id: "stronger", value: (title: "word-stronger", word: Changes(what: [(of: Magnitude, times: 1.5)]), cost_times: 1.6, max: 3)),
-  define(kind: "sf.effects.word", id: "wide", value: (title: "word-wide", word: Changes(what: [(of: Area, plus: 3.0)]), cost_times: 1.5)),
-  define(kind: "sf.effects.word", id: "when_struck", value: (title: "word-when-struck", cost: 4.0, learn: Rare,
+  define(kind: "ol.effects.word", id: "self", value: (title: "word-self", word: Travels(shape: OnSelf))),
+  define(kind: "ol.effects.word", id: "bolt", value: (title: "word-bolt", word: Travels(shape: Bolt("word_bolt")), cost_times: 1.5)),
+  define(kind: "ol.effects.word", id: "touch", value: (title: "word-touch", word: Travels(shape: Touch))),
+  define(kind: "ol.effects.word", id: "flame", value: (title: "word-flame", word: Does(effect: "lab_burn", magnitude: (8.0, 12.0)), tags: ["element.fire"], cost: 6.0, max: 3)),
+  define(kind: "ol.effects.word", id: "mend", value: (title: "word-mend", word: Does(effect: "lab_mend", magnitude: (5.0, 5.0), duration_s: 0.6), tags: ["timed"], cost: 2.0)),
+  define(kind: "ol.effects.word", id: "stronger", value: (title: "word-stronger", word: Changes(what: [(of: Magnitude, times: 1.5)]), cost_times: 1.6, max: 3)),
+  define(kind: "ol.effects.word", id: "wide", value: (title: "word-wide", word: Changes(what: [(of: Area, plus: 3.0)]), cost_times: 1.5)),
+  define(kind: "ol.effects.word", id: "when_struck", value: (title: "word-when-struck", cost: 4.0, learn: Rare,
     word: Then(effect: "lab_ward", duration_s: 20.0, on: Struck, to: Other, cooldown_s: 0.5))),
 
-  define(kind: "sf.effects.spell", id: "ember_dart", value: (title: "spell-ember-dart", words: ["bolt", "flame"], casting: Instant)),
-  define(kind: "sf.effects.spell", id: "great_ember", value: (title: "spell-great-ember", words: ["bolt", "flame", "stronger", "stronger", "wide"], casting: WindUp(seconds: 1.5))),
-  define(kind: "sf.effects.spell", id: "mending_breath", value: (title: "spell-mending-breath", words: ["self", "mend"], casting: Held(every_s: 0.5, longest_s: 8.0))),
-  define(kind: "sf.effects.spell", id: "ember_ward", value: (title: "spell-ember-ward", words: ["self", "when_struck", "touch", "flame"], casting: Instant)),
+  define(kind: "ol.effects.spell", id: "ember_dart", value: (title: "spell-ember-dart", words: ["bolt", "flame"], casting: Instant)),
+  define(kind: "ol.effects.spell", id: "great_ember", value: (title: "spell-great-ember", words: ["bolt", "flame", "stronger", "stronger", "wide"], casting: WindUp(seconds: 1.5))),
+  define(kind: "ol.effects.spell", id: "mending_breath", value: (title: "spell-mending-breath", words: ["self", "mend"], casting: Held(every_s: 0.5, longest_s: 8.0))),
+  define(kind: "ol.effects.spell", id: "ember_ward", value: (title: "spell-ember-ward", words: ["self", "when_struck", "touch", "flame"], casting: Instant)),
 ]
 ```
 
@@ -430,7 +430,7 @@ travels, on whom, how strong), chooses how it is cast". The page `docs/reviews/s
 
 - `ol_ui_screens::compose_screen`: options stand under headings (`group`), one that does not go in now (`refused`) is quiet, stays in reach and says why in the note.
 - The host (`scrib`, `mw_rpg_bevy/src/cast/make.rs`): words by kind, a line per word with what it added to the cost, the way of casting and every effect at the right. Each `SentenceError` has a player's text.
-- A made spell is a `sf.effects.spell` record of the save, its `title` the typed name. It is compiled whenever the sources are built, so a changed word changes it; one whose words no longer fit stays in the book
+- A made spell is a `ol.effects.spell` record of the save, its `title` the typed name. It is compiled whenever the sources are built, so a changed word changes it; one whose words no longer fit stays in the book
   as a source without effects.
 - Not in a fight (`mw_rpg_bevy` `FightGate`, as brewing and repairing): the row is quiet and says why, and a window that is open already makes nothing. Making is free.
 - The world waits while it is open. The new spell is listed and readied at once all the same: `Learning` (`cast/readied.rs`) reads what the waiting commands will teach; the book has it on the next fixed tick.

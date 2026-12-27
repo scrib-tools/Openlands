@@ -146,7 +146,7 @@ numbers in OpenMW `mwscript/statsextensions.cpp` and `mwscript/miscextensions.cp
 
 ## Saves
 
-Player: framework `sf.character` v4 `effects`; the init hook for `None` builds the book from race, birthsign and
+Player: framework `ol.character` v4 `effects`; the init hook for `None` builds the book from race, birthsign and
 class/record spells (`Spells::setSpells`, `addAutoCalc`, `spells.cpp` 307-333) and selects nothing. NPCs: overlay
 blob `effects` v1 holds the book delta from the record plus running temporary sources. Vanilla ESS import is out of
 scope. OpenMW stores used powers as timestamps (`spells.cpp` 243, 303): ours as `GameTime`.

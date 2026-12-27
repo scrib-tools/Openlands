@@ -257,12 +257,12 @@ fn build_room_app() -> App {
 
 fn spawn_patrol_actor(app: &mut App, goal: &Location, lookout: WorldPos) -> (Entity, ActorKey, MoveOperatorIds) {
     const RECORDS: &str = r#"[
-      define(kind: "sf.ai.task", id: "patrol_point", value: Compound),
-      define(kind: "sf.ai.task", id: "walk_to_post", value: Primitive(operator: "move_to")),
-      define(kind: "sf.ai.task", id: "face_lookout", value: Primitive(operator: "face")),
-      define(kind: "sf.ai.task", id: "hold_watch", value: Primitive(operator: "wait")),
+      define(kind: "ol.ai.task", id: "patrol_point", value: Compound),
+      define(kind: "ol.ai.task", id: "walk_to_post", value: Primitive(operator: "move_to")),
+      define(kind: "ol.ai.task", id: "face_lookout", value: Primitive(operator: "face")),
+      define(kind: "ol.ai.task", id: "hold_watch", value: Primitive(operator: "wait")),
 
-      define(kind: "sf.ai.method", id: "do_patrol_point", value: (
+      define(kind: "ol.ai.method", id: "do_patrol_point", value: (
         task: "patrol_point",
         priority: 10,
         subtasks: [Task("walk_to_post"), Task("face_lookout"), Pause, Task("hold_watch")]

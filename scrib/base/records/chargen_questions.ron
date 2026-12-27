@@ -1,10 +1,10 @@
-// The ten questions that find a class (kind `sf.chargen.questionnaire`; a window's `ways` in `chargen.ron` names it).
+// The ten questions that find a class (kind `ol.chargen.questionnaire`; a window's `ways` in `chargen.ron` names it).
 // `questions`: `Host("questions")` are the player's own, `[Question 1]`.. of Morrowind.ini; `Asked([(text, answers, voice)])` writes
 // them here. The first answer of a question counts for the first of `leanings`, and so on; `shuffled`: shown in another order
 // each time. `results`: the first row whose tallies all fit gives the class (`is(n)`, `over(n)`, `under(n)`), else `otherwise`.
 // The rows are the original's as OpenMW has them (00c983a7, `charactercreation.cpp` `showClassQuestionDialog`).
 [
-  define(kind: "sf.chargen.questionnaire", id: "class_questions", value: (
+  define(kind: "ol.chargen.questionnaire", id: "class_questions", value: (
     questions: Host("questions"),
     leanings: ["combat", "magic", "stealth"],
     shuffled: true,

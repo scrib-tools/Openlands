@@ -2,33 +2,33 @@
    what the shared parts of kit.css do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* The buttons of the first page are one column of one width. */
-.sf-start-menu .sf-framed {
+.ol-start-menu .ol-framed {
     min-width: 300px;
 }
 
-.sf-start-play {
+.ol-start-play {
     font-size: var(--text-title);
 }
 
-.sf-start-part-state,
-.sf-start-status {
+.ol-start-part-state,
+.ol-start-status {
     color: var(--mw-normal);
 }
 
-.sf-start-part-state.better {
+.ol-start-part-state.better {
     color: var(--quiet-better);
 }
 
 /* What is wrong: the state of a part, its cause, what a folder or a mod lacks. */
-.sf-start-status.worse,
-.sf-start-part-state.worse,
-.sf-start-mod-mark.worse,
-.sf-start-part-cause,
-.sf-start-folder-lacks,
-.sf-start-mod-problems {
+.ol-start-status.worse,
+.ol-start-part-state.worse,
+.ol-start-mod-mark.worse,
+.ol-start-part-cause,
+.ol-start-folder-lacks,
+.ol-start-mod-problems {
     color: var(--quiet-worse);
 }
 
-.sf-start-bar-fill {
+.ol-start-bar-fill {
     background-color: var(--quiet-text);
 }

@@ -4,8 +4,8 @@
 /* ---------------------------------------------------------------- pages
    Drawn paper, sharp at any size, in the framework's proportions: an open book with its fold, a single sheet. */
 
-.sf-journal-spread,
-.sf-reading-book {
+.ol-journal-spread,
+.ol-reading-book {
     -bevy-image: initial;
     width: 122vh;
     padding: 0px;
@@ -16,7 +16,7 @@
     outline-color: var(--page-edge);
 }
 
-.sf-reading-scroll {
+.ol-reading-scroll {
     -bevy-image: initial;
     width: 74vh;
     padding: 0px;
@@ -27,40 +27,40 @@
     outline-color: var(--page-edge);
 }
 
-.sf-journal-block.heading {
+.ol-journal-block.heading {
     color: var(--page-heading);
 }
 
 /* The accent is too light for paper: a darker one of the same hue. */
-.sf-reader-prev:focus-visible,
-.sf-reader-next:focus-visible,
-.sf-reader-take:focus-visible,
-.sf-reader-close:focus-visible {
+.ol-reader-prev:focus-visible,
+.ol-reader-next:focus-visible,
+.ol-reader-take:focus-visible,
+.ol-reader-close:focus-visible {
     color: var(--page-focus);
     background-image: linear-gradient(to right, var(--page-focus) 0px, var(--page-focus) 3px, transparent 3px, transparent 100%);
 }
 
 /* No page to turn to on that side. */
-.sf-reader-prev:disabled,
-.sf-reader-next:disabled,
-.sf-journal-open .sf-button:disabled {
+.ol-reader-prev:disabled,
+.ol-reader-next:disabled,
+.ol-journal-open .ol-button:disabled {
     color: var(--page-dead);
 }
 
 /* On the journal's paper: the same marks as on a dark ground, in the inks of the page. */
-.sf-journal-open .sf-journal-filter.selected,
-.sf-journal-open .sf-journal-letter.selected,
-.sf-journal-open .sf-journal-row.selected,
-.sf-journal-open .sf-journal-ribbon.selected {
+.ol-journal-open .ol-journal-filter.selected,
+.ol-journal-open .ol-journal-letter.selected,
+.ol-journal-open .ol-journal-row.selected,
+.ol-journal-open .ol-journal-ribbon.selected {
     background-image: linear-gradient(to top, var(--mw-journal-topic) 0px, var(--mw-journal-topic) 2px, transparent 2px, transparent 100%);
 }
 
-.sf-journal-open .sf-button:focus-visible {
+.ol-journal-open .ol-button:focus-visible {
     color: var(--page-focus);
     background-image: linear-gradient(to right, var(--page-focus) 0px, var(--page-focus) 3px, transparent 3px, transparent 100%);
 }
 
-.sf-journal,
-.sf-reading {
+.ol-journal,
+.ol-reading {
     background-color: var(--quiet-ground);
 }

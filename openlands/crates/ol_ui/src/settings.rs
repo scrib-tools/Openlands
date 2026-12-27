@@ -5,8 +5,8 @@
 //! The store keeps values for every registered setting, and passes through
 //! profile entries it doesn't know (a mod disabled for now keeps its values).
 //!
-//! The framework's own settings are built in (owner `sf`, stored under
-//! `[settings.sf]`): the audio page's per-bus volume sliders and mutes
+//! The framework's own settings are built in (owner `ol`, stored under
+//! `[settings.ol]`): the audio page's per-bus volume sliders and mutes
 //! ([`AUDIO_BUSES`], audio.md "Volume mixer"), and the interface page's
 //! [`INTRO_VIDEOS_KEY`] (menus.md "Intro videos and loading screen").
 //!
@@ -45,13 +45,13 @@ use crate::registry::{FRAMEWORK_MOD, UiRegistry};
 /// (the names `ol_audio::Bus::USER` uses).
 pub const AUDIO_BUSES: [&str; 7] = ["master", "music", "sfx", "voice", "ambience", "ui", "movie"];
 
-/// Key of a bus's volume slider (`sf.audio_music_volume`): a float 0..1, the
+/// Key of a bus's volume slider (`ol.audio_music_volume`): a float 0..1, the
 /// slider position (the audio side maps it to dB).
 pub fn audio_volume_key(bus: &str) -> String {
     format!("{FRAMEWORK_MOD}.audio_{bus}_volume")
 }
 
-/// Key of a bus's mute toggle (`sf.audio_music_muted`).
+/// Key of a bus's mute toggle (`ol.audio_music_muted`).
 pub fn audio_muted_key(bus: &str) -> String {
     format!("{FRAMEWORK_MOD}.audio_{bus}_muted")
 }
@@ -61,10 +61,10 @@ pub const AUDIO_VOLUME_STEP: f64 = 0.05;
 
 /// Key of the intro videos choice (menus.md §3; label `set-intro-videos`, options
 /// `set-intro-videos-<option>`): when the boot plays the content's intro videos.
-pub const INTRO_VIDEOS_KEY: &str = "sf.intro_videos";
+pub const INTRO_VIDEOS_KEY: &str = "ol.intro_videos";
 
 /// The action whose row opens the key bindings screen.
-pub const KEYBINDS_KEY: &str = "sf.keybinds";
+pub const KEYBINDS_KEY: &str = "ol.keybinds";
 
 /// The values of [`INTRO_VIDEOS_KEY`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -113,7 +113,7 @@ impl SettingDef {
     /// Each describes itself as `<label>-desc`. A bus's mute has no row: a volume of 0 is
     /// silent, and a mute an old file holds becomes that ([`SettingDef::replaced_by`]).
     /// A record with the same id replaces the definition (range, default),
-    /// and the value stays in `[settings.sf]`.
+    /// and the value stays in `[settings.ol]`.
     pub fn builtins() -> Vec<(SettingKey, SettingDef)> {
         let def = |label: String, kind| SettingDef {
             description: Some(format!("{label}-desc")),

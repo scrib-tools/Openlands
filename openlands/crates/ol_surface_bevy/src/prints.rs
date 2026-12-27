@@ -93,7 +93,7 @@ impl Default for PrintSettings {
     }
 }
 
-/// The print a body's feet leave (a `sf.surface.print` record), on the animator's entity; the
+/// The print a body's feet leave (a `ol.surface.print` record), on the animator's entity; the
 /// host's rules fill it. Without one its feet leave the plain oval only.
 #[derive(Component, Clone, Debug, PartialEq)]
 pub struct FootShape {

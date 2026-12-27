@@ -16,7 +16,7 @@ struct Heard(String);
 const RECORDS: &str = r#"[
   define(kind: "ui.type_keys", id: "few", value: (small: ["abcd", "wxyz"], capitals: ["ABCD", "WXYZ"], symbols: ["1234", "-'.,"])),
 ]"#;
-const SCREEN: &str = r#"[define(kind: "ui.screen", id: "sf.typing", value: (layer: Modal, implementation: Template("typing")))]"#;
+const SCREEN: &str = r#"[define(kind: "ui.screen", id: "ol.typing", value: (layer: Modal, implementation: Template("typing")))]"#;
 
 /// The name field, focused, in a game with the switch `on` and, if `placed`, the keyboard's screen. The field too.
 fn on_the_name(on: bool, placed: bool) -> (Ui, Entity, Entity) {

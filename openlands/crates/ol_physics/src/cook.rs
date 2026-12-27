@@ -30,7 +30,7 @@ use serde::{Deserialize, Serialize};
 
 /// Version of the cooked body format (`body.cook` products).
 pub const BODY_FORMAT: u32 = 1;
-const BODY_MAGIC: [u8; 4] = *b"SFBD";
+const BODY_MAGIC: [u8; 4] = *b"OLBD";
 
 /// How [`fit_render`] picks a shape.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]

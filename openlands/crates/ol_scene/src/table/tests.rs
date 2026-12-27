@@ -64,7 +64,7 @@ fn v3_round_trip_is_exact() {
     let bytes = table.write().unwrap();
     let models = model_section();
     assert_eq!(bytes.len(), 80 + 3 * 80 + 2 * 32 + 4 * 12 + models.len());
-    assert_eq!(&bytes[..8], b"SFSCENE\0");
+    assert_eq!(&bytes[..8], b"OLSCENE\0");
     assert_eq!(FORMAT_VERSION, 3);
     assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 3);
     // Layers live in the header (offset 64), once per table; then the model section's counts
@@ -128,7 +128,7 @@ fn v1_v2_and_other_versions_are_rejected() {
         assert_eq!(StaticCellTableView::parse(&b).unwrap_err(), TableError::Version(v));
     }
     // A real v1 file (64 B header, no instance): rejected on its version, before its size.
-    let mut v1 = b"SFSCENE\0".to_vec();
+    let mut v1 = b"OLSCENE\0".to_vec();
     v1.extend_from_slice(&1u32.to_le_bytes());
     v1.resize(64, 0);
     assert_eq!(StaticCellTableView::parse(&v1).unwrap_err(), TableError::Version(1));

@@ -87,7 +87,7 @@ pub(crate) fn spawn_reply_panel(mut commands: Commands, colors: Res<ScreenColors
     for root in &roots {
         let panel = commands
             .spawn((
-                part("sf-hud-replies"),
+                part("ol-hud-replies"),
                 ol_ui_bevy::HudPart::new("hud.replies"),
                 UnderToasts,
                 Node {
@@ -105,15 +105,15 @@ pub(crate) fn spawn_reply_panel(mut commands: Commands, colors: Res<ScreenColors
             ))
             .id();
         let node = Node { flex_direction: FlexDirection::Column, padding: UiRect::all(text_px(GAP[1])), row_gap: text_px(GAP[1]), ..reading_width() };
-        let plate = commands.spawn((part("sf-hud-replies-plate"), node, BackgroundColor(colors.scrim), ChildOf(panel))).id();
+        let plate = commands.spawn((part("ol-hud-replies-plate"), node, BackgroundColor(colors.scrim), ChildOf(panel))).id();
         let node = Node { flex_direction: FlexDirection::Column, row_gap: text_px(GAP[0]), ..Node::default() };
-        let rows = commands.spawn((part("sf-hud-replies-rows"), node, ChildOf(plate))).id();
+        let rows = commands.spawn((part("ol-hud-replies-rows"), node, ChildOf(plate))).id();
         // As wide as the plate, so the time left is seen without looking for it.
         let node = Node { height: Val::Px(3.0), ..Node::default() };
-        let track = commands.spawn((part("sf-hud-replies-bar"), node, BackgroundColor(colors.bar_track), ChildOf(plate))).id();
+        let track = commands.spawn((part("ol-hud-replies-bar"), node, BackgroundColor(colors.bar_track), ChildOf(plate))).id();
         let fill = commands
             .spawn((
-                part("sf-hud-replies-bar-fill"),
+                part("ol-hud-replies-bar-fill"),
                 Node {
                     width: Val::Percent(100.0),
                     height: Val::Percent(100.0),
@@ -264,9 +264,9 @@ fn spawn_row(commands: &mut Commands, rows: Entity, shown: &ShownRow, look: RowL
     let passed = look.answered && !*picked;
     let row = commands
         .spawn((
-            Name::new("sf-hud-replies-row"),
-            ol_ui_bevy::UiPart("sf-hud-replies-row"),
-            classes("sf-hud-replies-row", &[("picked", *picked), ("passed", passed), ("disabled", *too_far)]),
+            Name::new("ol-hud-replies-row"),
+            ol_ui_bevy::UiPart("ol-hud-replies-row"),
+            classes("ol-hud-replies-row", &[("picked", *picked), ("passed", passed), ("disabled", *too_far)]),
             Node {
                 column_gap: text_px(GAP[1] * 2.0),
                 padding: UiRect::axes(text_px(GAP[1]), text_px(GAP[0])),
@@ -282,7 +282,7 @@ fn spawn_row(commands: &mut Commands, rows: Entity, shown: &ShownRow, look: RowL
     // The words wrap at a width of their own: shrunk to the plate's, they broke again by a part of a pixel and stood out of it.
     let words = Node { flex_shrink: 0.0, max_width: text_px((ROW_WORDS - keys).max(ROW_WORDS / 2.0)), ..Node::default() };
     let keys = Node { flex_shrink: 0.0, min_width: text_px(keys), ..Node::default() };
-    commands.spawn((label_in("sf-glyph", glyph, color, colors), ChildOf(row))).insert(keys);
+    commands.spawn((label_in("ol-glyph", glyph, color, colors), ChildOf(row))).insert(keys);
     // Broken between words only: a text that may break anywhere is measured one letter wide here.
-    commands.spawn((label_in("sf-hud-replies-label", text, color, colors), ChildOf(row))).insert(words);
+    commands.spawn((label_in("ol-hud-replies-label", text, color, colors), ChildOf(row))).insert(words);
 }

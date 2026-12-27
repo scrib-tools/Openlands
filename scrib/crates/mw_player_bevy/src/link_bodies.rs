@@ -1,7 +1,7 @@
 //! A walker whose path leads over a navmesh link borrows an action body, crosses with the player's own moves
 //! (`ol_ai_bevy::link_cross`) and gives it back (nav.md "Links").
 //!
-//! - **Who may** ([`opt_in`], `ai.nav.link.walkers`): only a walker with a move of its own (`sf.ai.moves_of`) and what an
+//! - **Who may** ([`opt_in`], `ai.nav.link.walkers`): only a walker with a move of its own (`ol.ai.moves_of`) and what an
 //!   action body needs ([`Moveset`]: a creature's rig sheet is built, a weapon rig never is) routes over links. A fighter
 //!   has its own switch, `ai.nav.link.fighters`, and crosses in its own body while it chases a target (`ol_ai_bevy::chase`).
 //!   Nobody who runs away ([`AiFlight`]) does: the flight's way was found over no link, and a shorter one over a ledge

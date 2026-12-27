@@ -91,7 +91,7 @@ def jail():
     if until(lambda: find('Goodbye', True), 2):
         click('Goodbye', True)
     step('the sentence begins', until(lambda: 'crime: jail ' in log(), 15, .1), re.findall(r'crime: jail .*', log()))
-    files = lambda: {str(p): p.stat().st_mtime for p in m1.DATA.glob('saves/**/*.sfsave')}
+    files = lambda: {str(p): p.stat().st_mtime for p in m1.DATA.glob('saves/**/*.olsave')}
     before, end = files(), time.time() + 11
     while time.time() < end and files() == before:
         press('F5', ms=60)

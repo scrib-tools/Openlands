@@ -11,8 +11,8 @@
 //!   ([`Tunables::take_changes`], [`Tunables::revision`]). Reads by [`Id`] / [`TunableId`] are
 //!   an index, fine every frame.
 //! - [`Tunables::rows`] / [`Tunables::dump_markdown`]: the stable, sorted dump.
-//! - [`presets`]: presets as data (`sf.tunable` and `sf.tunable_preset` records, the
-//!   `sf.graphics_preset` and `sg.*` drivers; slice T5b).
+//! - [`presets`]: presets as data (`ol.tunable` and `ol.tunable_preset` records, the
+//!   `ol.graphics_preset` and `sg.*` drivers; slice T5b).
 //! - [`place`]: a mod's values as a text file (`tunables/<anything>.toml`): line parser and renderer.
 //!
 //! - [`FeatureSwitch`] / [`FeatureSwitches`]: feature switches on bool or choice tunables, with

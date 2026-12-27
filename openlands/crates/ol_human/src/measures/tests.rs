@@ -61,23 +61,23 @@ fn add(m: &mut HumanModel, name: &str, offset: impl Fn([f32; 3]) -> [f32; 3]) {
 }
 
 const RECORDS: &str = r#"[
-  define(kind: "sf.human.population", id: "people", value: (numbers: ["z_*", "f_*"], bodies: 200, farthest: 4)),
-  define(kind: "sf.human.point", id: "jaw.right", value: On(group: "head", at: [(4, 0.5), (7, 0.5)])),
-  define(kind: "sf.human.point", id: "jaw.left", value: On(group: "head", at: [(5, 0.5), (6, 0.5)])),
-  define(kind: "sf.human.point", id: "jaw.back", value: On(group: "head", at: [(4, 0.5), (5, 0.5)])),
-  define(kind: "sf.human.point", id: "jaw.front", value: On(group: "head", at: [(6, 0.5), (7, 0.5)])),
-  define(kind: "sf.human.measure", id: "height", value: (unit: Metre, average: (1.5, 1.9), of: [Extent(Up)])),
-  define(kind: "sf.human.measure", id: "weight", value: (unit: Kilogram, average: (30, 150), of: [Volume(surface: "skin", density: 980)])),
-  define(kind: "sf.human.measure", id: "shoulders", value: (unit: Metre, average: (0.2, 0.5), of: [Path(through: ["left_arm", "right_arm"])])),
-  define(kind: "sf.human.measure", id: "waist", value: (unit: Metre, average: (0.5, 1.2), of: [
+  define(kind: "ol.human.population", id: "people", value: (numbers: ["z_*", "f_*"], bodies: 200, farthest: 4)),
+  define(kind: "ol.human.point", id: "jaw.right", value: On(group: "head", at: [(4, 0.5), (7, 0.5)])),
+  define(kind: "ol.human.point", id: "jaw.left", value: On(group: "head", at: [(5, 0.5), (6, 0.5)])),
+  define(kind: "ol.human.point", id: "jaw.back", value: On(group: "head", at: [(4, 0.5), (5, 0.5)])),
+  define(kind: "ol.human.point", id: "jaw.front", value: On(group: "head", at: [(6, 0.5), (7, 0.5)])),
+  define(kind: "ol.human.measure", id: "height", value: (unit: Metre, average: (1.5, 1.9), of: [Extent(Up)])),
+  define(kind: "ol.human.measure", id: "weight", value: (unit: Kilogram, average: (30, 150), of: [Volume(surface: "skin", density: 980)])),
+  define(kind: "ol.human.measure", id: "shoulders", value: (unit: Metre, average: (0.2, 0.5), of: [Path(through: ["left_arm", "right_arm"])])),
+  define(kind: "ol.human.measure", id: "waist", value: (unit: Metre, average: (0.5, 1.2), of: [
     Girth(from: "hips", to: "neck", between: (0.1, 0.5), pick: Narrowest, joints: ["hips", "spine_1", "spine_3"])])),
-  define(kind: "sf.human.measure", id: "jaw.width", value: (unit: Metre, average: (0.1, 0.3), of: [Path(through: ["jaw.right", "jaw.left"])])),
-  define(kind: "sf.human.measure", id: "jaw.depth", value: (unit: Metre, average: (0.1, 0.3), of: [Path(through: ["jaw.back", "jaw.front"], along: Forward)])),
-  define(kind: "sf.human.slider", id: "tall", value: (page: "body", changes: { "height": 1 }, holds: ["weight", "shoulders"], uses: ["z_*"], range: (-3, 3))),
-  define(kind: "sf.human.slider", id: "heavy", value: (page: "body", changes: { "weight": 1 }, holds: ["height", "shoulders"], uses: ["z_*"], range: (-3, 3))),
-  define(kind: "sf.human.slider", id: "broad", value: (page: "body", changes: { "shoulders": 1 }, holds: ["height", "weight"], uses: ["z_*"], range: (-3, 3))),
-  define(kind: "sf.human.slider", id: "jaw", value: (page: "face", changes: { "jaw.width": 1 }, holds: ["jaw.*"], uses: ["f_*"], range: (-3, 3))),
-  define(kind: "sf.human.preset", id: "giant", value: (weights: { "tall": 2.5, "heavy": 1.5 })),
+  define(kind: "ol.human.measure", id: "jaw.width", value: (unit: Metre, average: (0.1, 0.3), of: [Path(through: ["jaw.right", "jaw.left"])])),
+  define(kind: "ol.human.measure", id: "jaw.depth", value: (unit: Metre, average: (0.1, 0.3), of: [Path(through: ["jaw.back", "jaw.front"], along: Forward)])),
+  define(kind: "ol.human.slider", id: "tall", value: (page: "body", changes: { "height": 1 }, holds: ["weight", "shoulders"], uses: ["z_*"], range: (-3, 3))),
+  define(kind: "ol.human.slider", id: "heavy", value: (page: "body", changes: { "weight": 1 }, holds: ["height", "shoulders"], uses: ["z_*"], range: (-3, 3))),
+  define(kind: "ol.human.slider", id: "broad", value: (page: "body", changes: { "shoulders": 1 }, holds: ["height", "weight"], uses: ["z_*"], range: (-3, 3))),
+  define(kind: "ol.human.slider", id: "jaw", value: (page: "face", changes: { "jaw.width": 1 }, holds: ["jaw.*"], uses: ["f_*"], range: (-3, 3))),
+  define(kind: "ol.human.preset", id: "giant", value: (weights: { "tall": 2.5, "heavy": 1.5 })),
 ]"#;
 
 pub(crate) fn book(more: &str) -> Book {
@@ -142,7 +142,7 @@ fn a_slider_changes_its_measure_by_a_spread_and_holds_the_others() {
 
 #[test]
 fn one_more_slider_needs_a_file() {
-    let more = r#"[define(kind: "sf.human.slider", id: "belly", value: (page: "body", changes: { "waist": 1 }, holds: ["height", "shoulders"], uses: ["z_*"], range: (-1, 1)))]"#;
+    let more = r#"[define(kind: "ol.human.slider", id: "belly", value: (page: "body", changes: { "waist": 1 }, holds: ["height", "shoulders"], uses: ["z_*"], range: (-1, 1)))]"#;
     let (mut m, b) = (model(), book(more));
     let old = fit(&m, &book("[]"));
     let new = fit(&m, &b);
@@ -161,11 +161,11 @@ fn one_more_slider_needs_a_file() {
 #[test]
 fn what_the_model_cannot_do_is_left_out_and_named() {
     let more = r#"[
-      define(kind: "sf.human.measure", id: "tail", value: (unit: Metre, average: (0, 9), of: [Path(through: ["hips", "tail_tip"])])),
-      define(kind: "sf.human.measure", id: "wrong", value: (unit: Metre, average: (5, 9), of: [Path(through: ["hips", "neck"])])),
-      define(kind: "sf.human.slider", id: "tail", value: (page: "body", changes: { "tail": 1 }, uses: ["z_*"], range: (-1, 1))),
-      define(kind: "sf.human.slider", id: "both", value: (page: "face", changes: { "jaw.width": 1 }, holds: ["jaw.depth"], uses: ["f_2"], range: (-1, 1))),
-      define(kind: "sf.human.preset", id: "cat", value: (weights: { "tail": 1 })),
+      define(kind: "ol.human.measure", id: "tail", value: (unit: Metre, average: (0, 9), of: [Path(through: ["hips", "tail_tip"])])),
+      define(kind: "ol.human.measure", id: "wrong", value: (unit: Metre, average: (5, 9), of: [Path(through: ["hips", "neck"])])),
+      define(kind: "ol.human.slider", id: "tail", value: (page: "body", changes: { "tail": 1 }, uses: ["z_*"], range: (-1, 1))),
+      define(kind: "ol.human.slider", id: "both", value: (page: "face", changes: { "jaw.width": 1 }, holds: ["jaw.depth"], uses: ["f_2"], range: (-1, 1))),
+      define(kind: "ol.human.preset", id: "cat", value: (weights: { "tail": 1 })),
     ]"#;
     let s = fit(&model(), &book(more));
     assert_eq!(s.sliders.len(), 4);

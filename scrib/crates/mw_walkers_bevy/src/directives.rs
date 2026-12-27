@@ -4,7 +4,7 @@
 //! record order, through [`MorrowindPolicy`] onto a fresh [`DirectiveStack`] in [`AiDirectives`]
 //! (`OpenMW` `AiSequence::fill`: appended, so the top is the first record package).
 //!
-//! - **A stack already in the store wins** (a save's `sf/ai` section, or this actor's earlier
+//! - **A stack already in the store wins** (a save's `ol/ai` section, or this actor's earlier
 //!   spawn: tier 0 keeps every stack across cell unloads), so a respawn never re-seeds it.
 //! - **Every actor gets a stack**, empty when its record has no packages: the key's presence
 //!   means "seeded".

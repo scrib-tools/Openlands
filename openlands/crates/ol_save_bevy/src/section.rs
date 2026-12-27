@@ -54,7 +54,7 @@ impl SaveSection {
         Self::new(spec, Value { key, get, set, _t: PhantomData })
     }
 
-    /// A family of sections (`sf/character/<player key>`, `<mod id>/script`): `get` returns every
+    /// A family of sections (`ol/character/<player key>`, `<mod id>/script`): `get` returns every
     /// instance with its key (each must belong to `family`); `set` receives every instance the
     /// save holds, possibly none.
     ///

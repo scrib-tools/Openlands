@@ -17,7 +17,7 @@
 //! `ol_texture::residency::TextureId(texture_id(path))`; give it the VFS path, not an asset-source
 //! URL. Collisions: 64 bits over ~10⁴ textures, ~3·10⁻¹² for a whole install.
 //!
-//! **Format** (little endian, version [`DEMAND_FORMAT`]): magic `SFTD`, version u32, the cell
+//! **Format** (little endian, version [`DEMAND_FORMAT`]): magic `OLTD`, version u32, the cell
 //! the positions are relative to (3 × i32), cluster count u32, texture count u32; per cluster
 //! `center` (3 × f32), `radius` f32, first texture u32, texture count u32; per texture `id` u64,
 //! `rho` f32 (0 = none). Clusters in [`cluster`] order, textures by id inside a cluster.
@@ -29,9 +29,9 @@ use crate::table::Sphere;
 /// The bake step that writes [`CellDemand`] (subject: the cell, as `scene.cells`).
 pub const DEMAND_STEP: &str = "texture.demand";
 /// File extension of the product on the `baked://` source (`ol_scene_bevy::texture_demand`).
-pub const DEMAND_EXT: &str = "sftd";
+pub const DEMAND_EXT: &str = "oltd";
 /// Magic of the product.
-pub const DEMAND_MAGIC: [u8; 4] = *b"SFTD";
+pub const DEMAND_MAGIC: [u8; 4] = *b"OLTD";
 /// Format version of the product.
 pub const DEMAND_FORMAT: u32 = 1;
 /// Largest cluster radius, metres (textures.md §6). A single placement larger than this is a

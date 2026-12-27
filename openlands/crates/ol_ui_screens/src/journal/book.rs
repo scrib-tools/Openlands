@@ -114,11 +114,11 @@ fn spawn_screen(commands: &mut Commands, root: Entity, colors: &ScreenColors) ->
         padding: UiRect { top: EDGE, bottom: BELOW, ..UiRect::default() },
         ..Node::default()
     };
-    commands.entity(root).insert((part("sf-journal"), ground, BackgroundColor(colors.scrim)));
+    commands.entity(root).insert((part("ol-journal"), ground, BackgroundColor(colors.scrim)));
     let head = Node { width: BOOK_WIDTH, max_width: BOOK_MAX_WIDTH, flex_shrink: 0.0, align_items: AlignItems::End, column_gap: Val::Px(16.0), ..Node::default() };
-    let head = commands.spawn((part("sf-journal-head"), head, ChildOf(root))).id();
+    let head = commands.spawn((part("ol-journal-head"), head, ChildOf(root))).id();
     let tabs = Node { flex_wrap: FlexWrap::Wrap, flex_grow: 1.0, flex_basis: Val::Px(0.0), column_gap: Val::Px(16.0), ..Node::default() };
-    let tabs = commands.spawn((part("sf-journal-tabs"), tabs, ChildOf(head))).id();
+    let tabs = commands.spawn((part("ol-journal-tabs"), tabs, ChildOf(head))).id();
     let spread = Node {
         width: BOOK_WIDTH,
         max_width: BOOK_MAX_WIDTH,
@@ -127,8 +127,8 @@ fn spawn_screen(commands: &mut Commands, root: Entity, colors: &ScreenColors) ->
         min_height: Val::Px(0.0),
         ..Node::default()
     };
-    // The paper of a bare engine; a theme draws its own. `sf-journal-open`: what a theme writes in ink.
-    let spread = commands.spawn((part_with("sf-journal-spread", classes("sf-journal-spread", &[("sf-journal-open", true)])), spread, BackgroundColor(colors.map_cover), ChildOf(root))).id();
+    // The paper of a bare engine; a theme draws its own. `ol-journal-open`: what a theme writes in ink.
+    let spread = commands.spawn((part_with("ol-journal-spread", classes("ol-journal-spread", &[("ol-journal-open", true)])), spread, BackgroundColor(colors.map_cover), ChildOf(root))).id();
     (tabs, spread)
 }
 
@@ -142,7 +142,7 @@ pub(super) fn spawn(commands: &mut Commands, screen: Entity, layout: JournalLayo
         }
         JournalLayout::Book => {
             let whole = Node { position_type: PositionType::Absolute, width: Val::Percent(100.0), height: Val::Percent(100.0), column_gap: GAP, ..Node::default() };
-            commands.entity(screen).insert((part("sf-journal-open"), whole));
+            commands.entity(screen).insert((part("ol-journal-open"), whole));
             (None, screen)
         }
     };
@@ -153,37 +153,37 @@ pub(super) fn spawn(commands: &mut Commands, screen: Entity, layout: JournalLayo
     let mut index = Entity::PLACEHOLDER;
     for side in 0..2 {
         let leaf = Node { flex_direction: FlexDirection::Column, width: leaf_width, height: Val::Percent(100.0), padding: UiRect::all(MARGIN), flex_shrink: 0.0, ..Node::default() };
-        let leaf = commands.spawn((part("sf-journal-leaf"), leaf, ChildOf(root))).id();
-        bodies[side] = commands.spawn((part("sf-journal-leaf-body"), body(Display::Flex), JournalPageBody(side), ChildOf(leaf))).id();
+        let leaf = commands.spawn((part("ol-journal-leaf"), leaf, ChildOf(root))).id();
+        bodies[side] = commands.spawn((part("ol-journal-leaf-body"), body(Display::Flex), JournalPageBody(side), ChildOf(leaf))).id();
         spawn_sheet_probe(commands, bodies[side]);
         if side == 0 {
-            index = commands.spawn((part("sf-journal-leaf-list"), Node { row_gap: Val::Px(6.0), ..body(Display::None) }, ChildOf(leaf))).id();
+            index = commands.spawn((part("ol-journal-leaf-list"), Node { row_gap: Val::Px(6.0), ..body(Display::None) }, ChildOf(leaf))).id();
         }
         // As high with the Follow button as without it, so that one moves no line of the page; higher only for words that need two lines.
         let foot = Node { min_height: text_px(FOOT_PX), flex_shrink: 0.0, align_items: AlignItems::End, column_gap: Val::Px(8.0), ..Node::default() };
-        feet[side] = commands.spawn((part("sf-journal-foot"), foot, ChildOf(leaf))).id();
+        feet[side] = commands.spawn((part("ol-journal-foot"), foot, ChildOf(leaf))).id();
     }
     // The corners turn the pages; each number stands beside its corner.
     let number = |commands: &mut Commands, foot, margin| {
         let node = Node { margin, padding: UiRect::axes(Val::ZERO, Val::Px(4.0)), ..Node::default() };
-        commands.spawn((part("sf-journal-page-number"), Text::new(""), colors.font(1.0), TextColor(colors.text), node, ChildOf(foot))).id()
+        commands.spawn((part("ol-journal-page-number"), Text::new(""), colors.font(1.0), TextColor(colors.text), node, ChildOf(foot))).id()
     };
-    let (prev, _) = spawn_button(commands, Some(feet[0]), "sf-reader-prev", labels.prev.clone(), colors);
+    let (prev, _) = spawn_button(commands, Some(feet[0]), "ol-reader-prev", labels.prev.clone(), colors);
     commands.entity(prev).insert(JournalButton(JournalIntent::Prev)).entry::<Node>().and_modify(|mut n| n.flex_shrink = 1.0);
     numbers[0] = number(commands, feet[0], UiRect::ZERO);
-    let (track, _) = spawn_button(commands, Some(feet[1]), "sf-journal-track", "", colors);
+    let (track, _) = spawn_button(commands, Some(feet[1]), "ol-journal-track", "", colors);
     commands.entity(track).entry::<Node>().and_modify(|mut n| (n.display, n.flex_shrink) = (Display::None, 1.0));
     numbers[1] = number(commands, feet[1], UiRect::left(Val::Auto));
-    let (next, _) = spawn_button(commands, Some(feet[1]), "sf-reader-next", labels.next.clone(), colors);
+    let (next, _) = spawn_button(commands, Some(feet[1]), "ol-reader-next", labels.next.clone(), colors);
     commands.entity(next).insert((JournalButton(JournalIntent::Next), UiDefaultFocus)).entry::<Node>().and_modify(|mut n| n.flex_shrink = 1.0);
 
     let row = |gap| Node { flex_wrap: FlexWrap::Wrap, flex_shrink: 0.0, column_gap: Val::Px(gap), ..Node::default() };
-    let filters = commands.spawn((part("sf-journal-filters"), row(4.0), ChildOf(index))).id();
+    let filters = commands.spawn((part("ol-journal-filters"), row(4.0), ChildOf(index))).id();
     let filter_buttons = spawn_filters(commands, filters, labels, colors);
-    let letters_box = commands.spawn((part("sf-journal-letters"), Node { display: Display::None, ..row(2.0) }, ChildOf(index))).id();
+    let letters_box = commands.spawn((part("ol-journal-letters"), Node { display: Display::None, ..row(2.0) }, ChildOf(index))).id();
     let list = commands
         .spawn((
-            part("sf-journal-list"),
+            part("ol-journal-list"),
             Node { overflow: Overflow::scroll_y(), ..body(Display::Flex) },
             ScrollPosition::default(),
             ScrollArea,
@@ -191,13 +191,13 @@ pub(super) fn spawn(commands: &mut Commands, screen: Entity, layout: JournalLayo
         ))
         .id();
 
-    let none = commands.spawn((label("sf-journal-none", "", colors), Node { display: Display::None, ..Node::default() }, ChildOf(index))).id();
+    let none = commands.spawn((label("ol-journal-none", "", colors), Node { display: Display::None, ..Node::default() }, ChildOf(index))).id();
 
     let (ribbon_name, edge, colors) = if let Some(tabs) = tabs {
-        ("sf-journal-tab", tabs, on_dark)
+        ("ol-journal-tab", tabs, on_dark)
     } else {
         let edge = Node { flex_direction: FlexDirection::Column, width: RIBBONS, padding: UiRect::top(MARGIN), row_gap: Val::Px(6.0), ..Node::default() };
-        ("sf-journal-ribbon", commands.spawn((part("sf-journal-ribbons"), edge, ChildOf(root))).id(), colors)
+        ("ol-journal-ribbon", commands.spawn((part("ol-journal-ribbons"), edge, ChildOf(root))).id(), colors)
     };
     let ribbons = [
         (Ribbon::Journal, &labels.journal, JournalIntent::Open(BookContent::Journal)),
@@ -271,7 +271,7 @@ impl BookParts {
 
 /// A journal nobody wrote in says so on its first page.
 pub(super) fn say_empty(commands: &mut Commands, body: Entity, labels: &ScreenLabels, colors: &ScreenColors) {
-    commands.spawn((part("sf-journal-none"), JournalFragment(0), Node::default(), ChildOf(body))).with_child((Text::new(labels.journal_empty.clone()), colors.font(1.0), TextColor(colors.muted)));
+    commands.spawn((part("ol-journal-none"), JournalFragment(0), Node::default(), ChildOf(body))).with_child((Text::new(labels.journal_empty.clone()), colors.font(1.0), TextColor(colors.muted)));
 }
 
 /// A focused button of `root` that went out of sight (a row of a list that closed, Follow) gives the focus to `next`.

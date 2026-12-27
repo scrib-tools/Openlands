@@ -29,7 +29,7 @@ use crate::smoothstep;
 use crate::trail::{LIP_HEIGHT, LIP_WIDTH, RING_TEXEL_M, WALL, combine, decay, kept, lip_cap};
 
 /// Record kind of [`PrintShape`].
-pub const PRINT_KIND: &str = "sf.surface.print";
+pub const PRINT_KIND: &str = "ol.surface.print";
 /// Fine ring edge, texels.
 // tunables: const (a capacity: the ring's texture)
 pub const PRINT_RING_SIZE: i32 = 1024;

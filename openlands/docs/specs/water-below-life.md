@@ -35,7 +35,7 @@ Journal of Fluid Mechanics paper "Liquid inertia versus bubble cloud buoyancy in
    render world, while the post draws and the eye is under the surface; else the resource is not there. Then an effect all of whose emitters are `in_water` is not started, and what runs is stopped;
    the `in_water` part of a mixed one is hidden. The surface is flat for them, at the height it has over the eye: under waves a bubble can vanish a little under or over the drawn water.
 3. **Who asks** (built): `ol_water_fx_bevy/src/below.rs`, fed by the host as `WadingFeet` is: `Divers { rules, bodies: key, mouth, limbs, surface, air, girth }`. Rules: `below` in the record
-   `sf.fx.water` (`ol_fx/src/below.rs`): `drift` (by murk, the mean of `sigma_t`), `breath` (strings of puffs, the time between them from full to empty lungs), `plunge` (by the mouth's speed as it
+   `ol.fx.water` (`ol_fx/src/below.rs`): `drift` (by murk, the mean of `sigma_t`), `breath` (strings of puffs, the time between them from full to empty lungs), `plunge` (by the mouth's speed as it
    goes under; it waits `waits_s` for an eye that follows), `trail` (by each limb's way and speed), `plume` (by the landing speed, as many as the fall is wide). Rising ones carry the surface as a
    ground that faces down. Morrowind's feed: `mw_environment_bevy/src/below.rs`; who breathes is whoever has `Drowns` (the player and people).
 4. **Switch** `fx.below.enabled`, off in the game, on in `level-source-sea` with a row on its panel.

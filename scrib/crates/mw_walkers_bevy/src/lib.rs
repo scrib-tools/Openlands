@@ -11,7 +11,7 @@
 //! `directive_drive`: what Morrowind fills in for the engine's drive of the serving directive (`ol_people_bevy::directive_drive`, `MA2d2`).
 //! `script_ai`: `MWScript` AI pushes onto the stacks and the reads' [`crate::script_ai::AiRuns`] (`MA2c2`).
 //! `script_fights`: `StartCombat` and `StopCombat` as hostilities.
-//! `ol_people_bevy::activity`: an NPC runs an `sf.interact.activity` record under a `Custom` directive (ACT2).
+//! `ol_people_bevy::activity`: an NPC runs an `ol.interact.activity` record under a `Custom` directive (ACT2).
 //! `ol_people_bevy::doing`: a schedule's `Do` window starts activities (LF-3); `doing`: what the records say about who asks.
 //! `schedule_edges`: schedule window edges under Morrowind's stack rules, and the seed's window (`AI11e`).
 //! `ambient`: free time, the shelter seam over the worldspace graph and the ambient edges (`AI27d2a`).

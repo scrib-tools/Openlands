@@ -1,8 +1,8 @@
 // One puff of air from the mouth of somebody under water; a breath is a string of them (`below: breath` in `water_fx.ron`).
 // A bubble rises at 9.81 x -`gravity` / `drag` m/s and lies under the surface for `lies_s`.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "breath_bubbles", value: (
+  define(kind: "ol.fx.effect", id: "breath_bubbles", value: (
     max_distance_m: 25.0,
     emitters: [
       (

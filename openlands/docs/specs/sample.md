@@ -77,7 +77,7 @@ Items (decided by the agents, owner to confirm):
 People (decided by the agents, owner to confirm):
 
 - A person is a `sample.person` record and a `placed` line, as an item is: a solid grey capsule that turns to who speaks to it.
-- What they say is the engine's own rule format, `sf.dialogue.rule` ([dialogue-rules](dialogue-rules.md)), in the engine's session
+- What they say is the engine's own rule format, `ol.dialogue.rule` ([dialogue-rules](dialogue-rules.md)), in the engine's session
   and window; no format of the sample's own. A line may ask who speaks, what the player has and what is remembered; it may
   set a fact (`writes`) and give or take an item (`effects`: `Item`, added to the engine's list for every game).
 - Facts live in the engine's dialogue memory (`memory.*`), not in a second store. "Said before" is `once`.
@@ -158,7 +158,7 @@ Saving (decided by the agents, owner to confirm):
 
 A job (decided by the agents, owner to confirm):
 
-- A job is the engine's quest: its steps an `sf.quest.steps` record, how far it is in `WorldRpg`, its line on the HUD
+- A job is the engine's quest: its steps an `ol.quest.steps` record, how far it is in `WorldRpg`, its line on the HUD
   `QuestLinePlugin`. Who gives it, what moves it on and what it pays are dialogue rules; so one file, `jobs.ron`, holds all of it.
 - Added to the engine: the dialogue effect `Stage` (a line could change no quest). The rest was there: `quest.<job>.stage`,
   `world.dead.<creature>`.
@@ -278,12 +278,12 @@ What items do by themselves (`src/meters.rs`; decided by the agents, owner to co
 | `assets/levels/town.ron` | the level it measures: what is repeated, how often, how far apart |
 | `assets/records/tunables.ron` | height, radius, walk, run and sprint speed, jump height, gravity, camera distance, use reach and angle, lamp brightness, door swing time, where an item is put down, how far creatures see, whether anything is thrown and what misses stays, how long after a death the screen comes; any of the engine's own (`quests.hud.*`: when the job's line shows) |
 | `assets/records/objects.ron` | kinds of usable object (light, hinge, verbs) and the verbs |
-| `assets/records/items.ron` | kinds of item: name, shape, colour, where it is held, how it is used; how one flies that is thrown (`sf.combat.projectile`, the same id) |
+| `assets/records/items.ron` | kinds of item: name, shape, colour, where it is held, how it is used; how one flies that is thrown (`ol.combat.projectile`, the same id) |
 | `assets/records/meters.ron` | what an item does by itself: its meters, what empties or fills them, what they give |
 | `assets/records/containers.ron` | what can be searched besides the dead: name, shape, colour, its loot list |
 | `assets/records/making.ron`, `making_items.ron` | making: tables (shape, name, way, factor), ways, traits, what comes out, powers, pages ([format](crafting.md)); its items |
 | `assets/levels/making.ron` | a crate, a pot and a bench (`cargo run -p ol_sample making`) |
-| `assets/records/effects.ron`, `assets/levels/fire.ron` | fire and smoke (`sf.fx.effect`, [format](particles.md)) and which kind of lamp burns with which (`sample.flame`); a fire and two torches to put out and light (`cargo run -p ol_sample fire`) |
+| `assets/records/effects.ron`, `assets/levels/fire.ron` | fire and smoke (`ol.fx.effect`, [format](particles.md)) and which kind of lamp burns with which (`sample.flame`); a fire and two torches to put out and light (`cargo run -p ol_sample fire`) |
 | `assets/records/loot.ron` | what containers and dead creatures hold: weights, numbers, lists in lists, conditions |
 | `assets/records/people.ron` | people, their topics, lines, choices and what those need, give, take and remember |
 | `assets/records/jobs.ron` | jobs: what each asks for step by step, who gives it, what moves it on, what it pays |
@@ -375,7 +375,7 @@ Found only in the game part, so every new game writes it again. Numbers stay (ot
 16. **Save host:** the keys, the lines that say what came of it, closing windows on a load (`mw_saves_bevy/src/lib.rs:866`, `:909`, `:625`; here `src/save.rs:179`, `:197`, `:154`), and the user's data
     folder (`mw_boot_bevy/src/mods.rs:39`; here `src/main.rs:13`).
 17. **Quest host:** carrying out a stage, following a quest and telling the HUD (`mw_rpg_bevy/src/quest_track.rs:136` `follow`, `:73` `tell_hud`; here `src/jobs.rs:115`, `:125`), and rules that move a quest on
-    by themselves (here `src/talk.rs:272` `Host::go_on`; the other game's are its scripts). `sf.quest.steps` has no name for its quest, so each host finds one elsewhere (here the word `job-<id>`).
+    by themselves (here `src/talk.rs:272` `Host::go_on`; the other game's are its scripts). `ol.quest.steps` has no name for its quest, so each host finds one elsewhere (here the word `job-<id>`).
 18. **Lamps and doors in a save:** no section holds them. They can be set (`LightRest`, `DoorRest`; `src/usable.rs:95` `rest`), so it is only a section.
 19. **Menu host:** the pause menu and leaving are the engine's (`ol_menu_bevy/src/pause.rs`, `leave.rs`) and both games use them; its entries are `ui.menu_entry` records. Still each game's: phases to screens, the main menu, the list of saves with its words (`mw_exterior_bevy/src/main_menu.rs:226`, `:308`, own pause entries `pause_menu.rs` `host_pause_menu`,
     `teardown.rs:79`, `mw_saves_bevy/src/menu.rs:389`, `:452`; here `src/menu.rs`).

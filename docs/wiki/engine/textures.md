@@ -16,7 +16,7 @@ Rules in `openlands/crates/ol_texture/src/stream.rs` (file map; ByroRedux MIT `f
 `ol_texture_bevy/src/stream.rs` + `stream_gpu.rs`. Each frame in `PostUpdate` (`TextureStreamSystems`): `track_images`
 registers images the loader loaded at their floor (`StreamCatalog`), `want_mesh_draws::<StandardMaterial>` wants levels for
 visible `Mesh3d` draws, `ol_scene_bevy/src/texture_demand.rs` for the static scene's clusters (baked `texture.demand`,
-`.sftd` on `baked://`), then `stream_step` runs the registry's wanted pass (`apply_wanted`, 0.35 ms over 3 000 textures),
+`.oltd` on `baked://`), then `stream_step` runs the registry's wanted pass (`apply_wanted`, 0.35 ms over 3 000 textures),
 starts IO reads (4 in flight), and lands changes as a data-less `Image` of the new level range under the same handle; the
 render world copies the shared levels from the old texture and writes the new ones (`stream_gpu.rs`), S2 re-binds. A
 demotion waits 120 frames. The budget is re-derived twice a second from `texture.stream.device_mib` (wgpu has no budget

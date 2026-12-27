@@ -33,18 +33,18 @@ const SHEET: &str = ":root { font-size: 20px; }";
 /// The faults left: screen, node, the smallest text size (percent) it shows at, the words it shows in. A name in a cell of the item windows is a tag: the tooltip has it
 /// whole. `SIZES_LIST=1` with `--nocapture` prints the list as it should stand.
 const KNOWN: &[Known] = &[
-    ("inventory count", "sf-inventory-name", 100, Everyday), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("inventory count", "sf-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("inventory", "sf-inventory-name", 100, Everyday), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("inventory", "sf-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory count", "ol-inventory-name", 100, Everyday), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory count", "ol-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory", "ol-inventory-name", 100, Everyday), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory", "ol-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
 ];
 
 /// The faults left on the smallest screen.
 const KNOWN_SMALLEST: &[Known] = &[
-    ("inventory count", "sf-inventory-name", 100, Everyday), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("inventory count", "sf-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("inventory", "sf-inventory-name", 100, Everyday), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
-    ("inventory", "sf-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory count", "ol-inventory-name", 100, Everyday), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory count", "ol-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory", "ol-inventory-name", 100, Everyday), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
+    ("inventory", "ol-inventory-name", 75, Long), // a name in a cell is a tag, the tooltip has it whole; a larger cell is another picture at 100 %
 ];
 
 /// The faults left only at another interface size: screen, node, interface size, the smallest text size with it, words.
@@ -206,7 +206,7 @@ fn an_option_keeps_its_name_whole_on_the_smallest_screen() {
         size.choose(&mut app);
         (0..8).for_each(|_| app.update());
         let world = app.world_mut();
-        let rows: Vec<Entity> = world.query::<(Entity, &UiPart)>().iter(world).filter(|(_, p)| p.0 == "sf-options-row").map(|(e, _)| e).collect();
+        let rows: Vec<Entity> = world.query::<(Entity, &UiPart)>().iter(world).filter(|(_, p)| p.0 == "ol-options-row").map(|(e, _)| e).collect();
         for row in rows {
             let text = world.get::<Children>(row).unwrap()[0];
             let words = world.get::<Text>(text).unwrap().0.split_whitespace().count();
@@ -318,7 +318,7 @@ fn the_words_of_a_row_take_the_room_there_is() {
     let mut app = app(SCREEN);
     let column = app.world_mut().spawn(Node { width: Val::Px(600.0), flex_direction: FlexDirection::Column, ..default() }).id();
     let colors = ScreenColors::default();
-    let made = kit::row(&mut app.world_mut().commands(), column, "sf-row-test", "The chosen row", "12", &colors);
+    let made = kit::row(&mut app.world_mut().commands(), column, "ol-row-test", "The chosen row", "12", &colors);
     app.world_mut().flush();
     (0..4).for_each(|_| app.update());
     let size = app.world().get::<ComputedNode>(made.label).unwrap().size();

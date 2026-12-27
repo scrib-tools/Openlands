@@ -1,4 +1,4 @@
-//! The `.sfmesh` container: a cooked model with its LOD chain.
+//! The `.olmesh` container: a cooked model with its LOD chain.
 //!
 //! Layout: 8-byte magic, `u32` format version (little-endian), then a
 //! postcard body. Geometry inside is meshoptimizer-encoded (vertex and
@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Aabb, CookedSkinned, Material};
 
-pub const MAGIC: [u8; 8] = *b"SFMESH\0\0";
+pub const MAGIC: [u8; 8] = *b"OLMESH\0\0";
 /// The newest format version; readers accept [`MIN_FORMAT_VERSION`]..=this.
 /// Bump on a layout change; when old bodies no longer decode, raise
 /// [`MIN_FORMAT_VERSION`] too.
@@ -156,11 +156,11 @@ impl CookedSubmesh {
 
 #[derive(Debug, thiserror::Error)]
 pub enum FormatError {
-    #[error("not an .sfmesh file")]
+    #[error("not an .olmesh file")]
     BadMagic,
-    #[error(".sfmesh format version {0}, expected {MIN_FORMAT_VERSION}..={FORMAT_VERSION}")]
+    #[error(".olmesh format version {0}, expected {MIN_FORMAT_VERSION}..={FORMAT_VERSION}")]
     Version(u32),
-    #[error("malformed .sfmesh: {0}")]
+    #[error("malformed .olmesh: {0}")]
     Body(String),
     #[error("mesh codec: {0}")]
     Codec(String),
@@ -174,7 +174,7 @@ impl CookedModel {
     pub fn to_obj(&self) -> Result<String, FormatError> {
         use std::fmt::Write;
         let width = if self.bounds.is_empty() { 0.0 } else { (self.bounds.max[0] - self.bounds.min[0]) * 1.2 };
-        let mut out = String::from("# openlands .sfmesh export\n");
+        let mut out = String::from("# openlands .olmesh export\n");
         let mut base = 1u64;
         for (level, lod) in self.lods.iter().enumerate() {
             #[allow(clippy::cast_precision_loss)]

@@ -1,5 +1,5 @@
 //! Splashes (openlands `docs/specs/particles.md` "Who asks"): one where a thing, a corpse or a person falls into water, at the
-//! surface, as large as the energy of the fall (`sf.fx.water`, `base/records/water_fx.ron`, read from the live records at every
+//! surface, as large as the energy of the fall (`ol.fx.water`, `base/records/water_fx.ron`, read from the live records at every
 //! request). Presentation only: it asks (`ol_fx::FxRequest`) and nothing reads it back. Asks for nothing while `fx.enabled` or
 //! `fx.water.enabled` (off in the game) is off.
 //!

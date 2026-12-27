@@ -1,4 +1,4 @@
-//! What feet sound like (openlands `docs/specs/step-sounds.md`): the `sf.audio.step` records on the bodies near the listener, again
+//! What feet sound like (openlands `docs/specs/step-sounds.md`): the `ol.audio.step` records on the bodies near the listener, again
 //! when a dev build reloads its records.
 //!
 //! - An animated body steps on its clips' `SoundGen` keys (the graph's `footstep` events, the payload is the record's event word),
@@ -81,7 +81,7 @@ fn load(db: &RecordDb, cues: &AudioCues, bank: &AudioBank) -> StepRows {
     let missing: Vec<&str> =
         all.into_iter().filter(|c| !cues.0.groups.contains_key(*c) && !bank.0.0.contains_key(*c)).map(ol_records::RecordId::as_str).collect();
     if !missing.is_empty() {
-        warn!("audio: sf.audio.step names sounds that are not there: {}", missing.join(", "));
+        warn!("audio: ol.audio.step names sounds that are not there: {}", missing.join(", "));
     }
     rows
 }

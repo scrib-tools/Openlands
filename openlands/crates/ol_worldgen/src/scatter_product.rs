@@ -65,7 +65,7 @@ impl InputsHash {
     #[must_use]
     pub fn new() -> Self {
         let mut hasher = blake3::Hasher::new();
-        hasher.update(b"sf_worldgen scatter product inputs");
+        hasher.update(b"ol_worldgen scatter product inputs");
         hasher.update(&FORMAT.to_le_bytes());
         Self { hasher }
     }

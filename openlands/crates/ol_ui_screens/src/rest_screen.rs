@@ -197,32 +197,32 @@ impl RestScreenParts {
 pub(crate) fn spawn_rest_screen(mut commands: Commands, colors: Res<ScreenColors>, roots: Query<(Entity, &RestScreen), Added<RestScreen>>) {
     for (root, screen) in &roots {
         let c = &mut commands;
-        let frame = kit::full_screen(c, root, "sf-rest", "", &colors);
-        let heading = c.spawn((kit::small_text("sf-rest-heading", "", &colors), ChildOf(frame.head))).id();
-        let list = kit::list(c, frame.body, "sf-rest-list", 1.0);
+        let frame = kit::full_screen(c, root, "ol-rest", "", &colors);
+        let heading = c.spawn((kit::small_text("ol-rest-heading", "", &colors), ChildOf(frame.head))).id();
+        let list = kit::list(c, frame.body, "ol-rest-list", 1.0);
         c.entity(list).entry::<Node>().and_modify(|mut node| node.max_width = kit::reading_width().max_width);
         let fixed = Node { flex_shrink: 0.0, ..Node::default() };
         let apart = UiRect::bottom(text_px(GAP[2]));
-        let note = c.spawn((label("sf-rest-note", "", &colors), breaks_words(), Node { margin: apart, ..fixed.clone() }, ChildOf(list))).id();
+        let note = c.spawn((label("ol-rest-note", "", &colors), breaks_words(), Node { margin: apart, ..fixed.clone() }, ChildOf(list))).id();
         let amount = Node { flex_direction: FlexDirection::Column, row_gap: text_px(GAP[1]), margin: apart, ..fixed.clone() };
-        let amount = c.spawn((part("sf-rest-amount"), amount, ChildOf(list))).id();
-        let hours = c.spawn((label("sf-rest-hours", "", &colors), breaks_words(), fixed.clone(), ChildOf(amount))).id();
+        let amount = c.spawn((part("ol-rest-amount"), amount, ChildOf(list))).id();
+        let hours = c.spawn((label("ol-rest-hours", "", &colors), breaks_words(), fixed.clone(), ChildOf(amount))).id();
         let line = Node { align_items: AlignItems::Center, column_gap: text_px(GAP[1] * 2.0), ..fixed.clone() };
-        let line = c.spawn((part("sf-rest-line"), line, ChildOf(amount))).id();
+        let line = c.spawn((part("ol-rest-line"), line, ChildOf(amount))).id();
         let step = |c: &mut Commands, sign: &str, part: RestScreenPart| {
-            let (button, _) = spawn_framed_button(c, Some(line), "sf-rest-step", sign, &colors);
+            let (button, _) = spawn_framed_button(c, Some(line), "ol-rest-step", sign, &colors);
             c.entity(button).insert(part);
             button
         };
         let less = step(c, "-", RestScreenPart::Less);
         let (bar, state) = screen.slider();
-        let (slider, thumb) = spawn_slider(c, line, ["sf-rest-slider", "sf-rest-thumb"], bar, state, &colors);
+        let (slider, thumb) = spawn_slider(c, line, ["ol-rest-slider", "ol-rest-thumb"], bar, state, &colors);
         c.entity(slider).insert(RestSlider).entry::<Node>().and_modify(|mut node| {
             node.flex_grow = 1.0;
             node.flex_basis = Val::Px(0.0);
         });
         let more = step(c, "+", RestScreenPart::More);
-        let entries = c.spawn((part("sf-rest-entries"), Node { width: Val::Percent(100.0), flex_direction: FlexDirection::Column, ..fixed }, ChildOf(list))).id();
+        let entries = c.spawn((part("ol-rest-entries"), Node { width: Val::Percent(100.0), flex_direction: FlexDirection::Column, ..fixed }, ChildOf(list))).id();
         let entries = KeyedChildren::new(entries);
         c.entity(root).insert(RestScreenParts { title: frame.title, heading, note, amount, hours, less, more, slider, thumb, entries, seen: None });
     }
@@ -252,7 +252,7 @@ pub(crate) fn sync_rest_screen(
             }
             let list = parts.entries.parent();
             parts.entries.sync(c, order.clone(), |c, choice| {
-                let row = kit::row(c, list, "sf-rest-entry", "", "", &colors);
+                let row = kit::row(c, list, "ol-rest-entry", "", "", &colors);
                 c.entity(row.button).insert(RestScreenPart::Entry(*choice));
                 // The words take the row: in a column within the list the layout gives them the width of a letter.
                 c.entity(row.label).insert(Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), ..Node::default() });

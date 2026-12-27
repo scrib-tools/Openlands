@@ -74,7 +74,7 @@ static ACTIVITIES: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| mw_
 pub(super) const ROUND: &str = "t.drink";
 /// The shipped round: sits, takes, drinks and puts back from the seat (the take and the put-back are stand-ins).
 pub(super) const SHIPPED: &str = "tavern.drink_and_sit";
-const STANDING: &str = r#"[define(kind: "sf.interact.activity", id: "t.drink", value: (
+const STANDING: &str = r#"[define(kind: "ol.interact.activity", id: "t.drink", value: (
     roles: {"seat": slot(all: ["seat"]), "drink": prop(any: ["tankard", "cup"], near: "seat", within_m: 1.5)},
     start: {"drink": {"sips": 1.0}}, goal: ["prop.drink.sips <= 0"], moves: [(use: "drink", role: "drink")],
 ))]"#;
@@ -115,7 +115,7 @@ fn load(app: &mut App, more: &str) {
     }
     rebuild_object_use_data(app.world_mut(), &db, &Vocabulary::default());
     let data = app.world().resource::<ObjectUseData>();
-    let bad: Vec<_> = data.issues().iter().filter(|i| i.record_kind == "sf.interact.activity").collect();
+    let bad: Vec<_> = data.issues().iter().filter(|i| i.record_kind == "ol.interact.activity").collect();
     assert!(bad.is_empty(), "{bad:?}");
 }
 
@@ -220,14 +220,14 @@ pub(super) fn until(app: &mut App, secs: usize, mut done: impl FnMut(&App) -> bo
 /// A record that sits and rests `s` seconds at a time, until its directive ends.
 fn sit(id: &str, s: f32) -> String {
     format!(
-        r#"[define(kind: "sf.interact.activity", id: "{id}", value: (bases: ["seat"], roles: {{"seat": slot(all: ["seat"])}}, moves: [(rest: ({s:.1}, {s:.1}))]))]"#
+        r#"[define(kind: "ol.interact.activity", id: "{id}", value: (bases: ["seat"], roles: {{"seat": slot(all: ["seat"])}}, moves: [(rest: ({s:.1}, {s:.1}))]))]"#
     )
 }
 
 /// A record that sits with a cup within `m` of the seat.
 fn sit_by_a_cup(m: f32) -> String {
     format!(
-        r#"[define(kind: "sf.interact.activity", id: "t.by_a_cup", value: (
+        r#"[define(kind: "ol.interact.activity", id: "t.by_a_cup", value: (
             roles: {{"seat": slot(all: ["seat"]), "cup": prop(any: ["tankard"], near: "seat", within_m: {m:.1})}},
             bases: ["seat"], moves: [(rest: (60.0, 60.0))],
         ))]"#
@@ -896,7 +896,7 @@ fn a_cup_whose_place_is_taken_goes_back_where_it_lay() {
 /// never out of the hand on the way; its home stays.
 #[test]
 fn a_cup_whose_home_is_out_of_reach_goes_back_by_hand() {
-    let record = r#"[define(kind: "sf.interact.activity", id: "t.take_and_put_back", value: (
+    let record = r#"[define(kind: "ol.interact.activity", id: "t.take_and_put_back", value: (
         roles: {"seat": slot(all: ["seat"]), "cup": prop(any: ["tankard"], near: "seat", within_m: 4.0)},
         start: {"cup": {"sips": 1.0}}, goal: ["prop.cup.sips <= 0"], moves: [(use: "drink", role: "cup")],
     ))]"#;
@@ -1104,7 +1104,7 @@ fn set_stand_ins(app: &mut App, on: bool) {
 /// Either way the seat is left as at any end.
 #[test]
 fn a_seated_take_is_a_stand_in_and_the_switch_turns_it_off() {
-    let record = r#"[define(kind: "sf.interact.activity", id: "t.seated", value: (
+    let record = r#"[define(kind: "ol.interact.activity", id: "t.seated", value: (
         roles: {"seat": slot(all: ["seat"]), "cup": prop(any: ["tankard"], near: "seat", within_m: 1.5)},
         bases: ["seat"], start: {"cup": {"sips": 1.0}}, goal: ["prop.cup.sips <= 0"], moves: [(use: "drink", role: "cup")],
     ))]"#;
@@ -1219,13 +1219,13 @@ fn a_seat_settles_by_whatever_its_base_record_names() {
         "right": (at: "seat", palm: (t: (-0.2, 0.0, 0.0), r: (0.0, 0.0, -90.0)), pose: "hook_handle", curl: 0.8)}"#;
     let base = |settle: &str| {
         format!(
-            r#"[define(kind: "sf.interact.clip_family", id: "seat", value: (
+            r#"[define(kind: "ol.interact.clip_family", id: "seat", value: (
                 settle: (enter: false, hold: true, exit: true, leave: true),
                 base: (at: slot, hips_on_top: true, parts: (enter: [(clip: "{{slot}}")], loop: [(clip: "{{slot}}")], exit: [(clip: "{{slot}}")]){settle}),
                 measured: {{"Chair": "seat.chair"}},
             )),
-            define(kind: "sf.interact.use", id: "chair.t_hunker", value: ({GRIPS}, prop_motion: slide(axis: "z", distance: 0.8), clips: "t.no_such_clip", length_s: 1.0)),
-            define(kind: "sf.interact.use", id: "chair.t_unhunker", value: ({GRIPS}, prop_motion: slide(axis: "-z", distance: 0.8), clips: "t.no_such_clip", length_s: 1.0)),
+            define(kind: "ol.interact.use", id: "chair.t_hunker", value: ({GRIPS}, prop_motion: slide(axis: "z", distance: 0.8), clips: "t.no_such_clip", length_s: 1.0)),
+            define(kind: "ol.interact.use", id: "chair.t_unhunker", value: ({GRIPS}, prop_motion: slide(axis: "-z", distance: 0.8), clips: "t.no_such_clip", length_s: 1.0)),
             ]"#
         )
     };
@@ -1260,14 +1260,14 @@ fn a_seat_settles_by_whatever_its_base_record_names() {
 #[test]
 fn a_move_with_no_clip_is_a_stand_in_that_fires_its_mark() {
     let records = r#"[
-        define(kind: "sf.interact.use", id: "tankard.t_tap", value: (
+        define(kind: "ol.interact.use", id: "tankard.t_tap", value: (
             grips: { "main": (at: "body", palm: (t: (0.087, 0.0, -0.055), r: (0.0, -60.0, 90.0)), pose: "wrap_cyl", curl: 1.0) },
             clips: "t.no_such_clip",
             channels: [hand_r], held: true, length_s: 1.0,
             marks: { "t.tap": (at_s: 0.4) },
             effects: [add(at: "t.tap", quantity: "taps", by: -1.0)],
         )),
-        define(kind: "sf.interact.activity", id: "t.tap", value: (
+        define(kind: "ol.interact.activity", id: "t.tap", value: (
             roles: {"seat": slot(all: ["seat"]), "cup": prop(any: ["tankard"], near: "seat", within_m: 1.5)},
             start: {"cup": {"taps": 1.0}}, goal: ["prop.cup.taps <= 0"], moves: [(use: "t_tap", role: "cup")],
         )),

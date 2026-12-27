@@ -1,4 +1,4 @@
-//! Save section `sf/map` v1 (map.md "Co-op and saves"): per player the fog as run lengths, the place and
+//! Save section `ol/map` v1 (map.md "Co-op and saves"): per player the fog as run lengths, the place and
 //! record ids, the pins, the last place on a map. The map camera is presentation and is not saved.
 //!
 //! Serde types only; the provider wiring lives with the plugin. A section written by a newer version is
@@ -17,7 +17,7 @@ use crate::pins::{MapPin, PinBook};
 use crate::reveal::{DiscoverCause, MapReveal, PlaceDiscovered, PlayerMap};
 
 /// The section's name.
-pub const SECTION: &str = "sf/map";
+pub const SECTION: &str = "ol/map";
 /// Its version.
 pub const SAVE_VERSION: u32 = 1;
 
@@ -54,7 +54,7 @@ pub struct MapSave {
 }
 
 impl Default for MapSave {
-    /// The empty section at the current version (what a save without `sf/map` loads as).
+    /// The empty section at the current version (what a save without `ol/map` loads as).
     fn default() -> Self {
         Self { version: SAVE_VERSION, players: Vec::new() }
     }
@@ -62,11 +62,11 @@ impl Default for MapSave {
 
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
 pub enum SaveError {
-    #[error("sf/map version {0} is newer than this build's {SAVE_VERSION}")]
+    #[error("ol/map version {0} is newer than this build's {SAVE_VERSION}")]
     Newer(u32),
-    #[error("sf/map version 0 does not exist")]
+    #[error("ol/map version 0 does not exist")]
     Zero,
-    #[error("sf/map fog of layer {0:?} is corrupt")]
+    #[error("ol/map fog of layer {0:?} is corrupt")]
     CorruptGrid(MapLayerId),
 }
 

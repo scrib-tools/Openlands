@@ -1,4 +1,4 @@
-//! effects.md "Tests" for E2: the `sf.effects.*` rule formulas (exact, within f32 rounding),
+//! effects.md "Tests" for E2: the `ol.effects.*` rule formulas (exact, within f32 rounding),
 //! [`StandardEffectRules`] reading real sheets through the queries, [`TestRules`] and the
 //! [`EffectRules`] bundle, and every rule input and output surviving a postcard round trip.
 

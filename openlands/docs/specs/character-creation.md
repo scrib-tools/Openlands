@@ -17,9 +17,9 @@ Confirm finishes from any tab. A default there is a proposal, not an answer. Oth
 
 ## Data (framework records)
 
-- `sf.chargen.flow`: `{ steps: [{ id, title, kind, source, default, required }] }`.
+- `ol.chargen.flow`: `{ steps: [{ id, title, kind, source, default, required }] }`.
 - Step kinds are the Rust verbs: `text`, `pick_one`, `review`. A form (`build`) and a `questionnaire` are ways to a window's pick (`Way`, `ol_rpg/src/chargen.rs`).
-- `source`: `Options("<group>")` reads `sf.chargen.option` `{ group, name, text, icon, requires, grants }`; `Host("<name>")` asks the
+- `source`: `Options("<group>")` reads `ol.chargen.option` `{ group, name, text, icon, requires, grants }`; `Host("<name>")` asks the
   game's provider for the same option view, so race, class and birthsign records are projected, never copied.
 - `grants` (generic): set or add a stat, raise or tag a skill, learn a source (spell, power, ability), add an item.
 - Titles are Fluent ids; names and texts of a content pack's own records are shown as they are.
@@ -42,7 +42,7 @@ Confirm finishes from any tab. A default there is a proposal, not an answer. Oth
 - `ol_rpg::chargen`: `ChargenFlow` / `ChargenChoices`; the flow `new_game` in `scrib/base/records/chargen.ron`, whose
   defaults are the quick start (a Dark Elf spellsword under The Lady). Its `grants` (`item`, `best_of` a stat) are what every new
   character starts with (`mw_rpg_bevy/src/chargen.rs` `give_start`, New Game only); Morrowind's flow gives nothing since 2026-12-25 (owner).
-  `sf.chargen.option` and its grants: slice 4.
+  `ol.chargen.option` and its grants: slice 4.
 - `new_player` (`mw_rpg_bevy/src/stats.rs`) takes the `PlayerIdentity` (`chargen.rs`), saved with the character;
   `apply_identity` replaces the living player. Without one (older save, no flow): the `player` record.
 - The screen: `ol_ui_screens/src/chargen_screen.rs`; its host `mw_rpg_bevy/src/chargen_screen.rs` (providers, option texts, preview
@@ -55,7 +55,7 @@ Confirm finishes from any tab. A default there is a proposal, not an answer. Oth
    `new_player` takes it; applying it to the living player replaces sheet and book. Tests: a high elf mage under the Apprentice has
    the numbers and spells of OpenMW's rules; an old save without identity loads as today.
 2. **The flow and the screen (built).** New Game opens it; dev runs open it by console (`chargen screen`). Option records
-   (`sf.chargen.option`) and their grants moved to slice 4: an option that gives nothing is not worth a tab.
+   (`ol.chargen.option`) and their grants moved to slice 4: an option that gives nothing is not worth a tab.
 3. **Everything that reads who the player is (body, arms, height and dialogue built 2026-12-22; head and hair since the
    steps below)**: dialogue filters (race, class, sex), the avatar's body and head, first-person
    voice and height. Check each against the identity, not the `player` record.

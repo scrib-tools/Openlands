@@ -24,7 +24,7 @@ pub struct CookedModelAsset {
     /// caller falls back to the source importer.
     pub skipped: Option<String>,
     /// Ray-tracing variants of one level, when
-    /// [`SfMeshLoaderSettings::ray_tracing_lod`] asked for them (static
+    /// [`OlMeshLoaderSettings::ray_tracing_lod`] asked for them (static
     /// models only: Solari doesn't trace skinned meshes).
     pub ray_tracing: Option<CookedRayTracing>,
     /// Set for a deforming model (`Cooked::Skinned`): the joint palette,
@@ -76,7 +76,7 @@ pub struct CookedLodMeshes {
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct SfMeshLoaderSettings {
+pub struct OlMeshLoaderSettings {
     /// Apply Bevy's vertex compression (`MeshCompressionArgs::regular`).
     pub compress: bool,
     /// Keep a CPU copy of the vertex data (off: GPU only, less memory).
@@ -86,7 +86,7 @@ pub struct SfMeshLoaderSettings {
     pub ray_tracing_lod: Option<usize>,
 }
 
-impl Default for SfMeshLoaderSettings {
+impl Default for OlMeshLoaderSettings {
     fn default() -> Self {
         Self {
             compress: true,
@@ -97,8 +97,8 @@ impl Default for SfMeshLoaderSettings {
 }
 
 #[derive(Debug, thiserror::Error)]
-pub enum SfMeshLoadError {
-    #[error("reading .sfmesh: {0}")]
+pub enum OlMeshLoadError {
+    #[error("reading .olmesh: {0}")]
     Io(#[from] std::io::Error),
     #[error(transparent)]
     Format(#[from] FormatError),
@@ -107,17 +107,17 @@ pub enum SfMeshLoadError {
     Limit(String),
 }
 
-/// Loads `.sfmesh` files.
+/// Loads `.olmesh` files.
 #[derive(Default, TypePath)]
-pub struct SfMeshLoader {
+pub struct OlMeshLoader {
     /// Where a finished model waits for its frame (open unless a host paces it).
     pub gate: ol_arrivals_bevy::ArrivalGate,
 }
 
-impl AssetLoader for SfMeshLoader {
+impl AssetLoader for OlMeshLoader {
     type Asset = CookedModelAsset;
-    type Settings = SfMeshLoaderSettings;
-    type Error = SfMeshLoadError;
+    type Settings = OlMeshLoaderSettings;
+    type Error = OlMeshLoadError;
 
     async fn load(
         &self,
@@ -148,20 +148,20 @@ impl AssetLoader for SfMeshLoader {
     }
 
     fn extensions(&self) -> &[&str] {
-        &["sfmesh"]
+        &["olmesh"]
     }
 }
 
 /// A static cooked model's meshes as labeled assets of the current load
 /// (`<label>lod<k>/<i>`, ray-tracing variants `<label>lod<k>/<i>/rt`). The
-/// `.sfmesh` loader passes an empty label; products holding several models
+/// `.olmesh` loader passes an empty label; products holding several models
 /// (precombined cells, precombine.md) prefix each one.
 pub fn static_model_asset(
     model: CookedModel,
-    settings: &SfMeshLoaderSettings,
+    settings: &OlMeshLoaderSettings,
     label: &str,
     load_context: &mut LoadContext<'_>,
-) -> Result<CookedModelAsset, SfMeshLoadError> {
+) -> Result<CookedModelAsset, OlMeshLoadError> {
     let usage = if settings.keep_cpu_copy {
         RenderAssetUsages::all()
     } else {
@@ -204,14 +204,14 @@ pub fn static_model_asset(
     })
 }
 
-/// The `Cooked::Skinned` branch of [`SfMeshLoader`]: one mesh per LOD and
+/// The `Cooked::Skinned` branch of [`OlMeshLoader`]: one mesh per LOD and
 /// submesh (labeled `lod<k>/<i>` as for static models) and one shared
 /// `SkinnedMeshInverseBindposes` (labeled `inverse_bindposes`).
 fn load_skinned(
     skinned: &CookedSkinned,
-    settings: &SfMeshLoaderSettings,
+    settings: &OlMeshLoaderSettings,
     load_context: &mut LoadContext<'_>,
-) -> Result<CookedModelAsset, SfMeshLoadError> {
+) -> Result<CookedModelAsset, OlMeshLoadError> {
     let inverse_bindposes =
         load_context.add_labeled_asset("inverse_bindposes".to_owned(), inverse_bindposes(skinned)?);
     let usage = if settings.keep_cpu_copy {

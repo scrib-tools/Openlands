@@ -28,15 +28,15 @@ pub(crate) fn spot(x: f64) -> Location {
 }
 
 const RECORDS: &str = r#"[
-    define(kind: "sf.ai.offer_group", id: "regatta", value: (on: false)),
-    define(kind: "sf.ai.place", id: "net_loft", value: (offers: {
+    define(kind: "ol.ai.offer_group", id: "regatta", value: (on: false)),
+    define(kind: "ol.ai.place", id: "net_loft", value: (offers: {
         "mend": (activity: "mend.net", for: ["toil"], weight: 3.0, hours: [("06:00", "12:00"), ("14:00", "18:00")]),
         "tar": (activity: "mend.hull", for: ["toil"], at_once: 1, stay_min: (20.0, 40.0)),
         "steer": (activity: "steer", for: ["toil"], when: ["self.rank >= 3 and not place.flooded = 1"]),
         "race": (activity: "race", for: ["toil", "play"], group: "Regatta"),
         "night_watch": (activity: "watch", for: ["vigil"], hours: [("22:00", "04:00")], group: "undeclared"),
     })),
-    define(kind: "sf.ai.place", id: "empty_rock", value: ()),
+    define(kind: "ol.ai.place", id: "empty_rock", value: ()),
 ]"#;
 
 pub(crate) fn kinds_of(text: &str) -> (PlaceKinds, Vec<PlaceIssue>) {
@@ -222,7 +222,7 @@ fn the_pick_is_weighted_seeded_and_ends_by_its_stay_or_closing_time() {
 #[test]
 fn a_bad_offer_is_left_out_with_its_reason() {
     let (kinds, issues) = kinds_of(
-        r#"[define(kind: "sf.ai.place", id: "p", value: (offers: {
+        r#"[define(kind: "ol.ai.place", id: "p", value: (offers: {
             "a": (activity: "x", for: []),
             "b": (activity: "x", for: ["toil"], weight: 0.0),
             "c": (activity: "x", for: ["toil"], at_once: 0),
@@ -271,7 +271,7 @@ fn the_pick_does_not_depend_on_how_many_areas_overlap() {
 
     // One area that offers a thing under two names counts both.
     let (kinds, issues) = kinds_of(
-        r#"[define(kind: "sf.ai.place", id: "net_loft", value: (offers: {
+        r#"[define(kind: "ol.ai.place", id: "net_loft", value: (offers: {
             "a": (activity: "knot", for: ["toil"]), "b": (activity: "knot", for: ["toil"], weight: 2.0), "c": (activity: "coil", for: ["toil"])}))]"#,
     );
     assert_eq!(issues, []);

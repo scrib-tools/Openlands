@@ -17,12 +17,12 @@ const YARD: &str = r#"(name: "yard", cameras: [(name: "all", eye: (5.0, 5.0, 5.0
 ])"#;
 
 const DEFS: &str = r#"[
-    define(kind: "sf.interact.verb", id: "open", value: (label: "Open")),
-    define(kind: "sf.interact.verb", id: "ring", value: (label: "Ring")),
-    define(kind: "sf.interact.def", id: "made/gate", value: (slots: { "leaf": Some((
+    define(kind: "ol.interact.verb", id: "open", value: (label: "Open")),
+    define(kind: "ol.interact.verb", id: "ring", value: (label: "Ring")),
+    define(kind: "ol.interact.def", id: "made/gate", value: (slots: { "leaf": Some((
         kind: Door((hinge: (-0.5, 0.0, 0.0), axis: (0.0, 1.0, 0.0), open_deg: 90.0, both_ways: true, close_behind: false)), verb: "open",
     )) })),
-    define(kind: "sf.interact.def", id: "made/bell", value: (verbs: { "ring": Some(()) })),
+    define(kind: "ol.interact.def", id: "made/bell", value: (verbs: { "ring": Some(()) })),
 ]"#;
 
 fn world() -> World {

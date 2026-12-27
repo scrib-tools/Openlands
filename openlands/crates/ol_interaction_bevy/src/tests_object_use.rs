@@ -11,14 +11,14 @@ use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 use crate::{ObjectUseChanged, ObjectUseData, rebuild_object_use_data};
 
 const BASE: &str = r#"[
-    define(kind: "sf.anim.hand_pose", id: "wrap_cyl", value: (skeletons: { "humanoid": (clip: "pose.wrap") })),
-    define(kind: "sf.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "body": "centre" })),
-    define(kind: "sf.interact.use", id: "cup.drink", value: (
+    define(kind: "ol.anim.hand_pose", id: "wrap_cyl", value: (skeletons: { "humanoid": (clip: "pose.wrap") })),
+    define(kind: "ol.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "body": "centre" })),
+    define(kind: "ol.interact.use", id: "cup.drink", value: (
         grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.04)), pose: "wrap_cyl") },
         keep: [(keypoint: "opening", toward: "bone:mouth", during: "tilt")],
         clips: "use.drink.cup",
     )),
-    define(kind: "sf.interact.use", id: "cup.carry", value: (grips: { "main": (at: "body") }, clips: "use.carry.cup")),
+    define(kind: "ol.interact.use", id: "cup.carry", value: (grips: { "main": (at: "body") }, clips: "use.carry.cup")),
 ]"#;
 
 fn db(files: &[&str]) -> RecordDb {
@@ -55,8 +55,8 @@ fn an_override_file_changes_the_grip_and_sends_one_change() {
 
     // A mod's override moves the palm and removes the carry use.
     let over = r#"[
-        patch(kind: "sf.interact.use", id: "cup.drink", set: { "grips.main.palm.t": (0.01, 0.0, -0.06) }),
-        delete(kind: "sf.interact.use", id: "cup.carry"),
+        patch(kind: "ol.interact.use", id: "cup.drink", set: { "grips.main.palm.t": (0.01, 0.0, -0.06) }),
+        delete(kind: "ol.interact.use", id: "cup.carry"),
     ]"#;
     assert!(rebuild_object_use_data(app.world_mut(), &db(&[BASE, over]), &vocab));
     assert_eq!(changes(&mut app), vec![2]);
@@ -66,7 +66,7 @@ fn an_override_file_changes_the_grip_and_sends_one_change() {
     assert!(data.issues().is_empty(), "{:?}", data.issues());
 
     // A bad override is one issue with its mod; the good rows stay.
-    let bad = r#"[ patch(kind: "sf.interact.use", id: "cup.drink", set: { "grips.main.pose": "claw" }) ]"#;
+    let bad = r#"[ patch(kind: "ol.interact.use", id: "cup.drink", set: { "grips.main.pose": "claw" }) ]"#;
     rebuild_object_use_data(app.world_mut(), &db(&[BASE, bad]), &vocab);
     let data = app.world().resource::<ObjectUseData>();
     assert_eq!(data.issues().len(), 1);
@@ -99,22 +99,22 @@ mod runtime {
     };
 
     pub(super) const USES: &str = r#"[
-        define(kind: "sf.anim.hand_pose", id: "wrap_cyl", value: (skeletons: { "humanoid": (clip: "pose.wrap") })),
-        define(kind: "sf.anim.hand_pose", id: "hook_handle", value: (skeletons: { "humanoid": (clip: "pose.hook") })),
-        define(kind: "sf.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
+        define(kind: "ol.anim.hand_pose", id: "wrap_cyl", value: (skeletons: { "humanoid": (clip: "pose.wrap") })),
+        define(kind: "ol.anim.hand_pose", id: "hook_handle", value: (skeletons: { "humanoid": (clip: "pose.hook") })),
+        define(kind: "ol.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
             left: (t: (0.0, 0.08, 0.0)), right: (t: (0.0, 0.08, 0.0)), points: { "mouth": (bone: "head", t: (0.0, 0.0, 0.1)) })),
-        define(kind: "sf.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "body": "centre" })),
-        define(kind: "sf.interact.prop_class", id: "chair", value: (keypoints: { "back_top": "top-0.02" })),
-        define(kind: "sf.interact.use", id: "cup.carry", value: (
+        define(kind: "ol.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "body": "centre" })),
+        define(kind: "ol.interact.prop_class", id: "chair", value: (keypoints: { "back_top": "top-0.02" })),
+        define(kind: "ol.interact.use", id: "cup.carry", value: (
             grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.04), r: (0.0, 90.0, 0.0)), pose: "wrap_cyl", curl: 0.9) },
             keep: [(axis: "up", toward: "world_up", within: 15.0)],
             clips: "use.carry.cup",
         )),
-        define(kind: "sf.interact.use", id: "cup.loose", value: (
+        define(kind: "ol.interact.use", id: "cup.loose", value: (
             grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.04), r: (0.0, 90.0, 0.0))) },
             clips: "use.carry.cup",
         )),
-        define(kind: "sf.interact.use", id: "chair.pull_out", value: (
+        define(kind: "ol.interact.use", id: "chair.pull_out", value: (
             hands: both,
             grips: {
                 "left": (at: "back_top", palm: (t: (-0.18, 0.0, 0.0), r: (0.0, 0.0, -90.0)), pose: "hook_handle", curl: 0.8),
@@ -300,7 +300,7 @@ mod runtime {
         frame(&mut app, h, 0.0, None);
         frame(&mut app, h, DT, None);
         let before = app.world().get::<UseProp>(prop).unwrap().world;
-        let edit = r#"[ patch(kind: "sf.interact.use", id: "cup.loose", set: { "grips.main.palm.t": (0.0, 0.0, -0.10) }) ]"#;
+        let edit = r#"[ patch(kind: "ol.interact.use", id: "cup.loose", set: { "grips.main.palm.t": (0.0, 0.0, -0.10) }) ]"#;
         assert!(rebuild_object_use_data(app.world_mut(), &db(&[USES, edit]), &Vocabulary::default()));
         frame(&mut app, h, 2.0 * DT, None);
         let after = app.world().get::<UseProp>(prop).unwrap().world;
@@ -309,7 +309,7 @@ mod runtime {
         assert!((shift.length() - 0.06).abs() < 1e-4, "moved by the edit: {shift}");
         assert!(app.world().get::<ActiveUse>(h).is_some(), "the use kept running");
 
-        let gone = r#"[ delete(kind: "sf.interact.use", id: "cup.loose") ]"#;
+        let gone = r#"[ delete(kind: "ol.interact.use", id: "cup.loose") ]"#;
         rebuild_object_use_data(app.world_mut(), &db(&[USES, gone]), &Vocabulary::default());
         frame(&mut app, h, 3.0 * DT, None);
         let ended = drain::<UseEnded>(&mut app);
@@ -468,8 +468,8 @@ mod runtime {
 
     /// A made-up flat board held up before the body: no clip, both hands on its short edges, its face kept toward the mouth.
     const BOARD: &str = r#"[
-        define(kind: "sf.interact.prop_class", id: "board", value: (keypoints: { "edge_left": "max_x", "edge_right": "min_x" })),
-        define(kind: "sf.interact.use", id: "board.show", value: (
+        define(kind: "ol.interact.prop_class", id: "board", value: (keypoints: { "edge_left": "max_x", "edge_right": "min_x" })),
+        define(kind: "ol.interact.use", id: "board.show", value: (
             hands: both,
             grips: { "left": (at: "edge_left", palm: (t: (0.0, -0.01, 0.0))), "right": (at: "edge_right", palm: (t: (0.0, -0.01, 0.0))) },
             prop_motion: before_body(point: "mouth", at: (t: (0.0, -0.4, 0.4), r: (-20.0, 0.0, 0.0))),
@@ -554,10 +554,10 @@ fn clip_marks_and_hand_poses_resolve_on_a_skeleton() {
     let joint = |name: &str, parent: Option<usize>| SourceJoint { name: name.into(), parent, rest: Trs { rotation: rest, ..Trs::IDENTITY } };
     let (skeleton, _) = Skeleton::new(&[joint("hand_r", None), joint("f_r", Some(0)), joint("hand_l", None), joint("f_l", Some(2))]).unwrap();
     let poses = r#"[
-        define(kind: "sf.anim.hand_pose", id: "curl", value: (skeletons: { "humanoid": (joints: { "f_r": (0.0, 90.0, 0.0) }) })),
-        define(kind: "sf.anim.hand_pose", id: "clip_pose", value: (skeletons: { "humanoid": (clip: "pose.x") })),
-        define(kind: "sf.anim.hand_pose", id: "odd", value: (skeletons: { "humanoid": (joints: { "f_x": (0.0, 1.0, 0.0) }) })),
-        define(kind: "sf.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r", mirror: { "f_r": "f_l" })),
+        define(kind: "ol.anim.hand_pose", id: "curl", value: (skeletons: { "humanoid": (joints: { "f_r": (0.0, 90.0, 0.0) }) })),
+        define(kind: "ol.anim.hand_pose", id: "clip_pose", value: (skeletons: { "humanoid": (clip: "pose.x") })),
+        define(kind: "ol.anim.hand_pose", id: "odd", value: (skeletons: { "humanoid": (joints: { "f_x": (0.0, 1.0, 0.0) }) })),
+        define(kind: "ol.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r", mirror: { "f_r": "f_l" })),
     ]"#;
     let (table, issues) = ol_interaction::object_use::ObjectUseTable::from_db(&db(&[poses]), &Vocabulary::default());
     assert!(issues.is_empty(), "{issues:?}");

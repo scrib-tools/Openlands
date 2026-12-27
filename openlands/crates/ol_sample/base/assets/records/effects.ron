@@ -1,4 +1,4 @@
-// Fire and smoke, drawn by the engine (`sf.fx.effect`; every word: openlands/docs/specs/particles.md), and which kind of lamp
+// Fire and smoke, drawn by the engine (`ol.fx.effect`; every word: openlands/docs/specs/particles.md), and which kind of lamp
 // (objects.ron) burns with which (`sample.flame`, its id the kind's). One more flame is one more of each.
 // `texture`: `engine://` is the engine's own folder (openlands/base), `ol_ui_content://` a mod's `assets/`.
 // Every value is a Guess until the owner looked.
@@ -7,7 +7,7 @@
   // The light stands over the logs, the flame starts among them.
   define(kind: "sample.flame", id: "sample/fire", value: (effect: "sample/campfire", below_m: 0.45)),
 
-  define(kind: "sf.fx.effect", id: "sample/torch_flame", value: (
+  define(kind: "ol.fx.effect", id: "sample/torch_flame", value: (
     max_distance_m: 120.0,
     emitters: [
       // The flame: a sheet of a simulated fire that goes round (`flipbook`), about two cards at a time, each from a moment of its own, half
@@ -64,7 +64,7 @@
     ],
   )),
 
-  define(kind: "sf.fx.effect", id: "sample/campfire", value: (
+  define(kind: "ol.fx.effect", id: "sample/campfire", value: (
     max_distance_m: 150.0,
     emitters: [
       // The flames: a sheet of a simulated fire on a bed, about two cards at a time; the card is 0.95 m wide, the flames on it about as high.

@@ -15,7 +15,7 @@ pub const PHASE_FRONTEND: &str = "frontend";
 pub const PHASE_IN_GAME: &str = "in_game";
 
 /// One condition. Written as a small table, the shape picks the variant:
-/// `{ setting = "sf.upscaler", is = "dlss" }`, `{ trait = "dlss" }`,
+/// `{ setting = "ol.upscaler", is = "dlss" }`, `{ trait = "dlss" }`,
 /// `{ phase = "frontend" }`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]

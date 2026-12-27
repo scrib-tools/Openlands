@@ -1,4 +1,4 @@
-// New flames and smoke in place of those inside the models (`sf.fx.stand_in`, openlands/docs/specs/particles.md "Standing"), with
+// New flames and smoke in place of those inside the models (`ol.fx.stand_in`, openlands/docs/specs/particles.md "Standing"), with
 // `mw.particles.gpu` and `mw.particles.stand_ins` on. A record knows an emitter by its picture and by how high it reaches.
 //
 // `pictures`: paths of the emitters' pictures, `*` and `?` allowed, e.g. "textures/tx_*fire*". The first record (by id) that names a
@@ -9,7 +9,7 @@
 // scrib/crates/mw_assets/tests/emitters_install.rs prints them.
 [
   // The made-up models of the level `fire-lab`: a torch 0.6 m high, a fire 1.2 m, smoke 5.2 m, all with one picture.
-  define(kind: "sf.fx.stand_in", id: "made_up_models", value: (
+  define(kind: "ol.fx.stand_in", id: "made_up_models", value: (
     pictures: ["mw_exterior_bevy/level/soft_card.png"],
     play: [
       (effect: "torch_flame", height_m: 0.55),
@@ -19,7 +19,7 @@
   )),
   // The models of the game, by the list of that test (2026-12-25): 114 emitters of lamps, lanterns and torches with the first picture,
   // 29 candles with the two after it, all small; one picture on a wick and on a torch, so the height tells them apart.
-  define(kind: "sf.fx.stand_in", id: "flames", value: (
+  define(kind: "ol.fx.stand_in", id: "flames", value: (
     pictures: ["textures/tx_firealpha01.*", "textures/tx_firealpha02.*", "textures/tx_firealpha03.*"],
     play: [
       (effect: "candle_flame", height_m: 0.1),
@@ -27,7 +27,7 @@
     ],
   )),
   // Fire pits, braziers and hearths.
-  define(kind: "sf.fx.stand_in", id: "fires", value: (
+  define(kind: "ol.fx.stand_in", id: "fires", value: (
     pictures: ["textures/tx_firealpha10.*", "textures/tx_firealpha00a.*", "textures/tx_firealpha00.*"],
     play: [
       (effect: "torch_flame", height_m: 0.3),
@@ -36,12 +36,12 @@
   )),
   // The sparks and the smoke that stand beside a flame in the same model (test `every_fire_and_smoke_by_model`): the new flames bring
   // their own. The steam of creatures has the same picture but moves with their bones, and those always keep theirs.
-  define(kind: "sf.fx.stand_in", id: "fire_company", value: (
+  define(kind: "ol.fx.stand_in", id: "fire_company", value: (
     pictures: ["textures/tx_firespark00.*", "textures/tx_fireash00.*", "textures/tx_smokealpha00.*"],
     play: [(effect: "none", height_m: 1.0)],
   )),
   // Chimneys.
-  define(kind: "sf.fx.stand_in", id: "chimneys", value: (
+  define(kind: "ol.fx.stand_in", id: "chimneys", value: (
     pictures: ["textures/tx_smokealpha00a.*"],
     play: [(from_m: 2.0, effect: "smoke_column", height_m: 5.0)],
   )),

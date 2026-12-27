@@ -1,17 +1,17 @@
 //! The map's host (`openlands/docs/specs/map.md`, ui-adapter.md "Map"): the `open_map` action opens and closes
 //! `ol_ui_screens::map_screen` with the baked layer, where the player is and the target. Time keeps running (owner,
 //! map-in-hand.md). With `map.hand.enabled` on it opens on a sheet in the player's hands (`ol_held_page_bevy`, the
-//! `sf.interact.page` record of the screen's id), over the whole screen where the hands can't hold one.
+//! `ol.interact.page` record of the screen's id), over the whole screen where the hands can't hold one.
 //!
 //! - [`MapData`]: the layer as it was baked and where its tiles are, read once at the start. No layer (a test level, a
 //!   generated world): the action answers with a line instead of a map. No bake: the map opens empty and says what to run.
 //! - [`MapPlaces`]: the places, kinds and regions, from the exterior's records ([`mw_world::map::MapWorld`]: one place per
-//!   name, however many cells carry it) and from `sf.map.place` / `sf.map.region` records, which win. [`index_places`] turns
+//!   name, however many cells carry it) and from `ol.map.place` / `ol.map.region` records, which win. [`index_places`] turns
 //!   them into the [`MapBookRes`] the framework discovers places with.
 //! - `ol_map_bevy::MapMarks` holds what a map marks, for this screen and any later surface: [`follow`] writes the player's
 //!   last place outside when it changes; a quest tracker writes the target. It also says where the player explores
 //!   (`MapExplorers`): outside only, nothing is discovered indoors.
-//! - The player's pins: the screen asks ([`MapScreenEvent`]), [`pin`] sends the command, `sf/map` saves them. All look alike.
+//! - The player's pins: the screen asks ([`MapScreenEvent`]), [`pin`] sends the command, `ol/map` saves them. All look alike.
 //! - `ShowMap` in a dialogue result discovers every place whose name starts with its prefix ([`show_map`]).
 //!
 //! - A load and a new game forget all of it and bring back what was saved (`ol_map_bevy::map_section`, registered in

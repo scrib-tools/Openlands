@@ -199,7 +199,7 @@ fn record_kind_registers() {
     let mut db = RecordDb::new();
     register_schedule_kinds(&mut db).unwrap();
     assert!(db.is_serde_kind(SCHEDULE_KIND));
-    assert_eq!(SCHEDULE_KIND, "sf.ai.schedule");
+    assert_eq!(SCHEDULE_KIND, "ol.ai.schedule");
 }
 
 // --- AI11b: reconcile ------------------------------------------------------------------------
@@ -552,7 +552,7 @@ fn a_do_window_names_its_occasion_and_old_files_load_unchanged() {
         let mut db = RecordDb::new();
         register_schedule_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
-        let text = format!("[define(kind: \"sf.ai.schedule\", id: \"d\", value: (windows: [{windows}]))]");
+        let text = format!("[define(kind: \"ol.ai.schedule\", id: \"d\", value: (windows: [{windows}]))]");
         let outcome = ol_records::apply_record_file(&mut db, src, &text, ol_records::RecordFormat::Ron).unwrap();
         match outcome.errors.first() {
             Some(e) => Err(e.to_string()),

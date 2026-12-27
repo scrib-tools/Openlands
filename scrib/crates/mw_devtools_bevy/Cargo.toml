@@ -13,7 +13,7 @@ doctest = false
 # Bevy Remote Protocol agent tools (`remote.rs`, `ready::Readiness`); the app's `remote` turns it on.
 # `live_ab` notes when F4 asks for DLSS in an exe built without it; the app's `dlss` turns it on.
 dlss = []
-# `ol_tunables_bevy/remote`: the `sf.tunables/list|get|set|reset` methods.
+# `ol_tunables_bevy/remote`: the `ol.tunables/list|get|set|reset` methods.
 remote = ["dep:bevy_remote", "dep:bevy_brp_extras", "dep:schemars", "dep:serde", "dep:serde_json", "mw_environment_bevy/remote", "ol_tunables_bevy/remote", "ol_scenekit_bevy/remote"]
 
 [dependencies]

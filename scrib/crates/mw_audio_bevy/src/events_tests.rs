@@ -31,10 +31,10 @@ const CAM: Vec3 = Vec3::new(1.0, 1.6, 0.0);
 const RECORDS: &str = r#"[
     define(kind: "DOOR", id: "zorp_door", value: (flags: "", id: "zorp_door", name: "", mesh: "", script: "", open_sound: "", close_sound: "")),
     define(kind: "DOOR", id: "zorp_gate", value: (flags: "", id: "zorp_gate", name: "", mesh: "", script: "", open_sound: "Zorp Gate Opens", close_sound: "")),
-    define(kind: "sf.audio.event", id: "locked", value: (cue: "rattle", on: { "door": "clunk", "zorp gate opens": "clang" })),
-    define(kind: "sf.audio.event", id: "opened", value: (on: { "zorp_box": "creak" })),
-    define(kind: "sf.audio.event", id: "lock.opened", value: (cue: "click")),
-    define(kind: "sf.audio.event", id: "trap.sprung", value: (cue: "none")),
+    define(kind: "ol.audio.event", id: "locked", value: (cue: "rattle", on: { "door": "clunk", "zorp gate opens": "clang" })),
+    define(kind: "ol.audio.event", id: "opened", value: (on: { "zorp_box": "creak" })),
+    define(kind: "ol.audio.event", id: "lock.opened", value: (cue: "click")),
+    define(kind: "ol.audio.event", id: "trap.sprung", value: (cue: "none")),
 ]"#;
 
 fn app(on: bool) -> App {
@@ -117,7 +117,7 @@ fn a_raised_skill_of_the_player_is_heard_once() {
     let mut db = RecordDb::new();
     ol_audio::register_kinds(&mut db).unwrap();
     let source = db.add_source("made up", &[]);
-    apply_record_file(&mut db, source, r#"[define(kind: "sf.audio.event", id: "skill.raised", value: (cue: "ding"))]"#, RecordFormat::Ron).unwrap();
+    apply_record_file(&mut db, source, r#"[define(kind: "ol.audio.event", id: "skill.raised", value: (cue: "ding"))]"#, RecordFormat::Ron).unwrap();
     let mut app = app(true);
     app.world_mut().resource_mut::<EventAudio>().sounds = EventSounds::load(&db);
     let raise = |owner, source| StatMessage(StatEvent::SkillRaised { owner, skill: StatIdx(0), base: 6.0, source, cause: Cause { kind: CauseKind::Combat, source: None, tick: 1 } });

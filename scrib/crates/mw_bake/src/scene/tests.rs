@@ -143,8 +143,8 @@ fn what_a_use_moves_stays_an_entity() {
         assert!(ol_records::apply_record_file(&mut db, mods, records, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
         MwSceneSource::build(&db, leaf_and_glass())
     };
-    let define = |id: &str| format!(r#"define(kind: "sf.interact.def", id: "{id}", value: ({MOTIONS})),"#);
-    let added = r#"define(kind: "sf.interact.bind", id: "t/windows", value: (match: (record: "window"), def: "t/sinks", adds: true)),"#;
+    let define = |id: &str| format!(r#"define(kind: "ol.interact.def", id: "{id}", value: ({MOTIONS})),"#);
+    let added = r#"define(kind: "ol.interact.bind", id: "t/windows", value: (match: (record: "window"), def: "t/sinks", adds: true)),"#;
     let placements = ["window", "rock"].map(|id| placement("STAT", id, PlacementClass::Static, PlacementFlags::empty()));
     let models = [opaque(), opaque()];
     for records in [format!("[{}]", define("window")), format!("[{} {added}]", define("t/sinks"))] {
@@ -371,12 +371,12 @@ fn cooker_promotion_rule_is_unchanged() {
         "let cutout = m.extras.get(extras::BLEND).map(String::as_str);",
         r#"let blended = !crate::cutout_foliage() && cutout == Some("cutout");"#,
         r#"let candidate = cutout == Some("cutout_candidate") && crate::texture_is_cutout(vfs, m.base_color_texture.as_deref());"#,
-        "SfAlpha::Opaque => AlphaMode::Opaque,
-         SfAlpha::Mask(_) if blended => AlphaMode::Blend,
-         SfAlpha::Mask(cutoff) => AlphaMode::Mask(cutoff),
-         SfAlpha::Blend if additive => AlphaMode::Add,
-         SfAlpha::Blend if candidate => AlphaMode::Mask(mw_nif::CUTOUT_CUTOFF),
-         SfAlpha::Blend => AlphaMode::Blend,",
+        "OlAlpha::Opaque => AlphaMode::Opaque,
+         OlAlpha::Mask(_) if blended => AlphaMode::Blend,
+         OlAlpha::Mask(cutoff) => AlphaMode::Mask(cutoff),
+         OlAlpha::Blend if additive => AlphaMode::Add,
+         OlAlpha::Blend if candidate => AlphaMode::Mask(mw_nif::CUTOUT_CUTOFF),
+         OlAlpha::Blend => AlphaMode::Blend,",
     ] {
         assert!(
             cooker.contains(&squash(rule)),

@@ -2,17 +2,17 @@
 //! conventions of `ol_model::steps` and `ol_anim::steps`.
 //!
 //! Subject: a model path (the same subject as `mesh.cook`). Output: a
-//! [`CollisionMesh`] (`SFCL`). The geometry is the model's authored
+//! [`CollisionMesh`] (`OLCL`). The geometry is the model's authored
 //! collision when the adapter has it ([`CollisionRules::authored`], e.g. a
 //! legacy format's collision nodes), else a render LOD of the `mesh.cook`
 //! product (LOD1 by default: collision needn't follow every bevel). Models
 //! `mesh.cook` skipped (animated, skinned) get an empty mesh: no static
-//! collision in M3. Mods can ship `collision/<model path>.sfcol`, which
+//! collision in M3. Mods can ship `collision/<model path>.olcol`, which
 //! wins (authored beats derived).
 //!
 //! `collision.surface`, same subject: the [`SurfaceSheet`] of that mesh, its textures' names by triangle. A product of its own,
-//! so that the mesh's bytes, which nav tiles and mods' files go by, stay what they are. A mod's `.sfcol` gets names from a
-//! `collision/<model path>.sfsheet` of its own.
+//! so that the mesh's bytes, which nav tiles and mods' files go by, stay what they are. A mod's `.olcol` gets names from a
+//! `collision/<model path>.olsheet` of its own.
 //!
 //! Adapter data that isn't a file enters the key as parameters: the rules'
 //! version and the cook settings.
@@ -143,7 +143,7 @@ impl Step for CollisionCookStep {
         Ok(mesh.to_bytes())
     }
     fn override_path(&self, subject: &str) -> Option<String> {
-        Some(format!("collision/{subject}.sfcol"))
+        Some(format!("collision/{subject}.olcol"))
     }
 }
 
@@ -181,6 +181,6 @@ impl Step for CollisionSurfaceStep {
         Ok(SurfaceSheet::take(RENDER_ORIGIN, &names, &mut mesh).to_bytes())
     }
     fn override_path(&self, subject: &str) -> Option<String> {
-        Some(format!("collision/{subject}.sfsheet"))
+        Some(format!("collision/{subject}.olsheet"))
     }
 }

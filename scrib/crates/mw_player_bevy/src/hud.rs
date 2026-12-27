@@ -65,12 +65,12 @@ pub const HUD_SCREEN: &str = "hud";
 pub const HUD_EDIT_SCREEN: &str = "hud_edit";
 /// The player's NPC record (Morrowind.esm).
 pub(crate) const PLAYER_RECORD: &str = "player";
-/// Bar ids (`.sf-hud-bar.<id>` in the theme sheet, `hud-bar-<id>` in the Fluent file) and the
+/// Bar ids (`.ol-hud-bar.<id>` in the theme sheet, `hud-bar-<id>` in the Fluent file) and the
 /// stat role each shows, in Morrowind's order, top to bottom.
 pub const BARS: [(&str, Role); 3] = [("health", Role::Health), ("magicka", Role::Mana), ("fatigue", Role::Stamina)];
 /// The bar ids of [`BARS`].
 pub const BAR_IDS: [&str; 3] = [BARS[0].0, BARS[1].0, BARS[2].0];
-/// The breath bar's id (`.sf-hud-bar.breath`, `hud-bar-breath`), shown after [`BARS`].
+/// The breath bar's id (`.ol-hud-bar.breath`, `hud-bar-breath`), shown after [`BARS`].
 pub const BREATH_BAR: &str = "breath";
 
 /// The breath bar's (current, max) in whole percent, while the body holds less than a full

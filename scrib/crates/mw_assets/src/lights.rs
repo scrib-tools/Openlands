@@ -7,7 +7,7 @@
 //! [`add_night_tunables`]. The three calibration ones carry framework names but are declared here,
 //! with the game's values as their defaults, the way `mw_environment_bevy::quality_tunables` declares
 //! framework-named values: their framework home (`ol_sky_bevy`, which owns `SkyConfig`) doesn't
-//! declare or bind them yet; once it does, these become the builtin mod's `sf.tunable` records.
+//! declare or bind them yet; once it does, these become the builtin mod's `ol.tunable` records.
 
 use bevy::light::GlobalAmbientLight;
 use bevy::prelude::*;

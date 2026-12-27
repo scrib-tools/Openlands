@@ -37,7 +37,7 @@ use crate::{
 // tunables: const (message order, not feel)
 const SETTLE_TICKS: u64 = 2;
 
-/// The placement behind each name an `sf.interact.link` may use; filled by the host.
+/// The placement behind each name an `ol.interact.link` may use; filled by the host.
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
 pub struct LinkNames(pub BTreeMap<String, PlacementId>);
 

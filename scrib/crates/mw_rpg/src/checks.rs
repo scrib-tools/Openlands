@@ -1,7 +1,7 @@
 //! Dialogue checks and option sets, Morrowind adapter (dialogue-checks.md "Morrowind", DQ-42b).
 //!
 //! - **Pack content.** [`DialoguePack`] is what the game's own dialogue data adds beside the INFOs:
-//!   rules (`sf.dialogue.rule`), check records (`sf.dialogue.check`) and the text of every pack
+//!   rules (`ol.dialogue.rule`), check records (`ol.dialogue.check`) and the text of every pack
 //!   line by response id. The quick replies (`replies.ron`, DQ-39c) and the showcase checks
 //!   (`data/dialogue/checks.ron`, Modern only) both load into one, compiled once with the INFOs
 //!   ([`crate::MwRules::compile_with`]). The text map is the named scaffold `PackLineText`

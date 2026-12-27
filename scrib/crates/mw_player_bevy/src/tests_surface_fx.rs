@@ -116,7 +116,7 @@ fn ids(asked: &[PlayFx]) -> Vec<&str> {
 /// By the wall's name, at its face and out of it, once a swing; the shipped words, one nobody named, one no code knows.
 #[test]
 fn a_wall_throws_up_what_its_surface_names() {
-    let goo = r#"[define(kind: "sf.fx.surface", id: "zorpstuff", value: (hit: "my_goo")), define(kind: "sf.fx.surface", id: "hush", value: (hit: "none"))]"#;
+    let goo = r#"[define(kind: "ol.fx.surface", id: "zorpstuff", value: (hit: "my_goo")), define(kind: "ol.fx.surface", id: "hush", value: (hit: "none"))]"#;
     for (words, effect) in [
         (r#"surface: "stone""#, "hit_stone"),
         (r#"surface: "wood""#, "hit_wood"),
@@ -152,7 +152,7 @@ fn once_a_swing_and_only_while_effects_are_on() {
 fn a_wall_sounds_like_its_surface_and_each_switch_is_its_own() {
     #[derive(Resource, Default)]
     struct Met(usize);
-    let goo = r#"[define(kind: "sf.combat.surface_sound", id: "zorpstuff", value: (hit: ["squelch", "drip"])), define(kind: "sf.combat.surface_sound", id: "hush", value: (hit: []))]"#;
+    let goo = r#"[define(kind: "ol.combat.surface_sound", id: "zorpstuff", value: (hit: ["squelch", "drip"])), define(kind: "ol.combat.surface_sound", id: "hush", value: (hit: []))]"#;
     for (words, cues) in [
         (r#"surface: "stone""#, &["blow_wall_stone"][..]),
         (r#"surface: "wood""#, &["blow_wall_wood"]),
@@ -203,7 +203,7 @@ fn a_swing_in_the_air_meets_nothing() {
 fn a_saved_file_changes_the_next_blow() {
     let (mut app, _) = armed(&wall(r#"surface: "stone""#), "[]", true);
     swing(&mut app, 1);
-    app.insert_resource(mw_boot_bevy::hot_reload::LiveRecords(records(r#"[patch(kind: "sf.fx.surface", id: "stone", set: { "hit": "my_goo" })]"#)));
+    app.insert_resource(mw_boot_bevy::hot_reload::LiveRecords(records(r#"[patch(kind: "ol.fx.surface", id: "stone", set: { "hit": "my_goo" })]"#)));
     assert_eq!(ids(&swing(&mut app, 1)), ["my_goo"]);
 }
 
@@ -290,7 +290,7 @@ fn before_a_crate(material: Option<&str>, health: f32, text: &str) -> App {
 /// One effect a swing, its material's and not the wall's, whether it breaks or stands; a mod's own row for a word no code knows.
 #[test]
 fn a_blow_on_a_breakable_shows_what_it_is_made_of_and_not_the_wall_it_is_too() {
-    let goo = r#"[define(kind: "sf.fx.surface", id: "zorpstuff", value: (hit: "my_goo"))]"#;
+    let goo = r#"[define(kind: "ol.fx.surface", id: "zorpstuff", value: (hit: "my_goo"))]"#;
     for (material, effect) in [
         (Some("wood"), "hit_wood"),
         (Some("clay"), "hit_stone"),

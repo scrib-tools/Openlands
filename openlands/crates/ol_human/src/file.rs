@@ -1,8 +1,8 @@
-//! The cooked model file (`.sfhuman`): eight letters, a version, then the model as postcard.
+//! The cooked model file (`.olhuman`): eight letters, a version, then the model as postcard.
 
 use crate::{HumanModel, ModelError};
 
-pub const MAGIC: [u8; 8] = *b"SFHUMAN\0";
+pub const MAGIC: [u8; 8] = *b"OLHUMAN\0";
 /// One more on every change of [`HumanModel`]'s layout; an older file is converted again.
 pub const VERSION: u32 = 1;
 

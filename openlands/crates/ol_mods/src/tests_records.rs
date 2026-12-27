@@ -256,7 +256,7 @@ fn tunables_files_become_records() {
     let tmp = tempfile::tempdir().unwrap();
     let mods = tmp.path().join("mods");
     for m in ["a", "b"] {
-        write_mod(&mods, m, "x.ron", r#"[define(kind: "sf.tunable", id: "kite.tail", value: (value: 1))]"#);
+        write_mod(&mods, m, "x.ron", r#"[define(kind: "ol.tunable", id: "kite.tail", value: (value: 1))]"#);
         std::fs::create_dir_all(mods.join(m).join("data/tunables/deep")).unwrap();
     }
     let file = |m: &str, name: &str| mods.join(m).join("data/tunables").join(name);

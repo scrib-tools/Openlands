@@ -1,4 +1,4 @@
-//! A use of one object that runs a verb on another, as data (interaction-outcomes.md, IN34): the `sf.interact.link`
+//! A use of one object that runs a verb on another, as data (interaction-outcomes.md, IN34): the `ol.interact.link`
 //! record kind, its validation, and what waits for a target that is not loaded. Bevy-free; the shell
 //! (`ol_interaction_bevy::link`) resolves the names and runs it.
 //!
@@ -17,12 +17,12 @@ use crate::data::{Checker, DataIssue, Problem, Vocabulary, last_source};
 use crate::def::TagId;
 
 /// Record kind of a link ([`LinkData`]).
-pub const LINK_KIND: &str = "sf.interact.link";
+pub const LINK_KIND: &str = "ol.interact.link";
 /// The overlay's owner name of a target's [`PendingLinks`].
 pub const PENDING_LINKS_OWNER: &str = "link";
 const PENDING_VERSION: u8 = 1;
 
-/// `sf.interact.link`: a use of `from` runs a verb on each of `to`; record id = the link's own name.
+/// `ol.interact.link`: a use of `from` runs a verb on each of `to`; record id = the link's own name.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct LinkData {
@@ -58,7 +58,7 @@ impl Link {
 pub struct Links(Vec<Link>);
 
 impl Links {
-    /// Every `sf.interact.link` record of `db`, checked against `vocab` (with `db`'s records added). A bad pair of
+    /// Every `ol.interact.link` record of `db`, checked against `vocab` (with `db`'s records added). A bad pair of
     /// verbs or an empty target is skipped with one issue; a link with no source, target or pair left is skipped whole.
     #[must_use]
     pub fn from_db(db: &RecordDb, vocab: &Vocabulary) -> (Self, Vec<DataIssue>) {

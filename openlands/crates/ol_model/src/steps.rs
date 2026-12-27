@@ -168,8 +168,8 @@ impl Step for ModelInfoStep {
     }
 }
 
-/// The cooked `.sfmesh` (a [`crate::Cooked`]). Mods can ship
-/// `cooked/<model path>.sfmesh` to replace it.
+/// The cooked `.olmesh` (a [`crate::Cooked`]). Mods can ship
+/// `cooked/<model path>.olmesh` to replace it.
 pub struct MeshCookStep {
     pub importers: Importers,
     pub settings: CookSettings,
@@ -201,7 +201,7 @@ impl Step for MeshCookStep {
         Ok(cooked.to_bytes())
     }
     fn override_path(&self, subject: &str) -> Option<String> {
-        Some(format!("cooked/{subject}.sfmesh"))
+        Some(format!("cooked/{subject}.olmesh"))
     }
 }
 

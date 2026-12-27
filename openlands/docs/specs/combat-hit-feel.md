@@ -136,7 +136,7 @@ light one; does the camera shake support the hit without blurring the target.
 
 ## Open
 
-- VFX tags play since CHAIN-2b slice 4 ([particles](particles.md) "Who asks"). Rows are `sf.combat.hit_feel` records; one without a `tier`
+- VFX tags play since CHAIN-2b slice 4 ([particles](particles.md) "Who asks"). Rows are `ol.combat.hit_feel` records; one without a `tier`
   counts for all, field by field under the rows that name one.
 - Morrowind's blood type per creature: built 2026-12-22, a struck material of its own (`combat-adapter.md` "Material").
 
@@ -163,18 +163,18 @@ light one; does the camera shake support the hit without blurring the target.
 
 Owner: a player must know when a blow hit. Layers, as shipped audio middleware does an impact (the surface, the weapon):
 
-- **Struck**: `sound` of a `sf.combat.hit_feel` row is a list of cues, all played on the struck body (`HitFeelTable::sound_names`).
-- **Weapon**: `sf.combat.weapon_sound` (`ol_combat/src/sounds.rs`), a row per word the host has for a weapon: `swing`, and `hit` on top of
+- **Struck**: `sound` of a `ol.combat.hit_feel` row is a list of cues, all played on the struck body (`HitFeelTable::sound_names`).
+- **Weapon**: `ol.combat.weapon_sound` (`ol_combat/src/sounds.rs`), a row per word the host has for a weapon: `swing`, and `hit` on top of
   what was struck. A field left out is the row's without a weapon.
 - **Swing**: `SwingCue` (`ol_combat_bevy/src/sounds.rs`), one per blade, `combat.sound.swing.lead_s` before it can hit, landing or not. A miss
   is the swing alone. A shot has no `SwingCue` (its clip sounds).
-- **Repeats differ**: `sf.audio.cue` (`ol_audio/src/cue_records.rs`): sounds, a range of pitch and of volume.
+- **Repeats differ**: `ol.audio.cue` (`ol_audio/src/cue_records.rs`): sounds, a range of pitch and of volume.
 
 `combat.sound.enabled`, `combat.sound.swing.enabled` (both on). The game: `mw_player_bevy/src/blow_sounds.rs`, rows in
 `base/records/{hit_feel,blow_sounds}.ron`; a guarded blow plays the row of the weapon it met, bare hands `guard`, never the wound. Ranges and
 the choice of sounds are Guesses, not heard yet.
 
-- **Wall**: `sf.combat.surface_sound`, a row per surface name, `default` for the rest; once a swing, on whoever swung
+- **Wall**: `ol.combat.surface_sound`, a row per surface name, `default` for the rest; once a swing, on whoever swung
   (`mw_player_bevy/src/surface_fx.rs`). A breakable sounds by its own material instead (`mw_audio_bevy/src/impacts.rs`).
 
 **Seen** (2026-12-24): the bursts of blows are on, `fx.hits.enabled` ([particles](particles.md)).

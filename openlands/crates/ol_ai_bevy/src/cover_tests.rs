@@ -69,7 +69,7 @@ fn yard(blocks: &[Block], on: bool) -> App {
     let mut db = RecordDb::new();
     register_concern_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
-    let text = r#"[define(kind: "sf.ai.cover", id: "sly", value: (chance: 1.0, hidden_s: (1.0, 2.0), out_s: 4.0, leave_m: 4.0, moves: 3))]"#;
+    let text = r#"[define(kind: "ol.ai.cover", id: "sly", value: (chance: 1.0, hidden_s: (1.0, 2.0), out_s: 4.0, leave_m: 4.0, moves: 3))]"#;
     assert!(apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap().errors.is_empty());
     app.insert_resource(AiCoverStyles(CoverStyles::from_db(&db).0));
     app.update();

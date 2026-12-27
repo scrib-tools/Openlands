@@ -10,7 +10,7 @@ use crate::tests_place::{World, at, id, kinds_of, spot};
 use crate::*;
 
 const RECORDS: &str = r#"[
-    define(kind: "sf.ai.place", id: "net_loft", value: (offers: {
+    define(kind: "ol.ai.place", id: "net_loft", value: (offers: {
         "mend": (activity: "mend", for: ["toil"], weight: 1000.0),
         "coil": (activity: "coil", for: ["toil"], group: "ropes"),
         "doze": (activity: "doze", for: ["lull"], stay_min: (10.0, 10.0), at_once: 1),

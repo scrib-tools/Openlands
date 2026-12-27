@@ -19,9 +19,9 @@ use ol_vfs::{PathError, VfsPath};
 use crate::index::{Aabb, IndexCell, IndexPage, IndexedPlacement};
 use crate::{CellDirectory, Partition, Placement, PlacementClass, PlacementFlags, PlacementId, RecordRef};
 
-const PAGE_MAGIC: [u8; 4] = *b"SFWP";
-const DIR_MAGIC: [u8; 4] = *b"SFWD";
-pub(crate) const OVERLAY_MAGIC: [u8; 4] = *b"SFWO";
+const PAGE_MAGIC: [u8; 4] = *b"OLWP";
+const DIR_MAGIC: [u8; 4] = *b"OLWD";
+pub(crate) const OVERLAY_MAGIC: [u8; 4] = *b"OLWO";
 /// The overlay's own format version: v2 adds the reset deltas (`IN15a`), v3 the hidden placements (DQ-7); older
 /// ones still load.
 pub(crate) const OVERLAY_VERSION: u16 = 3;

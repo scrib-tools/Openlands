@@ -15,59 +15,59 @@ use crate::object_use::ObjectUseTable;
 use crate::performer::{Channels, Strength};
 
 const RECORDS: &str = r#"
-    define(kind: "sf.interact.prop_class", id: "gourd", value: (keypoints: { "neck": "centre" })),
-    define(kind: "sf.interact.prop_class", id: "pipe", value: (keypoints: { "stem": "centre" })),
-    define(kind: "sf.interact.prop_class", id: "loom", value: (keypoints: { "bar": "centre" })),
-    define(kind: "sf.interact.use", id: "gourd.sniff", value: (grips: { "main": (at: "neck") }, clips: "use.sniff.gourd")),
-    define(kind: "sf.interact.use", id: "gourd.sip", value: (
+    define(kind: "ol.interact.prop_class", id: "gourd", value: (keypoints: { "neck": "centre" })),
+    define(kind: "ol.interact.prop_class", id: "pipe", value: (keypoints: { "stem": "centre" })),
+    define(kind: "ol.interact.prop_class", id: "loom", value: (keypoints: { "bar": "centre" })),
+    define(kind: "ol.interact.use", id: "gourd.sniff", value: (grips: { "main": (at: "neck") }, clips: "use.sniff.gourd")),
+    define(kind: "ol.interact.use", id: "gourd.sip", value: (
         grips: { "main": (at: "neck") }, clips: "use.sip.gourd",
         channels: [hand_r, mouth], held: true, length_s: 2.0,
         marks: { "swallow": (at_s: 1.0, safe: true) },
         effects: [add(at: "swallow", quantity: "portion", by: -1.0), host(at: "swallow", name: "slurp")],
         parts: (loop: [(clip: "sip.calm"), (clip: "sip.greedy", when: ["self.thirst > 5"], weight: 3.0)], exit: [(clip: "sip.wipe")]),
     )),
-    define(kind: "sf.interact.use", id: "pipe.puff", value: (
+    define(kind: "ol.interact.use", id: "pipe.puff", value: (
         hands: left, grips: { "main": (at: "stem") }, clips: "use.puff.pipe",
         channels: [hand_l, mouth], held: true,
         marks: { "draw": (at_s: 0.5, safe: true) },
         effects: [add(at: "draw", quantity: "tobacco", by: -1.0)],
     )),
-    define(kind: "sf.interact.use", id: "pipe.tap", value: (hands: left, grips: { "main": (at: "stem") }, clips: "use.tap.pipe")),
-    define(kind: "sf.interact.use", id: "pipe.twirl", value: (hands: left, grips: { "main": (at: "stem") }, clips: "use.twirl.pipe")),
-    define(kind: "sf.interact.use", id: "loom.weave", value: (
+    define(kind: "ol.interact.use", id: "pipe.tap", value: (hands: left, grips: { "main": (at: "stem") }, clips: "use.tap.pipe")),
+    define(kind: "ol.interact.use", id: "pipe.twirl", value: (hands: left, grips: { "main": (at: "stem") }, clips: "use.twirl.pipe")),
+    define(kind: "ol.interact.use", id: "loom.weave", value: (
         hands: both, grips: { "left": (at: "bar"), "right": (at: "bar") }, clips: "use.weave.loom",
         marks: { "beat": (at_s: 1.0) },
         effects: [add(at: "beat", quantity: "woven", by: 1.0), add(at: "beat", quantity: "tangle", by: 1.0)],
         on_leave: "loom.tidy",
     )),
-    define(kind: "sf.interact.use", id: "loom.snag", value: (hands: both, grips: { "left": (at: "bar"), "right": (at: "bar") }, clips: "use.snag.loom")),
-    define(kind: "sf.interact.use", id: "loom.tidy", value: (
+    define(kind: "ol.interact.use", id: "loom.snag", value: (hands: both, grips: { "left": (at: "bar"), "right": (at: "bar") }, clips: "use.snag.loom")),
+    define(kind: "ol.interact.use", id: "loom.tidy", value: (
         hands: both, grips: { "left": (at: "bar"), "right": (at: "bar") }, clips: "use.tidy.loom",
         marks: { "done": (at_s: 0.5) }, effects: [set(at: "done", quantity: "tangle", to: 0.0)],
     )),
-    define(kind: "sf.interact.clip_family", id: "perch", value: (base: (at: slot, parts: (
+    define(kind: "ol.interact.clip_family", id: "perch", value: (base: (at: slot, parts: (
         loop: [(clip: "perch.idle")], enter: [(clip: "perch.in")], exit: [(clip: "perch.out")], fast_exit: [(clip: "perch.jump")],
     )))),
-    define(kind: "sf.interact.clip_family", id: "stroll", value: (base: (at: moving, parts: (loop: [(clip: "stroll.loop")])))),
-    define(kind: "sf.interact.clip_family", id: "post", value: (base: (at: spot, parts: (loop: [(clip: "post.idle")])))),
-    define(kind: "sf.interact.activity", id: "drain", value: (
+    define(kind: "ol.interact.clip_family", id: "stroll", value: (base: (at: moving, parts: (loop: [(clip: "stroll.loop")])))),
+    define(kind: "ol.interact.clip_family", id: "post", value: (base: (at: spot, parts: (loop: [(clip: "post.idle")])))),
+    define(kind: "ol.interact.activity", id: "drain", value: (
         roles: { "cup": own(any: ["gourd"]) }, start: { "cup": { "portion": 3.0 } },
         goal: ["prop.cup.portion <= 0"], moves: [(use: "sip", role: "cup")],
     )),
-    define(kind: "sf.interact.activity", id: "smoke", value: (
+    define(kind: "ol.interact.activity", id: "smoke", value: (
         roles: { "pipe": own(any: ["pipe"]) }, start: { "pipe": { "tobacco": 20.0 } }, moves: [(use: "puff", role: "pipe")],
     )),
-    define(kind: "sf.interact.activity", id: "sniff", value: (roles: { "cup": own(any: ["gourd"]) }, moves: [(use: "sniff", role: "cup")])),
-    define(kind: "sf.interact.activity", id: "fiddle", value: (
+    define(kind: "ol.interact.activity", id: "sniff", value: (roles: { "cup": own(any: ["gourd"]) }, moves: [(use: "sniff", role: "cup")])),
+    define(kind: "ol.interact.activity", id: "fiddle", value: (
         roles: { "pipe": own(any: ["pipe"]) },
         moves: [(use: "tap", role: "pipe"), (use: "twirl", role: "pipe", weight: 2.0), (rest: (0.1, 0.3))],
     )),
-    define(kind: "sf.interact.activity", id: "weave", value: (
+    define(kind: "ol.interact.activity", id: "weave", value: (
         roles: { "frame": prop(any: ["loom"], near: "frame", within_m: 1.0) },
         goal: ["prop.frame.woven >= 2"],
         moves: [(use: "weave", role: "frame"), (use: "snag", role: "frame", weight: 50.0)],
     )),
-    define(kind: "sf.interact.activity", id: "await", value: (
+    define(kind: "ol.interact.activity", id: "await", value: (
         bases: ["perch"], goal: ["other.near = 0 or place.closing = 1"], moves: [(rest: (1.0, 2.0))],
     )),
 "#;
@@ -459,20 +459,20 @@ fn choices_are_the_actors_own_and_replay_the_same() {
 
 #[test]
 fn a_word_the_form_does_not_know_is_refused_with_its_line() {
-    let text = format!("[{RECORDS}\n    define(kind: \"sf.interact.activity\", id: \"bad\", value: (\n        moves: [(use: \"sip\", role: \"cup\", wieght: 2.0)],\n    )),\n]");
+    let text = format!("[{RECORDS}\n    define(kind: \"ol.interact.activity\", id: \"bad\", value: (\n        moves: [(use: \"sip\", role: \"cup\", wieght: 2.0)],\n    )),\n]");
     let line = u32::try_from(text.lines().position(|l| l.contains("wieght")).unwrap() + 1).unwrap();
     let (table, _, errors) = compile(&text);
     assert!(errors.iter().any(|e| e.line == line && e.message.contains("wieght")), "line {line}: {errors:?}");
     assert!(!table.activities.contains_key(&RecordId::new("bad")));
 
-    let text = format!("[{RECORDS}\n    define(kind: \"sf.interact.use\", id: \"pipe.knock\", value: (hands: left, grips: {{ \"main\": (at: \"stem\") }},\n        parts: (loop: [(clp: \"knock\")]))),\n]");
+    let text = format!("[{RECORDS}\n    define(kind: \"ol.interact.use\", id: \"pipe.knock\", value: (hands: left, grips: {{ \"main\": (at: \"stem\") }},\n        parts: (loop: [(clp: \"knock\")]))),\n]");
     let line = u32::try_from(text.lines().position(|l| l.contains("clp")).unwrap() + 1).unwrap();
     let (_, _, errors) = compile(&text);
     assert!(errors.iter().any(|e| e.line == line && e.message.contains("clp")), "line {line}: {errors:?}");
 
     // A fact key nobody answers, and a quantity no role has: issues, the record skipped.
     let text = format!(
-        "[{RECORDS} define(kind: \"sf.interact.activity\", id: \"typo\", value: (roles: {{ \"cup\": own(any: [\"gourd\"]) }}, \
+        "[{RECORDS} define(kind: \"ol.interact.activity\", id: \"typo\", value: (roles: {{ \"cup\": own(any: [\"gourd\"]) }}, \
          goal: [\"prop.cup.portoin <= 0\"], moves: [(use: \"sip\", role: \"cup\", when: [\"wrld.hour > 3\"])]))]"
     );
     let (table, issues, errors) = compile(&text);
@@ -500,7 +500,7 @@ fn an_existing_use_is_a_move_unchanged() {
 #[test]
 fn a_base_record_says_what_the_body_is_in() {
     let (table, issues, errors) = compile(
-        r#"[define(kind: "sf.interact.clip_family", id: "perch", value: (base: (at: slot, sleeps: true, hips_on_top: true,
+        r#"[define(kind: "ol.interact.clip_family", id: "perch", value: (base: (at: slot, sleeps: true, hips_on_top: true,
             parts: (loop: [(clip: "{slot}.doze"), (clip: "perch.wobble", weight: 9.0)], enter: [(clip: "{slot}")]))))]"#,
     );
     assert!(issues.is_empty() && errors.is_empty(), "{issues:?} {errors:?}");
@@ -522,7 +522,7 @@ fn a_base_record_says_what_the_body_is_in() {
 #[test]
 fn a_base_settles_in_and_out_by_uses_of_its_object() {
     let (table, issues, errors) = compile(
-        r#"[define(kind: "sf.interact.clip_family", id: "roost", value: (base: (at: slot, parts: (loop: [(clip: "{slot}")]),
+        r#"[define(kind: "ol.interact.clip_family", id: "roost", value: (base: (at: slot, parts: (loop: [(clip: "{slot}")]),
             settle_in: [(use: "hunker"), (use: "fluff", weight: 9.0)], settle_out: [(use: "unhunker")])))]"#,
     );
     assert!(issues.is_empty() && errors.is_empty(), "{issues:?} {errors:?}");
@@ -535,7 +535,7 @@ fn a_base_settles_in_and_out_by_uses_of_its_object() {
     assert_eq!(way_in(0.5, &mut |_| false), None, "nothing to run: no settle");
     assert_eq!(base.settle(crate::life::Settle::Out, &mut missing, 0.0, &mut |_| true), Some("unhunker"));
     let (table, issues, _) = compile(
-        r#"[define(kind: "sf.interact.clip_family", id: "roost", value: (base: (at: slot, parts: (loop: [(clip: "{slot}")]),
+        r#"[define(kind: "ol.interact.clip_family", id: "roost", value: (base: (at: slot, parts: (loop: [(clip: "{slot}")]),
             settle_out: [(use: "unhunker")])))]"#,
     );
     assert!(!table.bases.contains_key(&RecordId::new("roost")) && issues.iter().any(|i| i.field == "base.settle_out"), "{issues:?}");
@@ -546,12 +546,12 @@ fn a_base_settles_in_and_out_by_uses_of_its_object() {
 fn a_spot_is_before_a_role_and_its_base_needs_no_parts() {
     let activity = |id: &str, bases: &str, spot: &str| {
         format!(
-            r#"define(kind: "sf.interact.activity", id: "{id}", value: (bases: ["{bases}"], spot: ({spot}),
+            r#"define(kind: "ol.interact.activity", id: "{id}", value: (bases: ["{bases}"], spot: ({spot}),
                 roles: {{ "frame": prop(any: ["loom"], within_m: 3.0), "nook": slot(all: ["nook"]), "cup": own(any: ["gourd"]) }},
                 moves: [(rest: (1.0, 2.0))])),"#
         )
     };
-    let base = |id: &str, at: &str| format!(r#"define(kind: "sf.interact.clip_family", id: "{id}", value: (base: (at: {at}))),"#);
+    let base = |id: &str, at: &str| format!(r#"define(kind: "ol.interact.clip_family", id: "{id}", value: (base: (at: {at}))),"#);
     let texts = [
         base("loiter", "spot"),
         base("dais", "slot"),
@@ -586,10 +586,10 @@ fn a_spot_is_before_a_role_and_its_base_needs_no_parts() {
 /// Clips over a base at a spot, before a landmark or a few steps off: what the records say, and what is refused.
 #[test]
 fn a_play_is_made_standing_and_a_landmark_only_says_where() {
-    let activity = |id: &str, value: &str| format!(r#"define(kind: "sf.interact.activity", id: "{id}", value: ({value})),"#);
+    let activity = |id: &str, value: &str| format!(r#"define(kind: "ol.interact.activity", id: "{id}", value: ({value})),"#);
     let well = r#"roles: {"well": landmark(is: "well", within_m: 9.0)}"#;
     let texts = [
-        r#"define(kind: "sf.interact.clip_family", id: "loiter", value: (base: (at: spot))),"#.to_owned(),
+        r#"define(kind: "ol.interact.clip_family", id: "loiter", value: (base: (at: spot))),"#.to_owned(),
         activity("peer", &format!(r#"bases: ["loiter"], spot: (before: "well", off_m: 1.0), {well}, moves: [(play: "t.peer", length_s: 4.0), (play: "t.hum", channels: [mouth])]"#)),
         activity("stroll_off", r#"bases: ["loiter"], spot: (away_m: (2.0, 5.0)), moves: [(play: "t.hum")]"#),
         activity("seated", r#"bases: ["perch"], moves: [(play: "t.hum")]"#),
@@ -645,8 +645,8 @@ fn a_play_is_made_standing_and_a_landmark_only_says_where() {
 #[test]
 fn a_clip_that_fails_is_left_out() {
     let (table, issues, _) = compile(
-        r#"[define(kind: "sf.interact.clip_family", id: "loiter", value: (base: (at: spot))),
-            define(kind: "sf.interact.activity", id: "hum", value: (bases: ["loiter"], moves: [(play: "t.hum"), (play: "t.sing"), (rest: (0.1, 0.1))]))]"#,
+        r#"[define(kind: "ol.interact.clip_family", id: "loiter", value: (base: (at: spot))),
+            define(kind: "ol.interact.activity", id: "hum", value: (bases: ["loiter"], moves: [(play: "t.hum"), (play: "t.sing"), (rest: (0.1, 0.1))]))]"#,
     );
     assert!(issues.is_empty(), "{issues:?}");
     let (mut runner, mut props) = (Runner::new(3, 10.0), Props::default());

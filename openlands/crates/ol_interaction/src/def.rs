@@ -1,4 +1,4 @@
-//! Definitions (interaction.md "Definitions", "Slot kinds"): `sf.interact.def` records, plain data,
+//! Definitions (interaction.md "Definitions", "Slot kinds"): `ol.interact.def` records, plain data,
 //! mod-patchable. Behaviour of each slot kind (door swing, lever signals, ladder docking, job loops) is
 //! a later slice; here they are data only.
 
@@ -181,7 +181,7 @@ pub struct DoorDef {
 }
 
 /// Positions and linked targets. Read by nothing: a lever is an object whose own outcome sets its state, and an
-/// `sf.interact.link` acts on the others ([`crate::link`]).
+/// `ol.interact.link` acts on the others ([`crate::link`]).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct LeverDef {
     /// Number of positions (2 = on/off).
@@ -285,7 +285,7 @@ pub struct Grip {
     pub local: Frame,
 }
 
-/// `sf.interact.carry_class` record, mod data.
+/// `ol.interact.carry_class` record, mod data.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CarryClass {
     pub id: RecordId,

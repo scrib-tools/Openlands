@@ -2,10 +2,10 @@
 //!
 //! | Method | Params | Result |
 //! |---|---|---|
-//! | `sf.tunables/list` | `{filter?: text (name contains), changed?: bool (only non-default)}` | `{tunables: [row]}` |
-//! | `sf.tunables/get` | `{name}` | row |
-//! | `sf.tunables/set` | `{name, value}` (bool, number, text or `[a, b]`) | `{outcome, tunable: row}` |
-//! | `sf.tunables/reset` | `{name, all?: bool}` | row |
+//! | `ol.tunables/list` | `{filter?: text (name contains), changed?: bool (only non-default)}` | `{tunables: [row]}` |
+//! | `ol.tunables/get` | `{name}` | row |
+//! | `ol.tunables/set` | `{name, value}` (bool, number, text or `[a, b]`) | `{outcome, tunable: row}` |
+//! | `ol.tunables/reset` | `{name, all?: bool}` | row |
 //!
 //! A row is `ol_tunables::Row` (value, layer, every set layer, unit, range in `kind`, source,
 //! lifetime). `set` writes the `Console` layer, validated by kind and range (a refused value
@@ -17,10 +17,10 @@
 use serde_json::{Map, Value, json};
 use ol_tunables::{SetBy, SetOutcome, TunableId, Tunables};
 
-pub const LIST: &str = "sf.tunables/list";
-pub const GET: &str = "sf.tunables/get";
-pub const SET: &str = "sf.tunables/set";
-pub const RESET: &str = "sf.tunables/reset";
+pub const LIST: &str = "ol.tunables/list";
+pub const GET: &str = "ol.tunables/get";
+pub const SET: &str = "ol.tunables/set";
+pub const RESET: &str = "ol.tunables/reset";
 
 /// JSON-RPC "invalid params" (`bevy_remote::error_codes::INVALID_PARAMS`).
 // tunables: const (JSON-RPC protocol error code)
@@ -79,7 +79,7 @@ pub fn rows_json(tunables: &Tunables) -> String {
     serde_json::to_string_pretty(&tunables.rows()).expect("dump rows are plain data")
 }
 
-/// `sf.tunables/list`.
+/// `ol.tunables/list`.
 pub fn list(tunables: &Tunables, params: Option<&Value>) -> Result<Value, Failure> {
     let params = object(params)?;
     let filter = match params.get("filter") {
@@ -101,14 +101,14 @@ pub fn list(tunables: &Tunables, params: Option<&Value>) -> Result<Value, Failur
     Ok(json!({ "tunables": rows }))
 }
 
-/// `sf.tunables/get`.
+/// `ol.tunables/get`.
 pub fn get(tunables: &Tunables, params: Option<&Value>) -> Result<Value, Failure> {
     let params = object(params)?;
     let id = name_param(&params, tunables)?;
     row(tunables, id)
 }
 
-/// `sf.tunables/set`: the `Console` layer, validated.
+/// `ol.tunables/set`: the `Console` layer, validated.
 pub fn set(tunables: &mut Tunables, params: Option<&Value>) -> Result<Value, Failure> {
     let params = object(params)?;
     let id = name_param(&params, tunables)?;
@@ -125,7 +125,7 @@ pub fn set(tunables: &mut Tunables, params: Option<&Value>) -> Result<Value, Fai
     Ok(json!({ "outcome": outcome, "tunable": row(tunables, id)? }))
 }
 
-/// `sf.tunables/reset`: peels the `Console` layer, or every layer with `all`.
+/// `ol.tunables/reset`: peels the `Console` layer, or every layer with `all`.
 pub fn reset(tunables: &mut Tunables, params: Option<&Value>) -> Result<Value, Failure> {
     let params = object(params)?;
     let id = name_param(&params, tunables)?;

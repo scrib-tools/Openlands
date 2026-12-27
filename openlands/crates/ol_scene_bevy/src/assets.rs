@@ -1,9 +1,9 @@
 //! Asset loaders for static-scene bake products, served by `baked://`.
 //!
-//! One loader, for one product: a cell's instance table (`.sfscene`,
+//! One loader, for one product: a cell's instance table (`.olscene`,
 //! [`ol_scene::CELLS_EXT`]). The other product, a chain's geometry
 //! (`scene.chains`, [`ol_scene::CHAINS_EXT`]), is an `ol_model` container and
-//! is read by `ol_model_bevy`'s existing `.sfmesh` loader: no asset type and
+//! is read by `ol_model_bevy`'s existing `.olmesh` loader: no asset type and
 //! no loader of our own (reuse before building — the step still needs an
 //! entry in the extensions map, [`crate::baked_extensions`]).
 //!

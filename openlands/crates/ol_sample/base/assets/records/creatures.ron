@@ -6,7 +6,7 @@
 // `throws`, if there: which item of items.ron it throws and how many it has; its sheet then needs a hit of `source: Shot`, as
 // combat/fling.ron. What misses lies in the world, where the player can pick it up.
 // `search`, if there: dead, it can be searched, as a container can (containers.ron).
-// `deed`, if there: what killing it is to people who see it, an `sf.ai.fact_kind` of deeds.ron.
+// `deed`, if there: what killing it is to people who see it, an `ol.ai.fact_kind` of deeds.ron.
 // `senses`: it notices the player and attacks. Its numbers multiply how everyone here sees (`ai.*` in tunables.ron; names:
 // `PerceptionProfile` in openlands/crates/ol_ai/src/profile.rs), `()` is just that. Its moveset needs a table in tactics/.
 [

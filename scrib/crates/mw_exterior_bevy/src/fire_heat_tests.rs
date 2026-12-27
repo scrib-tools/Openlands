@@ -32,7 +32,7 @@ fn app(records: &[Light]) -> (App, Entity) {
     let mut db = mw_mods::base_record_db();
     let source = db.add_source("a mod", &[]);
     let rows = r#"[
-        define(kind: "sf.heat.source", id: "quux_air", value: Plume(radius_m: 0.5, height_m: 2.0, strength: 0.2)),
+        define(kind: "ol.heat.source", id: "quux_air", value: Plume(radius_m: 0.5, height_m: 2.0, strength: 0.2)),
         define(kind: "mw.light.heat", id: "quux_fire", value: (source: "quux_air", size: 2.0)),
         define(kind: "mw.light.heat", id: "quux_glow", value: (source: "quux_air")),
     ]"#;

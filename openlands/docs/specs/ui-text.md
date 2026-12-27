@@ -91,7 +91,7 @@ Non-goals: an HTML engine, editing, floats, tables, columns, hyphenation.
 - **Theme** (`RichTextTheme` resource): body face, theme font keys → `FontSource`, body size, line
   height, colour, block gap, image scale. Fonts and sizes live here, not in CSS on the text nodes: the
   measurer must see what is drawn. CSS (`ol_ui_css`) styles the chrome: every part has a `Name`
-  (`#sf-reader-page`, `#sf-reader-page-body`, `#sf-reader-prev`, `#sf-message-box-button`, `#sf-toast`,
+  (`#ol-reader-page`, `#ol-reader-page-body`, `#ol-reader-prev`, `#ol-message-box-button`, `#ol-toast`,
   …) and a `UiPart` (mapping it to a class is a one-line `ol_ui_css` follow-up).
 - **Readers** (`RichReader { doc, layout: Book | Scroll, view, takeable, bookmark }` on a node): chrome
   = pages row (doc background) → page → page body; prev/next/(take)/close buttons. It paginates **at
@@ -122,13 +122,13 @@ second. Morrowind's script `MessageBox` is modal with buttons or timed without (
 - **Message boxes** (`MessageBoxQueue`, resource `MessageBoxes`): FIFO, one shown; buttons are
   localized labels (none → one OK label from `MessageBoxConfig`); `choose(index)` → `MessageBoxChoice
   { id, index }`, sent as `MessageBoxAnswer`; `cancel` = the box's Back button (optional), `withdraw`.
-  Drawn as a backdrop that is the root of the `sf.message_box` Modal screen (pushed while a box is up
+  Drawn as a backdrop that is the root of the `ol.message_box` Modal screen (pushed while a box is up
   when the registry has that record), so the router gives it input and focus starts on button 0.
 - **Toasts** (`ToastQueue`, resource `Toasts`): hold = clamp(1.5 s + 0.06 s × chars, 2.5 s, 10 s) ×
   `scale`; fade 0.15 s in, 0.5 s out (none with reduce motion); ≤ 4 on screen: when full the oldest is
   retired (fades out) and the new one shows as its slot frees, so nothing is lost and a burst never
   covers the screen; ≤ 32 waiting (oldest dropped); a repeat of a visible text restarts it as
-  `text (xN)`. Real time (keeps counting in pause menus). One `#sf-toasts` column, oldest first.
+  `text (xN)`. Real time (keeps counting in pause menus). One `#ol-toasts` column, oldest first.
 
 ## Co-op
 

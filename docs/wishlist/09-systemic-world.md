@@ -44,17 +44,17 @@ Little of this area is owner-confirmed in game: the interaction slices are days 
 
 ## Feature table
 
-`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. IN is `docs/roadmaps/interaction.md`, LW/A `crime.md`,
+`ol/` = `openlands/crates/`, `mw/` = `scrib/crates/`. IN is `docs/roadmaps/interaction.md`, LW/A `crime.md`,
 E/A effects specs. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 ### Objects and interaction
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Smart-object slots, claims, verbs, prompts, activation gates | UE, RDR2 | built | `sf/ol_interaction(_bevy)`, `mw/mw_interaction_bevy` | V | NPCs use no slot (IN8/AI14) | L | AI |
+| Smart-object slots, claims, verbs, prompts, activation gates | UE, RDR2 | built | `ol/ol_interaction(_bevy)`, `mw/mw_interaction_bevy` | V | NPCs use no slot (IN8/AI14) | L | AI |
 | Seats, beds, lean | RDR2 | partial | `ol_interaction_bevy/src/seat.rs`, `rest.rs` | V | sit failed an owner check, fixed, not re-checked; lie and lean wait on clips | M | anim |
-| Swing doors, with sound and saved state | all | built | `sf/ol_interaction/src/door.rs`, `mw_interaction_bevy/src/door*.rs` | V | awaiting owner (IN-33) | S | |
-| Carry, drag, throw | TotK, immersive sims | partial | `sf/ol_physics/src/carry.rs`, `mw_walkers_bevy/src/physics.rs` | V | hold-mouse debug driver; no hands, carry class, furniture (IN35, IN6) | M | clips |
+| Swing doors, with sound and saved state | all | built | `ol/ol_interaction/src/door.rs`, `mw_interaction_bevy/src/door*.rs` | V | awaiting owner (IN-33) | S | |
+| Carry, drag, throw | TotK, immersive sims | partial | `ol/ol_physics/src/carry.rs`, `mw_walkers_bevy/src/physics.rs` | V | hold-mouse debug driver; no hands, carry class, furniture (IN35, IN6) | M | clips |
 | Take items, containers, gold, levelled loot | all | built | `mw/mw_rpg_bevy/src/inventory.rs`, `mw_rpg/src/levelled.rs` | V | loose harvest plants only act as containers | | |
 | Equip, drop, weight limit, eat, read | all | partial | `ol_rpg` loadout; `inventory_ui.rs` says not yet | V | only potions can be used | M | 10, 13 |
 | Breakables with stages and spilled contents | TotK, RDR2 | built | `ol_interaction/src/destroy.rs`, `mw_rpg_bevy/src/breakable.rs` | V | no debris in game; awaiting owner (06) | M | meshes |
@@ -62,7 +62,7 @@ E/A effects specs. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 | Bash locks and crates | Skyrim, KCD2 | partial | `ol_interaction/src/bash.rs` + shell | V | no game blow (IN37c) | S | locks |
 | Levers, switches, ladders, workstations | all | specced | IN34, IN43, IN42 | D | script activators only | L | clips, nav |
 | Weld, rope, build contraptions | TotK | missing | no spec | D | needs joints, a build UI, net rules | XL | 06 |
-| Per-object persistence | Creation Engine | built | `sf/ol_world/src/overlay.rs` | V | | | |
+| Per-object persistence | Creation Engine | built | `ol/ol_world/src/overlay.rs` | V | | | |
 | Reset, respawn, tidy and repair | Skyrim, KCD2 | specced | IN15, AI24, `world-reactions.md` | D | changes last forever | M | clock |
 | World-change events for reactions | KCD2, RDR2 | partial | `ol_interaction_bevy/src/world_change.rs` | D | no owners filled, no reader | M | 07 |
 
@@ -83,7 +83,7 @@ E/A effects specs. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Effect instances, durations, stacking, saves | UE GAS | built | `sf/ol_effects(_bevy)`, `mw/mw_effects` | V | no tags or immunity | | |
+| Effect instances, durations, stacking, saves | UE GAS | built | `ol/ol_effects(_bevy)`, `mw/mw_effects` | V | no tags or immunity | | |
 | Potions | all | built | `mw_rpg_bevy/src/item_use.rs` | V | no sound | S | |
 | Casting | Morrowind | partial | `mw_rpg_bevy/src/cast.rs` | V | console only, self and touch; bolts logged and dropped | M | A5b, C8 |
 | Enchanted items, scrolls, ingredients, diseases | Morrowind | specced | E5, A6-A7 | D | | M | equip |
@@ -94,7 +94,7 @@ E/A effects specs. Size: S days, M 1-2 weeks, L 1-2 months, XL more.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends on |
 |---|---|---|---|---|---|---|---|
-| Barter, disposition, persuasion, restocking purses | Morrowind | partial | `sf/ol_rpg/src/service/`, `mw_rpg_bevy/src/dialogue/{services,trade_screen}.rs` | V | untested in game | S | owner |
+| Barter, disposition, persuasion, restocking purses | Morrowind | partial | `ol/ol_rpg/src/service/`, `mw_rpg_bevy/src/dialogue/{services,trade_screen}.rs` | V | untested in game | S | owner |
 | Training, travel, spell buying, repair | Morrowind, RDR2 | partial | `mw_rpg/src/training.rs`; `travel.md`, `services.md` | V | training only | M | |
 | Alchemy, enchanting, soul gems, spellmaking | Morrowind, KCD2 | specced | `crafting.md` CR1-CR4, A0-A8; no `ol_crafting` | V | | L | E5 |
 | Recipes, smithing, cooking, upgrades | KCD2, Elden Ring | missing | recipe kind sketched only | D | | L | crafting |

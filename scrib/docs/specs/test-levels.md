@@ -191,8 +191,8 @@ from the chair, the walks on the level navmesh); the round on a drawn body is `m
 
 `levels/touch-lab.ron`, scene `level-touch-lab` (noon, clear, player at `start` facing the row), visual check IN-TOUCH.
 Greybox objects 2 m apart, each a level object whose `interact:` names a def of `scrib/base/records/touch.ron`, west to east:
-stuck lever, button, bell, supply crate, basin (two uses), cookpot, shrine, lever, gate; behind the row a mat and a brewing table that each open a screen (IN-SCREEN) a drumble that is played until stopped (IN-HELD), a board to knock on and a wash stand. What each does is its `sf.interact.outcome`
-record, what acts on what its `sf.interact.link` record (lever and gate, button and bell); there is no lab module and the kit has
+stuck lever, button, bell, supply crate, basin (two uses), cookpot, shrine, lever, gate; behind the row a mat and a brewing table that each open a screen (IN-SCREEN) a drumble that is played until stopped (IN-HELD), a board to knock on and a wash stand. What each does is its `ol.interact.outcome`
+record, what acts on what its `ol.interact.link` record (lever and gate, button and bell); there is no lab module and the kit has
 only the questions. An object whose def has a door slot (the gate) swings: `level::spawn` gives it a kinematic body and a pivot. The defs are bound to nothing, so the real game never shows them. One more object: a def and its outcomes, a level
 object, its texts. South-east (z 5) things to break (IN-BREAK, C14): `placed` records, a crate, a barrel, a pot and a cup; greybox objects do not break. `stands: true`
 on a `placed` record puts its lowest point at `at` (`level::nav::stand`, from its baked collision), for a model whose origin nobody measured. Reachable: `level/touch_lab_tests.rs` (the shipped files, the game's focus ray and prompt, taps of both interact
@@ -558,7 +558,7 @@ rounds on a town's exterior cells (`mw_ai::lamp_rounds`): a level has neither. A
   components `CharacterSpawner` gives a cell NPC.
 - `ol_level::Placed.name: Option<String>` (unique when given, as `Object.name`).
 - Game-side lab data `scrib/base/ai/labs/ai-lab.ron` (read through `ol_vfs`, patchable by a mod; mw kinds):
-  `schedules: [(actor, pattern, bed: <placed name>)]` (the pattern = a real `sf.ai.schedule` id such as `mw.shop`;
+  `schedules: [(actor, pattern, bed: <placed name>)]` (the pattern = a real `ol.ai.schedule` id such as `mw.shop`;
   post = the actor's spawn; the MA8c vetoes still apply and report), `lamp_round: (lamplighter: <actor>, lamps:
   [<placed names>])`, `doors: [(placed: <name>, to: (cell, at, yaw), locked: bool)]`. The lab module turns them into
   `ScheduleIndex` entries, a `LampRounds` round, `DoorLinks` entries and `NpcRefusedDoors` (+ `NavDoorStates` via
@@ -800,7 +800,7 @@ Scene `level-human` (`levels/human.ron` + `.kit.ron`): three people of the model
 ## Peoples level (2026-12-25; awaiting owner, HUM-3)
 
 Scene `level-human-races` (`levels/human-races.ron` + `.kit.ron`): three persons of each of two made-up peoples (`records/human_lab.ron`), by the
-words `race` and `person` of `humans`. Panel: of which people the first is (every loaded `sf.human.race`), who of them, leg length on top, skin in
+words `race` and `person` of `humans`. Panel: of which people the first is (every loaded `ol.human.race`), who of them, leg length on top, skin in
 the light, camera. Proof: `level/human_tests.rs` `the_peoples_of_their_scene_are_there_and_the_panel_picks_among_them`.
 
 ## Looks level (2026-12-25; awaiting owner, LOOKS-1)
@@ -811,7 +811,7 @@ Scene `level-looks` (`levels/looks.ron` + `.kit.ron`): skin, an ear, eyes and ha
 
 ## Falling leaves level (2026-12-25; awaiting owner, LEAF-1)
 
-Scene `level-fall-leaves` (`levels/fall-leaves.ron` + `.kit.ron`): a glade on a wooded slope; `sheds` of a `scatter` species names a `sf.fx.shed` record. Panel: on / off,
+Scene `level-fall-leaves` (`levels/fall-leaves.ron` + `.kit.ron`): a glade on a wooded slope; `sheds` of a `scatter` species names a `ol.fx.shed` record. Panel: on / off,
 how many, reach, ceilings, wind, season (`level/season.rs`, any kit's row with the action `season`). Proof: `level/fall_leaves_tests.rs`.
 
 ## Night colours and glitter levels (2026-12-26; awaiting owner, NV-1, GLIT-1)

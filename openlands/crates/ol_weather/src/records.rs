@@ -815,7 +815,7 @@ pub struct PrecipKind {
     pub size: [f32; 2],
     /// VFS path of the texture.
     pub texture: String,
-    /// What it does where it lands: (effect, from, full). The particle effect (`sf.fx.effect`) starts at the intensity `from` and is
+    /// What it does where it lands: (effect, from, full). The particle effect (`ol.fx.effect`) starts at the intensity `from` and is
     /// as much as its file says at `full`. Kinds that name the same one share it: their intensities add up.
     pub effects: Vec<(RecordId, f32, f32)>,
     pub accumulates: SurfaceChannel,

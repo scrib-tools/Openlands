@@ -43,9 +43,9 @@ pub struct Table {
     pub material: Material,
     /// What the prompt calls it: a key of `l10n/`, or the words themselves.
     pub name: String,
-    /// The `sf.interact.def` whose verbs it offers.
+    /// The `ol.interact.def` whose verbs it offers.
     pub interact: String,
-    /// The `sf.craft.way` it works by.
+    /// The `ol.craft.way` it works by.
     pub way: String,
     /// How much stronger what is made here gets; 1 changes nothing.
     #[serde(default = "even")]

@@ -38,7 +38,7 @@ use RecordValue::{Float as F, Int as I, Text as T};
 fn records() -> Vec<PresetRecord> {
     vec![
         record(
-            "sf.graphics_preset",
+            "ol.graphics_preset",
             &[
                 ("low", &[("sg.shadows", T("low".into())), ("sg.view_distance", T("low".into()))]),
                 ("high", &[("sg.shadows", T("high".into())), ("sg.view_distance", T("high".into()))]),
@@ -63,14 +63,14 @@ fn book(store: &Tunables, records: &[PresetRecord], caps: &[&str]) -> PresetBook
 fn a_level_writes_its_members_at_the_preset_layer_and_the_drivers_follow() {
     let mut t = store();
     let book = book(&t, &records(), &[]);
-    assert_eq!(book.drivers[0].name, "sf.graphics_preset", "overall first");
-    let applied = book.apply(&mut t, "sf.graphics_preset", "low").unwrap();
+    assert_eq!(book.drivers[0].name, "ol.graphics_preset", "overall first");
+    let applied = book.apply(&mut t, "ol.graphics_preset", "low").unwrap();
     assert_eq!(applied.changed.len(), 3);
     book.sync(&mut t);
     let lamps = t.id("t.lamps").unwrap();
     assert_eq!((t.get(lamps), t.var(lamps).set_by()), (&Value::Int(0), SetBy::Preset));
     assert_eq!(t.var(lamps).note(SetBy::Preset), Some("sg.shadows low; guess"));
-    for driver in ["sf.graphics_preset", "sg.shadows", "sg.view_distance"] {
+    for driver in ["ol.graphics_preset", "sg.shadows", "sg.view_distance"] {
         assert_eq!(t.text(t.id(driver).unwrap()), "low", "{driver}");
     }
     assert_eq!(t.text(t.id("sg.water").unwrap()), CUSTOM, "a driver without records reads custom (its default)");
@@ -80,13 +80,13 @@ fn a_level_writes_its_members_at_the_preset_layer_and_the_drivers_follow() {
 fn a_hand_change_reads_custom_and_a_reset_goes_back() {
     let mut t = store();
     let book = book(&t, &records(), &[]);
-    book.apply(&mut t, "sf.graphics_preset", "high").unwrap();
+    book.apply(&mut t, "ol.graphics_preset", "high").unwrap();
     book.sync(&mut t);
     let lamps = t.id("t.lamps").unwrap();
     t.set_by(lamps, Value::Int(3), SetBy::Console).unwrap();
     book.sync(&mut t);
     assert_eq!(t.text(t.id("sg.shadows").unwrap()), CUSTOM);
-    assert_eq!(t.text(t.id("sf.graphics_preset").unwrap()), CUSTOM, "custom climbs to the overall driver");
+    assert_eq!(t.text(t.id("ol.graphics_preset").unwrap()), CUSTOM, "custom climbs to the overall driver");
     assert_eq!(t.text(t.id("sg.view_distance").unwrap()), "high", "the other group keeps its level");
     // The level, applied again, sits under the console value: still custom.
     let applied = book.apply(&mut t, "sg.shadows", "high").unwrap();
@@ -94,7 +94,7 @@ fn a_hand_change_reads_custom_and_a_reset_goes_back() {
     assert!(applied.summary(&t).contains("kept above the preset: t.lamps (console)"));
     t.clear(lamps, SetBy::Console);
     book.sync(&mut t);
-    assert_eq!(t.text(t.id("sf.graphics_preset").unwrap()), "high", "back to the level");
+    assert_eq!(t.text(t.id("ol.graphics_preset").unwrap()), "high", "back to the level");
 }
 
 #[test]
@@ -122,14 +122,14 @@ fn layers_mod_under_preset_under_console() {
 fn requests_apply_and_clear_their_layer() {
     let mut t = store();
     let book = book(&t, &records(), &[]);
-    book.apply(&mut t, "sf.graphics_preset", "high").unwrap();
+    book.apply(&mut t, "ol.graphics_preset", "high").unwrap();
     book.sync(&mut t);
-    let overall = t.id("sf.graphics_preset").unwrap();
+    let overall = t.id("ol.graphics_preset").unwrap();
     let shadows = t.id("sg.shadows").unwrap();
     t.set_text_by(overall, "low", SetBy::Console).unwrap();
     t.set_text_by(shadows, "high", SetBy::CommandLine).unwrap();
     let done = book.take_requests(&mut t);
-    assert_eq!(done.iter().map(|(d, l, r)| (d.as_str(), l.as_str(), r.is_ok())).collect::<Vec<_>>(), [("sf.graphics_preset", "low", true), ("sg.shadows", "high", true)], "overall first");
+    assert_eq!(done.iter().map(|(d, l, r)| (d.as_str(), l.as_str(), r.is_ok())).collect::<Vec<_>>(), [("ol.graphics_preset", "low", true), ("sg.shadows", "high", true)], "overall first");
     assert_eq!(t.var(overall).set_by(), SetBy::Preset, "the request's layer is consumed");
     assert_eq!(t.text(overall), CUSTOM, "low, but shadows high");
     assert_eq!(t.int(t.id("t.lamps").unwrap()), 8);
@@ -148,7 +148,7 @@ fn a_later_record_wins_a_key_when_and_bad_entries_are_reported() {
     without.when = Some("!dlss".into());
     let all: Vec<PresetRecord> = records().into_iter().chain([later, dlss_only, without]).collect();
     let merged = MergedPresets::merge(all.iter().map(|r| (r, "m")), &[]);
-    let flat = merged.flatten("sf.graphics_preset", "high");
+    let flat = merged.flatten("ol.graphics_preset", "high");
     assert_eq!((flat["t.lamps"].value.clone(), flat["t.lamps"].source.as_str()), (I(12), "owner: 2026"));
     assert_eq!(merged.flatten("sg.shadows", "low")["t.lamps"].value, I(2), "!dlss without the capability");
     let with = MergedPresets::merge(all.iter().map(|r| (r, "m")), &["dlss"]);
@@ -171,19 +171,19 @@ fn identical_levels_show_the_one_asked_for() {
     let mut t = store();
     let same: &[(&str, RecordValue)] = &[("t.water", T("low".into()))];
     let records = [
-        record("sf.graphics_preset", &[("extremely_low", &[("sg.water", T("extremely_low".into()))]), ("low", &[("sg.water", T("low".into()))])]),
+        record("ol.graphics_preset", &[("extremely_low", &[("sg.water", T("extremely_low".into()))]), ("low", &[("sg.water", T("low".into()))])]),
         record("sg.water", &[("extremely_low", same), ("low", same)]),
     ];
     let book = book(&t, &records, &[]);
-    book.apply(&mut t, "sf.graphics_preset", "low").unwrap();
+    book.apply(&mut t, "ol.graphics_preset", "low").unwrap();
     book.sync(&mut t);
     assert_eq!(t.text(t.id("sg.water").unwrap()), "low");
-    assert_eq!(t.text(t.id("sf.graphics_preset").unwrap()), "low", "not custom: the group matches low's values");
+    assert_eq!(t.text(t.id("ol.graphics_preset").unwrap()), "low", "not custom: the group matches low's values");
     t.set_text_by(t.id("t.water").unwrap(), "high", SetBy::Console).unwrap();
     book.sync(&mut t);
     t.clear(t.id("t.water").unwrap(), SetBy::Console);
     book.sync(&mut t);
-    assert_eq!(t.text(t.id("sf.graphics_preset").unwrap()), "extremely_low", "after custom: the first matching level");
+    assert_eq!(t.text(t.id("ol.graphics_preset").unwrap()), "extremely_low", "after custom: the first matching level");
 }
 
 /// A mod at a place in the load order.
@@ -207,7 +207,7 @@ fn ordered(store: &Tunables, base: u32, later: &[(PresetRecord, u32)]) -> Preset
 /// `t.lamps`: its value and the layer in effect; the shadows group's level and the overall one.
 fn lamps(t: &Tunables) -> (i64, SetBy, &str, &str) {
     let id = t.id("t.lamps").unwrap();
-    (t.int(id), t.var(id).set_by(), t.text(t.id("sg.shadows").unwrap()), t.text(t.id("sf.graphics_preset").unwrap()))
+    (t.int(id), t.var(id).set_by(), t.text(t.id("sg.shadows").unwrap()), t.text(t.id("ol.graphics_preset").unwrap()))
 }
 
 #[test]
@@ -215,7 +215,7 @@ fn a_later_mods_value_stands_in_for_the_presets_at_every_level() {
     let mut t = store();
     let book = ordered(&t, 1, &[]);
     let go = |t: &mut Tunables, level: &str| {
-        let applied = book.apply(t, "sf.graphics_preset", level).unwrap();
+        let applied = book.apply(t, "ol.graphics_preset", level).unwrap();
         book.sync(t);
         applied
     };
@@ -259,7 +259,7 @@ fn a_later_mods_value_stands_in_for_the_presets_at_every_level() {
     // At a start the values are written before the level: the same.
     let mut start = store();
     presets::apply_mod_values(&mut start, [("t.lamps", &value(I(5)), at(2)), ("t.bias", &value(F(2.0)), at(1))]);
-    book.apply(&mut start, "sf.graphics_preset", "high").unwrap();
+    book.apply(&mut start, "ol.graphics_preset", "high").unwrap();
     book.sync(&mut start);
     assert_eq!(lamps(&start), (5, SetBy::Mod, "high", "high"));
     assert_eq!(start.var(start.id("t.bias").unwrap()).set_by(), SetBy::Preset);
@@ -284,7 +284,7 @@ fn a_later_mods_preset_wins_the_levels_it_writes() {
 fn a_mods_value_for_a_driver_changes_nothing() {
     let mut t = store();
     let book = ordered(&t, 0, &[]);
-    book.apply(&mut t, "sf.graphics_preset", "high").unwrap();
+    book.apply(&mut t, "ol.graphics_preset", "high").unwrap();
     book.sync(&mut t);
     let done = presets::reload_mod_values(&mut t, [("sg.shadows", &value(T("low".into())), at(9))], &[]);
     assert_eq!(done.lines(&t), ["sg.shadows = low has no effect: the preset sets it to high"]);
@@ -312,7 +312,7 @@ fn levels_a_mod_made_alike_are_told_apart_by_what_was_written() {
 fn an_edited_preset_record_writes_the_levels_in_use_again() {
     let mut t = store();
     let old = ordered(&t, 0, &[]);
-    old.apply(&mut t, "sf.graphics_preset", "high").unwrap();
+    old.apply(&mut t, "ol.graphics_preset", "high").unwrap();
     old.apply(&mut t, "sg.view_distance", "low").unwrap();
     let bias = t.id("t.bias").unwrap();
     t.set_by(bias, Value::Float(3.0), SetBy::Console).unwrap();
@@ -331,9 +331,9 @@ fn an_edited_preset_record_writes_the_levels_in_use_again() {
     assert_eq!(applied.changed, [t.id("t.water").unwrap(), t.id("t.lamps").unwrap()]);
     // The overall level sets another group level: the groups follow it.
     t.clear(bias, SetBy::Console);
-    new.apply(&mut t, "sf.graphics_preset", "high").unwrap();
+    new.apply(&mut t, "ol.graphics_preset", "high").unwrap();
     new.sync(&mut t);
-    edited[0] = record("sf.graphics_preset", &[("high", &[("sg.shadows", T("low".into())), ("sg.view_distance", T("high".into()))])]);
+    edited[0] = record("ol.graphics_preset", &[("high", &[("sg.shadows", T("low".into())), ("sg.view_distance", T("high".into()))])]);
     book(&t, &edited, &[]).replace(&mut t, &new);
     assert_eq!(lamps(&t), (1, SetBy::Preset, "low", "high"));
 }

@@ -60,9 +60,9 @@ fn sandbox_escape_list() {
         "string.upper = nil",
         "math.random = function() return 4 end",
         "table.insert = print",
-        "sf.log = nil",
+        "ol.log = nil",
         "_G.string = {}",
-        "require('@sf/core').mod_id = 'other'",
+        "require('@ol/core').mod_id = 'other'",
         "setmetatable(string, {})",
         "getmetatable('').__index = {}",
     ] {
@@ -107,15 +107,15 @@ fn require_rules() {
     );
     // From a file: API modules, own directories, a dependency; nothing else.
     let cases = [
-        ("return require('@sf/core').mod_id == 'a'", true),
+        ("return require('@ol/core').mod_id == 'a'", true),
         ("return require('./sub').v == 10", true),
-        ("return require('@SF/Events').on ~= nil", true),
+        ("return require('@OL/Events').on ~= nil", true),
         ("return require('../other/secret')", false),
         ("return require('../a/util').v == 1", true),
         ("return require('../../x')", false),
         ("return require('@other/secret')", false),
         ("return require('./evil')", false),
-        ("return require('@sf/nope')", false),
+        ("return require('@ol/nope')", false),
     ];
     for (code, ok) in cases {
         let f = rt
@@ -144,7 +144,7 @@ fn memory_limit_suspends() {
     let mut rt = runtime(
         &[(
             "scripts/hog/main.luau",
-            "local events = require('@sf/events') events.on('grow', function() local t = {} for i = 1, 1e8 do t[i] = i end end)",
+            "local events = require('@ol/events') events.on('grow', function() local t = {} for i = 1, 1e8 do t[i] = i end end)",
         )],
         vec![config],
     );
@@ -166,7 +166,7 @@ fn watchdog_aborts_infinite_loops_even_under_pcall() {
     let mut rt = runtime(
         &[(
             "scripts/spin/main.luau",
-            "local events = require('@sf/events')\n\
+            "local events = require('@ol/events')\n\
              events.on('spin', function() while true do end end)\n\
              events.on('sneaky', function() while true do pcall(function() while true do end end) end end)\n\
              events.on('recurse', function() local function f() return f() + 1 end return f() end)",
@@ -205,11 +205,11 @@ fn errors_are_isolated_and_repeat_offenders_suspended() {
         &[
             (
                 "scripts/bad/main.luau",
-                "require('@sf/events').on('tick', function() error('boom') end)",
+                "require('@ol/events').on('tick', function() error('boom') end)",
             ),
             (
                 "scripts/good/main.luau",
-                "local s = sf.storage() s.n = 0 require('@sf/events').on('tick', function() s.n += 1 end)",
+                "local s = ol.storage() s.n = 0 require('@ol/events').on('tick', function() s.n += 1 end)",
             ),
         ],
         vec![
@@ -276,7 +276,7 @@ fn state_round_trip_and_rejections() {
         .raw_set("h", Handle(0xdead_beef_u128 << 64))
         .unwrap();
     let ok: Option<()> = ctx.eval(
-        "local s = sf.storage() s.b = true s.n = 1.5 s.i = 42 s.str = 'h\\0i' s.v = vector.create(1, 2, 3) \
+        "local s = ol.storage() s.b = true s.n = 1.5 s.i = 42 s.str = 'h\\0i' s.v = vector.create(1, 2, 3) \
          s.h = h s.list = {1, 2, {x = 'y'}} s.map = {[true] = 1, [7] = 'seven', deep = {deeper = {}}}",
         &policy,
     );
@@ -290,35 +290,35 @@ fn state_round_trip_and_rejections() {
     rt2.restore("m", &bytes).unwrap();
     let ctx2 = rt2.context_mut("m").unwrap();
     assert_eq!(ctx2.snapshot().unwrap().storage, snap.storage);
-    let ok = ctx2.eval::<bool>("local s = sf.storage() return tostring(s.h):sub(1, 6) == 'Handle' and s.list[3].x == 'y' and s.v.y == 2", &policy);
+    let ok = ctx2.eval::<bool>("local s = ol.storage() return tostring(s.h):sub(1, 6) == 'Handle' and s.list[3].x == 'y' and s.v.y == 2", &policy);
     assert_eq!(ok, Some(true), "{:?}", ctx2.last_error());
 
     // Rejections name the path.
     let ctx = rt.context_mut("m").unwrap();
     for (code, expected) in [
         (
-            "sf.storage().quests = {1, 2, {cb = print}}",
+            "ol.storage().quests = {1, 2, {cb = print}}",
             "storage.quests[3].cb is a function",
         ),
         (
-            "local t = {} t.self = t sf.storage().cyc = t",
+            "local t = {} t.self = t ol.storage().cyc = t",
             "storage.cyc.self is a table reached twice",
         ),
         (
-            "local t = {} sf.storage().a = t sf.storage().b = t",
+            "local t = {} ol.storage().a = t ol.storage().b = t",
             "is a table reached twice",
         ),
         (
-            "sf.storage().m = setmetatable({}, {})",
+            "ol.storage().m = setmetatable({}, {})",
             "storage.m has a metatable",
         ),
         (
-            "sf.storage().co = coroutine.create(print)",
+            "ol.storage().co = coroutine.create(print)",
             "storage.co is a coroutine",
         ),
     ] {
         let fresh: Option<()> = ctx.eval(
-            &format!("for k in sf.storage() do sf.storage()[k] = nil end {code}"),
+            &format!("for k in ol.storage() do ol.storage()[k] = nil end {code}"),
             &policy,
         );
         assert!(fresh.is_some());
@@ -329,10 +329,10 @@ fn state_round_trip_and_rejections() {
 
 #[test]
 fn timers_survive_save_restore_and_fire_once() {
-    let main = "local timers = require('@sf/timers')\n\
-                local s = sf.storage() s.fired = s.fired or 0\n\
-                timers.register('ping', function(p) sf.storage().fired += p.n end)\n\
-                require('@sf/events').on('arm', function() timers.after(2, 'ping', { n = 5 }) end)";
+    let main = "local timers = require('@ol/timers')\n\
+                local s = ol.storage() s.fired = s.fired or 0\n\
+                timers.register('ping', function(p) ol.storage().fired += p.n end)\n\
+                require('@ol/events').on('arm', function() timers.after(2, 'ping', { n = 5 }) end)";
     let mut rt = one("m", main);
     rt.dispatch("arm", StateValue::Nil);
     rt.update(1.0);
@@ -360,27 +360,27 @@ fn timers_survive_save_restore_and_fire_once() {
     assert!(eval_fails(
         &mut rt2,
         "m",
-        "require('@sf/timers').register('late', print)"
+        "require('@ol/timers').register('late', print)"
     ));
     assert!(eval_fails(
         &mut rt2,
         "m",
-        "require('@sf/timers').after(1, 'nope')"
+        "require('@ol/timers').after(1, 'nope')"
     ));
     assert!(eval_fails(
         &mut rt2,
         "m",
-        "require('@sf/timers').after(1, 'ping', { f = print })"
+        "require('@ol/timers').after(1, 'ping', { f = print })"
     ));
 }
 
 #[test]
 fn every_repeats_and_cancel_stops() {
-    let main = "local timers = require('@sf/timers')\n\
-                sf.storage().n = 0\n\
-                timers.register('tick', function() sf.storage().n += 1 end)\n\
+    let main = "local timers = require('@ol/timers')\n\
+                ol.storage().n = 0\n\
+                timers.register('tick', function() ol.storage().n += 1 end)\n\
                 local id = timers.every(1, 'tick')\n\
-                require('@sf/events').on('stop', function() timers.cancel(id) end)";
+                require('@ol/events').on('stop', function() timers.cancel(id) end)";
     let mut rt = one("m", main);
     for _ in 0..3 {
         rt.update(1.0);
@@ -399,13 +399,13 @@ fn events_between_mods_next_update_in_load_order() {
         &[
             (
                 "scripts/a/main.luau",
-                "local ev = require('@sf/events')\n\
+                "local ev = require('@ol/events')\n\
                  ev.on('activated', function(p) ev.emit('saw', { who = p.who }) return 'handled' end)",
             ),
             (
                 "scripts/b/main.luau",
-                "local ev = require('@sf/events') sf.storage().log = {}\n\
-                 ev.on('a:saw', function(p) table.insert(sf.storage().log, p.who) end)",
+                "local ev = require('@ol/events') ol.storage().log = {}\n\
+                 ev.on('a:saw', function(p) table.insert(ol.storage().log, p.who) end)",
             ),
         ],
         vec![ContextConfig::for_mod("a"), ContextConfig::for_mod("b")],
@@ -432,15 +432,15 @@ fn events_between_mods_next_update_in_load_order() {
     assert!(eval_fails(
         &mut rt,
         "a",
-        "require('@sf/events').emit('b:x')"
+        "require('@ol/events').emit('b:x')"
     ));
 }
 
 fn scenario() -> Vec<u8> {
-    let main = "local ev = require('@sf/events') local timers = require('@sf/timers')\n\
-                local s = sf.storage() s.rolls = {} s.sum = 0\n\
+    let main = "local ev = require('@ol/events') local timers = require('@ol/timers')\n\
+                local s = ol.storage() s.rolls = {} s.sum = 0\n\
                 timers.register('roll', function(p) table.insert(s.rolls, math.random(1, 100) + p.k) end)\n\
-                ev.on('update', function(dt) s.sum += sf.random() * dt if #s.rolls < 20 then timers.after(0.05, 'roll', { k = #s.rolls }) end end)";
+                ev.on('update', function(dt) s.sum += ol.random() * dt if #s.rolls < 20 then timers.after(0.05, 'roll', { k = #s.rolls }) end end)";
     let mut rt = one("det", main);
     for _ in 0..60 {
         rt.update(1.0 / 60.0);
@@ -474,9 +474,9 @@ fn api_version_gating() {
 
 #[test]
 fn reload_keeps_state_and_falls_back_on_error() {
-    let v1 = "local s = sf.storage() s.count = s.count or 0\n\
-              require('@sf/timers').register('t', function() end)\n\
-              require('@sf/events').on('door', function() s.count += 1 s.msg = 'v1' end)";
+    let v1 = "local s = ol.storage() s.count = s.count or 0\n\
+              require('@ol/timers').register('t', function() end)\n\
+              require('@ol/events').on('door', function() s.count += 1 s.msg = 'v1' end)";
     let v2 = v1.replace("'v1'", "'v2'");
     let mut rt = one("m", v1);
     rt.dispatch("door", StateValue::Nil);
@@ -484,7 +484,7 @@ fn reload_keeps_state_and_falls_back_on_error() {
     assert!(eval_bool(
         &mut rt,
         "m",
-        "require('@sf/timers').after(5, 't') return true"
+        "require('@ol/timers').after(5, 't') return true"
     ));
 
     rt.reload("m", Some(vfs(&[("scripts/m/main.luau", &v2)])))
@@ -525,7 +525,7 @@ fn start_failure_is_contained() {
         ],
         vfs(&[
             ("scripts/broken/main.luau", "error('nope')"),
-            ("scripts/fine/main.luau", "sf.storage().ok = true"),
+            ("scripts/fine/main.luau", "ol.storage().ok = true"),
         ]),
     );
     assert_eq!(diags.len(), 1);
@@ -551,7 +551,7 @@ fn shared_legacy_context_spans_mods() {
             ("scripts/base/main.luau", "shared_var = 1"),
             (
                 "scripts/plugin/main.luau",
-                "sf.storage().seen = shared_var + require('../base/lib').v",
+                "ol.storage().seen = shared_var + require('../base/lib').v",
             ),
             ("scripts/base/lib.luau", "return { v = 1 }"),
         ],
@@ -566,7 +566,7 @@ fn shared_legacy_context_spans_mods() {
 #[test]
 fn type_definitions_list_builtins() {
     let defs = ScriptRuntime::default().type_definitions();
-    for name in ["@sf/core", "@sf/events", "@sf/timers"] {
+    for name in ["@ol/core", "@ol/events", "@ol/timers"] {
         assert!(defs.contains(name), "{defs}");
     }
 }

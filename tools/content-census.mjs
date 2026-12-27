@@ -72,7 +72,7 @@ function knower(names) {
   for (const n of names) {
     const parts = n.split(".");
     for (let i = 2; i <= parts.length; i++) all.add(parts.slice(0, i).join("."));
-    if (parts.length > 1 && !["sf", "mw"].includes(parts[0])) all.add(`${parts[0]}.`);
+    if (parts.length > 1 && !["ol", "mw"].includes(parts[0])) all.add(`${parts[0]}.`);
   }
   return (x) => all.has(x);
 }

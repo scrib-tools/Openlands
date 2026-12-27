@@ -10,9 +10,9 @@ use crate::tests_words::{CONTENT, built, source};
 use crate::{At, Breaks, Casting, EffectTable, Limits, MagicTables, SentenceError, SourceDef};
 
 const WAYS: &str = r#"[
-  define(kind: "sf.effects.word", id: "gathered", value: (word: Casts(casting: WindUp(seconds: 1.0), what: [(of: Magnitude, times: 2.0)]), cost_times: 1.5)),
-  define(kind: "sf.effects.word", id: "held", value: (word: Casts(casting: Held(every_s: 0.5, longest_s: 4.0), what: [(of: Magnitude, times: 0.5)]), cost_times: 0.5)),
-  define(kind: "sf.effects.spell", id: "slow_dart", value: (words: ["bolt", "gathered", "flame"])),
+  define(kind: "ol.effects.word", id: "gathered", value: (word: Casts(casting: WindUp(seconds: 1.0), what: [(of: Magnitude, times: 2.0)]), cost_times: 1.5)),
+  define(kind: "ol.effects.word", id: "held", value: (word: Casts(casting: Held(every_s: 0.5, longest_s: 4.0), what: [(of: Magnitude, times: 0.5)]), cost_times: 0.5)),
+  define(kind: "ol.effects.spell", id: "slow_dart", value: (words: ["bolt", "gathered", "flame"])),
 ]"#;
 
 struct Desk {
@@ -70,15 +70,15 @@ fn a_way_of_casting_is_a_word_that_changes_every_part_and_the_price() {
 #[test]
 fn a_way_of_casting_stands_once_behind_the_first_word_and_not_beside_the_records_own() {
     let bad = r#"[
-      define(kind: "sf.effects.spell", id: "late", value: (words: ["bolt", "flame", "gathered"])),
-      define(kind: "sf.effects.spell", id: "both", value: (words: ["bolt", "gathered", "flame"], casting: Instant)),
-      define(kind: "sf.effects.spell", id: "released", value: (words: ["self", "when_struck", "touch", "held", "flame"])),
+      define(kind: "ol.effects.spell", id: "late", value: (words: ["bolt", "flame", "gathered"])),
+      define(kind: "ol.effects.spell", id: "both", value: (words: ["bolt", "gathered", "flame"], casting: Instant)),
+      define(kind: "ol.effects.spell", id: "released", value: (words: ["self", "when_struck", "touch", "held", "flame"])),
     ]"#;
     let (_, issues) = built(&[CONTENT, WAYS, bad], &Limits::default());
     assert_eq!(issues, [
-        "sf.effects.spell `late`: word 3 `gathered` says how the spell is cast; it stands right behind the first word of the spell, once (mod2)",
-        "sf.effects.spell `both`: word 2 `gathered` says how the spell is cast, and so does `casting`; leave one out (mod2)",
-        "sf.effects.spell `released`: word 4 `held` says how the spell is cast; it stands right behind the first word of the spell, once (mod2)",
+        "ol.effects.spell `late`: word 3 `gathered` says how the spell is cast; it stands right behind the first word of the spell, once (mod2)",
+        "ol.effects.spell `both`: word 2 `gathered` says how the spell is cast, and so does `casting`; leave one out (mod2)",
+        "ol.effects.spell `released`: word 4 `held` says how the spell is cast; it stands right behind the first word of the spell, once (mod2)",
     ]);
 }
 

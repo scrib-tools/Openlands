@@ -468,7 +468,7 @@ fn promote_per_tick_is_live() {
     assert_eq!(left, [2, 1, 0]);
 }
 
-/// `MA22b`: `sf/ai` v2 keeps the tier-0 store. Walkers mid-route, one standing actor and one woken
+/// `MA22b`: `ol/ai` v2 keeps the tier-0 store. Walkers mid-route, one standing actor and one woken
 /// after a push from outside the step save and load into a fresh app with the same clock: the
 /// states, their `until` and the due index read back exactly, and both apps then finish the same
 /// directives at the same instants in the same order.

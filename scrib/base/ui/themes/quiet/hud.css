@@ -2,32 +2,32 @@
    what the shared parts of kit.css and the old sheet's HUD part (shadows, the picked row) do not give; colours, sizes and gaps are its tokens (openlands/docs/specs/ui-style.md). */
 
 /* A side note over the world reads as text, not as the muted grey of a screen. */
-.sf-hud-mark,
-#sf-hud-quest-name,
-.sf-hud-prompt-row,
-.sf-hud-part #sf-hud-text {
+.ol-hud-mark,
+#ol-hud-quest-name,
+.ol-hud-prompt-row,
+.ol-hud-part #ol-hud-text {
     color: var(--mw-normal);
 }
 
 /* A question is read before what lies behind it. */
-#sf-message-box {
+#ol-message-box {
     background-color: var(--quiet-dim);
 }
 
-#sf-message-box-panel {
+#ol-message-box-panel {
     background-color: var(--quiet-solid);
 }
 
-#sf-message-box-button {
+#ol-message-box-button {
     min-height: 40px;
 }
 
-#sf-message-box-button:hover {
+#ol-message-box-button:hover {
     background-color: var(--quiet-hover);
 }
 
 /* What happened, and what somebody says. */
-#sf-toast,
-#sf-subtitle {
+#ol-toast,
+#ol-subtitle {
     background-color: var(--mw-panel);
 }

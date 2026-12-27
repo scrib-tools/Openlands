@@ -1,4 +1,4 @@
-// Character creation (openlands/docs/specs/character-creation.md), kind `sf.chargen.flow`, id `new_game`.
+// Character creation (openlands/docs/specs/character-creation.md), kind `ol.chargen.flow`, id `new_game`.
 // The `default` of each step is the quick start: a new game that skips creation is this character. `source` `Host(..)`
 // asks the game for `name`, `race`, `sex` (`male` / `female`), `head`, `hair`, `class` or `birthsign`; the picks are record ids.
 // `head` and `hair` list the playable body parts of the race and sex picked (a mod's new part record is one more); without a
@@ -10,7 +10,7 @@
 // order; the first that the player's data has is shown, none takes no room. `{id}` is the option's record id, `{picture}` the file its record
 // names, without the ending (birthsigns only).
 // `kind: shape`: shaping a person (openlands/docs/specs/human-creator.md), asked only while `character.human.enabled` is on. `front`: the
-// `sf.human.slider` records in front; `pages`: the parts (a slider's `page`) and their Fluent titles; `mixes`: the parts a second person
+// `ol.human.slider` records in front; `pages`: the parts (a slider's `page`) and their Fluent titles; `mixes`: the parts a second person
 // changes; `first_mix`: how much of them there is at first, percent (40). The words of a person and a slider are `chargen-person-<id>` and
 // `chargen-slider-<id>` in the l10n file, dashes for underscores; without one the id is shown.
 // The steps are asked in this order; the name is the last (owner 2026-12-23). A `required` text is always asked: Confirm leads to it first.
@@ -28,7 +28,7 @@
 // past the first window. `words`: the buttons and the headings over what a pick gives; one left out is ours.
 // Race and sex match the `player` record (avatar and dialogue still read it).
 [
-  define(kind: "sf.chargen.flow", id: "new_game", value: (steps: [
+  define(kind: "ol.chargen.flow", id: "new_game", value: (steps: [
     (id: "race", title: "chargen-step-race", question: Some("chargen-question-race"), kind: pick_one, source: Some(Host("race")), default: Some("Dark Elf"), required: true),
     (id: "sex", title: "chargen-step-sex", question: Some("chargen-question-sex"), kind: pick_one, source: Some(Host("sex")), default: Some("male"), required: true),
     (id: "person", title: "chargen-step-person", question: Some("chargen-question-person"), kind: shape,

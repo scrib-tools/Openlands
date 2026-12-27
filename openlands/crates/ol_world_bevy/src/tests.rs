@@ -216,7 +216,7 @@ pub(crate) fn streaming_app_config(dir: &std::path::Path, far_min_radius: f32, c
     let mut app = App::new();
     app.register_asset_source(
         BAKED_SOURCE,
-        baked_source(store, BakedManifest::new(manifest), BTreeMap::from([("mesh.cook".to_owned(), "sfmesh".to_owned())])),
+        baked_source(store, BakedManifest::new(manifest), BTreeMap::from([("mesh.cook".to_owned(), "olmesh".to_owned())])),
     );
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), MeshPlugin))
         .init_asset::<StandardMaterial>()

@@ -9,7 +9,7 @@ use crate::statics::CollisionMesh;
 
 /// Version of the `collision.surface` product format.
 pub const SHEET_FORMAT: u32 = 1;
-const MAGIC: [u8; 4] = *b"SFCN";
+const MAGIC: [u8; 4] = *b"OLCN";
 
 /// The textures of one [`CollisionMesh`].
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

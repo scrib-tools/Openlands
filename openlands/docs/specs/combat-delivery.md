@@ -148,7 +148,7 @@ the running game. All of it (decided by the agents, owner to confirm):
 - `EffectRequest::Launch(d)` keeps `d` under a token and launches along the command's view from `magic.bolt.height_frac` (0.75, OpenMW's `TorsoHeight`) of the
   body's height. Every end removes the token; a character hit gets `d.inflict()` on the next tick; around it and
   around a wall hit, entries with an area burst ("C8c, bursts of flying spells" below); a miss and a clear land nothing.
-- How it flies: the `sf.combat.projectile` record named after the first target effect (`firedamage`), else `spell_bolt` (`scrib/base/records/projectiles.ron`),
+- How it flies: the `ol.combat.projectile` record named after the first target effect (`firedamage`), else `spell_bolt` (`scrib/base/records/projectiles.ron`),
   read at each launch from `LiveRecords`, then `MwStats.db`. A `speed` in the record wins; left out, it is Morrowind's: `fTargetSpellMaxSpeed` x the mean MGEF
   speed of all the spell's effects (`mw_effects::bolt_speed_units`), without OpenMW's race weight factor.
 - Targets besides the action bodies: living walkers (`Mover` + `Stats`), id = `ActorKey` folded to 63 bits plus the top bit; whoever's `ActorSpace` is not the
@@ -174,7 +174,7 @@ measured its cost. All of it (decided by the agents, owner to confirm):
 A spell that flies, hits a body or a wall and lands its entries. Arrows (sheet rows, stick, bounce, block) come on top with C8b.
 
 - **`ol_combat/src/projectile.rs`** (Bevy-free): `ProjectileSpec { radius, speed: (min, max), gravity_scale, drag, life_s, owner_grace_s,
-  light: Option<{ lumens, range_m }> }`, record kind `sf.combat.projectile` (needs `ol_records`; register it in both lists of `mw_mods/src/lib.rs`).
+  light: Option<{ lumens, range_m }> }`, record kind `ol.combat.projectile` (needs `ol_records`; register it in both lists of `mw_mods/src/lib.rs`).
   A live projectile keeps its spec by value and an opaque `token: u64` of the content instead of the `Delivery`, so combat never depends on effects.
   `step(set, dt, probe, targets)`: one segment per tick against each target's `HurtShape` in the target's own frame (`p0 + feet - prev_feet`), entry point
   = closest point backed off by `sqrt(R^2 - d^2)`, against `ProbeQuery::sphere` for the world; the earliest wins, ties to the lower `CharacterId`. A dodging
@@ -265,8 +265,8 @@ game sheet draws yet and nothing launches a shot.
 - Not yet: an arrow on the string, an arrow that sticks, its sound, enemies that shoot.
 - **Sounds of a shot** (2026-12-24): the pull and the release are the clip's own `Sound:` keys, played by the content pack on the shooter's body (wiki audio.md "A shooter's
   clips"); the parts a shot is cut into keep them.
-  What clips do not say is the record `sf.audio.flight` (`release`, `loop`, `world` by surface), for any projectile: played by
-  `ol_audio_bevy::flight`, sent along by whoever launches (wiki audio.md "Flights"). A shot finds it as it finds `sf.combat.projectile`. A stick,
+  What clips do not say is the record `ol.audio.flight` (`release`, `loop`, `world` by surface), for any projectile: played by
+  `ol_audio_bevy::flight`, sent along by whoever launches (wiki audio.md "Flights"). A shot finds it as it finds `ol.combat.projectile`. A stick,
   a bounce, a drop and a break all sound once; a body hit is hit feel's; a flight that expires, falls to the cap or is cleared only ends its
   loop. The shipped `flight_sounds.ron` names no sound yet: they are picked by ear on an install. Not built: the sounds of flying spells.
 

@@ -139,7 +139,7 @@ setting), 3. `Mod` (records, load order; later mod wins, conflicts reported by `
 6. `CommandLine` (`--set`, `--tunables <file>`, env aliases, perf arms), 7. `Code` (a system decides at run time,
 e.g. a run without ray tracing forces `render.gi off`), 8. `Console` (typed lines and BRP).
 
-**`Content` and waiting records** (as built 2026-12-23, HOUSE-5 repairs). Only `sf.tunable` records write `Mod`. A value
+**`Content` and waiting records** (as built 2026-12-23, HOUSE-5 repairs). Only `ol.tunable` records write `Mod`. A value
 that game code takes out of other content (`swim.*` and `swim.breath.*` from game settings, `render.emitter.<class>.*`
 from a saved class record) goes to `Content`: a line covers it whichever is written first, and uncovers it when removed.
 - **A record may come before its tunable.** `apply_mod_values` keeps one it could not apply, and `register` tries it
@@ -153,14 +153,14 @@ from a saved class record) goes to `Content`: a line covers it whichever is writ
 **Between `Mod` and `Preset` load order decides** (as built 2026-12-23, HOUSE-5 item 4). A record's value carries its
 mod's place in the load order (`Tunables::set_ordered`, `presets::Owner`), on both layers. A `Mod` value from a mod after
 the one whose preset record wrote the `Preset` value is in effect over it; of one mod's own two, and for an earlier mod's
-value, the preset is. So a base game's own `sf.tunable` stays under its presets and a person's line wins.
+value, the preset is. So a base game's own `ol.tunable` stays under its presets and a person's line wins.
 - Both layers keep their value: a switch of level leaves the mod's in effect, a removed line uncovers what the level writes.
   `vars`, `help`, the dump and the generated files name the layer in effect (`mod`).
 - It stands in for the preset's value at every level, so the driver reads its level, not `custom`. The switch's summary,
   `preset` and the F3 panel list it as above the preset.
 - `User` and stronger layers are above both, as before. Values code sets (no record) have no place and never move: a level's
   own `Preset` value (its wind, stand-ins) still outranks a mod's.
-- A mod's value for a driver (`sg.*`, `sf.graphics_preset`) has no effect, with a warning at start and on a save: a level is
+- A mod's value for a driver (`sg.*`, `ol.graphics_preset`) has no effect, with a warning at start and on a save: a level is
   the player's pick. A mod changes a level with a preset record.
 - An owner is per record: a mod that *patches* another's preset record owns all its values. Define your own record instead.
 
@@ -202,21 +202,21 @@ behaviour on top of `Live`/`Recompile`.
 - **Console**: every tunable is a console variable (one namespace). `vars` shows value, layer, unit and range;
   `help <name>` adds source and lifetime; `vars --guess <system>` lists guesses; `tunables diff` lists non-default
   values with their layer (UE `DumpCVars`-style).
-- **BRP**: methods `sf.tunables/list` (filter), `sf.tunables/get`, `sf.tunables/set` (Console layer, validated),
-  `sf.tunables/reset`, registered with `with_method_main`. The `scrib/set` agent tool's switches fold in.
+- **BRP**: methods `ol.tunables/list` (filter), `ol.tunables/get`, `ol.tunables/set` (Console layer, validated),
+  `ol.tunables/reset`, registered with `with_method_main`. The `scrib/set` agent tool's switches fold in.
 - **Command line**: `--set name=value` (repeatable, `CommandLine` layer), `--tunables <file.toml>` (a flat
   `name = value` table), refused names fail the run (a typo must not silently measure the default). Env switches
   become aliases (census "Env switches": 21 of 30 fold in), kept one release with a deprecation line in the log.
 - **User dev file** `<user data>/tunables.toml` (UE `ConsoleVariables.ini`) loads at `CommandLine` in interactive
   runs only; benchmark runs never read it unless passed with `--tunables`, so a stale local override can't skew a
   measurement (perf verdict audit, 2026-11-16).
-- **Records** (everything is a mod): kind `sf.tunable`, id = the tunable name, value `(value: 35.0, source:
+- **Records** (everything is a mod): kind `ol.tunable`, id = the tunable name, value `(value: 35.0, source:
   "...")`, applied at the `Mod` layer through `ol_records`/`ol_mods` with their patch, conflict and hot-reload
   machinery (mods.md "Native record files", "Hot reload"). A `Dev` tunable is settable from mods too (Skyrim-style
   ini tweaks are the modding norm); `Scope` only hides it from menus.
 - **A mod's text file** (as built 2026-12-23, HOUSE-5 items 1-3): every `tunables/<anything>.toml` of a mod, folders inside
   included, sets values, one per line: `shadow.lamp.fade_m = [35, 45]  # why`. No manifest entry. `NativeRecords` turns
-  each line into the mod's `sf.tunable` record (`ol_tunables::place::parse`), after its other record files, so load
+  each line into the mod's `ol.tunable` record (`ol_tunables::place::parse`), after its other record files, so load
   order, patches and direct readers work as for `records/*.ron`.
   - A line that can't be read is skipped and warned about as `file:line` (`IssueKind::SkippedLine`, not an error: the
     rest applies). `[sections]` are not read, nor anything below one: a name must mean the same on every line. An
@@ -256,7 +256,7 @@ behaviour on top of `Live`/`Recompile`.
 
 ### Presets are bundles of tunables
 
-The records are `sf.tunable_preset` (T5b as built: the shape of `ui.setting_preset`, which maps a driver's levels to setting keys and derives "Custom", but its own kind, as members are mostly `Dev` tunables with no menu row). For
+The records are `ol.tunable_preset` (T5b as built: the shape of `ui.setting_preset`, which maps a driver's levels to setting keys and derives "Custom", but its own kind, as members are mostly `Dev` tunables with no menu row). For
 player tunables **the setting key is the tunable name**, and levels write the `Preset` layer, not the user store, so
 a hand-changed option sits on `User` above the preset and the driver reads "custom" exactly as today.
 
@@ -264,10 +264,10 @@ Groups follow UE's scalability groups, one driver each with levels extremely_low
 (lod bias, size cull, rings, far handoff scale), `sg.shadows` (sun cascades, distance, PCSS, filter, lamp count/map
 size/fade, contact), `sg.lighting` (GI, SSAO), `sg.post` (bloom, upscaler), `sg.textures` (cap, parallax),
 `sg.effects` (weather/precip/particle budgets), `sg.characters` (anim LOD pixels, crowd tiers), `sg.water`,
-`sg.sky` (clouds per-sample map, froxels), `sg.foliage` (later). The overall `sf.graphics_preset` driver's levels set
+`sg.sky` (clouds per-sample map, froxels), `sg.foliage` (later). The overall `ol.graphics_preset` driver's levels set
 the group drivers. Group levels live in Scrib's base mod as records, replacing the `QualityRender` `match`
 arms (census "Preset tables"); a mod adds keys to a level by defining its own record with that driver (existing
-merge rule, records.rs:350), or replaces one value at every level with an `sf.tunable` record ("Values: layers"). The vanilla option's Classic preset is one more level set.
+merge rule, records.rs:350), or replaces one value at every level with an `ol.tunable` record ("Values: layers"). The vanilla option's Classic preset is one more level set.
 
 ### Shaders
 
@@ -353,7 +353,7 @@ reaches the consumer resource in a `MinimalPlugins` app.
 | **T2** | `ol_tunables_bevy`: resource, messages, bindings, run condition, `--set`/file parsing helpers, BRP methods | MinimalPlugins: set per layer reaches a bound resource once; BRP set validated |
 | **T3** | App wiring: `--set`, `--tunables`, user dev file (interactive only), env aliases, `tunables --md` dump, perf report section; perf `--arm`/`sweep set:` (after `bench-lock` lands, its files) | CLI parse tests; a bench run ignores the dev file; sweep step for `set:` |
 | **T4** | Shadows and lights: `PointShadowBudget`, sun cascades, PCSS, filter, contact, lamp fade (two truths), `ol_shadow_cache_bevy` settings (or delete it with the dead cache); env `POINT_SHADOWS`, `SUN_CASCADES`, `SHADOW_FILTER`, `LAMP_CONTACT`, `SSAO` | golden defaults; live fade/count change applies |
-| **T5** | Presets as data: `sf.tunable` record kind, `sg.*` group drivers and levels in the base mod replacing `QualityRender` and `Quality` arms | golden: each level yields the old `match` values; "custom" after a hand change |
+| **T5** | Presets as data: `ol.tunable` record kind, `sg.*` group drivers and levels in the base mod replacing `QualityRender` and `Quality` arms | golden: each level yields the old `match` values; "custom" after a hand change |
 | **T6** | Streaming and statics: `RingConfig`, `Budgets`, `SchedulerConfig`, `StreamingConfig`, fade/reveal, `LodScreen`, `FarLevels` (`Bake`), precombine rules | golden; ring change re-plans residency |
 | **T7** | Characters: `AnimLodSettings`, `AnimBudget` costs, crowd tiers, walker AI wake/sleep (`Gameplay`), physics budgets; env `AI_RADIUS`, `STRENGTH` | golden; gameplay tunable refuses Console layer on a client stub |
 | **T8a-c** | Sky/atmos/clouds; weather/precip/wind; surface (604 candidates, three slices) | golden per slice |
@@ -392,7 +392,7 @@ condition (`Id<T>` or `TunableId`; the core gained `From<Id<T>> for TunableId`).
 on/off, arrays `a,b`), `apply_overrides(store, list, layer, note) -> Vec<Refusal>` (unknown names refused). `brp`:
 pure JSON handlers `list` (`filter`, `changed`), `get`, `set` (Console layer, kind and range validated, outcome
 `changed|unchanged|outranked`), `reset` (Console layer; `all`: every layer) over the dump `Row`; `remote` registers
-them as `sf.tunables/*` into `RemoteMethods` in `Plugin::finish` (after the app's `RemotePlugin` built it), and
+them as `ol.tunables/*` into `RemoteMethods` in `Plugin::finish` (after the app's `RemotePlugin` built it), and
 `mw_devtools_bevy/remote` turns it on (dev builds). **One store:** console variables live in `Tunables`;
 `ol_console` resolves variable names through its store (no copy in its name map); `DevConsole::with_tunables`
 swaps the shared store in while lines run, completion runs and things register; `ConsoleVarChanged` is forwarded
@@ -456,11 +456,11 @@ touched; no gated selection reads the screen. Tests: live == fresh spawn at thre
 Not live: uncooked (NIF subtree) ends, `--scene` (no LOD yet), `far.handoff_scale` (`Restart`). Risk: each new screen adds distinct
 ranges to Bevy's never-freed 65535 range slots (`shared_range` snaps them). Not measured.
 
-**T5b as built (2026-11-16).** Presets are data. `ol_tunables::presets`: kinds `sf.tunable` (`TunableRecord {value, source}`, id =
-tunable, `apply_mod_values` at `Mod`) and `sf.tunable_preset` (`PresetRecord {driver, when, source, levels, sources}`); not
+**T5b as built (2026-11-16).** Presets are data. `ol_tunables::presets`: kinds `ol.tunable` (`TunableRecord {value, source}`, id =
+tunable, `apply_mod_values` at `Mod`) and `ol.tunable_preset` (`PresetRecord {driver, when, source, levels, sources}`); not
 `ui.setting_preset`, whose values target the menu store and are dropped unless each key is a `ui.setting` row, with no per-value
 source (same shape and merge rule: records sharing a driver merge in load order). Drivers are choice tunables (`Player` scope):
-`sf.graphics_preset` and `sg.view_distance|shadows|lighting|post|textures|effects|water|sky`, levels `extremely_low low medium
+`ol.graphics_preset` and `sg.view_distance|shadows|lighting|post|textures|effects|water|sky`, levels `extremely_low low medium
 high ultra` + `custom`. `PresetBook` checks the merge (driver a choice with `custom`, level an option, value in range, a member in one
 group), `apply` writes a level at `Preset` (a driver member sets that driver; keys the level lacks peeled), `level_of` keeps the
 shown level while its values hold (Low and Extremely low water are equal), else the first match, else `custom`; `when: "!dlss"`

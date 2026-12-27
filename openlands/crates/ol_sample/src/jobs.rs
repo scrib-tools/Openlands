@@ -1,4 +1,4 @@
-//! Jobs: the engine's quests. What one asks for, stage by stage, is an `sf.quest.steps` record (`records/jobs.ron`); who gives it, what
+//! Jobs: the engine's quests. What one asks for, stage by stage, is an `ol.quest.steps` record (`records/jobs.ron`); who gives it, what
 //! moves it on and what it pays are dialogue rules (`talk.rs`): effect `Stage`, and rules under [`NEXT`], which nobody says
 //! and which fire as soon as what they wait for is so. How far each job is, is the engine's `WorldRpg` in [`Story`]. The HUD's line is the engine's too.
 

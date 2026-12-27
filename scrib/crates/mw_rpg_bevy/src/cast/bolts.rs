@@ -6,7 +6,7 @@
 //!   when it goes off flies on and lands.
 //! - **Launch** ([`Launcher::launch`], from [`super::deliver_casts`]): from [`HEIGHT_FRAC`] of the caster's height above its
 //!   feet, along the view of its command. The delivery waits in [`BoltsInFlight`] under the flight's token.
-//! - **How it flies**: the `sf.combat.projectile` record its source names (`SourceDef::travel`, `Shape::Bolt`), else the one named after the first entry's effect, else [`DEFAULT_BOLT`]; read at
+//! - **How it flies**: the `ol.combat.projectile` record its source names (`SourceDef::travel`, `Shape::Bolt`), else the one named after the first entry's effect, else [`DEFAULT_BOLT`]; read at
 //!   every launch, from the live records in a dev build. A record without a speed takes Morrowind's
 //!   ([`mw_effects::bolt_speed_units`]).
 //! - **Who can be hit** ([`offer_targets`]): every action body (the framework's), and here every living walker with stats, each only in
@@ -69,7 +69,7 @@ use crate::worn::Enchantments;
 
 use super::world::strike;
 
-/// The `sf.combat.projectile` record a bolt flies as when its first effect has none of its own (`base/records/projectiles.ron`):
+/// The `ol.combat.projectile` record a bolt flies as when its first effect has none of its own (`base/records/projectiles.ron`):
 /// the one name the code asks for, so the file must keep it.
 pub const DEFAULT_BOLT: &str = "spell_bolt";
 

@@ -282,7 +282,7 @@ pub struct Advance {
     pub finished: bool,
 }
 
-const MAGIC: &[u8; 4] = b"SFAN";
+const MAGIC: &[u8; 4] = b"OLAN";
 /// Version of the cooked clip format (4: `ClipMeta::contacts`).
 pub const CLIP_FORMAT: u32 = 4;
 

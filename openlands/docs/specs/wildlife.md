@@ -49,7 +49,7 @@ developer article and Guerrilla's talk on Horizon's herds first.
   (`ol_interaction_bevy`: swings and shots with their damage) strikes an animal once, a shot only the first on its way.
 - **A kill** lies for `wildlife.carcass_s`; its hunter eats for `wildlife.eat_s` and hunts again after `hunger_h`.
 - **Growing back** (`losses.rs`): each death is kept by world and herd number with its moment, and forgotten after `wildlife.regrow_days`; a herd
-  wakes that much smaller. The one thing saved (`sf/wildlife`).
+  wakes that much smaller. The one thing saved (`ol/wildlife`).
 - **Near only** (`ol_wildlife_bevy`): awake within `wildlife.wake_m`, gone past `wildlife.sleep_m`, at most `wildlife.max_animals`.
 - **In a generated world:** `wildlife = "<file>"` in the world's recipe, beside `species`.
 

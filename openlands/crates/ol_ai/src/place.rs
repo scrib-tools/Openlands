@@ -5,8 +5,8 @@
 //! likely, in groups a script switches; "smart areas", ai-freetime.md). A schedule window says only the *occasion* and that
 //! the actor does something ([`crate::WindowAct::Do`]); what there is to do is data of the place.
 //!
-//! - [`PlaceKindData`] (`sf.ai.place`, [`PLACE_KIND`]): a kind of place and its named offers, so a mod adds one offer to a
-//!   place by its name without repeating the others. [`OfferGroupData`] (`sf.ai.offer_group`, [`OFFER_GROUP_KIND`]):
+//! - [`PlaceKindData`] (`ol.ai.place`, [`PLACE_KIND`]): a kind of place and its named offers, so a mod adds one offer to a
+//!   place by its name without repeating the others. [`OfferGroupData`] (`ol.ai.offer_group`, [`OFFER_GROUP_KIND`]):
 //!   whether a group of offers is on before anyone switches it. Compiled into [`PlaceKinds`].
 //! - [`Area`]: one place, named and given a kind by the game (the framework never says how: an interior, a building, a
 //!   stretch of street). [`Areas`] answers which are in range.
@@ -34,9 +34,9 @@ use crate::schedule::DayMinute;
 use crate::sight::{actor_hash, mix64};
 
 /// `ol_records` kind of place kinds.
-pub const PLACE_KIND: &str = "sf.ai.place";
+pub const PLACE_KIND: &str = "ol.ai.place";
 /// `ol_records` kind of offer groups.
-pub const OFFER_GROUP_KIND: &str = "sf.ai.offer_group";
+pub const OFFER_GROUP_KIND: &str = "ol.ai.offer_group";
 
 /// Registers [`PLACE_KIND`] and [`OFFER_GROUP_KIND`] (called by [`crate::register_schedule_kinds`]).
 pub(crate) fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
@@ -55,7 +55,7 @@ fn on() -> bool {
     true
 }
 
-/// A kind of place (`sf.ai.place`).
+/// A kind of place (`ol.ai.place`).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PlaceKindData {
@@ -95,7 +95,7 @@ pub struct OfferData {
     pub group: Option<String>,
 }
 
-/// A group of offers (`sf.ai.offer_group`). A group no record declares is on.
+/// A group of offers (`ol.ai.offer_group`). A group no record declares is on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct OfferGroupData {
@@ -243,7 +243,7 @@ impl GroupSwitches {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Area {
     pub id: RecordId,
-    /// An `sf.ai.place` record (an unknown one offers nothing).
+    /// An `ol.ai.place` record (an unknown one offers nothing).
     pub kind: RecordId,
     pub at: Location,
     /// How far it reaches round `at`, m.

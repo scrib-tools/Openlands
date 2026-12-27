@@ -30,7 +30,7 @@ pub(crate) fn page_edges(left: Val) -> UiRect {
 
 /// The room of the head at the top of a page: the head itself stands over both pages ([`spawn_header`]).
 pub(crate) fn spawn_head_room(commands: &mut Commands, page: Entity) {
-    commands.spawn((part("sf-inventory-head-room"), Node { height: text_px(HEAD), flex_shrink: 0.0, ..Node::default() }, Pickable::IGNORE, ChildOf(page)));
+    commands.spawn((part("ol-inventory-head-room"), Node { height: text_px(HEAD), flex_shrink: 0.0, ..Node::default() }, Pickable::IGNORE, ChildOf(page)));
 }
 
 /// The `ui.feel` row of a switch: its time is the slide's.
@@ -251,7 +251,7 @@ pub(crate) fn advance_leaving(
 pub(crate) fn spawn_header(commands: &mut Commands, root: Entity, colors: &ScreenColors) -> ViewHeader {
     let row = commands
         .spawn((
-            part("sf-inventory-header"),
+            part("ol-inventory-header"),
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::Vw(EDGE[0]),
@@ -270,9 +270,9 @@ pub(crate) fn spawn_header(commands: &mut Commands, root: Entity, colors: &Scree
     let head = row;
     // The same room at both sides keeps the names in the middle; where the load needs more, the empty side gives it.
     let side = Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), ..Node::default() };
-    commands.spawn((part("sf-inventory-head-side"), side.clone(), Pickable::IGNORE, ChildOf(head)));
+    commands.spawn((part("ol-inventory-head-side"), side.clone(), Pickable::IGNORE, ChildOf(head)));
     let names = Node { flex_shrink: 0.0, align_items: AlignItems::Center, column_gap: text_px(GAP[2]), ..Node::default() };
-    let row = commands.spawn((part("sf-inventory-views"), names, Pickable::IGNORE, ChildOf(head))).id();
+    let row = commands.spawn((part("ol-inventory-views"), names, Pickable::IGNORE, ChildOf(head))).id();
     let load = Node {
         flex_wrap: FlexWrap::Wrap,
         justify_content: JustifyContent::End,
@@ -282,21 +282,21 @@ pub(crate) fn spawn_header(commands: &mut Commands, root: Entity, colors: &Scree
         min_width: Val::Auto,
         ..side
     };
-    let load = commands.spawn((part("sf-inventory-load"), load, Pickable::IGNORE, ChildOf(head))).id();
+    let load = commands.spawn((part("ol-inventory-load"), load, Pickable::IGNORE, ChildOf(head))).id();
     // At large text on a small screen the bar goes under its number.
     let carried = Node { min_width: Val::Px(0.0), flex_wrap: FlexWrap::Wrap, justify_content: JustifyContent::End, column_gap: text_px(GAP[1]), row_gap: text_px(GAP[0]), ..Node::default() };
-    let carried = carry::row(commands, load, "sf-carry-carried", carried);
+    let carried = carry::row(commands, load, "ol-carry-carried", carried);
     let whole = |commands: &mut Commands, parent, name| {
         let words = Node { flex_shrink: 0.0, ..Node::default() };
         commands.spawn((kit::small_text(name, "", colors), ChildOf(parent))).insert((words, TextLayout::no_wrap(), Pickable::IGNORE)).id()
     };
-    let weight_text = whole(commands, carried, "sf-carry-weight");
-    let weight_bar = spawn_bar(commands, carried, "sf-carry-load", StatBar { current: 0.0, max: 0.0, kind: String::new() }, colors);
-    let money = whole(commands, load, "sf-carry-money");
+    let weight_text = whole(commands, carried, "ol-carry-weight");
+    let weight_bar = spawn_bar(commands, carried, "ol-carry-load", StatBar { current: 0.0, max: 0.0, kind: String::new() }, colors);
+    let money = whole(commands, load, "ol-carry-money");
     let tab = |commands: &mut Commands, layout| {
         let tab = commands
             .spawn((
-                part("sf-inventory-view-tab"),
+                part("ol-inventory-view-tab"),
                 Node { padding: UiRect::horizontal(text_px(GAP[1])), ..Node::default() },
                 bevy_ui_widgets::Button,
                 ActivateOnPress,
@@ -304,7 +304,7 @@ pub(crate) fn spawn_header(commands: &mut Commands, root: Entity, colors: &Scree
                 ChildOf(row),
             ))
             .id();
-        (tab, carry::text(commands, tab, "sf-inventory-view-tab-name", kit::TITLE, colors.muted, colors))
+        (tab, carry::text(commands, tab, "ol-inventory-view-tab-name", kit::TITLE, colors.muted, colors))
     };
     let (character, character_name) = tab(commands, InventoryLayout::Wear);
     let (plate, glyph) = carry::spawn_key(commands, row, colors);
@@ -377,7 +377,7 @@ pub(crate) fn sync_header(
                 Text::new(names[i].clone()),
                 TextColor(if open { colors.text } else { colors.muted }),
             ));
-            commands.entity(header.tabs[i]).insert(kit::tab_class("sf-inventory-view-tab", open));
+            commands.entity(header.tabs[i]).insert(kit::tab_class("ol-inventory-view-tab", open));
         }
         header.seen = Some(seen);
     }

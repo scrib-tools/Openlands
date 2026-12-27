@@ -39,7 +39,7 @@ cargo run -p ol_sample -- --mod ../my-changes start
 
 ```ron
 [
-    patch(kind: "sf.tunable", id: "sample.move.jump_height_m", set: { "value": "3.5" }),
+    patch(kind: "ol.tunable", id: "sample.move.jump_height_m", set: { "value": "3.5" }),
 ]
 ```
 
@@ -67,7 +67,7 @@ The other numbers of this kind are in `records/tunables.ron`: how fast you walk,
 
 ```ron
 [
-    patch(kind: "sf.rpg.loot", id: "sample/thief", set: { "entries.blade": (item: "sample/blade") }),
+    patch(kind: "ol.rpg.loot", id: "sample/thief", set: { "entries.blade": (item: "sample/blade") }),
 ]
 ```
 
@@ -101,7 +101,7 @@ The file is called after the `id` in your `mod.toml`. The names on the left are 
         material: Red,
         hold: (0.4, 0.8, 0.25),
     )),
-    patch(kind: "sf.rpg.loot", id: "sample/chest", set: { "entries.apple": (item: "my/apple", count: (3, 3)) }),
+    patch(kind: "ol.rpg.loot", id: "sample/chest", set: { "entries.apple": (item: "my/apple", count: (3, 3)) }),
 ]
 ```
 
@@ -130,12 +130,12 @@ One file makes a person: who it is, how it looks and what it says.
         paint: ["M_Main"],
         root: Some("root"),
     )),
-    define(kind: "sf.dialogue.rule", id: "olga/hello", value: (
+    define(kind: "ol.dialogue.rule", id: "olga/hello", value: (
         concept: Greeting,
         criteria: ["speaker.id is my/olga"],
         line: (topic: "greeting", response: "olga-hello"),
     )),
-    define(kind: "sf.dialogue.rule", id: "olga/key", value: (
+    define(kind: "ol.dialogue.rule", id: "olga/key", value: (
         concept: Greeting,
         criteria: ["speaker.id is my/olga", "player.item.sample/yard_key >= 1"],
         line: (topic: "greeting", response: "olga-key"),

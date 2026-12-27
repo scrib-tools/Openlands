@@ -25,7 +25,7 @@ ol_anim.workspace = true
 ol_bake.workspace = true
 ol_coords.workspace = true
 ol_model = { path = "../ol_model", version = "0.1.0", optional = true }
-# The `sf.surface.texture` record kind (what a texture is made of; Bevy-free).
+# The `ol.surface.texture` record kind (what a texture is made of; Bevy-free).
 ol_records.workspace = true
 ol_terrain = { workspace = true, optional = true }
 # `CRUSH_DEPTH_M` (tunables.md).

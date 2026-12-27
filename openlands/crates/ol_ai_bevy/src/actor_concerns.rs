@@ -5,7 +5,7 @@
 //! - **In** ([`AiActorStates`]): the host writes, each fixed tick before [`crate::AiConcernSystems`], the states a
 //!   [`Perceivable`] shows, as state tags ([`ACTOR_WEAPON_DRAWN`], [`ACTOR_SNEAKING`]; a game adds its own). Level,
 //!   not edge: a state the host stops listing has ended.
-//! - **Feed**: the same data table as world changes ([`crate::AiConcernFeeds`]): a state tag's `sf.ai.concern_feed`
+//! - **Feed**: the same data table as world changes ([`crate::AiConcernFeeds`]): a state tag's `ol.ai.concern_feed`
 //!   row (`actor.weapon_drawn`) names the concern it raises with its severity and ttl; a tag with no row raises
 //!   nothing. `owned_only` does not apply (an actor's state has no owner); `witnessed_only` raises only once a
 //!   witness saw the actor (retried each tick until one does).

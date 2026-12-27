@@ -9,7 +9,7 @@
 //!   `RecordDb` once mods are loaded, logs every error and keeps running with an empty library.
 //! - [`AiActor`]: the stable [`ActorKey`] of an entity the AI runs (placement or spawn id, never the
 //!   `Entity`); [`AiSelected`]: the actor the overlay shows; [`AiDirectives`]: every actor's
-//!   directive stack by key (AI4), the `sf/ai` save section's state ([`ai_save`] / [`ai_load`],
+//!   directive stack by key (AI4), the `ol/ai` save section's state ([`ai_save`] / [`ai_load`],
 //!   AI5; `ol_save_bevy::sections::ai` registers it, so this crate needs no save dependency).
 //! - Console (`console.md`): `ai.select [id|off]` (no id: the console's click-selection, feature
 //!   `debug`), `ai.trace [n] [id]`, `ai.directives [id]` (AI4: the stack, top first),
@@ -324,7 +324,7 @@ pub struct AiActor(pub ActorKey);
 /// Every actor's directive stack (AI4; `ol_ai::directive`), keyed by [`ActorKey`]: the host's one
 /// copy, whether or not the actor's entity is spawned (AI5). Tier 0 keeps every actor logically
 /// alive in every worldspace, so a stack never unloads with its cell and streaming can't
-/// disagree with a save; an [`AiActor`] entity finds its stack by key. The `sf/ai` section
+/// disagree with a save; an [`AiActor`] entity finds its stack by key. The `ol/ai` section
 /// snapshots and replaces this store ([`ai_save`], [`ai_load`]). The fixed-tick systems that
 /// push, advance and finish stacks come with AI6/AI7; today the spawner or a test fills it.
 /// `ai.directives` prints one.
@@ -381,12 +381,12 @@ impl AiDirectives {
         self.stacks.is_empty()
     }
 
-    /// The `sf/ai` value of this store alone (no tier-0 states: [`ai_save`] adds them).
+    /// The `ol/ai` value of this store alone (no tier-0 states: [`ai_save`] adds them).
     pub fn to_save(&self) -> AiSave {
         AiSave::from_stacks(self.iter())
     }
 
-    /// Replaces the whole store with a loaded `sf/ai` (load is a full replace: an actor the save
+    /// Replaces the whole store with a loaded `ol/ai` (load is a full replace: an actor the save
     /// lacks gets its record defaults when its stack is next built) and returns the save's tier-0
     /// states for [`logical::AiLogical::restore`]. A stack that breaks its invariants is skipped
     /// with an error line; the section's check refuses those before any load applies, so this
@@ -401,7 +401,7 @@ impl AiDirectives {
                     Ok(stack) => {
                         self.stacks.insert(actor, stack);
                     }
-                    Err(e) => log::error!(target: "ol_ai", "sf/ai: actor {}: {e}; record defaults instead", actor_hex(actor)),
+                    Err(e) => log::error!(target: "ol_ai", "ol/ai: actor {}: {e}; record defaults instead", actor_hex(actor)),
                 }
             }
             if let Some(l) = a.logical {
@@ -412,7 +412,7 @@ impl AiDirectives {
     }
 }
 
-/// `get` of the `sf/ai` section (`ol_save_bevy::sections::ai`): every directive stack, every
+/// `get` of the `ol/ai` section (`ol_save_bevy::sections::ai`): every directive stack, every
 /// tier-0 state ([`AiLogical`]) and every hostility list ([`AiHostilities`], `AI15a2`); `None` when
 /// there are none, so a world without AI writes no section (and loads back as one).
 pub fn ai_save(world: &World) -> Option<AiSave> {
@@ -424,7 +424,7 @@ pub fn ai_save(world: &World) -> Option<AiSave> {
     (!save.actors.is_empty()).then_some(save)
 }
 
-/// `set` of the `sf/ai` section: replaces [`AiDirectives`], [`AiLogical`] and [`AiHostilities`] (each
+/// `set` of the `ol/ai` section: replaces [`AiDirectives`], [`AiLogical`] and [`AiHostilities`] (each
 /// inserted if absent; hostilities rebased to the perception clock's tick).
 pub fn ai_load(world: &mut World, save: AiSave) {
     let tick = world.get_resource::<AiPerceptClock>().map_or(0, |c| c.tick);
@@ -465,7 +465,7 @@ fn empty_library() -> Library {
         .expect("an empty HTN library always builds")
 }
 
-/// Builds the HTN library from `db`'s `sf.ai.task` / `sf.ai.method` records (registered with
+/// Builds the HTN library from `db`'s `ol.ai.task` / `ol.ai.method` records (registered with
 /// `ol_ai::register_kinds` before mods load) against the vocabulary the executors and
 /// perception declare, and stores it in [`AiLibrary`]. On errors it logs one `error` line per
 /// problem (target `ol_ai`, text from [`report_lines`]), keeps an **empty** library (NPCs plan

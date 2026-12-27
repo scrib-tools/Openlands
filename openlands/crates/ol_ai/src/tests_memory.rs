@@ -22,10 +22,10 @@ fn kinds() -> FactKinds {
     FactKinds::register(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     let text = r#"[
-        define(kind: "sf.ai.fact_kind", id: "broke_pot", value: (shareable: true, max_hops: 3, salience: 0.8, half_life_days: 10.0, aggregate: true)),
-        define(kind: "sf.ai.fact_kind", id: "sang", value: (shareable: true, max_hops: 1, salience: 0.4, half_life_days: 1.0)),
-        define(kind: "sf.ai.fact_kind", id: "secret", value: (shareable: false, max_hops: 3, salience: 1.0, half_life_days: 10.0)),
-        define(kind: "sf.ai.fact_kind", id: "wrong", value: (shareable: true, max_hops: 3, salience: 1.0, half_life_days: 0.0)),
+        define(kind: "ol.ai.fact_kind", id: "broke_pot", value: (shareable: true, max_hops: 3, salience: 0.8, half_life_days: 10.0, aggregate: true)),
+        define(kind: "ol.ai.fact_kind", id: "sang", value: (shareable: true, max_hops: 1, salience: 0.4, half_life_days: 1.0)),
+        define(kind: "ol.ai.fact_kind", id: "secret", value: (shareable: false, max_hops: 3, salience: 1.0, half_life_days: 10.0)),
+        define(kind: "ol.ai.fact_kind", id: "wrong", value: (shareable: true, max_hops: 3, salience: 1.0, half_life_days: 0.0)),
     ]"#;
     let report = apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap();
     assert!(report.errors.is_empty(), "{:?}", report.errors);

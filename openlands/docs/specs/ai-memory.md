@@ -47,7 +47,7 @@ pub struct Known {                     // one holder's view of one fact
     pub hops: u8, pub confidence: u8 /* q8, 255 = certain */, pub value: i32 /* as heard */, pub learned_at: GameTime,
 }
 pub struct Memory { pub known: SmallVec<[Known; 8]>, pub relations: SmallVec<[Relation; 4]> } // per actor, capped
-pub struct FactKind {                  // record `sf.ai.fact_kind`, mod-patchable
+pub struct FactKind {                  // record `ol.ai.fact_kind`, mod-patchable
     pub id: FactKindId, pub shareable: bool, pub max_hops: u8, pub salience: f32, pub half_life_days: f32,
     pub settlement_weight: i32, pub faction_weight: i32, pub value_cap: i32, pub aggregate: bool,
 }
@@ -67,7 +67,7 @@ pub struct FactKind {                  // record `sf.ai.fact_kind`, mod-patchabl
   lowest `FactId`). Archetype `remembers: false` keeps none (creatures). A fact nobody holds or owns is freed;
   `ai.memory.facts_max` caps the table. World facts (faction relations) are compacted.
 - **Writers** are events, never polls: `OffenceObserved`, combat outcomes, AI25 reaction facts, quest and script
-  `AddFact` / `RetractFact`, deaths. Dialogue filters and Luau `@sf/ai` read `knows(holder, kind, about, min_conf)`.
+  `AddFact` / `RetractFact`, deaths. Dialogue filters and Luau `@ol/ai` read `knows(holder, kind, about, min_conf)`.
 
 ## Relations and vendettas (Nemesis-style; owner decision 7)
 
@@ -152,7 +152,7 @@ the holder; reputation reads the settlement.
   doing gives each their own fact. A commanded follower's deed is its leader's (crime.md, followers.md).
 - Host only; never replicated except a player's own `RepBand`s, if the pack shows them. `FactId`s are stable in saves.
 
-## Saves (`sf/aimemory`)
+## Saves (`ol/aimemory`)
 
 One world section (ai.md "Saves" names it), v1 = referenced unretracted facts and each actor's non-empty `Memory`.
 Nothing derived: indexes, scores and the swap queue rebuild on load. Bound: `facts_max × ~40 B + actors × per_npc ×
@@ -227,7 +227,7 @@ DF v0.40 notes (rumours); `docs/research/gameplay-2026-11-25/ai.md` §5 and `ecs
 
 ## As built (`ol_ai::memory`, 2026-12-25)
 
-`MemoryStore` holds the deeds and what each actor knows; `FactKinds` are the records `sf.ai.fact_kind`; `Recall` answers dialogue's
+`MemoryStore` holds the deeds and what each actor knows; `FactKinds` are the records `ol.ai.fact_kind`; `Recall` answers dialogue's
 `RecallSource`. Differs from the draft above: `retracted` is no flag, the fact leaves the table (ids are never used again) and holders drop
 the dead reference; `Known` also carries `at`, the deed's time as heard, which decides what is newer; kinds are named by record id, so a save
 outlives a changed mod list. 
@@ -236,7 +236,7 @@ outlives a changed mod list.
 query is asked at that moment, and who saw the culprit knows it, surer the better they saw them. `AiMingles` people within `ai.gossip.company_m`
 at one exchange and the next talk, each with one other at a time, the longest unspoken first; who walks past hears nothing. Differs from
 "Gossip" above: company is by distance, not by a shared scene (no scene asks for it yet), and the period is real seconds (20, the 600 game seconds
-at x30), so it runs with the clock stopped. `ai.gossip.confidence_mul` and `max_hops` are gossip's own, not shouts'. `sf/aimemory` is
+at x30), so it runs with the clock stopped. `ai.gossip.confidence_mul` and `max_hops` are gossip's own, not shouts'. `ol/aimemory` is
 `sections::ai_memory`. People no mover moves have `AiStands`. The sample speaks it (`ol_sample/src/{word,talk}.rs`, `records/deeds.ron`).
 Who tells another says it aloud (`AiNewsTold::cue`, a `ChatCue` of the concept `chat.gossip.<kind>` with `event.fact`, `event.hops` and
 `event.teller`; the sample's host is `ol_sample/src/chat.rs`): the two turn to each other, the speaker gestures, the player reads along.
@@ -245,7 +245,7 @@ Not built: relations, vendettas, tier 0 meetings (also none while time is skippe
 ## Build plan
 
 Order and status: [docs/roadmaps/ai.md](../../../docs/roadmaps/ai.md) §4, stage 8.
-- **AI13** fact store, relations, decay, vendettas, `sf/aimemory` (exact decay, round trip).
+- **AI13** fact store, relations, decay, vendettas, `ol/aimemory` (exact decay, round trip).
 - **AI43** gossip swaps: meetings, hops, confidence, tier-0 edges (exact spread, tier invariance).
 - **AI44** reputation per faction and settlement (exact thresholds).
 - **AI25** `ConsequenceRules` on aggregated facts (exact, save bounded).

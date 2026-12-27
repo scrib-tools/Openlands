@@ -3,7 +3,7 @@
 //!
 //! - **Model**: the bolt static of the first entry's magic effect (`MGEF` `BVFX`), its model as a runtime import. No static, a
 //!   static without a model or a model that does not load: a glowing ball in the effect's colour, of the radius the flight hits
-//!   with (`sf.combat.projectile` `radius`), as bright as `magic.bolt.ball.glow`.
+//!   with (`ol.combat.projectile` `radius`), as bright as `magic.bolt.ball.glow`.
 //! - **Light**: `magic.bolt.light.radius_m` in the effect's colour (white without one), calibrated as a placed lamp
 //!   ([`LightCalibration`]), without shadows. Both tunables are read when the bolt is first seen.
 

@@ -71,7 +71,7 @@ fn texts(app: &mut App) -> Vec<(f32, Vec<f32>)> {
 fn a_book_is_cut_for_the_letters_the_sheet_draws() {
     let mut app = app();
     let root = app.world_mut().spawn((UiScreenRoot("reading".into()), Node::default())).id();
-    let paper = app.world_mut().spawn((Name::new("sf-reading-book"), UiClass::new("sf-reading-book"), Node { height: Val::Vh(84.0), ..default() }, ChildOf(root))).id();
+    let paper = app.world_mut().spawn((Name::new("ol-reading-book"), UiClass::new("ol-reading-book"), Node { height: Val::Vh(84.0), ..default() }, ChildOf(root))).id();
     let reader = app.world_mut().spawn((RichReader::book(book()).filling(), ChildOf(paper))).id();
     let views = [1.0, 1.5, 0.75, 1.0].map(|factor| {
         let mut tunables = app.world_mut().resource_mut::<Tunables>();

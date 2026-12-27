@@ -29,11 +29,11 @@ pub const GOLDEN_DIR: &str = "ui/themes/golden/frames";
 const OWN: &str = "textures";
 /// The strip of the theme `golden`, which a set may draw itself: the frame, and what it stands on, as the theme's sheet names it.
 const STRIP: &str = "head_block";
-pub(crate) const STRIP_ON: &str = ".sf-button:not(.sf-inventory-cell):not(.sf-carry-cell):not(.sf-wear-slot):focus-visible,
-.sf-main-menu.modern .sf-main-menu-entry.focused,
-.sf-main-menu.modern .sf-main-menu-entry.focused:hover,
-.sf-hud-prompt .sf-hud-prompt-row.highlight,
-.sf-hud-prompt-row.highlight";
+pub(crate) const STRIP_ON: &str = ".ol-button:not(.ol-inventory-cell):not(.ol-carry-cell):not(.ol-wear-slot):focus-visible,
+.ol-main-menu.modern .ol-main-menu-entry.focused,
+.ol-main-menu.modern .ol-main-menu-entry.focused:hover,
+.ol-hud-prompt .ol-hud-prompt-row.highlight,
+.ol-hud-prompt-row.highlight";
 /// The two inks of the strip's words and the ground under it, as the theme's sheet has them.
 const INKS: [(&str, [u8; 3]); 2] = [("--gold-ink", GROUND), ("--gold-over", [243, 237, 221])];
 const GROUND: [u8; 3] = [10, 7, 4];
@@ -94,7 +94,7 @@ pub const FRAME_SETS: [FrameSet; 5] = [
         name: "thick_border",
         prefix: "menu_thick_border",
         class: "mw-frame-thick",
-        roles: &[".sf-window", "#sf-message-box-panel"],
+        roles: &[".ol-window", "#ol-message-box-panel"],
         golden: &[],
         thick: 4,
         longest: [128, 64],
@@ -104,8 +104,8 @@ pub const FRAME_SETS: [FrameSet; 5] = [
         name: "thin_border",
         prefix: "menu_thin_border",
         class: "mw-frame-thin",
-        roles: &[".sf-box"],
-        golden: &[".sf-tip", ".sf-inventory-split"],
+        roles: &[".ol-box"],
+        golden: &[".ol-tip", ".ol-inventory-split"],
         thick: 2,
         longest: [64, 16],
         center: None,
@@ -114,7 +114,7 @@ pub const FRAME_SETS: [FrameSet; 5] = [
         name: "button_frame",
         prefix: "menu_button_frame",
         class: "mw-frame-button",
-        roles: &[".sf-framed", "#sf-message-box-button"],
+        roles: &[".ol-framed", "#ol-message-box-button"],
         golden: &[],
         thick: 4,
         longest: [64, 8],
@@ -136,7 +136,7 @@ pub const FRAME_SETS: [FrameSet; 5] = [
         prefix: "menu_thin_border",
         class: "mw-frame-key",
         roles: &[],
-        golden: &[".sf-carry-key"],
+        golden: &[".ol-carry-key"],
         thick: 2,
         longest: [8, 8],
         center: None,

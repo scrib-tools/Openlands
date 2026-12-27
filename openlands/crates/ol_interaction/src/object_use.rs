@@ -1,5 +1,5 @@
-//! Object use as data (interaction-object-use.md, OU0): the `sf.interact.prop_class`, `sf.interact.use`,
-//! `sf.anim.hand_pose` and `sf.anim.hand_frame` record kinds, their file form, keypoints as expressions over a
+//! Object use as data (interaction-object-use.md, OU0): the `ol.interact.prop_class`, `ol.interact.use`,
+//! `ol.anim.hand_pose` and `ol.anim.hand_frame` record kinds, their file form, keypoints as expressions over a
 //! model's bounds, and validation into [`DataIssue`]s. Bevy-free; the shell (`ol_interaction_bevy`) rebuilds the
 //! [`ObjectUseTable`] on load and on dev record reload.
 //!
@@ -12,7 +12,7 @@
 //! metres and degrees, memory radians. Rotations in files are `[x, y, z]` Euler degrees applied X, then Y, then Z
 //! (`EulerRot::XYZ`). The **hand frame** (fixed by the framework): origin at the palm centre, +Y toward the middle
 //! fingertip, +Z out of the palm, +X toward the thumb for the right hand (mirrored for the left); each skeleton
-//! family's `sf.anim.hand_frame` record gives its hand bone → palm frame, so a grip row is skeleton-free.
+//! family's `ol.anim.hand_frame` record gives its hand bone → palm frame, so a grip row is skeleton-free.
 //!
 //! A bad entry is skipped (as if absent) with one issue; a use whose grip cannot be placed is skipped whole.
 
@@ -26,15 +26,15 @@ use crate::data::{ClipSettle, DataIssue, FilterData, Problem, Vocabulary, last_s
 use crate::def::{ClipFamily, Frame, TagFilter, TagId};
 
 /// Record kind of a prop class ([`PropClassData`]).
-pub const PROP_CLASS_KIND: &str = "sf.interact.prop_class";
+pub const PROP_CLASS_KIND: &str = "ol.interact.prop_class";
 /// Record kind of one use of one class ([`UseData`]), record id `<class>.<use>`.
-pub const USE_KIND: &str = "sf.interact.use";
+pub const USE_KIND: &str = "ol.interact.use";
 /// Record kind of a named finger pose ([`HandPoseData`]).
-pub const HAND_POSE_KIND: &str = "sf.anim.hand_pose";
+pub const HAND_POSE_KIND: &str = "ol.anim.hand_pose";
 /// Record kind of a skeleton family's hand frames and body points ([`HandFrameData`]), record id = the family.
-pub const HAND_FRAME_KIND: &str = "sf.anim.hand_frame";
+pub const HAND_FRAME_KIND: &str = "ol.anim.hand_frame";
 /// Record kind of how carrying gates the holder ([`CarryClassData`]): speed, sprint, roll (IN35).
-pub const CARRY_CLASS_KIND: &str = "sf.interact.carry_class";
+pub const CARRY_CLASS_KIND: &str = "ol.interact.carry_class";
 
 /// Registers the five kinds (called by [`crate::data::register_kinds`]).
 ///
@@ -77,7 +77,7 @@ impl FrameData {
     }
 }
 
-/// `sf.interact.prop_class`: a kind of object, independent of any game's model ids; only geometry.
+/// `ol.interact.prop_class`: a kind of object, independent of any game's model ids; only geometry.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct PropClassData {
@@ -110,7 +110,7 @@ pub struct GripData {
     /// The palm frame relative to `at`, in the object frame.
     #[serde(default)]
     pub palm: FrameData,
-    /// A `sf.anim.hand_pose` record (`None`: the clip's fingers).
+    /// A `ol.anim.hand_pose` record (`None`: the clip's fingers).
     #[serde(default)]
     pub pose: Option<String>,
     /// Weight toward the pose, 0-1.
@@ -136,7 +136,7 @@ pub struct KeepData {
     pub axis: Option<String>,
     /// A keypoint: its direction from the class centre.
     pub keypoint: Option<String>,
-    /// `"world_up"`, `"world_down"`, or `"bone:<point>"` (a point of the holder's `sf.anim.hand_frame`).
+    /// `"world_up"`, `"world_down"`, or `"bone:<point>"` (a point of the holder's `ol.anim.hand_frame`).
     pub toward: String,
     /// Allowed deviation, degrees.
     pub within: f32,
@@ -155,7 +155,7 @@ pub enum PropMotionData {
     Slide { axis: String, distance: f32 },
     /// Turns about a class axis through the keypoint `at` (a lid), degrees.
     Hinge { axis: String, at: String, angle: f32 },
-    /// Held up before the body, off the hands: its centre at `at` from the body point `point` (`sf.anim.hand_frame`
+    /// Held up before the body, off the hands: its centre at `at` from the body point `point` (`ol.anim.hand_frame`
     /// `points`), in the body's facing frame (+X its left, +Y up, +Z ahead; metres on a body of scale 1, turn in degrees).
     /// `keep` rules turn it there and every hand reaches its grip (a page read standing, a tray).
     BeforeBody { point: String, at: FrameData },
@@ -176,7 +176,7 @@ pub enum OnInterrupt {
     Keep,
 }
 
-/// `sf.interact.carry_class`: what holding a prop for a use does to the holder's moves (interaction-carry.md
+/// `ol.interact.carry_class`: what holding a prop for a use does to the holder's moves (interaction-carry.md
 /// "Mass and class gates"; IN35). A use names one (`carry_class`); several uses share it.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -191,7 +191,7 @@ pub struct CarryClassData {
 
 impl Default for CarryClassData {
     fn default() -> Self {
-        // tunables: const (identity: no gate; the values are the records' `sf.interact.carry_class` rows)
+        // tunables: const (identity: no gate; the values are the records' `ol.interact.carry_class` rows)
         Self { speed_mul: 1.0, can_sprint: true, can_roll: true }
     }
 }
@@ -237,7 +237,7 @@ impl Approach {
     }
 }
 
-/// `sf.interact.use`: one use of one class, record id `<class>.<use>`. It is also a move of activity model 2
+/// `ol.interact.use`: one use of one class, record id `<class>.<use>`. It is also a move of activity model 2
 /// ([`crate::life`]); the move fields at the end are optional, and a use without them is a move whose loop is `clips`.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields)]
@@ -257,7 +257,7 @@ pub struct UseData {
     pub on_interrupt: OnInterrupt,
     /// Who may (body type, size class); empty: anyone.
     pub users: FilterData,
-    /// A `sf.interact.carry_class` record: how holding for this use gates the holder (`None`: no gate).
+    /// A `ol.interact.carry_class` record: how holding for this use gates the holder (`None`: no gate).
     pub carry_class: Option<String>,
     /// Where the use clip plays.
     pub layer: UseLayer,
@@ -295,8 +295,8 @@ pub struct PoseSourceData {
     pub joints: BTreeMap<String, [f32; 3]>,
 }
 
-/// `sf.anim.hand_pose`: a named finger pose (`wrap_cyl`, `pinch`, `hook_handle`), per skeleton family. The
-/// joints are the right hand's; the left mirrors by the family's `sf.anim.hand_frame` joint map.
+/// `ol.anim.hand_pose`: a named finger pose (`wrap_cyl`, `pinch`, `hook_handle`), per skeleton family. The
+/// joints are the right hand's; the left mirrors by the family's `ol.anim.hand_frame` joint map.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct HandPoseData {
@@ -311,7 +311,7 @@ pub struct BonePointData {
     pub t: [f32; 3],
 }
 
-/// `sf.anim.hand_frame`: a skeleton family's hands and the body points `keep` rules aim at; record id = family.
+/// `ol.anim.hand_frame`: a skeleton family's hands and the body points `keep` rules aim at; record id = family.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct HandFrameData {
@@ -527,7 +527,7 @@ pub struct UseGrip {
     pub at: PointRef,
     /// Palm frame relative to `at`, class frame (radians).
     pub palm: Frame,
-    /// A known `sf.anim.hand_pose` name (dropped with an issue when unknown).
+    /// A known `ol.anim.hand_pose` name (dropped with an issue when unknown).
     pub pose: Option<String>,
     /// 0-1.
     pub curl: f32,
@@ -559,7 +559,7 @@ pub enum KeepSubject {
 pub enum Toward {
     WorldUp,
     WorldDown,
-    /// A named body point of the holder's skeleton family (`sf.anim.hand_frame` `points`).
+    /// A named body point of the holder's skeleton family (`ol.anim.hand_frame` `points`).
     Body(String),
 }
 

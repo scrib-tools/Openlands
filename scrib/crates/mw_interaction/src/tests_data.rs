@@ -77,7 +77,7 @@ fn a_clip_family_record_adds_its_families() {
     let mut db = RecordDb::new();
     register_kinds(&mut db).expect("kinds");
     let source = db.add_source("mod", &[]);
-    let text = r#"[define(kind: "sf.interact.clip_family", id: "kneel.shrine", value: (measured: {"Pew": "kneel.pew"},
+    let text = r#"[define(kind: "ol.interact.clip_family", id: "kneel.shrine", value: (measured: {"Pew": "kneel.pew"},
         base: (at: slot, parts: (loop: [(clip: "{slot}")]))))]"#;
     let outcome = apply_record_file(&mut db, source, text, RecordFormat::Ron).expect("parses");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);

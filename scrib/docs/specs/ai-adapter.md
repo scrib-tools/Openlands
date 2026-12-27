@@ -42,13 +42,13 @@ ported code cites file + commit in its module docs, gets a `openlands/THIRD_PART
 Rewritten for the nav lane roadmap (`../../../docs/roadmaps/nav.md`, NV0d 2026-11-26); the earlier text and the NV4b
 as-built paragraph are in [archive/ai-adapter-history.md](archive/ai-adapter-history.md).
 
-- **Agent classes** (`sf.nav.agent` records, `scrib/base/records/nav_agents.ron`; nav.md "Data model"): `humanoid`
+- **Agent classes** (`ol.nav.agent` records, `scrib/base/records/nav_agents.ron`; nav.md "Data model"): `humanoid`
   only (radius and height from the human capsule at race scale 1.0; every creature uses it too). One more is one more
   record and a bake. A `large` one (creature collision bounds above a size threshold) was baked until 2026-12-23 and no
   actor used it: it comes back as a record when one does. **No `small`** (decisions (a)): no vanilla passage admits only
   small creatures, and a small class would cost ~4× the humanoid bake. MA1 prints the creature-radius histogram per class (a revisit trigger). OpenMW bakes one mesh
   per agent bounds (`components/detournavigator/navigator.hpp`).
-- **Areas** (`sf.nav.area`), from OpenMW's `areatype.hpp` (ground, water, door, pathgrid) plus ours: `ground` 1,
+- **Areas** (`ol.nav.area`), from OpenMW's `areatype.hpp` (ground, water, door, pathgrid) plus ours: `ground` 1,
   `water` (cost per actor profile, below), `door` 2 (OpenMW's door cost; door leaves excluded from the bake geometry,
   the doorway footprint marked), `door_closed` (set at runtime on those polygons), `path` (pathgrid corridors, slightly
   cheaper so NPCs keep to streets), `hazard` (lava: avoid filter). No vanilla record sets `carves_nav`.
@@ -194,7 +194,7 @@ record order through `MorrowindPolicy`; a stack already in `AiDirectives` (save,
 every actor gets one (empty = seeded, no packages). Resolver: `actor(id)` = lowest spawned placement of that base;
 the player and AI_A objects resolve to `None` (skipped, `info!` count per batch; no retry) -> MA2d3. Extras
 (`AiPackageExtras`, wander idles, follow end) re-mapped by kind order for kept stacks. Clock: `ol_sky_bevy::GameClock`.
-As built (MA2d3, 2026-11-26): `player` = `ActorKey::player(HOST_KEY)` (`ol_ids`: tag `sfplayer` in the high 64 bits, PlayerKey in the low 64; placement hashes land there with p = 2^-64); AI_A = lowest R0 placement of the record in `PlacedObjects` (index of the content's AI_A targets, kept by `PlacedObjectsHook` on activate/deactivate, enabled only); an unresolved AI_E/AI_F/AI_A waits in `PendingPackages` (by actor, not saved) and `retry_pending` (on `Added<CharacterPlacement>` or `PlacedObjects` change) inserts it before the first directive of a later record package, through `Renewing`. Script pushes still resolve without `PlacedObjects`.
+As built (MA2d3, 2026-11-26): `player` = `ActorKey::player(HOST_KEY)` (`ol_ids`: tag `olplayer` in the high 64 bits, PlayerKey in the low 64; placement hashes land there with p = 2^-64); AI_A = lowest R0 placement of the record in `PlacedObjects` (index of the content's AI_A targets, kept by `PlacedObjectsHook` on activate/deactivate, enabled only); an unresolved AI_E/AI_F/AI_A waits in `PendingPackages` (by actor, not saved) and `retry_pending` (on `Added<CharacterPlacement>` or `PlacedObjects` change) inserts it before the first directive of a later record package, through `Renewing`. Script pushes still resolve without `PlacedObjects`.
 
 **MWScript** (`mw_script/src/functions.txt`: "AI, combat" block, `Get/Set/Mod{$AISTATS}` 188-190, `GetLineOfSight`
 90; "later" or "stub" today): `AIWander`, `AITravel`, `AIEscort(Cell)`, `AIFollow(Cell)`, `AIActivate` push
@@ -319,7 +319,7 @@ a `StatCommand` on the speaker); the unsaved `ai_settings` overlay and `Actor.ai
   all of Classic) and is hostile to someone runs once the rating reaches 100 (`ol_ai_bevy::flight`), only with `ai.flight.enabled` (off by default). Health is the sheet's,
   Flee the sheet's modified value (`mw_rpg_bevy` `fight_disposition.rs`), the record's without a sheet; the best action's rating counts as 0 (fists).
 - **Temperament** (AI49, Modern; `openlands/docs/specs/ai.md` "Temperament"): every class of the shipped content
-  has an `sf.ai.temperament_of` row `class:<class>` (`scrib/base/records/temperaments.ron`): fight for guards,
+  has an `ol.ai.temperament_of` row `class:<class>` (`scrib/base/records/temperaments.ron`): fight for guards,
   Ordinators, Armigers and combat classes (and their service variants), test for rogues, thieves, agents, acrobats,
   smugglers, monks, hunters and Dreamers, flee for savants, bards, pilgrims, healers, priests, alchemists, enchanters,
   wise women, freeze for paupers and slaves, confront for the rest (merchants, nobles, casters, townsfolk). An
@@ -365,7 +365,7 @@ a `StatCommand` on the speaker); the unsaved `ai_settings` overlay and `Actor.ai
 
 ## Reactions (MWR1a)
 
-- **Rows**: Morrowind's answers to the framework's concern kinds are base-mod overrides of `sf.ai.concern_rule`
+- **Rows**: Morrowind's answers to the framework's concern kinds are base-mod overrides of `ol.ai.concern_rule`
   (`scrib/base/records/reactions.ron`, applied after `ol_ai`'s concerns.ron). Morrowind records no households or
   employers (the hook answers owner, guard, faction, stranger) and a faction owns property as often as a person
   (`CNAM`); a faction-owned ref is owned only against actors outside the faction or below its rank (OpenMW
@@ -377,7 +377,7 @@ a `StatCommand` on the speaker); the unsaved `ai_settings` overlay and `Actor.ai
   rules); a high-Alarm witness's "intruder" line on trespass (OpenMW `reportCrime`) is crime's and AI30's.
 - *As built MWR1a (2026-12-01):* boot (`walkers::add`) and the live reload (`mw_exterior_bevy::ai_concerns`) both
   load through `reactions::load`, which keeps the db so flipping the switch rebuilds from the latest records.
-- *As built MWR1c (2026-12-01):* the same file overrides `sf.ai.concern_kind` `crowding` and `tailing` to say
+- *As built MWR1c (2026-12-01):* the same file overrides `ol.ai.concern_kind` `crowding` and `tailing` to say
   `bark.greet` (Morrowind's Hello lines are the "what do you want?" at someone close; the generic `bark.notice` has no
   vanilla line, so these barks were silent). Pressed stages confront silently; `weapon_drawn` keeps the generic concept.
 
@@ -434,7 +434,7 @@ yet and no schedule record ships: MA8 is that.
   guards at night [UESP-LC] (U); "Go Home" (OpenMW Lua) sends NPCs home at night, travel NPCs excluded [GH-OMW] (U); a
   Nexus mod stops barter/services 22:00-07:00 except healers [NX-56629] (U). KCD2: shops keep hours, a keeper may be
   absent at night (player reports only, no source read in full, so not used).
-- **Records (moddable).** The three patterns are `sf.ai.schedule` records in the builtin mod
+- **Records (moddable).** The three patterns are `ol.ai.schedule` records in the builtin mod
   (`scrib/base/records/schedules.ron`, kind registered in `register_kinds`); who gets which is a Morrowind record kind
   `mw.ai.schedule_rule { schedule, who, order }` (`who`: `Serves` = barter or any service flag but travel, `Class(name)`,
   `Wanderer` = exterior placement with an `AI_W` distance; AIX-1: `Npc(id)` one NPC, `Cell(name)` every NPC placed in
@@ -653,7 +653,7 @@ filters through a new function family; named enemies remembering and returning a
 | **MA6** crime | glue only: a guard's crime `Stance` (crime.md ladder) -> directives (`Warn` approach, `Arrest` talk, `Pursue`, `Attack`); witnesses, reports and bounty are `mw_crime`'s (crime lane decision 14) | scripted stance changes give the expected directive | MA5 |
 | **MA7** fast-forward | `fastForward` rules | exact placement for wanderers and travellers | AI10 |
 | **MA8** schedules | data pack (three patterns, guards unscheduled), anchors, validator, `ai.schedules` setting | validator report per pattern on a real install; classic = vanilla stacks; unresolved anchors keep vanilla | AI10, AI11, AI12 |
-| MA8a | records: `sf.ai.schedule` + `mw.ai.schedule_rule` kinds registered (`mw_mods`), builtin `schedules.ron` (3 schedules, 3 rules) | `base_record_db` holds them; each resolves on the Tamrielic calendar with no overlap and no gap (24 h) | AI11a |
+| MA8a | records: `ol.ai.schedule` + `mw.ai.schedule_rule` kinds registered (`mw_mods`), builtin `schedules.ron` (3 schedules, 3 rules) | `base_record_db` holds them; each resolves on the Tamrielic calendar with no overlap and no gap (24 h) | AI11a |
 | MA8b | `mw_ai::schedules`: `ScheduleIndex::build(db)` (rules in order, anchors `post` + `bed`, `shelter_veto` minus wander), `MorrowindSchedules: ScheduleRules` | fixture db exact: shopkeeper, publican before `Serves`, commoner; no bed / bed in another town = none; guard, essential, scripted vetoed; post radius = `AI_W` distance | MA8a |
 | MA8c | validator: script position-addressing and own-cell dialogue vetoes + the report | fixture scripts/infos exact per token; real install report printed, guards 0, Balmora has resolved shop, tavern and commoner NPCs | MA8b |
 | MA8d | game wiring: `mw.rules.ai.schedules` tunable, `AiSchedules::new` of `MorrowindSchedules` or `NoSchedules` at load (`mw_exterior_bevy`) | headless over the real db: a resolved Balmora shopkeeper's stack at 07:59 / 08:00 / 20:00 (bed pair, post pair, bed pair: the patterns tile 24 h); false = record stacks unchanged; **done 2026-11-29** | MA8c |

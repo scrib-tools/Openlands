@@ -219,9 +219,9 @@ fn a_closed_screen_costs_nothing() {
 fn wrong_records_are_told_at_the_start() {
     for (record, says) in [
         (r#"[patch(kind: "sample.table", id: "sample/pot", set: {"way": "test/none"})]"#, "sample/pot: `way` names no way of making: `test/none`"),
-        (r#"[patch(kind: "sf.craft.way", id: "sample/joining", set: {"otherwise": None})]"#, "sample/bench: the way `sample/joining` has no `otherwise`"),
-        (r#"[patch(kind: "sf.craft.outcome", id: "sample/meal", set: {"item": "test/none"})]"#, "`sample/meal`: there is no item `test/none`"),
-        (r#"[patch(kind: "sf.craft.power", id: "sample/heals", set: {"step": 0})]"#, "sf.craft.power `sample/heals`: `step`"),
+        (r#"[patch(kind: "ol.craft.way", id: "sample/joining", set: {"otherwise": None})]"#, "sample/bench: the way `sample/joining` has no `otherwise`"),
+        (r#"[patch(kind: "ol.craft.outcome", id: "sample/meal", set: {"item": "test/none"})]"#, "`sample/meal`: there is no item `test/none`"),
+        (r#"[patch(kind: "ol.craft.power", id: "sample/heals", set: {"step": 0})]"#, "ol.craft.power `sample/heals`: `step`"),
         (r#"[patch(kind: "sample.table", id: "sample/pot", set: {"interact": "test/none"})]"#, "sample/pot: `interact` names no kind"),
         (r#"[patch(kind: "sample.table", id: "sample/pot", set: {"near": -1})]"#, "sample/pot: `near` is 0 or more"),
     ] {
@@ -245,11 +245,11 @@ fn a_fifth_kind_is_files_alone() {
     let item = |id: &str| format!(r#"define(kind: "sample.item", id: "{id}", value: (name: "{id}", interact: "sample/item", shape: Box(size: (0.1, 0.1, 0.1)), hold: (0.4, 0.8, 0.2))),"#);
     let records = format!(r#"[{}{}{}
         define(kind: "sample.table", id: "dye/vat", value: (shape: Box(size: (0.6, 0.6, 0.6)), name: "vat", interact: "sample/table", way: "dye/dyeing", factor: 2)),
-        define(kind: "sf.craft.way", id: "dye/dyeing", value: (label: "Dye", places: 2, accepts: ["colour"], otherwise: Some("dye/murk"))),
-        define(kind: "sf.craft.traits", id: "dye/petal", value: {{"colour.red": 2}}),
-        define(kind: "sf.craft.outcome", id: "dye/murk", value: (item: "dye/murk")),
-        define(kind: "sf.craft.outcome", id: "dye/ink", value: (ways: ["dye/dyeing"], needs: [(any: [Trait("colour.red")])], item: "dye/ink", is: ["dye"])),
-        define(kind: "sf.craft.power", id: "dye/stains", value: (label: "power-stains", on: ["dye"], from: [(tag: "colour")])),
+        define(kind: "ol.craft.way", id: "dye/dyeing", value: (label: "Dye", places: 2, accepts: ["colour"], otherwise: Some("dye/murk"))),
+        define(kind: "ol.craft.traits", id: "dye/petal", value: {{"colour.red": 2}}),
+        define(kind: "ol.craft.outcome", id: "dye/murk", value: (item: "dye/murk")),
+        define(kind: "ol.craft.outcome", id: "dye/ink", value: (ways: ["dye/dyeing"], needs: [(any: [Trait("colour.red")])], item: "dye/ink", is: ["dye"])),
+        define(kind: "ol.craft.power", id: "dye/stains", value: (label: "power-stains", on: ["dye"], from: [(tag: "colour")])),
     ]"#, item("dye/petal"), item("dye/murk"), item("dye/ink")); // content: code (test fixture)
     let level = r#"(name: "dye", cameras: [(name: "overview", eye: (5.0, 5.0, 5.0), target: (0.0, 0.0, 0.0))], spawns: [(name: "start", at: (0.0, 0.2, 4.0))],
         placed: [(id: "dye/petal", at: (0.0, 0.0, 3.2)), (id: "dye/vat", at: (0.0, 0.0, 1.0))],
@@ -279,9 +279,9 @@ fn a_page_found_is_read_once_and_stays_in_the_notebook() {
     let folder = tempfile::tempdir().expect("a folder");
     let item = |id: &str, page: &str| format!(r#"define(kind: "sample.item", id: "{id}", value: (name: "{id}", interact: "sample/item", shape: Box(size: (0.2, 0.1, 0.2)), hold: (0.4, 0.8, 0.2), page: Some("{page}"))),"#);
     let records = format!(r#"[{}{}
-        define(kind: "sf.craft.page", id: "leaf/one", value: (way: "sample/cooking", items: ["sample/slowsalt", "sample/rootle", "sample/emberleaf"])),
-        define(kind: "sf.craft.page", id: "leaf/two", value: (way: "sample/joining", items: ["sample/reed", "sample/barb"])),
-        patch(kind: "sf.rpg.loot", id: "sample/chest", set: {{"entries": {{"page": (item: "leaf/second")}}}}),
+        define(kind: "ol.craft.page", id: "leaf/one", value: (way: "sample/cooking", items: ["sample/slowsalt", "sample/rootle", "sample/emberleaf"])),
+        define(kind: "ol.craft.page", id: "leaf/two", value: (way: "sample/joining", items: ["sample/reed", "sample/barb"])),
+        patch(kind: "ol.rpg.loot", id: "sample/chest", set: {{"entries": {{"page": (item: "leaf/second")}}}}),
     ]"#, item("leaf/first", "leaf/one"), item("leaf/second", "leaf/two")); // content: code (test fixture)
     let level = r#"(name: "leaf", cameras: [(name: "overview", eye: (5.0, 5.0, 5.0), target: (0.0, 0.0, 0.0))], spawns: [(name: "start", at: (0.0, 0.2, 4.0))],
         placed: [(id: "leaf/first", at: (0.0, 0.0, 3.2)), (id: "sample/chest", at: (0.0, 0.0, 0.5))],

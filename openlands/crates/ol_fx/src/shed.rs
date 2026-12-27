@@ -10,7 +10,7 @@ use ol_records::{RecordDb, RecordId};
 use crate::{EffectDef, Spawn};
 
 /// Record kind of what a tree sheds.
-pub const SHED_KIND: &str = "sf.fx.shed";
+pub const SHED_KIND: &str = "ol.fx.shed";
 /// The crown `per_s` is said for, m² seen from above.
 const CROWN_M2: f32 = 100.0; // tunables: const (format: the unit of `per_s`)
 
@@ -18,7 +18,7 @@ const CROWN_M2: f32 = 100.0; // tunables: const (format: the unit of `per_s`)
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Shed {
-    /// The id of a `sf.fx.effect` record whose emitters are streams (`Rate`): their rates say only how the leaves are shared out.
+    /// The id of a `ol.fx.effect` record whose emitters are streams (`Rate`): their rates say only how the leaves are shared out.
     pub effect: RecordId,
     /// Leaves a second from a crown of 100 m² seen from above, where `gust` says 1.
     pub per_s: f32,

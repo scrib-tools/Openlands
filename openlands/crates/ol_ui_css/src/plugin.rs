@@ -140,7 +140,7 @@ pub struct UiCssSystems;
 /// Paths are VFS paths in [`CONTENT_SOURCE`].
 #[derive(Resource, Clone, Debug, Default, PartialEq, Eq)]
 pub struct UiCssSheets {
-    /// Framework base sheets (layer `sf`).
+    /// Framework base sheets (layer `ol`).
     pub framework: Vec<String>,
     /// `(mod id, path)` in load order: `ol_mods::LoadedProfile::stylesheets()` (see [`mods_from_profile`]).
     pub mods: Vec<(String, String)>,
@@ -186,9 +186,9 @@ impl UiCssReport {
 }
 
 /// Class every `bevy_ui_widgets::Button` gets on top of its own `UiClass`, so a theme styles all
-/// buttons with one rule set (`.sf-button`, `:hover`, `:active`, `:focus-visible`) and a screen's
+/// buttons with one rule set (`.ol-button`, `:hover`, `:active`, `:focus-visible`) and a screen's
 /// part class only for what differs.
-pub const BUTTON_CLASS: &str = "sf-button";
+pub const BUTTON_CLASS: &str = "ol-button";
 
 /// Classes for a styled node (`.class` selectors), space separated. `ol_ui_css` owns flair's
 /// class list; screen roots also get the managed root classes.

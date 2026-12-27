@@ -11,7 +11,7 @@ use ol_records::{RecordDb, RecordId};
 use crate::{Below, DEFAULT, NOTHING, Wade};
 
 /// Record kind of the splashes.
-pub const WATER_KIND: &str = "sf.fx.water";
+pub const WATER_KIND: &str = "ol.fx.water";
 
 /// What falling into water shows (record [`WATER_KIND`]).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -37,7 +37,7 @@ pub struct SplashStep {
     /// From this energy on ([`fall_energy_j`]), joules; at it the effect is as large as its file says.
     #[serde(deserialize_with = "above_0")]
     pub from_j: f32,
-    /// The id of a `sf.fx.effect` record, or [`NOTHING`].
+    /// The id of a `ol.fx.effect` record, or [`NOTHING`].
     pub effect: RecordId,
 }
 

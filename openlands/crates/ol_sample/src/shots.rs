@@ -31,7 +31,7 @@ use crate::items::{Items, Laid, placement};
 /// The overlay's word for a thing that was thrown.
 const MARK: &str = "sample.shot"; // content: code (save format word)
 
-/// How each thrown item flies (its `sf.combat.projectile` record); [`crate::fight::Fights::read`] checked them.
+/// How each thrown item flies (its `ol.combat.projectile` record); [`crate::fight::Fights::read`] checked them.
 #[derive(Resource, Default)]
 pub(crate) struct Flights(pub BTreeMap<RecordId, ProjectileSpec>);
 

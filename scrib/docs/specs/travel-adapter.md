@@ -252,7 +252,7 @@ Fare options stay in services-adapter "Options".
 
 The adapter adds no section. Networks, stops and templates are rebuilt from records at every load (deterministic,
 so a saved replacement actor's base record `mw.travel.op:<stop key>` exists before actors spawn). Slots and recall
-anchors are the framework's `sf/travel`; `TELE` is the script runtime's; `GetPCTraveling` is not saved. A save whose
+anchors are the framework's `ol/travel`; `TELE` is the script runtime's; `GetPCTraveling` is not saved. A save whose
 slot names a stop that is gone drops it with a log line (framework rule).
 
 ## Tests

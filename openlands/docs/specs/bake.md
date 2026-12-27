@@ -3,11 +3,11 @@
 Status: agreed (2026-10-11); built (M2). "Inventory" and "What bakes when" drafted 2026-11-11 (bake-policy), owner
 questions open at the end.
 Crates: `ol_bake` (new, Bevy-free: step graph, cache, CLI helpers),
-`ol_model` (new, Bevy-free: neutral model and the `.sfmesh` container),
-`ol_model_bevy` (new: `.sfmesh` asset loader and the `baked://` asset source)
+`ol_model` (new, Bevy-free: neutral model and the `.olmesh` container),
+`ol_model_bevy` (new: `.olmesh` asset loader and the `baked://` asset source)
 
 <!-- agent-summary -->
-> **Agent summary (2026-11-11).** Built: step graph, content-addressed cache with traces, planner on rayon, CLI helpers, `.sfmesh`, `baked://` source. Policy ("What bakes when"): four tiers, runtime / setup bake / incremental at start / never lazy; every derived artifact is in "Inventory" with its cost, class (gameplay or presentation) and what happens when it's missing. Budget: first bake <= 3 min on the owner's laptop (ceiling 5), then nothing at start; a mod change rebakes only what it touches, behind the start screen, never in play.
+> **Agent summary (2026-11-11).** Built: step graph, content-addressed cache with traces, planner on rayon, CLI helpers, `.olmesh`, `baked://` source. Policy ("What bakes when"): four tiers, runtime / setup bake / incremental at start / never lazy; every derived artifact is in "Inventory" with its cost, class (gameplay or presentation) and what happens when it's missing. Budget: first bake <= 3 min on the owner's laptop (ceiling 5), then nothing at start; a mod change rebakes only what it touches, behind the start screen, never in play.
 > Crates / key types: `ol_bake` (Bevy-free), `ol_model`, `ol_model_bevy`; `BakeStep` (`ID`, `VERSION`, `plan`, `run`). Decisions: constructive-trace build system over a blake3 object store, LZ4 objects; Bevy `AssetProcessor` is not the engine; one append-only trace log (was one file per trace until 2026-11-11); meshopt for LODs. Co-op compares a gameplay digest, never files.
 > Read next: "Inventory"; "What bakes when"; "Data model" for keys and traces; "Execution" for scheduling and the concurrency rule; `bake-mesh-cook.md`; game side `scrib/docs/specs/bake-adapter.md` "What bakes when (Morrowind)"; "Gaps and owner questions".
 <!-- /agent-summary -->
@@ -84,11 +84,11 @@ streaming reads them in play); `traces.log` (every trace in one append-only log,
 are shared across profiles; `gc` keeps everything reachable from any manifest, then evicts by LRU to a cap (10 GiB).
 
 **Authored beats derived.** A step may declare an override path (for
-example `lod/<model path>/<n>.sfmesh`). If the VFS has a file there, that
+example `lod/<model path>/<n>.olmesh`). If the VFS has a file there, that
 file *is* the product, fingerprinted like any input. Mods can ship
 hand-made LODs.
 
-**`ol_model`** (Bevy-free) is the neutral model importers produce and steps consume; `.sfmesh` is its cooked
+**`ol_model`** (Bevy-free) is the neutral model importers produce and steps consume; `.olmesh` is its cooked
 container (LOD table, meshopt-encoded streams); `ModelImporter` maps legacy formats into it:
 [history](archive/bake-history.md#sf_model-and-modelimporter-moved-2026-11-11-bake-policy).
 
@@ -107,7 +107,7 @@ runtime's behaviour when the product is absent or stale ("Missing or stale at ru
 
 | Artifact (steps) | Crate | Input → output | Cold cost | Disk | Invalidated by | Class | If missing |
 |---|---|---|---|---|---|---|---|
-| Model info, cooked meshes + LODs (`model.info`, `mesh.cook`, `mesh.rest`, `mesh.rig`) | `ol_model`, importer `mw_bake` | model file → bounds/flags; `.sfmesh` LOD chain; skinned rest/rig | 22.4 s wall with collision (`mesh.cook` 27.8 CPU-s) | in the 793 MB below | model bytes, importer + step version | P (bounds feed the index) | runtime NIF import, LOD0 (built) |
+| Model info, cooked meshes + LODs (`model.info`, `mesh.cook`, `mesh.rest`, `mesh.rig`) | `ol_model`, importer `mw_bake` | model file → bounds/flags; `.olmesh` LOD chain; skinned rest/rig | 22.4 s wall with collision (`mesh.cook` 27.8 CPU-s) | in the 793 MB below | model bytes, importer + step version | P (bounds feed the index) | runtime NIF import, LOD0 (built) |
 | Static collision (`collision.cook`) | `ol_controller`, rules `mw_bake::collision` | collision node / LOD1 → collision source | 2.8 CPU-s | small | model bytes, rules version | G | runtime path unverified: treat as required |
 | Item bodies, supports, settle check (`body.cook`, `support.cook`, `items.check`) | `ol_physics`, `mw_bake::body` | item models, placements → convex bodies, support data, settle report | unmeasured | unmeasured | models, placements | G | required |
 | Ragdolls (`ragdoll.cook`) | `ol_ragdoll` | skeleton + parts → ragdoll | 9 ms median per part | small | skeleton, rules | G | ragdoll off (corpse plays death clip) |

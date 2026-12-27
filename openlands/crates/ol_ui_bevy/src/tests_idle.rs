@@ -261,7 +261,7 @@ fn an_open_book_draws_only_on_a_cause() {
     rests(&mut app, "text size");
 
     let mut nodes = app.world_mut().query::<(&Name, &mut Node)>();
-    for (_, mut page) in nodes.iter_mut(app.world_mut()).filter(|(name, _)| name.as_str() == "sf-reader-page") {
+    for (_, mut page) in nodes.iter_mut(app.world_mut()).filter(|(name, _)| name.as_str() == "ol-reader-page") {
         page.height = px(300);
     }
     frames(&mut app, 3);

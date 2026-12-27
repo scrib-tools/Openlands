@@ -128,15 +128,15 @@ fn every_stock_screen_opens_moves_confirms_and_closes_by_pad() {
 /// What a pad does without the cross: the part of a control's name, and the way. A new control that the cross cannot reach fails
 /// [`every_control_in_view_is_reached_by_pad`] until it can be reached or its button stands here.
 const OTHER_WAY: &[(&str, &str)] = &[
-    ("sf-chargen-tab", "the shoulder buttons"),
-    ("sf-options-tab", "the shoulder buttons"),
-    ("sf-inventory-tab", "the shoulder buttons"),
+    ("ol-chargen-tab", "the shoulder buttons"),
+    ("ol-options-tab", "the shoulder buttons"),
+    ("ol-inventory-tab", "the shoulder buttons"),
     // For the mouse: on the row itself left and right do the same.
-    ("sf-options-less", "left"),
-    ("sf-options-more", "right"),
-    ("sf-rest-step", "left and right"),
-    ("sf-craft-step", "left and right"),
-    ("sf-trade-offer", "a click of the right stick, then the cross"),
+    ("ol-options-less", "left"),
+    ("ol-options-more", "right"),
+    ("ol-rest-step", "left and right"),
+    ("ol-craft-step", "left and right"),
+    ("ol-trade-offer", "a click of the right stick, then the cross"),
 ];
 
 /// The controls in view that are not in `reached`, by name, without [`OTHER_WAY`].

@@ -1,5 +1,5 @@
 //! What magic does to the world (magic.md "The world reacts"): states that last on things, on patches of ground and on
-//! characters, and which state meets which, both as records: `sf.effects.state` and `sf.effects.reaction`.
+//! characters, and which state meets which, both as records: `ol.effects.state` and `ol.effects.reaction`.
 //!
 //! - **Carrier** ([`WorldStates`]): its own tags (`material.wood`) and the states that run on it. An own tag that is the tag of a
 //!   state is its *rest state*: it runs while nothing else does (a puddle), and is what it gets when a wider state is given.
@@ -7,7 +7,7 @@
 //!   had before; then all they take ends, then all they give starts. So the order of the records does not matter.
 //! - **Spreading** is no rule: a state gives off tags ([`GivesOff`]), and those meet whoever stands near.
 //! - **Harm** is the effect layer's: a state releases a source on the character that carries it ([`Pulse`]).
-//! - **Made of** ([`ThingData`], `sf.effects.thing`): which tags a usable object has that nobody gave any, by its material and
+//! - **Made of** ([`ThingData`], `ol.effects.thing`): which tags a usable object has that nobody gave any, by its material and
 //!   by being a lamp ([`WorldRules::made_of`]).
 //! - **Things** (fire-and-things.md): a state wears its thing down ([`Harms`]), is a lamp's light ([`StateData::lamp`]) and
 //!   gets out when the thing breaks ([`Spills`]). What that does to an object is the host's.
@@ -24,11 +24,11 @@ use crate::rules::seed;
 use crate::ActorRef;
 
 /// The record kind of [`StateData`].
-pub const STATE_RECORD: &str = "sf.effects.state";
+pub const STATE_RECORD: &str = "ol.effects.state";
 /// The record kind of [`ReactionData`].
-pub const REACTION_RECORD: &str = "sf.effects.reaction";
+pub const REACTION_RECORD: &str = "ol.effects.reaction";
 /// The record kind of [`ThingData`].
-pub const THING_RECORD: &str = "sf.effects.thing";
+pub const THING_RECORD: &str = "ol.effects.thing";
 /// The tag with a meaning in code: the ground where something strikes is a carrier of this one tag.
 pub const GROUND: &str = "place.ground";
 /// The salt of a pulse's rolls.

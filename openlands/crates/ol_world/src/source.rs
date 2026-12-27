@@ -101,7 +101,7 @@ fn static_class() -> PlacementClass {
 }
 
 impl PlacementGroup {
-    pub const KIND: &'static str = "sf.placement_group";
+    pub const KIND: &'static str = "ol.placement_group";
 
     /// The id of placement `key` in group `group`.
     pub fn placement_id(group: &RecordId, key: &str) -> PlacementId {

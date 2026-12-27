@@ -13,7 +13,7 @@ pub struct Station {
     pub name: String,
     /// The thing itself, solid like the hull's own parts.
     pub place: Part,
-    /// The record that says how it is used (`sf.interact.def`).
+    /// The record that says how it is used (`ol.interact.def`).
     pub interact: String,
     pub works: Vec<Work>,
 }

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordId};
 
 /// Record kind of a rule that names the cloth in models.
-pub const PARTS_KIND: &str = "sf.cloth.parts";
+pub const PARTS_KIND: &str = "ol.cloth.parts";
 
 /// Models that have cloth in them (record [`PARTS_KIND`]). Of several rules for one model the lowest `order` counts, then the first id.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

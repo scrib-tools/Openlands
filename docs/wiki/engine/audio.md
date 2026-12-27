@@ -9,7 +9,7 @@ is an event and an `info!` line.
 ## How it works
 - **Core** (`openlands/crates/ol_audio`, Bevy-free): `Bus` (`lib.rs:34`: Master, Ambience, Weather, Sfx, Music, Ui,
   Voice, Movie), `Mixer` (`:85`), `SoundBank`/`SoundFile`, `OneShotScheduler`, `attenuation.rs`, sound groups (cues
-  with variants), `music.rs` player, `mood.rs` (`MusicMoods`: which music when, from `sf.audio.music` records), `footsteps.rs`, `impacts.rs` (physics impacts and slides), `ambience.rs` layers,
+  with variants), `music.rs` player, `mood.rs` (`MusicMoods`: which music when, from `ol.audio.music` records), `footsteps.rs`, `impacts.rs` (physics impacts and slides), `ambience.rs` layers,
   `volume.rs` (`VolumeSettings`, perceptual slider curve, mutes, ducking rules: speech ducks music).
 - **Bevy plugin** (`ol_audio_bevy`): `OlAudioPlugin` (`lib.rs:209`): bus loops and one-shots (`BusSound`),
   random sets (`OneShotSets`), cue one-shots 2D or positional, looping emitters, ambience beds, music. Positional
@@ -41,25 +41,25 @@ is an event and an `info!` line.
 - **Cue records** (`ol_audio/src/cue_records.rs` `CueDef`): several sounds under one name, never the same twice in a row; `levels` and `rates` bring each
   sound to the others' loudness and speed. A signal (screens, a lock that opens) has one sound, what repeats has several.
 - **Steps** (`mw_audio_bevy/src/steps.rs`; `ol_audio/src/footsteps.rs` `StepRows`): the clips' `SoundGen` keys (graph `footstep` events; walkers and
-  action bodies alike, found from the animator up to its `Footsteps`), else a `StrideTimer`, play the rows of `sf.audio.step`
+  action bodies alike, found from the animator up to its `Footsteps`), else a `StrideTimer`, play the rows of `ol.audio.step`
   (`base/records/step_sounds.ron`): by event, ground and footwear, the best fit of each layer. `audio.step.enabled` (off; on in the game): the ground (`water` for feet
   in it, `InWater`), louder the faster, `land` after a fall, swimming strokes. Off: the footwear alone. The land (`TerrainHeights`) is the surface
   `ground` (`SurfaceId::GROUND`), whatever its texture; a run's rows have `from_mps`; a sneaking body is silent (`audio.step.sneak_volume`). Files of
   the install that no record names become sounds in `base/records/sounds.ron` (`SOUN`).
 - **Events** (`mw_audio_bevy/src/events.rs`; `ol_audio/src/event_records.rs` `EventSounds`): a refused locked thing, a try at a lock or trap, an opened container
-  (at the thing) and the player's raised skill play the cue of the `sf.audio.event` record (`base/records/event_sounds.ron`): by the thing's record id, the sound a door opens with (doors of one make),
+  (at the thing) and the player's raised skill play the cue of the `ol.audio.event` record (`base/records/event_sounds.ron`): by the thing's record id, the sound a door opens with (doors of one make),
   its kind (`door`, `container`), else the event's own. `audio.event.enabled` (off; on in the game). A closing chest and a lock opened with its key are silent.
 - **A shooter's clips** (`mw_audio_bevy/src/clip_sounds.rs` `anim_sounds`): the `Sound: <id>` keys (`mw_anim::events::SOUND`) of a move's clip play on
   the body whose `Wielded` class shoots (`ArmedClass::shoots`): the pull and the release, as the clip has them. Each key once, whatever the clip's weight
   (it may still blend in); never those of the first-person arms, a walk or a melee class. An id without a cue is silent. While `combat.ranged.enabled`
   is off a bow is of the sword's class, so nothing changes. What clips do not say (whoosh, wall): "Flights"; the whoosh of a blade: "Blows".
-- **Flights** (`ol_audio_bevy/src/flight.rs`, feature `projectiles`, `FlightAudioPlugin`): any projectile by the record `sf.audio.flight`
+- **Flights** (`ol_audio_bevy/src/flight.rs`, feature `projectiles`, `FlightAudioPlugin`): any projectile by the record `ol.audio.flight`
   (`release`, `loop`, `world: {"default": .., "<surface>": ..}`, all optional, `"none"` = silent). Whoever launches it sends the record's
   `FlightSounds` along as a `FlightSound` message; shots do (`ol_shots_bevy/src/flight.rs`; which: `mw_rpg_bevy/src/shot.rs` `sounds`, own id, else `arrow`, `bolt`, `thrown`; the
   live records). Release on the shooter; the loop on an entity of its own that follows the flight, not its look, for the nearest
   `audio.flight.max_loops`; the world's sound once at the point, by surface, for `End::World` alone. A body hit is hit feel's. An unknown cue
   warns once a run. Nothing runs while no sounding flight is in the air. `scrib/base/records/flight_sounds.ron` ships without a sound.
-- **Cue records** (`sf.audio.cue`, `ol_audio/src/cue_records.rs`, loaded by `mw_audio_bevy/src/cue_records.rs`): sounds under a name of their
+- **Cue records** (`ol.audio.cue`, `ol_audio/src/cue_records.rs`, loaded by `mw_audio_bevy/src/cue_records.rs`): sounds under a name of their
   own with a range of pitch and volume; bus and reach are the first sound's. A cue nothing can play is one warning (`play_cues`).
 - **Blows** (`mw_player_bevy/src/blow_sounds.rs`): swing, hit by material and weapon, guard; `combat.sound.enabled`, `combat.sound.swing.enabled`
   (on). Rows: `base/records/{hit_feel,blow_sounds}.ron`. A miss is the swing alone. A wall struck is silent.
@@ -99,7 +99,7 @@ audio. `audio.music.battle` (off): battle and death music; `audio.music.{battle_
 `level-fight-music` (AU-7, AU-8), log line `audio: music <path>`. `audio.script.enabled` (off): what scripts play; log
 `audio: a script says <path>`, `no file` when it is missing. `audio.impact.enabled` (off; on in the game, `base/records/tunables.ron`): thrown, knocked and dropped things;
 `audio.impact.*`: how hard, how loud, how often. Test scene `level-impact-sounds` (AU-9), log `audio: cue <id> -> <sound>`; a record that
-names a sound the install lacks: `sf.audio.impact names sounds that are not there`. In the game's console: `StreamMusic "Special\MW_Triumph.mp3"`.
+names a sound the install lacks: `ol.audio.impact names sounds that are not there`. In the game's console: `StreamMusic "Special\MW_Triumph.mp3"`.
 
 ## Known limits
 An arrow on a breakable sounds twice while `audio.impact.enabled` is on and its record has a `world`: the blow's material, and its own. A

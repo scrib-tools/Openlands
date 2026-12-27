@@ -1,4 +1,4 @@
-//! What a fall into water asks to be drawn, headless, with a made-up `sf.fx.water` record: how often, how large, where. Things and the
+//! What a fall into water asks to be drawn, headless, with a made-up `ol.fx.water` record: how often, how large, where. Things and the
 //! corpse fall through the real physics and buoyancy ([`crate::float::tests`]), people through the real mover. Nothing is drawn here.
 
 use std::time::Duration;
@@ -17,7 +17,7 @@ use crate::float::tests as things;
 use crate::shadow_tunables::set_layer;
 
 const HZ: f64 = 60.0;
-const RECORDS: &str = r#"[define(kind: "sf.fx.water", id: "default", value: (splash: [(from_j: 1.0, effect: "a_splash")], max_size: 100.0))]"#;
+const RECORDS: &str = r#"[define(kind: "ol.fx.water", id: "default", value: (splash: [(from_j: 1.0, effect: "a_splash")], max_size: 100.0))]"#;
 
 /// Everything asked for so far, and how many bodies went in.
 #[derive(Resource, Default)]

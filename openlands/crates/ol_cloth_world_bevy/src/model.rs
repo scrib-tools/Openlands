@@ -11,7 +11,7 @@ use bevy_reflect::TypePath;
 use ol_cloth_bevy::ATTRIBUTE_CLOTH;
 use ol_cloth_bevy::ol_cloth::{BendSettings, ClothFit, ClothKind, ClothParts, Geometry, Sheet, sheets};
 use ol_model::{Cooked, Material};
-use ol_model_bevy::SfMeshLoadError;
+use ol_model_bevy::OlMeshLoadError;
 use ol_records::RecordId;
 
 /// A cooked model as cloth is made of it. The drawn one keeps no vertices in main memory.
@@ -34,9 +34,9 @@ pub(crate) struct ClothModelLoader;
 impl AssetLoader for ClothModelLoader {
     type Asset = ClothModel;
     type Settings = ();
-    type Error = SfMeshLoadError;
+    type Error = OlMeshLoadError;
 
-    async fn load(&self, reader: &mut dyn Reader, _settings: &(), _cx: &mut LoadContext<'_>) -> Result<ClothModel, SfMeshLoadError> {
+    async fn load(&self, reader: &mut dyn Reader, _settings: &(), _cx: &mut LoadContext<'_>) -> Result<ClothModel, OlMeshLoadError> {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes).await?;
         // What moves by itself is not drawn as a static: nothing to take the place of.
@@ -63,7 +63,7 @@ impl AssetLoader for ClothModelLoader {
     }
 
     fn extensions(&self) -> &[&str] {
-        &["sfmesh"]
+        &["olmesh"]
     }
 }
 

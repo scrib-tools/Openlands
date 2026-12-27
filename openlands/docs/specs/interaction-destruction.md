@@ -129,8 +129,8 @@ container's ownership (`ObjectLaws::pass_on`, saved as a change without a base).
 
 **Blows (C14), as built.** `ol_interaction_bevy` `blow.rs` (`physics`): a `Blow { id, amount, kind, culprit, rays, radius, way }` on
 every tick a weapon can hit; each ray is a sphere cast, the first body stops it; one `PropDamage` per `BlowId` and object, and a
-`BlowLanded` (point, normal, material) for its look and sound (the host's: a record per material name in `sf.fx.surface` and
-`sf.audio.impact`; where the swing's wall ray meets the same fixed body, the object's effect stands alone). `BlowWay::Swing` also meets what stands low under the way: at most
+`BlowLanded` (point, normal, material) for its look and sound (the host's: a record per material name in `ol.fx.surface` and
+`ol.audio.impact`; where the swing's wall ray meets the same fixed body, the object's effect stands alone). `BlowWay::Swing` also meets what stands low under the way: at most
 `interact.blow.low_m` (m, 0-3, `Guess` 1.6, 0 = off) below it, within its reach, nothing between it and the hilt (a level swing at
 1.25 m passes 0.45 m over a 0.8 m crate). `BlowWay::Flight` (for what flies) is spent on the first object: the host writes one from tick to tick
 over the whole flight, for a flight passes light loose things and only its end is a hit in combat. Written by who knows the weapon, from combat's `BladeSwept`
@@ -286,7 +286,7 @@ velocity -> an awake body with that velocity; no blob -> asleep (unchanged); the
    rule) lose `ceil(min(r * health_per_overkill, health_max) * max)` from `item_health`, down to 0 (broken, still
    repairable, as in Morrowind), written as `ATTR_HEALTH`. A restocking stack spills its magnitude once and drops
    `ATTR_RESTOCK` (a loose item does not restock).
-3. One spawned placement per kept stack (`PlacementOverlay::spawn`: a fresh `sf.spawned` id, saved with the overlay):
+3. One spawned placement per kept stack (`PlacementOverlay::spawn`: a fresh `ol.spawned` id, saved with the overlay):
    base, model and class from `mw_world::resolve_base`, at the container's position plus a scatter inside its former
    footprint (`radius_m * sqrt(u2)` at angle `2π u3`, lifted `lift_m + i * layer_m` so stacks do not overlap; the crate
    is gone, so its volume is free), random yaw; each item's stream cell from its own position. Its blobs: `physics`
@@ -562,7 +562,7 @@ crime still gets both `Bashed` (review).
   in plain sight of the sound) into `NoiseInbox`; `from_bashed` into IN39a's `ChangeInbox` (whichever of IN37b and IN39a lands first
   adds it). Point = the def's door slot
   doorway when it has one, else the object origin (`InteractionFrames::current`).
-- **Not saved:** a pending blow is under a second; lost on save or unload. Lock hp is crime's (`sf/crime` overlay).
+- **Not saved:** a pending blow is under a second; lost on save or unload. Lock hp is crime's (`ol/crime` overlay).
 - **Net:** host-authoritative; clients get `Bashed` (seed included) and play the swing; the result never comes from a
   client.
 

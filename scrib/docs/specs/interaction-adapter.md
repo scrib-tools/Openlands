@@ -80,7 +80,7 @@ placements, 97 % at scale 1.00. Measured bands: seat 0.14 / 0.48 / 0.54 / 0.64 m
   hinge at the origin, axis up, 90°, one way, `close_behind` for NPCs; the bounds fallback only for mod doors whose
   origin is off the bounds' edge (the cook lists them).
 - Each def carries its material (world rules "Rules layer"), from the table below.
-- Mods add or patch `sf.interact.def` records keyed by base id (a mod chair with a better seat frame wins over the
+- Mods add or patch `ol.interact.def` records keyed by base id (a mod chair with a better seat frame wins over the
   cook), so content stays a mod (rule 3).
 - **Sitting needs no promotion**: slots are derived from the placement, the character attaches; the static stays in
   the static scene. Only moving or breaking a static promotes it (static-scene.md §1).
@@ -95,7 +95,7 @@ add, patch or remove uses over the defs this adapter builds. Nothing here change
 on top of the code defaults.
 - **Kinds**: `mw_mods` `ContentAdapter::register_kinds` (`mw_mods/src/lib.rs:465`) calls
   `ol_interaction::data::register_kinds` beside `ol_calendar`'s and `ol_ai`'s. The builtin mod `mw`'s base data is
-  `scrib/base/records/interaction.ron` in `scrib/base/records/` (`lib.rs:79`): the `sf.interact.verb` records for the
+  `scrib/base/records/interaction.ron` in `scrib/base/records/` (`lib.rs:79`): the `ol.interact.verb` records for the
   verbs no `activation::ROWS` row names, and no def layers today (every vanilla def is generated: measured census
   furniture, per-record lights, doors and breakables), so a mod's `patch` of a vanilla record's layer needs that mod
   (or one before it) to `define` the layer first; the modder page says so.
@@ -109,7 +109,7 @@ on top of the code defaults.
   `LightHook` (`light.rs`) resolve their generated defs. Each keeps its residents and re-inserts on
   `InteractionDataChanged`. Placements already sitting in a seat keep their claim until release (the shell's
   re-insert ends holds only on slots the new def drops or disables).
-- **Vocabulary**: built from `ROWS` (every `Offered` row's verb and prompt) + the `sf.interact.verb` records; tags from
+- **Vocabulary**: built from `ROWS` (every `Offered` row's verb and prompt) + the `ol.interact.verb` records; tags from
   the code's tag consts (state `lit`, `locked`, `burning`, `wet`, `charred`; user `npc`; materials `material::*` and `breakable::kind`), families and
   clip families from `defs.rs` (`seat`, `bed`, `counter`; `seat.chair` .. `counter.bar`): `mw_interaction::data`. The
   prompt (`input.rs` `verb_label`) shows a data label when one is defined, else the row's prompt, else `?`.
@@ -126,17 +126,17 @@ on top of the code defaults.
   `_02` are `ACTI`s and are left to their scripts) and a candle without `take` (`light_com_candle_01_64`, a carryable `LIGH` in Arrille's Tradehouse; `_06` is not carryable, so has no `take`; a
   carryable light's `take` is a def verb, `mw_interaction/src/light.rs:96`, so the layer's `verbs: {"take": None}`
   removes it; defined then patched). Built and validated over Morrowind.esm (`tests_reach.rs`, IN48e).
-- **What the base data defines** (for modders: a `patch` needs a `define` before it): `sf.interact.verb` records
+- **What the base data defines** (for modders: a `patch` needs a `define` before it): `ol.interact.verb` records
   `search`, `pickpocket`, `browse`, `pass` (the verbs no offered row names; the rows' verbs, `take`, `sit`, `open`,
   `snuff`, `bash` ..., are the code vocabulary and take a mod's `define` of the same id to relabel); no
-  `sf.interact.def` and no `sf.interact.bind` records.
+  `ol.interact.def` and no `ol.interact.bind` records.
 - **IN48f reachability**: in "Seyda Neen, Arrille's Tradehouse" (the IN47e cell), the test takes the first `STAT`
   placement with no def today (printing its record id), writes a temp mod dir with one record file giving it
   `read_sign`, and asserts the player's focus offers "Read" there; deleting the file + `rebuild` -> not offered.
 
 ## World rules mapping (IN41, IN38, IN19)
 
-**Material rows** (`sf.interact.material` + a pattern table in `mw_interaction`, checked against the install at cook,
+**Material rows** (`ol.interact.material` + a pattern table in `mw_interaction`, checked against the install at cook,
 unknown models default to inert stone and are listed; `impact_reach_m` are `Guess` tunables until IN18 measures):
 
 | Source | Patterns (examples) | Material | Burns | Noise kind |
@@ -455,7 +455,7 @@ sized to the object instead of one generic set per material:
 
 - **Record per base**: `destructible_def(base, b, p)` (today `(b, p)`, `breakable.rs:217`) names
   `mw_debris:<base id lowercase>` (was the per-class `BreakClass::debris()` `mw_debris_*`), so each model gets
-  pieces of its own size; a pack's authored chunk set (a later `sf.interact.debris` record) would win.
+  pieces of its own size; a pack's authored chunk set (a later `ol.interact.debris` record) would win.
 - **Cut** (`mw_interaction::debris::shell_pieces(half, class, &DebrisParams) -> Vec<ShellPiece { half, local,
   mass }>`, pure; the class gives the material and the lid): breakables are hollow, so pieces come from the bounds'
   shell, not its volume: faces in fixed order (-x, +x, -z, +z, -y, then +y for `Crate` and `Barrel`), each cut
@@ -585,7 +585,7 @@ Rows (one deliverable + test each, in order):
 - Every working vanilla lever, button or pull chain is an `ACTI` whose script does the work (`OnActivate` then
   `Lock`/`Unlock`, `SetAngle`, `PlayGroup`, `Enable`): **scripts win** (DQ-6), no `Lever` def. An unscripted
   lever-like `ACTI` is decoration (nothing to link): none either.
-- Plain levers are data: a def and outcomes for the lever, an `sf.interact.link` for its targets (openlands
+- Plain levers are data: a def and outcomes for the lever, an `ol.interact.link` for its targets (openlands
   `interaction-outcomes.md`, IN34), for mods and worldgen. IN32 prints `ACTI` counts (scripted / lever-like unscripted).
 
 ## Beds and resting
@@ -657,7 +657,7 @@ Framework contract: interaction.md "Beds, lean spots and rest (IN3)". Rules from
 ## Saves and co-op
 
 Nothing adapter-specific beyond the framework (`interaction` overlay blob: stage, health, door, lever, `Lit`, route
-progress; seats in `CharacterSave`/`sf/ai`). Co-op: a mount belongs to its buyer's `PlayerKey`; ride-along travel is
+progress; seats in `CharacterSave`/`ol/ai`). Co-op: a mount belongs to its buyer's `PlayerKey`; ride-along travel is
 party-wide (all players in the party board, host decides; net.md "Time, pause and rest" for the time skip).
 
 ## Owner questions (adapter)

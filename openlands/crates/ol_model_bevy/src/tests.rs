@@ -196,7 +196,7 @@ fn store_with_product(dir: &Path) -> (Store, BakedManifest) {
 }
 
 fn extensions() -> BTreeMap<String, String> {
-    BTreeMap::from([("mesh.cook".to_owned(), "sfmesh".to_owned())])
+    BTreeMap::from([("mesh.cook".to_owned(), "olmesh".to_owned())])
 }
 
 #[test]
@@ -207,14 +207,14 @@ fn reader_resolves_products_through_the_manifest() {
     block_on(async {
         let mut bytes = Vec::new();
         let mut r = reader
-            .read(Path::new("mesh.cook/meshes/grid.nif.sfmesh"))
+            .read(Path::new("mesh.cook/meshes/grid.nif.olmesh"))
             .await
             .unwrap();
         r.read_to_end(&mut bytes).await.unwrap();
         assert_eq!(bytes, cooked_bytes());
         assert!(
             reader
-                .read(Path::new("mesh.cook/meshes/other.nif.sfmesh"))
+                .read(Path::new("mesh.cook/meshes/other.nif.olmesh"))
                 .await
                 .is_err()
         );
@@ -223,14 +223,14 @@ fn reader_resolves_products_through_the_manifest() {
         manifest.replace(Manifest::default());
         assert!(
             reader
-                .read(Path::new("mesh.cook/meshes/grid.nif.sfmesh"))
+                .read(Path::new("mesh.cook/meshes/grid.nif.olmesh"))
                 .await
                 .is_err()
         );
     });
     assert_eq!(
-        baked_path("mesh.cook", "a/b.nif", Some("sfmesh")),
-        "baked://mesh.cook/a/b.nif.sfmesh"
+        baked_path("mesh.cook", "a/b.nif", Some("olmesh")),
+        "baked://mesh.cook/a/b.nif.olmesh"
     );
 }
 
@@ -250,7 +250,7 @@ fn app_loads_a_cooked_model_from_baked_source() {
     let handle = app
         .world()
         .resource::<AssetServer>()
-        .load::<CookedModelAsset>(baked_path("mesh.cook", "meshes/grid.nif", Some("sfmesh")));
+        .load::<CookedModelAsset>(baked_path("mesh.cook", "meshes/grid.nif", Some("olmesh")));
     for _ in 0..10_000 {
         app.update();
         if app

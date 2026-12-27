@@ -8,13 +8,13 @@ use crate::tests_words::{CONTENT, built};
 use crate::*;
 
 const MORE: &str = r#"[
-  define(kind: "sf.effects.effect", id: "hush", value: (does: Mark, grants: ["state.silenced"])),
-  define(kind: "sf.effects.word", id: "hush", value: (word: Does(effect: "hush", duration_s: 0.1))),
-  define(kind: "sf.effects.spell", id: "quiet", value: (words: ["touch", "hush"])),
-  define(kind: "sf.effects.spell", id: "slow_dart", value: (words: ["bolt", "flame"], casting: WindUp(seconds: 1.0), cooldown_s: 2.0)),
-  define(kind: "sf.effects.spell", id: "slow_breath", value: (words: ["self", "mend"], casting: Held(wind_up_s: 0.5, every_s: 0.5, longest_s: 1.2), cooldown_s: 2.0)),
-  define(kind: "sf.effects.spell", id: "calm_breath", value: (words: ["self", "mend"], casting: Held(every_s: 0.5, longest_s: 8.0, breaks: Never))),
-  define(kind: "sf.effects.spell", id: "dear_breath", value: (words: ["self", "mend"], casting: Held(every_s: 0.5, longest_s: 8.0), cost: 30.0)),
+  define(kind: "ol.effects.effect", id: "hush", value: (does: Mark, grants: ["state.silenced"])),
+  define(kind: "ol.effects.word", id: "hush", value: (word: Does(effect: "hush", duration_s: 0.1))),
+  define(kind: "ol.effects.spell", id: "quiet", value: (words: ["touch", "hush"])),
+  define(kind: "ol.effects.spell", id: "slow_dart", value: (words: ["bolt", "flame"], casting: WindUp(seconds: 1.0), cooldown_s: 2.0)),
+  define(kind: "ol.effects.spell", id: "slow_breath", value: (words: ["self", "mend"], casting: Held(wind_up_s: 0.5, every_s: 0.5, longest_s: 1.2), cooldown_s: 2.0)),
+  define(kind: "ol.effects.spell", id: "calm_breath", value: (words: ["self", "mend"], casting: Held(every_s: 0.5, longest_s: 8.0, breaks: Never))),
+  define(kind: "ol.effects.spell", id: "dear_breath", value: (words: ["self", "mend"], casting: Held(every_s: 0.5, longest_s: 8.0), cost: 30.0)),
 ]"#;
 
 const BLOW: CastInput = CastInput::Harmed { staggered: false, guarded: false };

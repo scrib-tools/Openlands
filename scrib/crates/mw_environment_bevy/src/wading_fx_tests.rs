@@ -32,7 +32,7 @@ fn records(wade: &str) -> Arc<RecordDb> {
     let mut db = RecordDb::new();
     ol_fx::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
-    let text = format!(r#"[define(kind: "sf.fx.water", id: "default", value: (splash: [], max_size: 1.0{wade}))]"#);
+    let text = format!(r#"[define(kind: "ol.fx.water", id: "default", value: (splash: [], max_size: 1.0{wade}))]"#);
     assert_eq!(apply_record_file(&mut db, source, &text, RecordFormat::Ron).unwrap().errors, []);
     Arc::new(db)
 }

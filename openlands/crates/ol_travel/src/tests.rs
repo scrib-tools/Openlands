@@ -342,7 +342,7 @@ impl RouteGate for Shut {
 }
 
 fn define(net: &TravelNetwork, id: &str) -> String {
-    format!(r#"[define(kind: "sf.travel.network", id: "{id}", value: {})]"#, ron::to_string(net).unwrap())
+    format!(r#"[define(kind: "ol.travel.network", id: "{id}", value: {})]"#, ron::to_string(net).unwrap())
 }
 
 #[test]

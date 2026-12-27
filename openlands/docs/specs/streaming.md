@@ -92,8 +92,8 @@ even for point links.
 
 `WorldspaceId(RecordId)` and `Location { worldspace, pos: WorldPos }` live
 in `ol_world` (not `ol_coords`): they name a record kind this crate owns.
-Kind names are namespaced: `sf.worldspace`, `sf.door_link`,
-`sf.placement_group` (`ol_world::register_kinds`).
+Kind names are namespaced: `ol.worldspace`, `ol.door_link`,
+`ol.placement_group` (`ol_world::register_kinds`).
 
 **Placements** are what streaming spawns. They aren't records, because
 each adapter expresses them in its own records:
@@ -501,7 +501,7 @@ app.register_asset_source(BAKED_SOURCE, baked_source(store, manifest, exts)) // 
 - **Fetch**: an `IoTaskPool` task reads the page through the
   `PageCache` (LRU, 256 MiB), applies the overlay, and returns the level
   step's placements (`LevelContent::step`).
-- **Assets**: cooked models load as `baked://mesh.cook/<model>.sfmesh`,
+- **Assets**: cooked models load as `baked://mesh.cook/<model>.olmesh`,
   refcounted per model; a loaded model becomes a template (LOD parts with
   meshes and materials, materials deduplicated by description). A model
   that fails to load or was skipped by `mesh.cook` is *uncooked*: the
@@ -820,7 +820,7 @@ them and adds what neither covered. "Unverified" marks claims from memory.
 | Size-based draw and load distance, per-category importance | UE cull distances, RAGE `lodDist`, Bethesda fade categories, OpenMW min size | J1 built, J3 planned | audit rows 1, 2, 34 |
 | Load doors + prefetch | Bethesda load doors, OpenMW preload; UE "loaded, hidden" | Prefetched state, fade | **match** (above) |
 | Origin rebasing keeps temporal history | UE `ApplyWorldOffset` offsets previous view/primitive data; HDRP previous camera position | `OriginRebase` (FLICKER-1, "Origin shift and temporal history") | **match** |
-| Fast I/O path | DirectStorage + GPU decompression (GDeflate), PS5 Kraken hardware decode (Ratchet & Clank), UE IoStore + Oodle; Unity async read manager | LZ4 `.sfmesh` decoded on the task pool, one file per product | **differ**: decode runs at GB/s and isn't the bottleneck (spikes are main/render-thread work); revisit only with HD texture packs (texture streaming, audit row 23) |
+| Fast I/O path | DirectStorage + GPU decompression (GDeflate), PS5 Kraken hardware decode (Ratchet & Clank), UE IoStore + Oodle; Unity async read manager | LZ4 `.olmesh` decoded on the task pool, one file per product | **differ**: decode runs at GB/s and isn't the bottleneck (spikes are main/render-thread work); revisit only with HD texture packs (texture streaming, audit row 23) |
 | **Runtime-toggled placement groups** | UE World Partition **Data Layers** (runtime states Unloaded/Loaded/Activated, per-layer HLODs, unverified detail); Creation Engine **enable parents** (one marker toggles a group; previs/precombines are broken by toggled refs, hence the "don't disable precombined refs" rule, unverified); older Creation-era scripts toggle single refs | `DISABLED` flag + overlay "removed ids"; single placements hide and show again (DQ-7); no group toggle, far field baked without toggles | **GAP (P2)**: open question 2 |
 
 **Sources:** industry-audit.md "Sources"; UE Data Layers:

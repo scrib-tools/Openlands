@@ -31,7 +31,7 @@ Page: `docs/reviews/sheet-wading-2026-12-25.html`. Answer, 2026-12-25 (`OWNER-18
 round standing legs: yes."
 
 ## Design
-Field `wade` of the record `sf.fx.water`: `goes_in`, `pushes`, `comes_out` (speeds and the effect from each on), `drips`, `reach_m`, `max_size`. One more look needs: a file.
+Field `wade` of the record `ol.fx.water`: `goes_in`, `pushes`, `comes_out` (speeds and the effect from each on), `drips`, `reach_m`, `max_size`. One more look needs: a file.
 
 ## As built, by the answer (2026-12-25; seen by nobody, off in the game)
 1. **Spray:** `fx/wade_spray.ron`, played by a foot from 5 m/s on (a runner's; a walker's swinging foot has about 3): a step more in `goes_in` and `pushes.steps`.

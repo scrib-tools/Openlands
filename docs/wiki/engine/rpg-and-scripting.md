@@ -12,13 +12,13 @@ the console. The sandboxed Luau runtime exists in the framework and is parked.
   worked out again only when `QuestLog::revision` or `Journal::revision` moved (`Topics::revision` is the third, for the journal screen): the scripts' fixed tick marks `Rpg` changed every time), `DialogueSession` state machine (`dialogue.rs:182`), services (`service/`).
   No rules or formats: hooks `DialogueRules`, `EquipRules`, `LinkRules`, `ServiceRules`. All saved data is plain serde
   keyed by stable ids.
-- **Meters** (`ol_rpg/src/meter.rs`; `ol_effects/src/item.rs`, `sf.effects.item`; spec rpg.md "Meters"): an item's fuel, edge or growth, moved
+- **Meters** (`ol_rpg/src/meter.rs`; `ol_effects/src/item.rs`, `ol.effects.item`; spec rpg.md "Meters"): an item's fuel, edge or growth, moved
   at the triggers' moments, kept as an attribute of its stack. Only the sample uses them (`ol_sample/src/meters.rs`); Morrowind's wear and charge do not.
-- **Loot lists** (`ol_rpg/src/loot.rs`, `sf.rpg.loot`; spec rpg.md "Loot lists"): weighted, nested lists with conditions, checked at load, drawn from a
+- **Loot lists** (`ol_rpg/src/loot.rs`, `ol.rpg.loot`; spec rpg.md "Loot lists"): weighted, nested lists with conditions, checked at load, drawn from a
   seed. The sample's chest and dead creatures are filled from them (`ol_sample/src/search.rs`); Morrowind's levelled lists still run on `mw_rpg/src/levelled.rs`.
 - **A bark through a wall** carries `barks.occluded_mul` of `barks.range_m`: the queue asks its host (`BarkHost::muffled`, `openlands/crates/ol_rpg/src/barks/mod.rs`). Morrowind sets 1 (no change) until it was heard. The sample's host is `openlands/crates/ol_sample/src/shouts.rs`.
 - **Dialogue rules and barks** (`ol_rpg::rules`, `ol_rpg::barks`; spec dialogue-rules.md): a rule DB queried by
-  concept (`RuleDb::select`), `DialogueMemory` (once, cooldown, recency, `memory.*`; save `sf/dialogue` v1) and the
+  concept (`RuleDb::select`), `DialogueMemory` (once, cooldown, recency, `memory.*`; save `ol/dialogue` v1) and the
   `BarkQueue` (cues in, TTL, urgency order, dedupe, gates, cap + pre-empt, query budget, `BarkLine` out; `run` in
   `barks/mod.rs`). Morrowind INFOs compile onto it at load (`mw_rpg::rules`, `MwDialogue::rules`; equal to `accepts`
   on the install). Since DQ-24b the game's dialogue session, topic list, link learning and refusals pick through it (`mw_rpg::MwRuleDialogue`, the `DialogueRules::select` hooks).
@@ -43,7 +43,7 @@ the console. The sandboxed Luau runtime exists in the framework and is parked.
   `LinePacing`); past `pause_m` it pauses (line cut, replayed on resume within `resume_m`; a timed choice's deadline moves
   by the pause), `pause`/`resume` hold it for the host, past `dialogue.walk.end_m` or the pause timeout `walk_tick` reports
   `WalkChange::End(Left)` and the host calls `interrupt` (`ResumeRecord.next` keeps the unplayed step). Claims via
-  `Conversations::claim_walking` never block saving; open talks save as `sf/walktalk` and load paused. Nothing in the game
+  `Conversations::claim_walking` never block saving; open talks save as `ol/walktalk` and load paused. Nothing in the game
   opens one yet (DQ-46b host, after AI38).
   Recall (DQ-49b, `ol_rpg::recall`, spec dialogue-recall.md): memory reaches rules through the `RecallSource` seam
   (`KnownView`: fact, kind, hops, conf, age, value, teller, place); `speaker.knows.<kind>[.<detail>]` is routed by
@@ -109,7 +109,7 @@ the console. The sandboxed Luau runtime exists in the framework and is parked.
   feet, hands (robe over armour over clothing; log of gold value, `mw.look.attire_full_gold`); `View::look` reads the
   loadout, the `player` record's outfit while nothing is worn. `player.look.bloody/groomed` read `Missing`.
 - **Cover for fighters that shoot** (`openlands/crates/ol_ai/src/cover.rs`, host `openlands/crates/ol_ai_bevy/src/cover.rs`): a fighter with a
-  `Launcher` and a style (`AiUsesCover`, records `sf.ai.cover`) searches a place on the navmesh, runs there, hides, steps out to shoot, leaves when found
+  `Launcher` and a style (`AiUsesCover`, records `ol.ai.cover`) searches a place on the navmesh, runs there, hides, steps out to shoot, leaves when found
   out. Off (`ai.cover.enabled`); the game names styles by NPC or class (`mw_walkers_bevy/src/relations.rs` `name_covers`, `records/cover.ron`; a level actor's `cover:` wins). One that loses its foe (`Search`) comes out to look, then lets its place go and searches. Spec `openlands/docs/specs/ranged-cover.md`.
 - **View-models** (`ol_rpg_ui`): dialogue window, journal, trade, service list, quick-reply panel (`ReplyPanel`:
   rows, bar, press = `ReplyCommand`, confirm/fade/close; DQ-39b); screens never read `ol_rpg`. Widgets
@@ -148,7 +148,7 @@ the console. The sandboxed Luau runtime exists in the framework and is parked.
   write-back on unload. `inventory`, `inventory_ui`, `item_use` (potions), `effects`, `cast` (spells; a successful player spell cast trains its school, `spell_skill_uses`; a harmful effect landing on another actor is an `AiDamaged` blamed on the caster, `cast/harm.rs`; a dead caster is refused).
 - **Magic as files, off in the game** (`magic.words.enabled`; the host's half: `mw_rpg_bevy/src/cast/words.rs`, tables: `read_words` in
   `mw_rpg_bevy/src/effects.rs`, content: `base/records/magic_words.ron`; `openlands/docs/specs/magic.md` M1; `ol_effects/src/data.rs`): records
-  `sf.effects.effect`, `.word`, `.spell`; `MagicTables::build` reads them, leaves bad ones out and names them (`MagicIssue`).
+  `ol.effects.effect`, `.word`, `.spell`; `MagicTables::build` reads them, leaves bad ones out and names them (`MagicIssue`).
   How it is cast can be a word too (`Word::Casts`, behind the first word). `SpellDraft` (`ol_effects/src/draft.rs`) puts a sentence together word by word: what fits next and why not
   (`SentenceError`), what each word costs; no window uses it yet.
   Every landing asks the target's own sheet (`EffectEnv::sheet`, as it stood before the tick's ops) for the stats that resist or weaken the effect
@@ -161,7 +161,7 @@ the console. The sandboxed Luau runtime exists in the framework and is parked.
   listed clock (so do the host's `gone` and `aim`; its `report_blows` waits for a blow, `let_go` for a held button); triggers (`fire`, `ol_effects/src/trigger.rs:152`) answer `TriggerFactMessage`s and landings with
   `EffectOp::Release` on the next tick, within `magic.trigger.*`. The dead answer nothing but their death; a load drops both waiting messages (`mw_saves_bevy` `forget_commands`).
 - **The world reacts** (off: `magic.world.enabled`; the records: `scrib/base/records/world_reacts.ron`, scene `level-world-reacts`; `ol_effects/src/world.rs`, `ol_reactions_bevy/src/lib.rs`; magic.md "The world reacts"): records
-  say which lasting states (`sf.effects.state`) things, ground patches and bodies carry and what meets what (`sf.effects.reaction`). A `Stimulus`
+  say which lasting states (`ol.effects.state`) things, ground patches and bodies carry and what meets what (`ol.effects.reaction`). A `Stimulus`
   meets every `Reacts` near it; only carriers whose states end, give off or pulse are ticked; slippery patches set `MoverParams::grip`, slowing states `MoverParams::pace`. Who is in the world's water (`Bathed`, from the swim rule) is met by `place.water`.
   Grass burns: the host says what grows at a point (`Turf`, `ol_reactions_bevy/src/turf.rs`), and what arrives there makes cells of a lattice that carry
   states, up to `magic.world.turf_cells_max`; `ol_groundcover_bevy::Cleared` takes the plants with a model out of the scorched ones (blades stay).
@@ -311,7 +311,7 @@ the console. The sandboxed Luau runtime exists in the framework and is parked.
 
 **Brewing** (`mw_rpg_bevy/src/alchemy.rs`; off, `alchemy.enabled`, on in scene `level-alchemy`; screen `alchemy_screen.rs`, [ui-and-menus](ui-and-menus.md)): Use on a tool in the bag (`item_use.rs`, `AlchemyDoor`)
 opens an `AlchemySession`; `AlchemyRequest` in, `AlchemyEvent` out, `Brewer::plan` tells what the staged stacks would make. Staging is the engine's (`ol_crafting/src/session.rs`
-`Staged`; how many go in: `sf.craft.way` `mw.alchemy` in `brewing.ron`). Rules:
+`Staged`; how many go in: `ol.craft.way` `mw.alchemy` in `brewing.ron`). Rules:
 `mw_crafting/src/alchemy.rs`; looks and sounds: `mw.brewing` in `base/records/brewing.ron`. An open screen stops the fixed tick, so a
 roll must not be seeded by the tick alone. Skill gain lands when the tick runs again.
 
@@ -341,9 +341,9 @@ Test scene: `level-gear-wear` (WR-1).
 
 **A job played through** (`scrib/crates/mw_saves_bevy/src/job_tests.rs`): a made-up one from the first word to the pay, a save and a load into a fresh app in the middle; a second job is its records and its story over `job_tests/game.rs`.
 
-**Who the player is**: `PlayerIdentity` (`mw_rpg_bevy/src/chargen.rs`: name, race, sex, class, birthsign, head, hair), saved with the character (`PlayerExt`, head and hair since v5). A new game takes the defaults of the flow record `sf.chargen.flow` `new_game` (`base/records/chargen.ron`, the quick start; framework half `ol_rpg/src/chargen.rs`) and builds sheet and book from them (`mw_stats::chargen_ops`, `stats.rs` `new_player`); `apply_identity` replaces the living character; console `chargen [field value]`. New Game asks first: `mw_rpg_bevy/src/chargen_screen.rs` hosts the flow on `ol_ui_screens/src/chargen_screen.rs` (`OpenChargen` → `ChargenConfirmed`; the preview is `stats::preview`, the same start code; the flow's `skip` turns it off). No flow, an unknown id, or an older save: the `player` record. The body and the talk follow it: `chargen.rs` `show_identity` writes `CharacterState::person` on the avatar (`mw_actors` `person`: that race and sex with the picked head and hair, one it does not have being the first of `mw_actors::looks`; the open screen shows its picks on a figure of its own, `mw_rpg_bevy/src/chargen_figure.rs`: a recipe on a `ol_stage_bevy` stage, framed by the `inv.framing` slots `chargen_<step>` and `chargen`, gone with the screen; the living body changes on confirm; skeleton, first-person arms and height come from the race) and `Rpg::set_player_identity` gives dialogue the name, race, class and sex.
+**Who the player is**: `PlayerIdentity` (`mw_rpg_bevy/src/chargen.rs`: name, race, sex, class, birthsign, head, hair), saved with the character (`PlayerExt`, head and hair since v5). A new game takes the defaults of the flow record `ol.chargen.flow` `new_game` (`base/records/chargen.ron`, the quick start; framework half `ol_rpg/src/chargen.rs`) and builds sheet and book from them (`mw_stats::chargen_ops`, `stats.rs` `new_player`); `apply_identity` replaces the living character; console `chargen [field value]`. New Game asks first: `mw_rpg_bevy/src/chargen_screen.rs` hosts the flow on `ol_ui_screens/src/chargen_screen.rs` (`OpenChargen` → `ChargenConfirmed`; the preview is `stats::preview`, the same start code; the flow's `skip` turns it off). No flow, an unknown id, or an older save: the `player` record. The body and the talk follow it: `chargen.rs` `show_identity` writes `CharacterState::person` on the avatar (`mw_actors` `person`: that race and sex with the picked head and hair, one it does not have being the first of `mw_actors::looks`; the open screen shows its picks on a figure of its own, `mw_rpg_bevy/src/chargen_figure.rs`: a recipe on a `ol_stage_bevy` stage, framed by the `inv.framing` slots `chargen_<step>` and `chargen`, gone with the screen; the living body changes on confirm; skeleton, first-person arms and height come from the race) and `Rpg::set_player_identity` gives dialogue the name, race, class and sex.
 A class of the player's own is a `CLAS` record made in play: `mw_rpg_bevy/src/chargen_made.rs` `become_new` makes it when the character is taken; before that it is the pick `draft:class`, seen
-only through `with_class`. The save loads it (`sf/records`) before the player who names it. Its id starts again with each game, so `created.rs` `show` also writes the talk's copy of the player again.
+only through `with_class`. The save loads it (`ol/records`) before the player who names it. Its id starts again with each game, so `created.rs` `show` also writes the talk's copy of the player again.
 
 **Level-up (BG-340)**: `mw_rpg_bevy/src/level_up.rs`. `LevelUpState` reads ready from the player's sheet each frame (`LevelingModel::ready`); the offer rule `ol_rpg::level_up` (`LevelOfferRule`) says where it is taken: tunables `level.offer.menu` (on), `level.offer.sleep`, `level.offer.wait` (off; sleep on + menu off = OpenMW) and `level.cue` (quiet mark + one toast), base mod values in `base/records/tunables.ron`. `LevelUpAsk` (menu, `RestEnded` Slept/Waited, `OfferTrigger::Asked` from any system) becomes `LevelUpOffered` when the rule allows; the screen's Confirm sends `LevelUpChosen` -> `StatOp::LevelUp` (Morrowind's 3 picks, x2-x5 by tally). `fill_tally` is the scene panel's debug fill. Spec `openlands/docs/specs/stats.md` "Level-up offer".
 
@@ -379,7 +379,7 @@ and fires once. On the fixed tick it applies the gate's changes, `Bashed` blows 
 Lock spells), script and scheduled `CrimeCommand::{Lock, Unlock}` (a level-less Lock: the adapter's `script_lock_level`,
 Morrowind 100; shop night locks are edges of these, crime-locks.md "Scheduled locks"), and the game's `ItemTaken` / `HeldChanged` / `StolenConfiscated`,
 and files trespass, vandalism and theft as `OffenceAttempted` (judged by the game: "Witnesses" below). It mirrors `locked` and
-`trapped` into `InteractionStateTags`. Saves: `sf/crime` (`crime_save`/`crime_load`, LW7) holds each player's law, who
+`trapped` into `InteractionStateTags`. Saves: `ol/crime` (`crime_save`/`crime_load`, LW7) holds each player's law, who
 fights them for its sake (v2, `CrimePursuits`: a pardon ends those fights after a load too) and the sparse overlay of changed locks, traps and ownership (an entry without a content base, a spilled piece, stands on its own after a load). In the game (LW-WIRE, `mw_crime_bevy::add`, called from
 `mw_exterior_bevy` after the inventory): every CELL ref's owner, lock and trap (`mw_crime::RefLaw`) fills `ObjectLaws` at
 load; `sync_view` keeps `CrimeView` current (the host player from `PlayerCharacter` + its `ActionBody`, held keys, ranks in
@@ -387,8 +387,8 @@ owning factions, nonzero lifting globals, `stolen_goods` chests, the day from `R
 (`apply_takes`, the container window's moves and Take all; one `take_verdict` decides the theft and says it before: the prompt, the
 window through `mw_crime_bevy` `say_owned`, a book page's Take) write `inventory::ItemsTaken`, forwarded as `ItemTaken` (a container's
 contents come from its placement, `TakenSource::of_store`: no owner on record = free; a searched body's from its actor); and
-the barter trade path asks `Rpg::stolen_vet` (`mw_rpg::StolenVet`, a ledger snapshot published on change) at Accept. A refusal keeps the window and its offer, a confiscation closes it (`DealVeto::closes`); `tell_vetoes` (`trade_screen.rs`) shows the reason (`crime-stolen-*` in the .ftl). A fence is an `sf.crime.fence` record (`ol_crime/src/stolen.rs`; `npc:`, `class:` or `faction:` id, the first with a row decides; shipped suggestion `fences.ron`) and counts only while `crime.fence.enabled` is on (default off): it buys hot pieces at the row's `price`, else `crime.fence.fresh_price_mult`, honest copies first at the full price. Quote and veto count the same pieces (`hot_pieces`, `sale_price`; seam `StolenVet::price`). The robbed one still takes its own back.
-`mw_saves_bevy` registers `sf/crime`. A vetoed Accept writes `dialogue::SaleVetoed`; on the confiscation label
+the barter trade path asks `Rpg::stolen_vet` (`mw_rpg::StolenVet`, a ledger snapshot published on change) at Accept. A refusal keeps the window and its offer, a confiscation closes it (`DealVeto::closes`); `tell_vetoes` (`trade_screen.rs`) shows the reason (`crime-stolen-*` in the .ftl). A fence is an `ol.crime.fence` record (`ol_crime/src/stolen.rs`; `npc:`, `class:` or `faction:` id, the first with a row decides; shipped suggestion `fences.ron`) and counts only while `crime.fence.enabled` is on (default off): it buys hot pieces at the row's `price`, else `crime.fence.fresh_price_mult`, honest copies first at the full price. Quote and veto count the same pieces (`hot_pieces`, `sale_price`; seam `StolenVet::price`). The robbed one still takes its own back.
+`mw_saves_bevy` registers `ol/crime`. A vetoed Accept writes `dialogue::SaleVetoed`; on the confiscation label
 `mw_crime_bevy::confiscate_vetoed` moves the victim's pieces to the merchant's store and writes `StolenConfiscated` (theft
 against the merchant). A settled deal writes `dialogue::GoodsSold` (each item sold, held before): Modern only, `forget_sold` takes the hot ones out of the ledger, so an honest piece bought in the same deal is not stolen. Modern only, `reconcile_held` writes `HeldChanged` each tick for any ledger item the inventory holds
 fewer of (sale, drop, use, script removal alike; LW-WIRE2). Morrowind's pick and probe rules are `mw_crime::MwLockRules`
@@ -406,7 +406,7 @@ jurisdiction, files one `Report` per reporter (`ReportFiled`, for AI22's walk), 
 started/arrived, reporter died/downed), `LawCommand::StopReport` and the `crime.report.timeout_s` tick (Modern cancels,
 Classic delivers), and on delivery charges once per crime in the report's jurisdiction from `CrimeView::bounties`:
 `LawEffect(SetBounty)` for the game's stat, `OffenceCommitted` the first time; `Description` reports hold their sum until
-`LawCommand::Identify`, `LawCommand::Pardon` pardons every id so far. Ledgers and open reports are saved in `sf/crime`.
+`LawCommand::Identify`, `LawCommand::Pardon` pardons every id so far. Ledgers and open reports are saved in `ol/crime`.
 
 Witnesses in the game (`mw_crime_bevy/src/witness.rs`; switch `crime.witness.enabled`): `mark_people` puts `MwPerson` on spawned
 NPCs and `LawEnforcer` on guards; `file_violence` files one assault per fight from `AiDamaged` (none when the NPC was hostile

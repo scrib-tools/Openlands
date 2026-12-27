@@ -171,7 +171,7 @@ enum Command {
         out: PathBuf,
     },
     /// Settlements S3a (`mw_worldgen::town`): the settlement tool's `placements.json` as a native mod folder, one
-    /// `sf.placement_group` record of the town in the exterior worldspace (bases from the kit's `base:` tags,
+    /// `ol.placement_group` record of the town in the exterior worldspace (bases from the kit's `base:` tags,
     /// resolved against your content; the flora frame conversion). Derived from your own data: keep it out of git.
     WorldgenTown {
         /// The tool's `placements.json`.
@@ -572,7 +572,7 @@ struct ViewFlags {
     /// Exteriors: drawn sun disk diameter in degrees (Morrowind default 2.5; physical 0.53).
     #[arg(long)]
     sun_size: Option<f32>,
-    /// Exteriors: the start level of the graphics preset `sf.graphics_preset`: extremely-low, low, medium,
+    /// Exteriors: the start level of the graphics preset `ol.graphics_preset`: extremely-low, low, medium,
     /// high (default), ultra (records `sg.*` in the builtin mod; switch live in the options menu's
     /// Graphics page or with `preset <level>`); view distance, shadows, lighting, post, textures,
     /// effects, water, sky (env `SCRIB_QUALITY`). Given, it wins over the menu's saved levels.
@@ -1984,7 +1984,7 @@ mod tests {
         assert!(is_interactive(cli.command.as_ref()));
     }
 
-    /// T5b: `--quality` takes the five levels of `sf.graphics_preset`, `extremely-low` spelled either way.
+    /// T5b: `--quality` takes the five levels of `ol.graphics_preset`, `extremely-low` spelled either way.
     #[test]
     fn quality_takes_extremely_low() {
         for spelling in ["extremely-low", "extremely_low"] {

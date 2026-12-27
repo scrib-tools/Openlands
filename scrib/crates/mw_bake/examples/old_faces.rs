@@ -1,6 +1,6 @@
 //! Finds the ready-made human's face for every head of the installed game (openlands `docs/specs/human-faces.md`):
 //!
-//! `cargo run --release -p mw_bake --example old_faces -- target/human/gnm_body.sfhuman [part of a head's id]`
+//! `cargo run --release -p mw_bake --example old_faces -- target/human/gnm_body.olhuman [part of a head's id]`
 //!
 //! Writes into `faces/` beside the model: `<head>.face.ron`, `page.html` with old and new side by side, and for a detector or for marking by
 //! hand `<head>.<view>.png`. A `<head>.points.ron` found there (`ol_human::faces::Marks`) is used, and so is a
@@ -33,7 +33,7 @@ const PIXELS: u32 = 220;
 
 fn main() -> Result<(), Error> {
     let mut args = env::args().skip(1);
-    let path = args.next().ok_or("name the human model: target/human/gnm_body.sfhuman")?;
+    let path = args.next().ok_or("name the human model: target/human/gnm_body.olhuman")?;
     let only = args.next().unwrap_or_default().to_ascii_lowercase();
     let model = HumanModel::from_bytes(&fs::read(&path).map_err(|e| format!("{path}: {e}"))?)?;
     let mut records = RecordDb::new();
@@ -44,7 +44,7 @@ fn main() -> Result<(), Error> {
         done.map_err(|e| e.to_string())?.errors.iter().for_each(|e| println!("RECORD {e}"));
     }
     let book = Book::from_records(&records);
-    let rule = rule_of(&records).ok_or("no sf.human.face_fit record")?;
+    let rule = rule_of(&records).ok_or("no ol.human.face_fit record")?;
     let fitter = Fitter::new(&model, &book, &rule)?;
 
     let (install, _) = MorrowindInstall::detect(None)?;

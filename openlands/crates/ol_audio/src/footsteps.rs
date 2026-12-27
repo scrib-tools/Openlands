@@ -1,5 +1,5 @@
 //! Step sounds (step-sounds.md): which cues an event of a body's feet plays, by the ground and by what the feet wear, out of the
-//! `sf.audio.step` records ([`StepRow`], [`StepRows`]), and how loud ([`StepParams`]). Events (a clip's `left`, `right`, a stroke; the
+//! `ol.audio.step` records ([`StepRow`], [`StepRows`]), and how loud ([`StepParams`]). Events (a clip's `left`, `right`, a stroke; the
 //! host's `land`), grounds and footwear are words of the content, never the framework's.
 //! `StrideTimer` is the fallback trigger for rigs without step events: one step per stride of
 //! travelled distance, the classic distance-based cadence.
@@ -12,7 +12,7 @@ use ol_records::{RecordDb, RecordId};
 use crate::settings;
 
 /// The record kind of a [`StepRow`].
-pub const STEP_KIND: &str = "sf.audio.step";
+pub const STEP_KIND: &str = "ol.audio.step";
 
 fn foot() -> String {
     "foot".into() // content: code (format word)
@@ -202,14 +202,14 @@ mod tests {
         crate::register_kinds(&mut db).unwrap();
         let src = db.add_source("zorp", &[]);
         let text = r#"[
-            define(kind: "sf.audio.step", id: "a", value: (events: ["tip", "tap"], sounds: ["pat"])),
-            define(kind: "sf.audio.step", id: "b", value: (events: ["tip"], grounds: ["wax", "Jelly"], sounds: ["squish"])),
-            define(kind: "sf.audio.step", id: "c", value: (events: ["tip"], wears: Some("clogs"), sounds: ["clop"])),
-            define(kind: "sf.audio.step", id: "d", value: (events: ["tip"], grounds: ["gong"], wears: Some("clogs"), sounds: ["bong"])),
-            define(kind: "sf.audio.step", id: "e", value: (events: ["tip"], grounds: ["wool"], sounds: [])),
-            define(kind: "sf.audio.step", id: "f", value: (events: ["tip"], wears: Some("bells"), layer: "gear", sounds: ["ting"])),
-            define(kind: "sf.audio.step", id: "g", value: (events: ["tip"], from_mps: 3.0, sounds: ["pat_fast"])),
-            define(kind: "sf.audio.step", id: "h", value: (events: ["tip"], wears: Some("clogs"), from_mps: 3.0, sounds: ["clop_fast"])),
+            define(kind: "ol.audio.step", id: "a", value: (events: ["tip", "tap"], sounds: ["pat"])),
+            define(kind: "ol.audio.step", id: "b", value: (events: ["tip"], grounds: ["wax", "Jelly"], sounds: ["squish"])),
+            define(kind: "ol.audio.step", id: "c", value: (events: ["tip"], wears: Some("clogs"), sounds: ["clop"])),
+            define(kind: "ol.audio.step", id: "d", value: (events: ["tip"], grounds: ["gong"], wears: Some("clogs"), sounds: ["bong"])),
+            define(kind: "ol.audio.step", id: "e", value: (events: ["tip"], grounds: ["wool"], sounds: [])),
+            define(kind: "ol.audio.step", id: "f", value: (events: ["tip"], wears: Some("bells"), layer: "gear", sounds: ["ting"])),
+            define(kind: "ol.audio.step", id: "g", value: (events: ["tip"], from_mps: 3.0, sounds: ["pat_fast"])),
+            define(kind: "ol.audio.step", id: "h", value: (events: ["tip"], wears: Some("clogs"), from_mps: 3.0, sounds: ["clop_fast"])),
         ]"#;
         let done = ol_records::apply_record_file(&mut db, src, text, ol_records::RecordFormat::Ron).unwrap();
         assert!(done.errors.is_empty(), "{:?}", done.errors);

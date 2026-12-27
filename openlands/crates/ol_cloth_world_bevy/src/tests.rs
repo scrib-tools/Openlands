@@ -29,7 +29,7 @@ use ol_world_bevy::{
 
 use crate::*;
 
-const RULE: &str = r#"define(kind: "sf.cloth.parts", id: "banners", value: (models: (words: ["banner"]), parts: [(materials: Some((words: ["weave"])), cloth: "hung")])),"#;
+const RULE: &str = r#"define(kind: "ol.cloth.parts", id: "banners", value: (models: (words: ["banner"]), parts: [(materials: Some((words: ["weave"])), cloth: "hung")])),"#;
 
 fn ws() -> WorldspaceId {
     WorldspaceId::new("test")
@@ -85,7 +85,7 @@ impl CellScene for Scene {
 }
 
 fn rules(app: &mut App, rules: &str) {
-    let kind = r#"define(kind: "sf.cloth.kind", id: "hung", value: (held: (edges: [Top]), weight_kg_m2: 0.3, air_grip: 1.2, flutter_deg: 20, wind_height_m: 2)),"#;
+    let kind = r#"define(kind: "ol.cloth.kind", id: "hung", value: (held: (edges: [Top]), weight_kg_m2: 0.3, air_grip: 1.2, flutter_deg: 20, wind_height_m: 2)),"#;
     let mut db = RecordDb::new();
     register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
@@ -127,7 +127,7 @@ fn app(dir: &std::path::Path, scene: &[&str]) -> App {
     let mut index = MemoryIndex::new();
     index.insert(&WorldIndex { directory, pages, stats: IndexStats::default() });
     let mut app = App::new();
-    app.register_asset_source(BAKED_SOURCE, baked_source(store, BakedManifest::new(manifest), BTreeMap::from([("mesh.cook".to_owned(), "sfmesh".to_owned())])));
+    app.register_asset_source(BAKED_SOURCE, baked_source(store, BakedManifest::new(manifest), BTreeMap::from([("mesh.cook".to_owned(), "olmesh".to_owned())])));
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), MeshPlugin, TunablesPlugin))
         .init_asset::<StandardMaterial>()
         .init_asset::<Image>()
@@ -198,7 +198,7 @@ fn bevy_picks_the_loader_by_the_type_asked_for() {
     let dir = tempfile::tempdir().unwrap();
     let mut app = app(dir.path(), &[]);
     let server = app.world().resource::<AssetServer>().clone();
-    let path = || baked_path("mesh.cook", "made_banner_01.mdl", Some("sfmesh"));
+    let path = || baked_path("mesh.cook", "made_banner_01.mdl", Some("olmesh"));
     let (theirs, ours) = (server.load::<CookedModelAsset>(path()), server.load::<model::ClothModel>(path()));
     for _ in 0..500 {
         app.update();

@@ -29,7 +29,7 @@ fn eval_fails(rt: &mut ScriptRuntime, id: &str, code: &str) -> bool {
     rt.context_mut(id).unwrap().eval::<Value>(code, &policy).is_none()
 }
 
-/// Exposes the entity script API (in the game, `@sf/world` does) and a handle method.
+/// Exposes the entity script API (in the game, `@ol/world` does) and a handle method.
 struct EntityTestModule;
 
 impl ApiModule for EntityTestModule {
@@ -70,8 +70,8 @@ fn runtime(files: &[(&str, &str)], ids: &[&str]) -> ScriptRuntime {
 
 const LAMP: &str = r#"
 local e = require("@test/entity")
-local events = require("@sf/events")
-local sf = require("@sf/core")
+local events = require("@ol/events")
+local ol = require("@ol/core")
 e.define_script("lamp", {
     activated = function(h, payload, state)
         state.uses = (state.uses or 0) + 1
@@ -80,12 +80,12 @@ e.define_script("lamp", {
     tick = function(h, dt, state) state.t = (state.t or 0) + dt end,
 })
 events.on("activated", function(p)
-    local s = sf.storage()
+    local s = ol.storage()
     -- the entity script ran first: its state is already updated
     local st = p.target:state()
     s.order = (s.order or "") .. "g" .. tostring(st and st.uses)
 end)
-sf.on_load(function(info) sf.storage().loads = (sf.storage().loads or "") .. info.reason end)
+ol.on_load(function(info) ol.storage().loads = (ol.storage().loads or "") .. info.reason end)
 "#;
 
 fn target(n: u128) -> StateValue {
@@ -156,7 +156,7 @@ fn on_load_runs_once_per_start_reload_and_restore() {
     rt.update(0.1);
     assert_eq!(text(storage_value(rt.context("m").unwrap(), "loads")), "startreloadrestore");
     // Not outside start.
-    assert!(eval_fails(&mut rt, "m", r#"require("@sf/core").on_load(function() end)"#));
+    assert!(eval_fails(&mut rt, "m", r#"require("@ol/core").on_load(function() end)"#));
 }
 
 #[test]
@@ -166,11 +166,11 @@ fn core_settings_version_and_game_time() {
     config.version = semver::Version::new(1, 2, 3);
     config.settings = StateValue::Table(vec![(StateKey::Str(b"volume".to_vec()), StateValue::Number(0.5))]);
     assert!(rt.start(vec![config], vfs(&[("scripts/m/main.luau", "")])).is_empty());
-    assert!(eval_bool(&mut rt, "m", r#"local sf = require("@sf/core")
-        local s = sf.settings(); s.volume = 9
-        return sf.version == "1.2.3" and sf.settings().volume == 0.5 and sf.game_time() == nil"#));
+    assert!(eval_bool(&mut rt, "m", r#"local ol = require("@ol/core")
+        local s = ol.settings(); s.volume = 9
+        return ol.version == "1.2.3" and ol.settings().volume == 0.5 and ol.game_time() == nil"#));
     rt.set_game_time(Some(13.5));
-    assert!(eval_bool(&mut rt, "m", r#"return require("@sf/core").game_time() == 13.5"#));
+    assert!(eval_bool(&mut rt, "m", r#"return require("@ol/core").game_time() == 13.5"#));
 }
 
 #[test]
@@ -189,56 +189,56 @@ fn handle_methods_and_unknown_method_errors() {
 #[test]
 fn interfaces_copy_plain_data_between_mods() {
     let a = r#"
-local interfaces = require("@sf/interfaces")
-local sf = require("@sf/core")
+local interfaces = require("@ol/interfaces")
+local ol = require("@ol/core")
 interfaces.export("api", {
-    add = function(x, y) sf.storage().calls = (sf.storage().calls or 0) + 1; return x + y, { sum = x + y } end,
+    add = function(x, y) ol.storage().calls = (ol.storage().calls or 0) + 1; return x + y, { sum = x + y } end,
     boom = function() error("boom") end,
     spin = function() while true do end end,
-    back = function() return require("@sf/interfaces").get("b", "api").ping() end,
+    back = function() return require("@ol/interfaces").get("b", "api").ping() end,
 })
 "#;
     let b = r#"
-local interfaces = require("@sf/interfaces")
+local interfaces = require("@ol/interfaces")
 interfaces.export("api", {
     ping = function() return "pong" end,
-    call_a = function() return require("@sf/interfaces").get("a", "api").back() end,
+    call_a = function() return require("@ol/interfaces").get("a", "api").back() end,
 })
 "#;
     let mut rt = runtime(&[("scripts/a/main.luau", a), ("scripts/b/main.luau", b)], &["a", "b"]);
     assert!(eval_bool(
         &mut rt,
         "b",
-        r#"local api = require("@sf/interfaces").get("a", "api")
+        r#"local api = require("@ol/interfaces").get("a", "api")
         local n, t = api.add(2, 3); return n == 5 and t.sum == 5"#
     ));
     assert_eq!(storage_value(rt.context("a").unwrap(), "calls"), Some(StateValue::Number(1.0)));
     // Unknown export: nil. Non-plain arguments and callee errors: errors in the caller.
-    assert!(eval_bool(&mut rt, "b", r#"return require("@sf/interfaces").get("a", "nope") == nil"#));
+    assert!(eval_bool(&mut rt, "b", r#"return require("@ol/interfaces").get("a", "nope") == nil"#));
     assert!(eval_bool(
         &mut rt,
         "b",
-        r#"local api = require("@sf/interfaces").get("a", "api")
+        r#"local api = require("@ol/interfaces").get("a", "api")
         return not pcall(api.add, function() end, 1) and not pcall(api.boom)"#
     ));
     // The callee's watchdog stops a runaway export.
     let t = Instant::now();
-    assert!(eval_bool(&mut rt, "b", r#"return not pcall(require("@sf/interfaces").get("a", "api").spin)"#));
+    assert!(eval_bool(&mut rt, "b", r#"return not pcall(require("@ol/interfaces").get("a", "api").spin)"#));
     assert!(t.elapsed() < Duration::from_secs(5));
     // a → b is fine; b → a → b is re-entrant.
-    assert!(eval_bool(&mut rt, "a", r#"return require("@sf/interfaces").get("b", "api").ping() == "pong""#));
+    assert!(eval_bool(&mut rt, "a", r#"return require("@ol/interfaces").get("b", "api").ping() == "pong""#));
     assert!(eval_bool(
         &mut rt,
         "b",
-        r#"local ok, e = pcall(require("@sf/interfaces").get("b", "api").call_a)
+        r#"local ok, e = pcall(require("@ol/interfaces").get("b", "api").call_a)
         return not ok and string.find(tostring(e), "re%-entrant") ~= nil"#
     ));
     // Still usable after the failed cycle; export only at start.
-    assert!(eval_bool(&mut rt, "a", r#"return require("@sf/interfaces").get("b", "api").ping() == "pong""#));
-    assert!(eval_fails(&mut rt, "a", r#"require("@sf/interfaces").export("late", {})"#));
+    assert!(eval_bool(&mut rt, "a", r#"return require("@ol/interfaces").get("b", "api").ping() == "pong""#));
+    assert!(eval_fails(&mut rt, "a", r#"require("@ol/interfaces").export("late", {})"#));
     // A reload keeps the export reachable by name (new code).
     rt.reload("a", None).unwrap();
-    assert!(eval_bool(&mut rt, "b", r#"return (require("@sf/interfaces").get("a", "api").add(1, 1)) == 2"#));
+    assert!(eval_bool(&mut rt, "b", r#"return (require("@ol/interfaces").get("a", "api").add(1, 1)) == 2"#));
 }
 
 #[test]

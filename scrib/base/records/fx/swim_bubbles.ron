@@ -1,7 +1,7 @@
 // Small air off a hand or a foot that goes fast through water (`below: trail` in `water_fx.ron`).
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "swim_bubbles", value: (
+  define(kind: "ol.fx.effect", id: "swim_bubbles", value: (
     max_distance_m: 20.0,
     emitters: [
       (

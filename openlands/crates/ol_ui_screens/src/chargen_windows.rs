@@ -20,8 +20,8 @@
 //!   ([`chargen_windows_input`]): the last letter before Enter belongs to the window it was typed in.
 //! - **Back**: its button, or the Back action. The screen never closes itself; the app may close it on a Back.
 //!
-//! Parts: `sf-chargen-windows` (the root), `-window`, `-body`, `-part`, `-title`, `-entries`, `-option`, `-row`, `-input`, `-suggest`,
-//! `-links`, `-link`, `-lines`, `-stack`, `-columns`, `-column`, `-choice`, `-detail`, `-text`, `-note`, `-footer`, `-back`, `-done` (each `sf-chargen-..`).
+//! Parts: `ol-chargen-windows` (the root), `-window`, `-body`, `-part`, `-title`, `-entries`, `-option`, `-row`, `-input`, `-suggest`,
+//! `-links`, `-link`, `-lines`, `-stack`, `-columns`, `-column`, `-choice`, `-detail`, `-text`, `-note`, `-footer`, `-back`, `-done` (each `ol-chargen-..`).
 
 use bevy_ecs::prelude::*;
 use bevy_input_focus::{FocusCause, InputFocus, InputFocusVisible};
@@ -576,36 +576,36 @@ pub(crate) fn spawn_chargen_windows(mut commands: Commands, colors: Res<ScreenCo
     for root in &roots {
         // The question it was opened from stood here (`chargen_screen.rs`).
         commands.entity(root).despawn_related::<Children>().remove::<ChargenScreenParts>();
-        let screen = kit::full_screen(&mut commands, root, "sf-chargen-windows", "", &colors);
+        let screen = kit::full_screen(&mut commands, root, "ol-chargen-windows", "", &colors);
         let node = Node { flex_direction: FlexDirection::Column, flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), row_gap: text_px(GAP[2]), ..Node::default() };
-        let window = commands.spawn((part("sf-chargen-window"), node, ChildOf(screen.body))).id();
-        let progress = commands.spawn((kit::small_text("sf-chargen-progress", "", &colors), ChildOf(window))).insert(Node { display: Display::None, ..kit::reading_width() }).id();
+        let window = commands.spawn((part("ol-chargen-window"), node, ChildOf(screen.body))).id();
+        let progress = commands.spawn((kit::small_text("ol-chargen-progress", "", &colors), ChildOf(window))).insert(Node { display: Display::None, ..kit::reading_width() }).id();
         let node = Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_height: Val::Px(0.0), column_gap: text_px(GAP[3]), ..Node::default() };
-        let body = commands.spawn((part("sf-chargen-body"), node, ChildOf(window))).id();
-        let notice = commands.spawn((kit::small_text("sf-chargen-note", "", &colors), ChildOf(window))).insert(Node { display: Display::None, ..kit::reading_width() }).id();
+        let body = commands.spawn((part("ol-chargen-body"), node, ChildOf(window))).id();
+        let notice = commands.spawn((kit::small_text("ol-chargen-note", "", &colors), ChildOf(window))).insert(Node { display: Display::None, ..kit::reading_width() }).id();
         let node = Node { flex_wrap: FlexWrap::Wrap, column_gap: text_px(GAP[1]), row_gap: text_px(GAP[1]), flex_shrink: 0.0, ..Node::default() };
-        let footer = commands.spawn((part("sf-chargen-footer"), node, ChildOf(window))).id();
+        let footer = commands.spawn((part("ol-chargen-footer"), node, ChildOf(window))).id();
         let button = |commands: &mut Commands, name, entry: ChargenWindowsPart| {
             let (button, _) = spawn_framed_button(commands, Some(footer), name, "", &colors);
             commands.entity(button).insert(entry).entry::<Node>().and_modify(|mut node| node.max_width = Val::Percent(100.0));
             button
         };
-        let back = button(&mut commands, "sf-chargen-back", ChargenWindowsPart::Back);
-        let done = button(&mut commands, "sf-chargen-done", ChargenWindowsPart::Done);
+        let back = button(&mut commands, "ol-chargen-back", ChargenWindowsPart::Back);
+        let done = button(&mut commands, "ol-chargen-done", ChargenWindowsPart::Done);
         commands.entity(root).insert(ChargenWindowsParts { title: screen.title, progress, body, shown: Vec::new(), figure: None, detail: None, notice, back, done, seen: None });
     }
 }
 
 /// A text in a column of its own that scrolls.
 fn text_box(commands: &mut Commands, body: Entity, colors: &ScreenColors) -> Entity {
-    let holder = kit::list(commands, body, "sf-chargen-detail", 1.0);
+    let holder = kit::list(commands, body, "ol-chargen-detail", 1.0);
     running_text(commands, holder, colors)
 }
 
 /// A text to read, whole, in a column.
 fn running_text(commands: &mut Commands, parent: Entity, colors: &ScreenColors) -> Entity {
     let node = Node { flex_shrink: 0.0, ..kit::reading_width() };
-    commands.spawn((label("sf-chargen-text", "", colors), ChildOf(parent))).insert((node, breaks_as_measured())).id()
+    commands.spawn((label("ol-chargen-text", "", colors), ChildOf(parent))).insert((node, breaks_as_measured())).id()
 }
 
 /// A field of its kind, with `value` in it. What a field can hold is lost with its text, so both are made here.
@@ -621,13 +621,13 @@ fn editable(value: &str, long: bool) -> EditableText {
 /// Where the parts of a stacked window go: over each other in a box that scrolls. Returns it, the row of its columns and each
 /// part's column.
 fn stack(commands: &mut Commands, model: &ChargenWindowsModel, body: Entity, colors: &ScreenColors) -> (Entity, Entity, Option<Entity>, Vec<Option<Entity>>) {
-    let stack = kit::list(commands, body, "sf-chargen-stack", 1.0);
+    let stack = kit::list(commands, body, "ol-chargen-stack", 1.0);
     commands.entity(stack).entry::<Node>().and_modify(|mut node| node.row_gap = text_px(GAP[2]));
     let detail = (!model.detail.is_empty()).then(|| running_text(commands, stack, colors));
-    let columns = commands.spawn((part("sf-chargen-columns"), Node { column_gap: text_px(GAP[3]), flex_shrink: 0.0, ..Node::default() })).id();
+    let columns = commands.spawn((part("ol-chargen-columns"), Node { column_gap: text_px(GAP[3]), flex_shrink: 0.0, ..Node::default() })).id();
     let mut places = vec![None; model.parts.len()];
     for parts in model.columns() {
-        let holder = commands.spawn((part("sf-chargen-column"), share(), ChildOf(columns))).id();
+        let holder = commands.spawn((part("ol-chargen-column"), share(), ChildOf(columns))).id();
         for p in parts {
             places[p] = Some(holder);
         }
@@ -648,7 +648,7 @@ fn plain_columns(commands: &mut Commands, screen: &ChargenWindowsScreen, parts: 
             }
             _ => {
                 let node = Node { overflow: Overflow::scroll_y(), ..share() };
-                commands.spawn((part("sf-chargen-column"), node, ScrollArea, ChildOf(parts.body))).id()
+                commands.spawn((part("ol-chargen-column"), node, ScrollArea, ChildOf(parts.body))).id()
             }
         };
         for p in column {
@@ -674,7 +674,7 @@ fn build(commands: &mut Commands, screen: &ChargenWindowsScreen, parts: &mut Cha
         // A field and a stepper are lines; what may be long shares the height, unless the whole body scrolls.
         let mut node = part_node(stacked.is_none() && !matches!(content, ChargenWindowPart::Text { .. } | ChargenWindowPart::Stepper { .. }));
         node.max_width = kit::reading_width().max_width;
-        let holder = commands.spawn((part("sf-chargen-part"), node, ChildOf(parent))).id();
+        let holder = commands.spawn((part("ol-chargen-part"), node, ChildOf(parent))).id();
         if model.stepper(p) {
             let made = spawn_stepper(commands, holder, labels, colors);
             commands.entity(made.row).insert(ChargenWindowsPart::Stepper(p));
@@ -683,34 +683,34 @@ fn build(commands: &mut Commands, screen: &ChargenWindowsScreen, parts: &mut Cha
             parts.shown.push(Shown::Stepper(made));
             continue;
         }
-        let title = commands.spawn((kit::small_text("sf-chargen-title", content.title(), colors), ChildOf(holder))).id();
+        let title = commands.spawn((kit::small_text("ol-chargen-title", content.title(), colors), ChildOf(holder))).id();
         commands.entity(title).insert(Node { display: display(!content.title().is_empty()), flex_shrink: 0.0, ..Node::default() });
         parts.shown.push(match content {
             ChargenWindowPart::Text { suggest, long, .. } => {
-                let row = commands.spawn((part("sf-chargen-row"), line(), ChildOf(holder))).id();
-                let field = text_field(commands, row, "sf-chargen-input", TEXT_MAX, colors);
+                let row = commands.spawn((part("ol-chargen-row"), line(), ChildOf(holder))).id();
+                let field = text_field(commands, row, "ol-chargen-input", TEXT_MAX, colors);
                 let wraps = if *long { breaks_words() } else { TextLayout::no_wrap() };
                 commands.entity(field).insert((ChargenWindowsPart::Field(p), wraps, editable("", *long)));
                 let suggest = suggest.as_ref().map(|_| {
-                    let row = commands.spawn((part("sf-chargen-row"), line(), ChildOf(holder))).id();
-                    let (button, _) = spawn_framed_button(commands, Some(row), "sf-chargen-suggest", "", colors);
+                    let row = commands.spawn((part("ol-chargen-row"), line(), ChildOf(holder))).id();
+                    let (button, _) = spawn_framed_button(commands, Some(row), "ol-chargen-suggest", "", colors);
                     commands.entity(button).insert(ChargenWindowsPart::Suggest(p)).id()
                 });
                 Shown::Field(field, suggest)
             }
             ChargenWindowPart::List { .. } => {
-                Shown::List(KeyedChildren::new(kit::list(commands, holder, "sf-chargen-entries", 1.0)))
+                Shown::List(KeyedChildren::new(kit::list(commands, holder, "ol-chargen-entries", 1.0)))
             }
             ChargenWindowPart::Stepper { .. } => continue,
             ChargenWindowPart::Lines { .. } => {
-                let lines = kit::list(commands, holder, "sf-chargen-lines", 1.0);
+                let lines = kit::list(commands, holder, "ol-chargen-lines", 1.0);
                 let text = running_text(commands, lines, colors);
                 Shown::Lines(text)
             }
             ChargenWindowPart::Links(links) => {
-                let list = kit::list(commands, holder, "sf-chargen-links", 1.0);
+                let list = kit::list(commands, holder, "ol-chargen-links", 1.0);
                 let row = |i| {
-                    let row = entry_row(commands, list, "sf-chargen-link", true, colors);
+                    let row = entry_row(commands, list, "ol-chargen-link", true, colors);
                     commands.entity(row.button).insert(ChargenWindowsPart::Item(p, i));
                     (row.button, row.value)
                 };
@@ -718,7 +718,7 @@ fn build(commands: &mut Commands, screen: &ChargenWindowsScreen, parts: &mut Cha
             }
             ChargenWindowPart::Buttons { labels, .. } => {
                 let button = |i| {
-                    let choice = entry_row(commands, holder, "sf-chargen-choice", false, colors).button;
+                    let choice = entry_row(commands, holder, "ol-chargen-choice", false, colors).button;
                     commands.entity(choice).insert(ChargenWindowsPart::Item(p, i));
                     choice
                 };
@@ -783,14 +783,14 @@ pub(crate) fn sync_chargen_windows(
                     (ChargenWindowPart::List { options, picked, .. }, Shown::List(items)) => {
                         let list = items.parent();
                         items.sync(&mut commands, 0..options.len(), |commands, i| {
-                            let row = entry_row(commands, list, "sf-chargen-option", false, &colors).button;
+                            let row = entry_row(commands, list, "ol-chargen-option", false, &colors).button;
                             commands.entity(row).insert(ChargenWindowsPart::Item(p, *i));
                             row
                         });
                         for (i, option) in options.iter().enumerate() {
                             let Some(entity) = items.get(&i) else { continue };
                             relabel(&mut commands, entity, option.clone(), colors.text);
-                            set_classes(&mut commands, entity, classes("sf-chargen-option", &[(role::ROW, true), ("selected", *picked == Some(i))]));
+                            set_classes(&mut commands, entity, classes("ol-chargen-option", &[(role::ROW, true), ("selected", *picked == Some(i))]));
                         }
                     }
                     (ChargenWindowPart::Stepper { title, options, picked }, Shown::Stepper(stepper)) => {
@@ -809,7 +809,7 @@ pub(crate) fn sync_chargen_windows(
                     (ChargenWindowPart::Buttons { labels, marked, .. }, Shown::Buttons(buttons)) => {
                         for (i, (label, button)) in labels.iter().zip(buttons).enumerate() {
                             relabel(&mut commands, *button, label.clone(), colors.text);
-                            set_classes(&mut commands, *button, classes("sf-chargen-choice", &[(role::ROW, true), ("selected", *marked == Some(i))]));
+                            set_classes(&mut commands, *button, classes("ol-chargen-choice", &[(role::ROW, true), ("selected", *marked == Some(i))]));
                         }
                     }
                     _ => {}

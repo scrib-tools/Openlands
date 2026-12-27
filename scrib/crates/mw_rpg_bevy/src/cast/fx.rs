@@ -1,5 +1,5 @@
 //! The particles of a spell (openlands `docs/specs/particles.md` "Who asks"): a cast at the hand, a trail behind the bolt, a burst
-//! where it strikes, a hit on whoever the spell takes hold of. Which effect: the `sf.fx.spell` record of the magic effect
+//! where it strikes, a hit on whoever the spell takes hold of. Which effect: the `ol.fx.spell` record of the magic effect
 //! (`base/records/spell_fx.ron`), read from the live records at every request; the tint is the magic effect's colour. The first
 //! entry speaks for the cast, the trail and the burst, as it does for the cast's sound and the bolt's model.
 //!

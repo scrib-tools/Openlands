@@ -1,4 +1,4 @@
-//! `sf/records`: the runtime record overlay (save.md "What is saved"): records created in play
+//! `ol/records`: the runtime record overlay (save.md "What is saved"): records created in play
 //! (spells, potions, enchantments: Bethesda's "created objects") under the `save:` id namespace,
 //! and runtime patches to existing records as field-path operations, the same ops mods use
 //! (mods.md "Native record files").

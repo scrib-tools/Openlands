@@ -38,8 +38,8 @@ there, not repeated); owner answer 6 (lane roadmap section 7, 2026-11-30).
   128`), which returns a response id, not the rule picked. Quick replies learn their set from the bark line instead
   (`BarkLine.replies`, `replies.rs:296-305`).
 - `DialogueMemory` writes `memory.*` facts only through a rule's `writes` on `fire` (`rules/memory.rs:173`); a memory
-  name may contain dots (`facts.rs:393-401`). Facts are saved in `sf/dialogue` v1 as `(scope, name, i64, expiry)`
-  tuples (`ol_save_bevy/tests/shapes/sf.dialogue.v1.json`). Values are `i64` (`MemFact`, `memory.rs:59-62`); scopes are
+  name may contain dots (`facts.rs:393-401`). Facts are saved in `ol/dialogue` v1 as `(scope, name, i64, expiry)`
+  tuples (`ol_save_bevy/tests/shapes/ol.dialogue.v1.json`). Values are `i64` (`MemFact`, `memory.rs:59-62`); scopes are
   `World`, `Speaker(ActorKey)`, `Player(PlayerKey)` (`:52-56`): no player-and-speaker scope.
 - `splitmix64` exists for seeds (`rules/mod.rs:142`); `fnv1a64_step` is private to `rule.rs:48` (`Concept::stable_hash`).
   Morrowind persuasion rolls `persuasion_roll` (0-99, seeded by speaker, player index, tick, attempt;
@@ -124,7 +124,7 @@ pub enum Lock { Show, Hide }
 ### Checks: `CheckDef`, `CheckRules`, odds, roll, retry (DQ-41b)
 
 ```rust
-pub struct CheckDef {                 // record `sf.dialogue.check` (RON, mod-patchable by id)
+pub struct CheckDef {                 // record `ol.dialogue.check` (RON, mod-patchable by id)
     pub id: RecordId,
     pub stat: String,                 // fact key text, e.g. "player.stat.speechcraft"
     pub dc: i32,
@@ -163,7 +163,7 @@ pub fn odds(rules: &dyn CheckRules, spec: CheckSpec, stat: f64) -> u32       // 
   "first-attempt tick" for that reason. The attempt index counts this player's tries of this check with this speaker,
   so a reopened check rolls anew. A profile replaying a new game meets the same rolls unless the adapter gives a
   per-game salt (Morrowind: none; logged as a limit, not a bug).
-- **Memory** (player scope, saved in `sf/dialogue` v1 as ordinary facts, no version bump: new keys in the existing
+- **Memory** (player scope, saved in `ol/dialogue` v1 as ordinary facts, no version bump: new keys in the existing
   `(scope, name, i64, expiry)` tuples, not a new field). Memory has no player-and-speaker scope, so the speaker is in
   the name: `check.<id>.<speaker>.result` (1 pass, -1 fail), `.attempts`, `.stat_at` (the tested stat at the try), and
   per `OnChange` fact `.f<i>` (its value at the try), `<speaker>` = the `ActorKey` as 32 lowercase hex digits. Values

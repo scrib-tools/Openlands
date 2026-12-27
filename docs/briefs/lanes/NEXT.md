@@ -117,7 +117,7 @@ Owner, 22 December: select objects through the console. BG-107 first (with the c
 ### noticed
 The player sees whether somebody notices them while sneaking: today nothing shows it. `ol_ai` already has perception, light and search (`perception.rs`, `light.rs`, `search.rs`); what is missing is one quiet sign on the HUD fed by them (unseen, somebody grows suspicious, seen, searched for), in the style of `openlands/docs/specs/ui-style.md`, tokens and words as data, off in the game. Scene: a small level with two guards, light and shade.
 ### fence
-A thief's trade. `ol_crime` has stolen goods and `sf.crime.fence` records (`stolen.rs`); find out whether any fence exists in the game's data and whether one can sell to them on the trade screen. Then: fences as records (made-up ones in the sample level, Morrowind's in `scrib/base`), the trade screen says what is stolen and what a fence pays, a headless test from the theft to the gold.
+A thief's trade. `ol_crime` has stolen goods and `ol.crime.fence` records (`stolen.rs`); find out whether any fence exists in the game's data and whether one can sell to them on the trade screen. Then: fences as records (made-up ones in the sample level, Morrowind's in `scrib/base`), the trade screen says what is stolen and what a fence pays, a headless test from the theft to the gold.
 ### pad-all
 The whole game by gamepad: CHAIN-6 and BG-46. Cast, rest, map, magic window, every screen of the new interface; each action reachable with no new key, by the bindings file; a headless test walks every screen by pad and names those that cannot be left or used. The line of keys shows the pad's signs.
 ### item-spells

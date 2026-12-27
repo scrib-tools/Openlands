@@ -164,7 +164,7 @@ impl LeadIns<'_, '_> {
         Some(LeadPlan { use_id: u.id.clone(), on_leave: u.on_leave.clone(), approach: u.approach, out })
     }
 
-    /// The bases and moves of the loaded records (`sf.interact.*`), when any are loaded.
+    /// The bases and moves of the loaded records (`ol.interact.*`), when any are loaded.
     #[must_use]
     pub fn life(&self) -> Option<std::sync::Arc<ol_interaction_bevy::ol_interaction::life::LifeTable>> {
         self.data.as_deref().map(|d| d.life().clone())

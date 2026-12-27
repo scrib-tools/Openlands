@@ -266,7 +266,7 @@ pub struct FeelPatch {
 }
 
 /// The record kind of a [`HitFeelRowDef`], for a host that keeps its rows as records (any record id).
-pub const HIT_FEEL_KIND: &str = "sf.combat.hit_feel";
+pub const HIT_FEEL_KIND: &str = "ol.combat.hit_feel";
 
 fn any() -> String {
     "*".into()

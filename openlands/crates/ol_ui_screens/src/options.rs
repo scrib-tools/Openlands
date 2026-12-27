@@ -1232,8 +1232,8 @@ pub(crate) fn spawn_options(
 ) {
     for root in &roots {
         let c = &mut commands;
-        let screen = kit::full_screen(c, root, "sf-options", labels.options.clone(), &colors);
-        let tabs = kit::tabs(c, screen.head, "sf-options-tabs");
+        let screen = kit::full_screen(c, root, "ol-options", labels.options.clone(), &colors);
+        let tabs = kit::tabs(c, screen.head, "ol-options-tabs");
         // They take the rest of the head and wrap there.
         c.entity(tabs).entry::<Node>().and_modify(|mut n| (n.flex_grow, n.flex_basis) = (1.0, Val::Px(0.0)));
 
@@ -1246,9 +1246,9 @@ pub(crate) fn spawn_options(
             row_gap: text_px(GAP[1]),
             ..Node::default()
         };
-        let side = c.spawn((part("sf-options-side"), side, ChildOf(screen.body))).id();
+        let side = c.spawn((part("ol-options-side"), side, ChildOf(screen.body))).id();
         // It scrolls; `scroll_to_focus` keeps the focused row in view.
-        let rows = kit::list(c, side, "sf-options-rows", 1.0);
+        let rows = kit::list(c, side, "ol-options-rows", 1.0);
         let pane = spawn_pane(c, screen.body, &colors);
         let ([reset, apply, revert], apply_key) = spawn_acts(c, side, &labels, &colors);
         let [question, keep] = spawn_questions(c, root, &labels, &colors);
@@ -1276,11 +1276,11 @@ pub(crate) fn spawn_options(
 /// staged; they stand after the one that is always there, so nothing moves when they come and go.
 fn spawn_acts(commands: &mut Commands, side: Entity, labels: &ScreenLabels, colors: &ScreenColors) -> ([Entity; 3], Entity) {
     let foot = Node { flex_shrink: 0.0, column_gap: text_px(GAP[1]), ..Node::default() };
-    let foot = commands.spawn((part("sf-options-acts"), foot, ChildOf(side))).id();
+    let foot = commands.spawn((part("ol-options-acts"), foot, ChildOf(side))).id();
     let acts = [
-        ("sf-options-reset", &labels.reset_page, OptionsPart::ResetPage, Display::Flex),
-        ("sf-options-apply", &labels.apply, OptionsPart::Apply, Display::None),
-        ("sf-options-revert", &labels.revert, OptionsPart::Revert, Display::None),
+        ("ol-options-reset", &labels.reset_page, OptionsPart::ResetPage, Display::Flex),
+        ("ol-options-apply", &labels.apply, OptionsPart::Apply, Display::None),
+        ("ol-options-revert", &labels.revert, OptionsPart::Revert, Display::None),
     ]
     .map(|(name, text, part, display)| {
         let (button, _) = spawn_framed_button(commands, Some(foot), name, text.clone(), colors);
@@ -1291,41 +1291,41 @@ fn spawn_acts(commands: &mut Commands, side: Entity, labels: &ScreenLabels, colo
         ));
         button
     });
-    let key = commands.spawn((kit::small_text("sf-options-key", "", colors), Pickable::IGNORE, ChildOf(acts[1]))).id();
+    let key = commands.spawn((kit::small_text("ol-options-key", "", colors), Pickable::IGNORE, ChildOf(acts[1]))).id();
     (acts, key)
 }
 
 /// The questions over the screen `root`: yes / no, and Keep / Revert.
 fn spawn_questions(commands: &mut Commands, root: Entity, labels: &ScreenLabels, colors: &ScreenColors) -> [Question; 2] {
     let ask = [
-        ("sf-options-yes", labels.yes.clone(), OptionsPart::Yes),
-        ("sf-options-no", labels.no.clone(), OptionsPart::No),
+        ("ol-options-yes", labels.yes.clone(), OptionsPart::Yes),
+        ("ol-options-no", labels.no.clone(), OptionsPart::No),
     ];
     let keep = [
-        ("sf-options-keep-yes", labels.keep.clone(), OptionsPart::Yes),
-        ("sf-options-keep-no", labels.revert.clone(), OptionsPart::No),
+        ("ol-options-keep-yes", labels.keep.clone(), OptionsPart::Yes),
+        ("ol-options-keep-no", labels.revert.clone(), OptionsPart::No),
     ];
     [
-        Question::spawn(commands, root, ["sf-options-confirm", "sf-options-confirm-text", "sf-options-confirm-choices"], ask, colors),
-        Question::spawn(commands, root, ["sf-options-keep", "sf-options-keep-text", "sf-options-keep-choices"], keep, colors),
+        Question::spawn(commands, root, ["ol-options-confirm", "ol-options-confirm-text", "ol-options-confirm-choices"], ask, colors),
+        Question::spawn(commands, root, ["ol-options-keep", "ol-options-keep-text", "ol-options-keep-choices"], keep, colors),
     ]
 }
 
 /// The description pane under `body`: label, description, disabled reason, restart badge,
 /// default value. A column of its own that scrolls: what it shows never resizes it.
 fn spawn_pane(commands: &mut Commands, body: Entity, colors: &ScreenColors) -> OptionsPane {
-    let root = kit::list(commands, body, "sf-options-pane", SHARES[1]);
+    let root = kit::list(commands, body, "ol-options-pane", SHARES[1]);
     commands.entity(root).entry::<Node>().and_modify(|mut n| n.row_gap = text_px(GAP[1]));
     let node = || Node { display: Display::None, flex_shrink: 0.0, ..kit::reading_width() };
-    let label = commands.spawn((kit::title_text("sf-options-pane-label", "", colors), ChildOf(root))).insert(node()).id();
+    let label = commands.spawn((kit::title_text("ol-options-pane-label", "", colors), ChildOf(root))).insert(node()).id();
     let mut body = |name: &'static str, color| {
         let text = (part(name), Text::default(), colors.font(1.0), TextColor(color), breaks_words());
         commands.spawn((text, node(), ChildOf(root))).id()
     };
-    let description = body("sf-options-pane-description", colors.text);
-    let reason = body("sf-options-pane-reason", colors.unavailable);
+    let description = body("ol-options-pane-description", colors.text);
+    let reason = body("ol-options-pane-reason", colors.unavailable);
     let mut small = |name| commands.spawn((kit::small_text(name, "", colors), ChildOf(root))).insert(node()).id();
-    OptionsPane { root, label, description, reason, restart: small("sf-options-pane-restart"), default: small("sf-options-pane-default") }
+    OptionsPane { root, label, description, reason, restart: small("ol-options-pane-restart"), default: small("ol-options-pane-default") }
 }
 
 /// A row of the kit: the label at the left, which wraps, and the controls at the right, as wide in every row. A toggle has its word
@@ -1337,7 +1337,7 @@ fn spawn_row(
     labels: &ScreenLabels,
     colors: &ScreenColors,
 ) -> (Entity, RowParts) {
-    let made = kit::row(commands, parent, "sf-options-row", row.label.clone(), "", colors);
+    let made = kit::row(commands, parent, "ol-options-row", row.label.clone(), "", colors);
     commands.entity(made.button).insert(OptionsPart::Row(row.key.clone()));
     commands.entity(made.button).entry::<Node>().and_modify(|mut n| {
         (n.column_gap, n.row_gap, n.flex_wrap) = (text_px(GAP[2]), text_px(GAP[0]), FlexWrap::Wrap);
@@ -1356,7 +1356,7 @@ fn spawn_row(
         justify_content: JustifyContent::End,
         ..Node::default()
     };
-    let controls = commands.spawn((part("sf-options-controls"), controls, ChildOf(made.button))).id();
+    let controls = commands.spawn((part("ol-options-controls"), controls, ChildOf(made.button))).id();
     let arrow = |commands: &mut Commands, name: &'static str, text: &String, part: OptionsPart| {
         let (arrow, _) = spawn_button(commands, Some(controls), name, text, colors);
         let node = Node { width: text_px(ARROW_WIDTH), flex_shrink: 0.0, justify_content: JustifyContent::Center, padding: UiRect::vertical(text_px(GAP[0])), ..Node::default() };
@@ -1364,10 +1364,10 @@ fn spawn_row(
         arrow
     };
     let toggle = row.checked().is_some();
-    let less = (!toggle).then(|| arrow(commands, "sf-options-less", &labels.prev, OptionsPart::Less(row.key.clone())));
+    let less = (!toggle).then(|| arrow(commands, "ol-options-less", &labels.prev, OptionsPart::Less(row.key.clone())));
     let slider = row.fraction().zip(row.slider()).map(|((current, max), widget)| {
         let bar = StatBar { current, max, kind: "setting".into() };
-        let made = spawn_slider(commands, controls, ["sf-options-slider", "sf-options-thumb"], bar, widget, colors);
+        let made = spawn_slider(commands, controls, ["ol-options-slider", "ol-options-thumb"], bar, widget, colors);
         commands.entity(made.0).insert(OptionsSlider(row.key.clone()));
         commands.entity(made.0).entry::<Node>().and_modify(|mut n| {
             (n.width, n.flex_grow, n.flex_basis, n.min_width) = (Val::Auto, 1.0, Val::Px(0.0), Val::Px(0.0));
@@ -1381,16 +1381,16 @@ fn spawn_row(
         Node { width: text_px(NUMBER_WIDTH), flex_shrink: 0.0, overflow: Overflow::clip(), ..Node::default() }
     };
     let right = if matches!(row.kind, OptionKind::Choice(_)) { Val::Auto } else { Val::Px(0.0) };
-    let room = commands.spawn((part("sf-options-value-room"), room, Pickable::IGNORE, ChildOf(controls))).id();
+    let room = commands.spawn((part("ol-options-value-room"), room, Pickable::IGNORE, ChildOf(controls))).id();
     let node = Node { flex_shrink: 0.0, margin: UiRect { left: Val::Auto, right, ..UiRect::ZERO }, ..Node::default() };
     commands.entity(made.value).insert((node, TextLayout::no_wrap(), ChildOf(room)));
-    let arrows = less.map(|less| [less, arrow(commands, "sf-options-more", &labels.next, OptionsPart::More(row.key.clone()))]);
+    let arrows = less.map(|less| [less, arrow(commands, "ol-options-more", &labels.next, OptionsPart::More(row.key.clone()))]);
     let checkbox = toggle.then(|| {
         let side = text_px(BOX_SIDE);
         // As far from the edge as an arrow's sign.
         let node = Node { width: side, height: side, border: UiRect::all(Val::Px(2.0)), flex_shrink: 0.0, margin: UiRect::right(text_px(GAP[1])), ..Node::default() };
         let look = (BorderColor::all(colors.text), BackgroundColor(colors.bar_track));
-        commands.spawn((part("sf-options-check"), Checkbox, OptionsCheckbox(row.key.clone()), node, look, ChildOf(controls))).id()
+        commands.spawn((part("ol-options-check"), Checkbox, OptionsCheckbox(row.key.clone()), node, look, ChildOf(controls))).id()
     });
     (made.button, RowParts { value: Some(made.value), arrows, slider, checkbox })
 }
@@ -1473,13 +1473,13 @@ pub(crate) fn sync_options(
             parts
                 .tabs
                 .sync(&mut commands, 0..model.pages.len(), |commands, i| {
-                    let tab = kit::tab(commands, line, "sf-options-tab", model.pages[*i].label.clone(), false, colors);
+                    let tab = kit::tab(commands, line, "ol-options-tab", model.pages[*i].label.clone(), false, colors);
                     commands.entity(tab).insert(OptionsPart::Tab(*i));
                     tab
                 });
             if parts.active_tab != Some(page) {
                 for (i, tab) in parts.tabs.iter() {
-                    commands.entity(tab).insert(kit::tab_class("sf-options-tab", *i == page));
+                    commands.entity(tab).insert(kit::tab_class("ol-options-tab", *i == page));
                 }
                 parts.active_tab = Some(page);
             }
@@ -1497,7 +1497,7 @@ pub(crate) fn sync_options(
                     let key = match line {
                         Line::Row(key) => key,
                         Line::Heading(key, words) => {
-                            let heading = kit::group(commands, list, "sf-options-group", words.clone(), colors);
+                            let heading = kit::group(commands, list, "ol-options-group", words.clone(), colors);
                             if rows.first().is_some_and(|r| r.key == *key) {
                                 // The first line of the list stands as high as the description beside it.
                                 commands.entity(heading).entry::<Node>().and_modify(|mut n| n.margin.top = Val::Px(0.0));
@@ -1559,7 +1559,7 @@ pub(crate) fn sync_options(
                         commands.entity(checkbox).remove::<Checked>();
                     }
                     commands.entity(checkbox).insert((
-                        classes("sf-options-check", &[("checked", on)]),
+                        classes("ol-options-check", &[("checked", on)]),
                         BackgroundColor(if on { colors.text } else { colors.bar_track }),
                     ));
                 }
@@ -1569,7 +1569,7 @@ pub(crate) fn sync_options(
                         set_disabled(&mut commands, widget, !row.enabled);
                     }
                     commands.entity(entity).insert(classes(
-                        "sf-options-row",
+                        "ol-options-row",
                         &[
                             (role::ROW, true),
                             (row.kind_class(), true),
@@ -1610,7 +1610,7 @@ pub(crate) fn sync_options(
             set_disabled(&mut commands, parts.reset, !can_reset);
             commands
                 .entity(parts.reset)
-                .insert(classes("sf-options-reset", &[(role::FRAMED, true), ("disabled", !can_reset)]));
+                .insert(classes("ol-options-reset", &[(role::FRAMED, true), ("disabled", !can_reset)]));
             let color = if can_reset { colors.text } else { colors.muted };
             relabel(&mut commands, parts.reset, labels.reset_page.clone(), color);
             parts.reset_shown = Some(can_reset);

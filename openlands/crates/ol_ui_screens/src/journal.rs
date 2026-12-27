@@ -369,7 +369,7 @@ pub(crate) fn spawn_journal(
 /// The filters over the quest list.
 fn spawn_filters(commands: &mut Commands, parent: Entity, labels: &ScreenLabels, colors: &ScreenColors) -> [(QuestFilter, Entity); 3] {
     [(&labels.active, QuestFilter::Active), (&labels.finished, QuestFilter::Finished), (&labels.all, QuestFilter::All)].map(|(text, filter)| {
-        let (e, _) = spawn_button(commands, Some(parent), "sf-journal-filter", text.clone(), colors);
+        let (e, _) = spawn_button(commands, Some(parent), "ol-journal-filter", text.clone(), colors);
         // Words longer than the leaf wrap in their button.
         commands.entity(e).insert(JournalButton(JournalIntent::QuestFilter(filter))).entry::<Node>().and_modify(|mut n| n.max_width = Val::Percent(100.0));
         (filter, e)
@@ -674,8 +674,8 @@ fn spawn_slice(
     let container = commands
         .spawn((
             part_with(
-                "sf-journal-block",
-                classes("sf-journal-block", &[(style_class, true), ("new", new)]),
+                "ol-journal-block",
+                classes("ol-journal-block", &[(style_class, true), ("new", new)]),
             ),
             JournalFragment(index),
             Node {
@@ -687,7 +687,7 @@ fn spawn_slice(
         .id();
     if new {
         commands.spawn((
-            part("sf-journal-new-marker"),
+            part("ol-journal-new-marker"),
             Node {
                 position_type: PositionType::Absolute,
                 left: Val::Px(-10.0),
@@ -749,7 +749,7 @@ fn spawn_slice(
         if lit {
             span.insert((
                 TextBackgroundColor(colors.highlight),
-                classes("sf-journal-hit", &[]),
+                classes("ol-journal-hit", &[]),
             ));
         }
     }
@@ -757,7 +757,7 @@ fn spawn_slice(
 
 fn mark_filter(commands: &mut Commands, parts: &JournalParts, chosen: QuestFilter) {
     for (filter, e) in parts.filter_buttons {
-        commands.entity(e).insert(classes("sf-journal-filter", &[("selected", filter == chosen)]));
+        commands.entity(e).insert(classes("ol-journal-filter", &[("selected", filter == chosen)]));
     }
 }
 
@@ -806,7 +806,7 @@ fn sync_index(
             commands,
             tabs.iter().map(|t| t.label.clone()),
             |commands, l| {
-                let (e, _) = spawn_button(commands, None, "sf-journal-letter", l.clone(), colors);
+                let (e, _) = spawn_button(commands, None, "ol-journal-letter", l.clone(), colors);
                 commands
                     .entity(e)
                     .insert(JournalButton(JournalIntent::Letter(Some(l.clone()))));
@@ -817,7 +817,7 @@ fn sync_index(
             if let Some(e) = parts.letters.get(&tab.label) {
                 let selected = current.as_deref() == Some(tab.label.as_str());
                 commands.entity(e).insert(classes(
-                    "sf-journal-letter",
+                    "ol-journal-letter",
                     &[
                         ("selected", selected),
                         ("new", tab.new),
@@ -909,7 +909,7 @@ fn sync_rows(
     parts
         .rows
         .sync(commands, keys.iter().cloned(), |commands, id| {
-            let (e, name) = spawn_button(commands, None, "sf-journal-row", "", colors);
+            let (e, name) = spawn_button(commands, None, "ol-journal-row", "", colors);
             // Drawn at the exact width it was measured at, or a long name can lose its last line (docs/ledger/ui.md 2026-12-24).
             commands.entity(name).insert(LayoutConfig { use_rounding: false });
             commands.entity(e).insert(JournalButton(intent(id)));
@@ -928,7 +928,7 @@ fn sync_rows(
         }
         parts.row_shown.insert(id.clone(), shown);
         commands.entity(entity).insert(classes(
-            "sf-journal-row",
+            "ol-journal-row",
             &[("new", new), ("finished", finished), ("selected", selected), ("tracked", tracked)],
         ));
         let color = if new {

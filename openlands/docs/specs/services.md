@@ -252,8 +252,8 @@ Both fill the window (`kit::full_screen`, ui-style.md) and have no Close or Canc
 a `note` said of every row; `ServiceListScreen::pictures` is the host's. Entries with lasting or costly effects (`Teleport`, `PassTime` over 1 hour) ask first
 (modern flow; Morrowind buys on click). A purchase with `PassTime` shows the progress (training's 2-hour bar) the host drives.
 
-Both screens send intents only; the host applies and re-quotes. Themes style them through `sf-trade-*` and
-`sf-service-*` parts next to the existing `sf-inventory-*` ones.
+Both screens send intents only; the host applies and re-quotes. Themes style them through `ol-trade-*` and
+`ol-service-*` parts next to the existing `ol-inventory-*` ones.
 
 ## Co-op (net-ready rules)
 
@@ -278,7 +278,7 @@ followers only. Owner question 1.
 
 ## Saves
 
-- New section **`sf/services`** (owner `ol_rpg`, version 1): `WorldServices { purses }`. Purses keyed by
+- New section **`ol/services`** (owner `ol_rpg`, version 1): `WorldServices { purses }`. Purses keyed by
   `ActorKey`; a purse for an actor that no longer exists is dropped on load with a warning.
 - Sessions are not saved. Saving with a service screen open closes it first (the save menu is a separate screen
   in single-player; in co-op the host cancels open sessions in the save snapshot only, since staged items never
@@ -338,7 +338,7 @@ Bevy-free, exact assertions, synthetic records (`ol_rpg` tests):
 
 | Slice | Deliverable |
 |---|---|
-| **SV1** | `ol_rpg::service`: kinds, offers, `ServiceRules` trait, `TradeSession` (stage, quote, accept, settlement), `Purse` + lazy restock, `FixedPrice`, `MoveStack`/`SetStackAttr`, `sf/services` save section; tests above; bench for 1,000-stack quoting |
+| **SV1** | `ol_rpg::service`: kinds, offers, `ServiceRules` trait, `TradeSession` (stage, quote, accept, settlement), `Purse` + lazy restock, `FixedPrice`, `MoveStack`/`SetStackAttr`, `ol/services` save section; tests above; bench for 1,000-stack quoting |
 | **SV2** | `ol_rpg_ui`: `TradeView` (two `InventoryView`s, deal bar model, price column) and `ServiceListView`; dialogue view-model service buttons |
 | **SV3** | `ol_ui_screens`: `TradeScreen` on the container parts, `ServiceListScreen`; host wiring of `ServiceRequest`/`ServiceEvent` in the game crate; visual check (gamepad + mouse) |
 | SV4+ | adapter slices (services-adapter.md "Build plan") |

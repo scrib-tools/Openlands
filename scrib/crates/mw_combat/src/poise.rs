@@ -7,7 +7,7 @@
 //!   class (`mw_actors::equip::EquipRules::weight_class`, carried as the hit material tags of
 //!   [`crate::feel`]).
 //! - **Framework values**: the adapter sets `combat.poise.*` from Veloren's ladder (`combat-veloren.md` §4)
-//!   as the builtin mod's `sf.tunable` records (`scrib/base/records/tunables.ron`; BG-126: no `mw.` copy).
+//!   as the builtin mod's `ol.tunable` records (`scrib/base/records/tunables.ron`; BG-126: no `mw.` copy).
 //!   The host reads them from the store into [`PoiseParams`], which fills the framework's
 //!   `ol_combat::PoiseTuning` and `PoiseSpec` ([`PoiseParams::tuning`], [`PoiseParams::spec`]).
 

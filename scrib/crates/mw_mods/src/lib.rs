@@ -91,29 +91,29 @@ pub fn base_folders() -> Result<[PathBuf; 2], ol_base::MissingBase> {
     Ok([ol_base::FRAMEWORK.dir()?.to_path_buf(), mw_base::GAME.dir()?.to_path_buf()])
 }
 
-/// Registers the tunables record kinds (`sf.tunable`, `sf.tunable_preset`) and the console's names (`sf.console.alias`).
+/// Registers the tunables record kinds (`ol.tunable`, `ol.tunable_preset`) and the console's names (`ol.console.alias`).
 pub fn register_tunable_kinds(db: &mut RecordDb) -> Result<(), ol_records::RecordError> {
     use ol_tunables::presets::{PRESET_KIND, PresetRecord, TUNABLE_KIND, TunableRecord};
-    // Other names for the dev console's commands (`sf.console.alias`; any mod may add or patch them, console.md).
+    // Other names for the dev console's commands (`ol.console.alias`; any mod may add or patch them, console.md).
     db.register_serde::<ol_console::AliasRecord>(ol_console::ALIAS_KIND)?;
     db.register_serde::<TunableRecord>(TUNABLE_KIND)?;
     db.register_serde::<PresetRecord>(PRESET_KIND)
 }
 
-/// Registers the world map record kinds (`sf.map.*`, `mw.map.place_rule`).
+/// Registers the world map record kinds (`ol.map.*`, `mw.map.place_rule`).
 pub fn register_map_kinds(db: &mut RecordDb) -> Result<(), ol_records::RecordError> {
     ol_map::register_kinds(db)?;
     ol_map_bake::MapStyle::register_kind(db)?;
     mw_world::map::register_kinds(db)
 }
 
-/// Registers how projectiles fly (`sf.combat.projectile`).
+/// Registers how projectiles fly (`ol.combat.projectile`).
 pub fn register_projectile_kind(db: &mut RecordDb) -> Result<(), ol_records::RecordError> {
     use ol_combat::projectile::{PROJECTILE_KIND, ProjectileSpec};
     db.register_serde::<ProjectileSpec>(PROJECTILE_KIND)
 }
 
-/// Registers the hit feel rows (`sf.combat.hit_feel`) and the sounds of the weapons (`sf.combat.weapon_sound`).
+/// Registers the hit feel rows (`ol.combat.hit_feel`) and the sounds of the weapons (`ol.combat.weapon_sound`).
 pub fn register_hit_feel_kind(db: &mut RecordDb) -> Result<(), ol_records::RecordError> {
     db.register_serde::<ol_combat::HitFeelRowDef>(ol_combat::HIT_FEEL_KIND)?;
     db.register_serde::<ol_combat::sounds::SurfaceSoundDef>(ol_combat::sounds::SURFACE_SOUND_KIND)?;
@@ -242,9 +242,8 @@ impl UserDirs {
     pub fn detect(explicit: Option<&Path>) -> Option<Self> {
         explicit
             .map(Path::to_path_buf)
-            .or_else(|| mw_install::env_var(USER_DATA_ENV).map(PathBuf::from))
+            .or_else(|| std::env::var_os(USER_DATA_ENV).map(PathBuf::from))
             .or_else(mw_install::user_folder)
-            .inspect(|root| mw_install::take_over_settings(root))
             .map(Self::new)
     }
 
@@ -751,38 +750,38 @@ impl ContentAdapter for MwAdapter {
         mw_weather::register_kinds(db).expect("weather kinds register once");
         // The builtin mod's graphics presets and any mod's tunable values (`NativeRecords` applies them).
         register_tunable_kinds(db).expect("tunables kinds register once");
-        // The builtin mod's Tamrielic calendar (`sf.calendar` `main`).
+        // The builtin mod's Tamrielic calendar (`ol.calendar` `main`).
         ol_calendar::register_kinds(db).expect("calendar kind registers once");
         // NPC perception profile presets and states (`ol_ai`; any mod may add them).
         ol_ai::register_perception_kinds(db).expect("perception kinds register once");
-        // NPC day patterns (`sf.ai.schedule`) and who gets them (`mw.ai.schedule_rule`; any mod may add them).
+        // NPC day patterns (`ol.ai.schedule`) and who gets them (`mw.ai.schedule_rule`; any mod may add them).
         mw_ai::schedules::register_schedule_kinds(db).expect("schedule kinds register once");
-        // What world changes concern NPCs (`sf.ai.concern_kind`, `sf.ai.concern_feed`; any mod may patch them).
+        // What world changes concern NPCs (`ol.ai.concern_kind`, `ol.ai.concern_feed`; any mod may patch them).
         ol_ai::register_concern_kinds(db).expect("concern kinds register once");
         ol_ai::register_move_kinds(db).expect("move kind registers once");
-        // The drives NPCs arbitrate when they notice a concern (`sf.ai.drive`, `sf.ai.consideration`; AI21b).
+        // The drives NPCs arbitrate when they notice a concern (`ol.ai.drive`, `ol.ai.consideration`; AI21b).
         ol_ai::register_drive_kinds(db).expect("drive kinds register once");
-        // The bodies that walk, a navmesh each (`sf.nav.agent`; any mod may add them, nav.md "Data model").
+        // The bodies that walk, a navmesh each (`ol.nav.agent`; any mod may add them, nav.md "Data model").
         ol_nav::agents::register_kinds(db).expect("walking agent kind registers once");
-        // Interactions as data (`sf.interact.def` / `.bind` / `.verb`; any mod may add them, IN48).
+        // Interactions as data (`ol.interact.def` / `.bind` / `.verb`; any mod may add them, IN48).
         ol_interaction::data::register_kinds(db).expect("interaction kinds register once");
-        // Minigames as data (`sf.challenge.kind` / `.slot`; any mod may add or patch them, crime-locks.md "The pick seam").
+        // Minigames as data (`ol.challenge.kind` / `.slot`; any mod may add or patch them, crime-locks.md "The pick seam").
         ol_crime::challenge::register_kinds(db).expect("challenge kinds register once");
-        // Who buys stolen goods (`sf.crime.fence`; any mod may add or patch rows, crime.md "Fences and stolen goods in services").
+        // Who buys stolen goods (`ol.crime.fence`; any mod may add or patch rows, crime.md "Fences and stolen goods in services").
         ol_crime::stolen::register_kinds(db).expect("fence kind registers once");
-        // Travel networks (`sf.travel.network`) and Morrowind's kinds of transport (`mw.travel.kind`; any mod may add them, TV5).
+        // Travel networks (`ol.travel.network`) and Morrowind's kinds of transport (`mw.travel.kind`; any mod may add them, TV5).
         ol_travel::register_kinds(db).expect("travel network kind registers once");
         ol_travel::register_gate_kinds(db).expect("travel gate kind registers once");
         mw_rpg::travel::register_kinds(db).expect("travel kinds register once");
-        // How bright light sources read on screen (`sf.render.emitter_class`; any mod may add classes, emitters.md).
+        // How bright light sources read on screen (`ol.render.emitter_class`; any mod may add classes, emitters.md).
         ol_emitters::register_kinds(db).expect("emitter class kind registers once");
         // The character screen's camera shots (`inv.framing`; any mod may add them, inventory.md "Data").
         ol_ui_inventory::register_kinds(db).expect("inventory kinds register once");
-        // How each terrain layer hides its repeat (`sf.terrain.layer_shading`; any mod may patch them, terrain.md).
+        // How each terrain layer hides its repeat (`ol.terrain.layer_shading`; any mod may patch them, terrain.md).
         ol_terrain::shading::register_kinds(db).expect("terrain shading kind registers once");
-        // Riverbeds cut into the ground, dykes (`sf.terrain.ground_shape`; any mod may add or patch them, terrain.md).
+        // Riverbeds cut into the ground, dykes (`ol.terrain.ground_shape`; any mod may add or patch them, terrain.md).
         ol_terrain::ground_shapes::register_kinds(db).expect("ground shape kind registers once");
-        // Springs, brooks and rivers that run through the world (`sf.water.network`, water-adapter.md).
+        // Springs, brooks and rivers that run through the world (`ol.water.network`, water-adapter.md).
         ol_water::network::world::register_kinds(db).expect("water network kind registers once");
         // Placements of the content files left out or moved (`mw.world.placement`).
         mw_world::changes::register_kinds(db).expect("placement change kind registers once");
@@ -790,36 +789,36 @@ impl ContentAdapter for MwAdapter {
         mw_world::start::register_kinds(db).expect("start place kind registers once");
         // What an item is made of, by its class or its id (`mw.item.surface`; any mod may add or patch them, audio.md "Impacts").
         mw_world::item_surfaces::register_kinds(db).expect("item surface kind registers once");
-        // Prints in snow and ash: the shapes (`sf.surface.print`) and who leaves which (`mw.foot.print`; any mod may add or patch them, foot-shapes.md).
+        // Prints in snow and ash: the shapes (`ol.surface.print`) and who leaves which (`mw.foot.print`; any mod may add or patch them, foot-shapes.md).
         mw_weather::ol_surface::print::register_kinds(db).expect("print shape kind registers once");
         mw_world::foot_prints::register_kinds(db).expect("print rule kind registers once");
-        // What a model is made of, by a word in its textures' names (`sf.surface.texture`; any mod may add or patch them, audio.md "Impacts").
+        // What a model is made of, by a word in its textures' names (`ol.surface.texture`; any mod may add or patch them, audio.md "Impacts").
         ol_controller::register_surface_kinds(db).expect("texture surface kind registers once");
         // What breaks, as what (`mw.break.class` / `.object` / `.whole`; any mod may add or patch them, interaction-adapter.md "Breakables").
         mw_interaction::break_class::register_kinds(db).expect("breakable kinds register once");
         ol_world::terrain_blend::register_kinds(db).expect("terrain blend kind registers once");
-        // The world map: layers, places, kinds, `sf.map.style` and `mw.map.place_rule` (any mod may add them).
+        // The world map: layers, places, kinds, `ol.map.style` and `mw.map.place_rule` (any mod may add them).
         register_map_kinds(db).expect("map kinds register once");
         // The order of the option screen's pages (`ui.option_page`; any mod may add or patch them, menus.md section 7).
         ol_ui::records::register_option_page_kind(db).expect("option page kind registers once");
-        // Character creation's steps and quick start (`sf.chargen.flow`; character-creation.md).
+        // Character creation's steps and quick start (`ol.chargen.flow`; character-creation.md).
         ol_rpg::chargen::register_kinds(db).expect("chargen kind registers once");
         // Who may come at night (`records/visitors.ron`), and the lists they are drawn from.
         ol_rpg::loot::register_kinds(db).expect("loot list kind registers once");
         ol_rpg::visitors::register_kinds(db).expect("visitor kind registers once");
-        // What a quest asks for, by stage (`sf.quest.steps`; any mod may add or patch them, quests.md "Steps").
+        // What a quest asks for, by stage (`ol.quest.steps`; any mod may add or patch them, quests.md "Steps").
         ol_rpg::tracked::register_kinds(db).expect("quest steps kind registers once");
         ol_stats::page::register_kinds(db).expect("sheet section kind registers once");
-        // The magic window's groups (`sf.effects.book_section`; any mod may add or patch them, ui-adapter.md U-P6).
+        // The magic window's groups (`ol.effects.book_section`; any mod may add or patch them, ui-adapter.md U-P6).
         ol_effects::page::register_kinds(db).expect("book section kind registers once");
-        // Effects, words and spells made of them (`sf.effects.*`; any mod may add or patch them, magic.md).
+        // Effects, words and spells made of them (`ol.effects.*`; any mod may add or patch them, magic.md).
         ol_effects::register_kinds(db).expect("magic kinds register once");
         mw_rpg::register_soul_kinds(db).expect("soul gem kind registers once");
-        // How projectiles fly (`sf.combat.projectile`; any mod may add one for a magic effect, combat-delivery.md C8a).
+        // How projectiles fly (`ol.combat.projectile`; any mod may add one for a magic effect, combat-delivery.md C8a).
         register_projectile_kind(db).expect("projectile kind registers once");
         // How potions made in play look and sound (`mw.brewing`; any mod may patch it, crafting-adapter.md "Alchemy").
         mw_crafting::brewing::register_kind(db).expect("brewing kind registers once");
-        // What a landed hit feels and looks like (`sf.combat.hit_feel`; any mod may add or patch rows, combat-hit-feel.md).
+        // What a landed hit feels and looks like (`ol.combat.hit_feel`; any mod may add or patch rows, combat-hit-feel.md).
         register_hit_feel_kind(db).expect("hit feel kind registers once");
         // What may lie behind the main menu (`ui.backdrop`; any mod may add or patch them, menus.md section 2).
         ol_ui::backdrop::register_backdrop_kind(db).expect("menu background kind registers once");
@@ -834,21 +833,21 @@ impl ContentAdapter for MwAdapter {
         ol_ui::setup::register_setup_kind(db).expect("setup step kind registers once");
         // The screens: their layer, and whether the world waits (`ui.screen`; any mod may add or patch them, ui.md).
         ol_ui::register_screen_kind(db).expect("screen kind registers once");
-        // Particle effects (`sf.fx.effect`, a file each in `records/fx/`; any mod may add or patch them, particles.md).
+        // Particle effects (`ol.fx.effect`, a file each in `records/fx/`; any mod may add or patch them, particles.md).
         ol_fx::register_kinds(db).expect("effect kind registers once");
-        // Kinds of cloth (`sf.cloth.kind`, a file each in `records/cloth/`; any mod may add or patch them, cloth.md).
+        // Kinds of cloth (`ol.cloth.kind`, a file each in `records/cloth/`; any mod may add or patch them, cloth.md).
         ol_cloth::register_kinds(db).expect("cloth kind registers once");
-        // The human's sliders and ready people, how old heads and bodies are read, and the peoples' build and skin (`sf.human.*`; any mod may
+        // The human's sliders and ready people, how old heads and bodies are read, and the peoples' build and skin (`ol.human.*`; any mod may
         // add or patch them, human-measures.md, human-faces.md, human-races.md).
         ol_human::measures::register_kinds(db).expect("human kinds register once");
         ol_human::faces::register_face_kinds(db).expect("face kind registers once");
         ol_human::races::register_race_kinds(db).expect("race kinds register once");
-        // Hot air that bends the picture (`sf.heat.source`; any mod may add or patch them, heat-haze.md).
+        // Hot air that bends the picture (`ol.heat.source`; any mod may add or patch them, heat-haze.md).
         ol_heat::register_kinds(db).expect("hot air kind registers once");
         // Which placed fires have it (`mw.light.heat`; any mod may add or patch them, heat-haze.md).
         mw_world::light_heat::register_kinds(db).expect("light heat kind registers once");
-        // Which music when, how a surface sounds when it is hit, and a projectile as it flies (`sf.audio.music`, `sf.audio.impact`,
-        // `sf.audio.flight`; any mod may add or patch them, audio.md "Moods", "Impacts", "Flights").
+        // Which music when, how a surface sounds when it is hit, and a projectile as it flies (`ol.audio.music`, `ol.audio.impact`,
+        // `ol.audio.flight`; any mod may add or patch them, audio.md "Moods", "Impacts", "Flights").
         ol_audio::register_kinds(db).expect("audio kinds register once");
     }
 

@@ -1,6 +1,6 @@
 //! Asset loaders for far-field bake products, served by `baked://`:
-//! nodes (`.sfnode`), the per-worldspace directory (`.sffar`), impostor
-//! atlases (`.sfimp`) and near-cell precombines (`.sfnear`). Decoding runs on
+//! nodes (`.olnode`), the per-worldspace directory (`.olfar`), impostor
+//! atlases (`.olimp`) and near-cell precombines (`.olnear`). Decoding runs on
 //! Bevy's loader tasks, off the main thread.
 
 use bevy_asset::io::Reader;
@@ -10,7 +10,7 @@ use bevy_reflect::TypePath;
 use glam::DVec3;
 use ol_coords::WorldPos;
 use ol_lod::{FarDirectory, ImpostorAtlas, ImpostorInstance, LightPoint, NearCombine, NodeBlob, NodeHeader};
-use ol_model_bevy::{SfMeshLoaderSettings, static_model_asset, submesh_to_mesh};
+use ol_model_bevy::{OlMeshLoaderSettings, static_model_asset, submesh_to_mesh};
 use ol_world_bevy::{CellPrecombine, PrecombineBucket};
 
 #[derive(Debug, thiserror::Error)]
@@ -83,7 +83,7 @@ impl AssetLoader for FarNodeLoader {
     }
 
     fn extensions(&self) -> &[&str] {
-        &["sfnode"]
+        &["olnode"]
     }
 }
 
@@ -106,11 +106,11 @@ impl AssetLoader for FarDirectoryLoader {
     }
 
     fn extensions(&self) -> &[&str] {
-        &["sffar"]
+        &["olfar"]
     }
 }
 
-/// Loads a cell's near precombine (`.sfnear`, precombine.md) as streaming's
+/// Loads a cell's near precombine (`.olnear`, precombine.md) as streaming's
 /// [`CellPrecombine`]: every bucket's levels as meshes labeled
 /// `bucket<b>/lod<k>/<i>`.
 #[derive(Default, TypePath)]
@@ -125,7 +125,7 @@ impl AssetLoader for NearCombineLoader {
         let mut bytes = Vec::new();
         reader.read_to_end(&mut bytes).await?;
         let near = NearCombine::from_bytes(&bytes).map_err(|e| FarLoadError::Mesh(e.to_string()))?;
-        let settings = SfMeshLoaderSettings::default();
+        let settings = OlMeshLoaderSettings::default();
         let mut buckets = Vec::with_capacity(near.buckets.len());
         for (b, bucket) in near.buckets.into_iter().enumerate() {
             let model = static_model_asset(bucket.model, &settings, &format!("bucket{b}/"), cx).map_err(|e| FarLoadError::Mesh(e.to_string()))?;
@@ -140,7 +140,7 @@ impl AssetLoader for NearCombineLoader {
     }
 
     fn extensions(&self) -> &[&str] {
-        &["sfnear"]
+        &["olnear"]
     }
 }
 
@@ -163,6 +163,6 @@ impl AssetLoader for ImpostorAtlasLoader {
     }
 
     fn extensions(&self) -> &[&str] {
-        &["sfimp"]
+        &["olimp"]
     }
 }

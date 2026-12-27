@@ -115,7 +115,7 @@ pub const WATER: AreaId = AreaId(3);
 /// The game's own agents, for a run without records.
 const BASE_AGENTS: &str = "records/nav_agents.ron";
 
-/// The agents that walk (`sf.nav.agent`; ai-adapter.md "Navigation"): the loaded records', or the shipped file's without any
+/// The agents that walk (`ol.nav.agent`; ai-adapter.md "Navigation"): the loaded records', or the shipped file's without any
 /// loaded. A slope the mover walks is a slope the navmesh keeps: many flights of stairs are 45 degree ramps (BG-407).
 pub fn agents(db: Option<&RecordDb>) -> Agents {
     let slope = MoverParams::default().max_slope_deg;

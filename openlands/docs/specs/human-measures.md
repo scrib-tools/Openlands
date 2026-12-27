@@ -1,7 +1,7 @@
 # Sliders a person understands (`human-measures`)
 
 The ready-made human ([`parametric-human.md`](parametric-human.md)) comes with hundreds of shapes called `body_017`. This part turns them into "height",
-"weight", "nose width", and into people made ahead. For any game and any model with joints. Code: `ol_human::measures`; data: `sf.human.*` records.
+"weight", "nose width", and into people made ahead. For any game and any model with joints. Code: `ol_human::measures`; data: `ol.human.*` records.
 
 ## Owner
 - 2026-12-25: "we'll provide humanoit - like solution", the way of Humanoit and Google's head; "a nice set of lanes to do before tonight".
@@ -31,9 +31,9 @@ Opened 2026-12-25, by commit:
 - ANSUR II (US Army, 2012; 4,082 men, 1,986 women, aged 17 to 58; [copy read](https://github.com/senihberkay/US-Army-ANSUR-II/tree/da756f4)): only the averages below are used, no rows are stored.
 
 ## How
-1. **Measure.** `Ruler` reads each `sf.human.measure` off a mesh: `Path` (through points, or along one axis with its sign), `Extent`, `Girth` (at a height, or the widest or narrowest of a
+1. **Measure.** `Ruler` reads each `ol.human.measure` off a mesh: `Path` (through points, or along one axis with its sign), `Extent`, `Girth` (at a height, or the widest or narrowest of a
    stretch), `Volume`. Several parts are averaged, so left and right count alike.
-2. **Look at many bodies.** `fit` draws people from `sf.human.population`, each with its opposite (the pair cancels what is not linear), and finds by least squares how each measure
+2. **Look at many bodies.** `fit` draws people from `ol.human.population`, each with its opposite (the pair cancels what is not linear), and finds by least squares how each measure
    follows each number `z`: `m = mean + J z`.
 3. **Solve.** A slider wants changes `d` of some measures and 0 for those it holds. Rows of `J` for them, in spreads: `A`. Then `z = At (A At + r I)^-1 d`: of all bodies that fit, the nearest to
    the average, which for a normal population is also the likeliest. What is not named follows as it does in people: a taller person gets longer arms.
@@ -47,11 +47,11 @@ The result (`.sliders.ron`, beside the cooked model) is made once, off the game,
 ## Records (`openlands/base/framework/records/human.ron`)
 | Kind | What |
 |---|---|
-| `sf.human.point` | a named place: a joint, or vertices of a group with weights, or a place between two joints |
-| `sf.human.measure` | what is measured, its unit, and the range an average human must lie in (else the points are wrong: reported) |
-| `sf.human.slider` | the page, `changes` (measure: spreads at 1), `holds` (names or patterns), range |
-| `sf.human.preset` | a person: weights by slider or shape name |
-| `sf.human.population` | which numbers make a person, how many bodies, `farthest` |
+| `ol.human.point` | a named place: a joint, or vertices of a group with weights, or a place between two joints |
+| `ol.human.measure` | what is measured, its unit, and the range an average human must lie in (else the points are wrong: reported) |
+| `ol.human.slider` | the page, `changes` (measure: spreads at 1), `holds` (names or patterns), range |
+| `ol.human.preset` | a person: weights by slider or shape name |
+| `ol.human.population` | which numbers make a person, how many bodies, `farthest` |
 
 One more slider needs: a file. One more person: a file.
 

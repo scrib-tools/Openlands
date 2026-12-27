@@ -1,7 +1,7 @@
 --!strict
 -- An entity script: one instance per placement it is attached to, with its own plain-data state
 -- (saved with the mod, kept across hot reloads and cell unloads).
-local core = require("@sf/core")
+local core = require("@ol/core")
 
 local lamp = {}
 

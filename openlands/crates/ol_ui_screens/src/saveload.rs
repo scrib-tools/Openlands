@@ -352,10 +352,10 @@ pub(crate) fn spawn_saveload(
 ) {
     for root in &roots {
         let c = &mut commands;
-        let screen = kit::full_screen(c, root, "sf-saveload", "", &colors);
+        let screen = kit::full_screen(c, root, "ol-saveload", "", &colors);
         // Where the first save would stand.
-        let empty = c.spawn((label("sf-saveload-empty", labels.no_saves.clone(), &colors), ChildOf(screen.body))).id();
-        let list = kit::list(c, screen.body, "sf-saveload-list", SHARES[0]);
+        let empty = c.spawn((label("ol-saveload-empty", labels.no_saves.clone(), &colors), ChildOf(screen.body))).id();
+        let list = kit::list(c, screen.body, "ol-saveload-list", SHARES[0]);
         let side = Node {
             flex_direction: FlexDirection::Column,
             flex_grow: SHARES[1],
@@ -365,28 +365,28 @@ pub(crate) fn spawn_saveload(
             row_gap: text_px(GAP[2]),
             ..Node::default()
         };
-        let side = c.spawn((part("sf-saveload-side"), side, ChildOf(screen.body))).id();
+        let side = c.spawn((part("ol-saveload-side"), side, ChildOf(screen.body))).id();
         // As high as what is in it, less where the window is low: then it scrolls and the buttons stay.
         let detail = Node { flex_direction: FlexDirection::Column, row_gap: text_px(GAP[2]), min_height: Val::Px(0.0), overflow: Overflow::scroll_y(), ..Node::default() };
-        let detail = c.spawn((part("sf-saveload-detail"), detail, ScrollArea, ChildOf(side))).id();
+        let detail = c.spawn((part("ol-saveload-detail"), detail, ScrollArea, ChildOf(side))).id();
         let footer = Node { flex_shrink: 0.0, flex_wrap: FlexWrap::Wrap, column_gap: text_px(GAP[1]), row_gap: text_px(GAP[1]), ..Node::default() };
-        let footer = c.spawn((part("sf-saveload-footer"), footer, ChildOf(side))).id();
+        let footer = c.spawn((part("ol-saveload-footer"), footer, ChildOf(side))).id();
         let buttons = [
-            ("sf-saveload-primary", &labels.load, SaveLoadPart::Primary),
-            ("sf-saveload-delete", &labels.delete, SaveLoadPart::Delete),
+            ("ol-saveload-primary", &labels.load, SaveLoadPart::Primary),
+            ("ol-saveload-delete", &labels.delete, SaveLoadPart::Delete),
         ]
         .map(|(name, text, kind)| c.spawn((framed_button(name, text.clone(), &colors), kind, ChildOf(footer))).id());
         let question = Question::spawn(
             &mut commands,
             root,
             [
-                "sf-saveload-confirm",
-                "sf-saveload-confirm-text",
-                "sf-saveload-confirm-choices",
+                "ol-saveload-confirm",
+                "ol-saveload-confirm-text",
+                "ol-saveload-confirm-choices",
             ],
             [
-                ("sf-saveload-yes", labels.yes.clone(), SaveLoadPart::Yes),
-                ("sf-saveload-cancel", labels.cancel.clone(), SaveLoadPart::Cancel),
+                ("ol-saveload-yes", labels.yes.clone(), SaveLoadPart::Yes),
+                ("ol-saveload-cancel", labels.cancel.clone(), SaveLoadPart::Cancel),
             ],
             &colors,
         );
@@ -415,16 +415,16 @@ fn draw_row(commands: &mut Commands, row: Entity, entry: Option<&SaveEntryView>,
         Some(e) => (e.title.as_str(), e.subtitle.as_str(), if e.damaged { labels.damaged.as_str() } else { e.reason_label.as_str() }),
     };
     let text = Node { flex_direction: FlexDirection::Column, flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), ..Node::default() };
-    let text = commands.spawn((part("sf-saveload-text"), text, Pickable::IGNORE, ChildOf(row))).id();
-    commands.spawn((label("sf-saveload-entry-title", title, colors), breaks_words(), Pickable::IGNORE, ChildOf(text)));
+    let text = commands.spawn((part("ol-saveload-text"), text, Pickable::IGNORE, ChildOf(row))).id();
+    commands.spawn((label("ol-saveload-entry-title", title, colors), breaks_words(), Pickable::IGNORE, ChildOf(text)));
     if !about.is_empty() {
-        commands.spawn((kit::small_text("sf-saveload-subtitle", about, colors), Pickable::IGNORE, ChildOf(text)));
+        commands.spawn((kit::small_text("ol-saveload-subtitle", about, colors), Pickable::IGNORE, ChildOf(text)));
     }
     if !kind.is_empty() {
         // A share from nothing: with its own width and a limit it was measured a line too high, and so was the row.
         let node = Node { flex_grow: KIND_SHARE, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), margin: UiRect::left(text_px(GAP[2])), ..Node::default() };
         let right = breaks_words().with_justify(Justify::Right);
-        commands.spawn((kit::small_text("sf-saveload-reason", kind, colors), ChildOf(row))).insert((node, right, Pickable::IGNORE));
+        commands.spawn((kit::small_text("ol-saveload-reason", kind, colors), ChildOf(row))).insert((node, right, Pickable::IGNORE));
     }
 }
 
@@ -435,29 +435,29 @@ fn draw_detail(commands: &mut Commands, parent: Entity, detail: &Detail, colors:
     if let Some(picture) = &detail.picture {
         // At its own size, smaller where the column is: never enlarged.
         let node = Node { max_width: Val::Percent(100.0), flex_shrink: 0.0, align_self: AlignSelf::Start, ..Node::default() };
-        commands.spawn((part("sf-saveload-picture"), ImageNode::new(picture.clone()), node, ChildOf(parent)));
+        commands.spawn((part("ol-saveload-picture"), ImageNode::new(picture.clone()), node, ChildOf(parent)));
     }
     if !detail.title.is_empty() {
         let node = Node { flex_shrink: 0.0, ..Node::default() };
-        commands.spawn((kit::title_text("sf-saveload-detail-title", detail.title.clone(), colors), node, ChildOf(parent)));
+        commands.spawn((kit::title_text("ol-saveload-detail-title", detail.title.clone(), colors), node, ChildOf(parent)));
     }
     if detail.facts.is_empty() {
         return;
     }
     let facts = Node { flex_direction: FlexDirection::Column, flex_shrink: 0.0, row_gap: text_px(GAP[1]), ..kit::reading_width() };
-    let facts = commands.spawn((part("sf-saveload-facts"), facts, ChildOf(parent))).id();
+    let facts = commands.spawn((part("ol-saveload-facts"), facts, ChildOf(parent))).id();
     for (name, value) in &detail.facts {
         let line = Node { align_items: AlignItems::FlexStart, column_gap: text_px(GAP[2]), ..Node::default() };
-        let line = commands.spawn((part("sf-saveload-fact"), line, ChildOf(facts))).id();
+        let line = commands.spawn((part("ol-saveload-fact"), line, ChildOf(facts))).id();
         let share = |share: f32| Node { flex_grow: share, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), ..Node::default() };
-        commands.spawn((kit::small_text("sf-saveload-fact-name", name.clone(), colors), share(SHARES[0]), ChildOf(line)));
-        commands.spawn((label("sf-saveload-fact-value", value.clone(), colors), breaks_words(), share(SHARES[1]), ChildOf(line)));
+        commands.spawn((kit::small_text("ol-saveload-fact-name", name.clone(), colors), share(SHARES[0]), ChildOf(line)));
+        commands.spawn((label("ol-saveload-fact-value", value.clone(), colors), breaks_words(), share(SHARES[1]), ChildOf(line)));
     }
 }
 
 /// The classes of a row.
 fn row_class(selected: bool) -> ol_ui_css::UiClass {
-    classes("sf-saveload-row", &[(role::ROW, true), ("selected", selected)])
+    classes("ol-saveload-row", &[(role::ROW, true), ("selected", selected)])
 }
 
 /// Model → rows (keyed, changed rows redrawn), selection, buttons, the question and focus.
@@ -494,7 +494,7 @@ pub(crate) fn sync_saveload(
                 .sync(&mut commands, parts.order.iter().cloned(), |commands, key| {
                     commands
                         .spawn((
-                            part_as("sf-saveload-row", role::ROW),
+                            part_as("ol-saveload-row", role::ROW),
                             Node {
                                 width: Val::Percent(100.0),
                                 flex_shrink: 0.0,
@@ -626,9 +626,9 @@ pub(crate) fn sync_saveload(
                 set_disabled(&mut commands, parts.buttons[i], off);
                 commands.entity(parts.buttons[i]).insert(classes(
                     if i == 0 {
-                        "sf-saveload-primary sf-framed"
+                        "ol-saveload-primary ol-framed"
                     } else {
-                        "sf-saveload-delete sf-framed"
+                        "ol-saveload-delete ol-framed"
                     },
                     &[("disabled", off)],
                 ));

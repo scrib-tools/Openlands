@@ -1,4 +1,4 @@
-//! The names a link record gives a level's own objects (`sf.interact.link`, `IN34`): `level:<level>/<object name>`,
+//! The names a link record gives a level's own objects (`ol.interact.link`, `IN34`): `level:<level>/<object name>`,
 //! for an object that names a def (`interact`) and for a named `placed` record.
 
 use bevy::prelude::*;

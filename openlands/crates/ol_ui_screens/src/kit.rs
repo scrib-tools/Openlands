@@ -44,7 +44,7 @@ pub struct FullScreen {
     pub body: Entity,
 }
 
-/// Makes `root` a full screen named `name` (its class; `sf-screen` is the role): the dark ground, a head with `title`, a body that takes
+/// Makes `root` a full screen named `name` (its class; `ol-screen` is the role): the dark ground, a head with `title`, a body that takes
 /// the rest, and a free line at the bottom for the keys. Nothing in the body makes the frame larger: what is longer scrolls ([`list`]).
 pub fn full_screen(commands: &mut Commands, root: Entity, name: &'static str, title: impl Into<String>, colors: &ScreenColors) -> FullScreen {
     commands.entity(root).insert((
@@ -63,10 +63,10 @@ pub fn full_screen(commands: &mut Commands, root: Entity, name: &'static str, ti
         BackgroundColor(colors.scrim),
     ));
     let head = Node { flex_shrink: 0.0, flex_wrap: FlexWrap::Wrap, align_items: AlignItems::End, column_gap: text_px(GAP[3]), ..Node::default() };
-    let head = commands.spawn((part("sf-screen-head"), head, ChildOf(root))).id();
-    let title = commands.spawn((title_text("sf-screen-title", title, colors), ChildOf(head))).id();
+    let head = commands.spawn((part("ol-screen-head"), head, ChildOf(root))).id();
+    let title = commands.spawn((title_text("ol-screen-title", title, colors), ChildOf(head))).id();
     let body = Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_height: Val::Px(0.0), column_gap: text_px(GAP[3]), ..Node::default() };
-    let body = commands.spawn((part("sf-screen-body"), body, ChildOf(root))).id();
+    let body = commands.spawn((part("ol-screen-body"), body, ChildOf(root))).id();
     commands.entity(root).insert(crate::ScreenBody(body));
     FullScreen { head, title, body }
 }
@@ -135,7 +135,7 @@ pub fn row(commands: &mut Commands, parent: Entity, name: &'static str, text: im
     let words = Node { flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), ..Node::default() };
     let label = commands.spawn((body(text.into(), words), breaks_words(), ChildOf(button))).id();
     let end = Node { flex_shrink: 0.0, margin: UiRect::left(text_px(GAP[2])), ..Node::default() };
-    let value = commands.spawn((part("sf-row-value"), body(value.into(), end), ChildOf(button))).id();
+    let value = commands.spawn((part("ol-row-value"), body(value.into(), end), ChildOf(button))).id();
     Row { button, label, value }
 }
 

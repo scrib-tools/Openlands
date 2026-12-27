@@ -58,7 +58,7 @@ bytes.
   and `walkability` (`measure.rs:778`, `:800`, V); scatter asks `Terrain::excluded` (`scatter.rs:346`, V), which the
   game answers with "stamp weight > 0" only (`mw_worldgen/src/flora.rs:335-337`, V); anchor footprints have
   `distance` (`anchors.rs:44`, V). Walk limit `MoverParams::max_slope_deg` 46 (`ol_controller/src/mover.rs:91`, V).
-- Content path: `worldgen-town` turns a `placements.json` into a native mod with one `sf.placement_group`
+- Content path: `worldgen-town` turns a `placements.json` into a native mod with one `ol.placement_group`
   (`mw_worldgen/src/town.rs:1-3`, `apps/scrib/src/main.rs:162`, V); `worldgen-kit` builds `kit.json` from
   named authored anchors in one style (`kit.rs:1-3`, V). Map places: `MapPlace { discover: DiscoverRule::Near }`
   (`openlands/docs/specs/map.md:92-96`, specced).
@@ -74,7 +74,7 @@ falloff pad.
 
 ## Reuse check
 
-- **Bevy 0.20:** not applicable, offline tools. At runtime sites are ordinary static content (`sf.placement_group`
+- **Bevy 0.20:** not applicable, offline tools. At runtime sites are ordinary static content (`ol.placement_group`
   native mod, static scene, far field), map places (`ol_map`), and navmesh tiles baked once by `ol_bake` (missing
   or changed tiles rebuilt off the frame and cached, CONTRIBUTING 2026-11-26). No new runtime system.
 - **Crates:** no maintained crate places POIs on terrain (research §3). `ghx_proc_gen` 0.10.0 (MIT/Apache, Bevy
@@ -110,7 +110,7 @@ falloff pad.
 5. Clearing mask: a pure query over `sites.valid.json` that scatter and rocks read through `Terrain::excluded`.
 6. Content: hamlets ride the town path (`worldgen-site --guide` → `settle` → `placements.json` → `worldgen-town`,
    ledger S-2/SC-1); activity and remote sites go through `settle --activity` (kit fit of MU's building rings and
-   installations) and one native mod with one `sf.placement_group` per site.
+   installations) and one native mod with one `ol.placement_group` per site.
 7. Names (WG-NM1) are written into `sites.json`; map places (WG-NM2) are records in the site mod.
 
 **Site table (`sites.toml`, game data, generic schema).** One `[[row]]` per archetype:
@@ -177,7 +177,7 @@ or removed water), or when its weight overlaps an anchor stamp's weight > 0 (anc
 **WG-NM1 names (short design).** Port MU's TS name grammar and pack (51 grammars, 549 k names, capabilities row 26)
 into the vendored Rust as data with a loader (patch 05), plus a Dunmer/Ashlander/Imperial grammar pack shipped by the
 game. Each site draws from its `name_key` and culture, keyed by its `key` (stable), no duplicates in a world.
-Names land in `sites.json` `name`. WG-NM2 writes one `sf.map.place` per kept site (`discover: Near`, kind from the
+Names land in `sites.json` `name`. WG-NM2 writes one `ol.map.place` per kept site (`discover: Near`, kind from the
 row) so names appear on the map only once discovered (map.md MAP1).
 
 **Co-op:** an offline product, the same files on every peer; discovery stays per player in `MapReveal` (host).
@@ -213,10 +213,10 @@ back to the region map.
 | WG-P2 | site pads into `stamps.json` | Scrib `ol_worldgen` (`sites.rs` pads, bin) | V1 | anchor interiors bit-exact; wet/dry audit 0; band slope <= 46 | stamp count |
 | WG-V1b | clearing query + game scatter exclusion | Scrib `ol_worldgen` (`sites.rs`), `mw_worldgen` (`flora.rs`, `flora_towns.rs`) | V1 | no flora or rock inside a clearing; tile alone == whole run | flora census delta |
 | WG-P3a | `settle --activity`: kit fit of MU rings + installations | SW `crates/settle` | P1c, kits | every building ring gets an instance or a counted skip; same bytes twice | stats per row |
-| WG-P3b | site mod: one `sf.placement_group` per site | `mw_worldgen` (`town.rs`), app `main.rs` | P3a, P2 | groups == kept sites; instance count exact; same bytes twice | owner check WG-P-look |
+| WG-P3b | site mod: one `ol.placement_group` per site | `mw_worldgen` (`town.rs`), app `main.rs` | P3a, P2 | groups == kept sites; instance count exact; same bytes twice | owner check WG-P-look |
 | WG-P1e | road network nodes (waystations) as sites | SW `crates/roads`, `crates/sites` | P1c | nodes every 15-25 km of trunk, deterministic | census |
 | WG-NM1 | names: MU grammar + pack loader (patch 05) + game grammar pack | SW vendor + `crates/sites`; data pack | P1b | deterministic; no duplicate in 1000 draws or in a world | names in `sites.json` |
-| WG-NM2 | `sf.map.place` per kept site, `discover: Near` | `mw_worldgen` (site mod) | NM1, P3b, MAP1 | one place per kept site; rule and kind exact | map check later |
+| WG-NM2 | `ol.map.place` per kept site, `discover: Near` | `mw_worldgen` (site mod) | NM1, P3b, MAP1 | one place per kept site; rule and kind exact | map check later |
 
 ## As built
 

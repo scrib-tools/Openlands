@@ -12,7 +12,7 @@ question with yes and no.
 
 ## The grid of a full screen
 
-`kit::full_screen(commands, root, "sf-pause", title, colors)` gives `head`, `title` and `body`.
+`kit::full_screen(commands, root, "ol-pause", title, colors)` gives `head`, `title` and `body`.
 
 | Part | Place | Rule |
 |---|---|---|
@@ -63,7 +63,7 @@ stands nearby.
 | Group | `kit::group` | small heading, 24 px above it |
 | Tab | `kit::tabs`, `kit::tab` | words only; the open one is light and underlined |
 | Button | `spawn_framed_button` | thin line around it; only for an act (Take all, Confirm). Going back is a key, not a button in the middle |
-| Item cell | role `sf-cell`; the bag's grid (`GridPane::spawn_quiet`) | a plate, the icon, a count, one mark at most; the name stands in the tooltip or beside the grid |
+| Item cell | role `ol-cell`; the bag's grid (`GridPane::spawn_quiet`) | a plate, the icon, a count, one mark at most; the name stands in the tooltip or beside the grid |
 | Tooltip | `kit::tip`, `kit::tip_place` | right of the thing, left where there is no room; never over the thing, never off the screen; at most 360 px wide |
 | Key | `carry::spawn_key` | the key's name in a thin box, never a filled plate |
 | Bar | `spawn_bar` | a thin track with its number beside it |
@@ -98,7 +98,7 @@ A screen without the kit's grid puts `ScreenBody` on its root. The bag keeps its
 
 The theme `quiet` is several sheets (`sheets` of the `ui.theme` record), applied in order: `theme.css` (tokens, what the old sheet needs
 taken off), `kit.css` (the shared parts), then one per part: `menu`, `pause`, `options`, `start`, `loot`, `talk`, `services`, `books`, `creation`, `person`,
-`magic`, `hud`, all in `scrib/base/ui/themes/quiet/`. A lane edits only its own. A rule there names the screen (`.sf-pause .sf-row`) and uses tokens.
+`magic`, `hud`, all in `scrib/base/ui/themes/quiet/`. A lane edits only its own. A rule there names the screen (`.ol-pause .ol-row`) and uses tokens.
 
 The old look (theme `morrowind`) stays a choice in Options: its colours, pictures and frames on the same grid. It is not kept up beyond readable text.
 

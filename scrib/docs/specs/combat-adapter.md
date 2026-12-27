@@ -105,7 +105,7 @@ refresh (equip, attribute change) for the rules wrapper. Keys `mw.combat.poise.*
 - As built 2026-12-01 (C3a-mw): `mw_combat::poise` (`PoiseParams`: pool formula, `ArmourPart` shares) and
   `mw_player_bevy::poise` (`PoiseOutfit` from the avatar's `NPC_` worn outfit; pool + `spec()` in the vitals refresh
   from the sheet's modified Strength/Endurance; `follow_tuning` copies `tuning()` into the movesets). BG-126: the
-  framework values are `combat.poise.*` themselves, set by the builtin mod's `sf.tunable` records
+  framework values are `combat.poise.*` themselves, set by the builtin mod's `ol.tunable` records
   (`scrib/base/records/tunables.ron`: per_mv 20, regen_delay_s 1, regen_per_s 0.1, broken_s 1.5); the combat plugin
   registers and reads them (`mw_player_bevy::combat::read_tunables`), no `mw.` copy. Not yet: weapon weight / direction / blunt / charge multipliers on hit poise (C13 rules wrapper), creatures,
   cast armour, the player's own equipment (a player avatar that is no `NPC_` record is bare).

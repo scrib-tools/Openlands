@@ -142,7 +142,7 @@ framework games get objectives and a compass.
 |---|---|---|---|---|
 | DQ-16 | Spec: rpg.md "Quests" (objectives, status, aliases, facts, `QuestChanged`), journal-ui "Tracked quest" | docs | – | **done 2026-11-26** (new `openlands/docs/specs/quests.md`; rpg.md pointers; journal-ui.md "Tracked quest"; rpg-adapter.md "Quests (DQ-18)"; map.md Compass pointer) |
 | DQ-17a | quests.md core: `QuestStatus`, objectives, aliases, `StageFlags.status`, `SetQuestStatus`/`SetObjective`/`FillAlias`, `QuestChanged` deltas, `QuestDb` + `apply_quest`, quest facts, implicit objective, `PlayerQuests`; mechanical caller updates (`mw_rpg`, `mw_rpg_bevy`, `ol_rpg_ui`) | `ol_rpg` | DQ-16 | unit + postcard round trip |
-| DQ-17b | Saves: `sf/rpg` v2 (v1 migration), `CharacterSave` v5 with `PlayerQuests` (quests.md "Co-op and saves") | `ol_save_bevy` | DQ-17a | migration + golden tests |
+| DQ-17b | Saves: `ol/rpg` v2 (v1 migration), `CharacterSave` v5 with `PlayerQuests` (quests.md "Co-op and saves") | `ol_save_bevy` | DQ-17a | migration + golden tests |
 | DQ-18 | Morrowind mapping (rpg-adapter.md "Quests (DQ-18)"): `QuestDb` from journal topics (name, group, listed), QSTF/QSTR to status, restart reopens the group, presets' `quests.*` | `mw_rpg`, `mw_rpg_bevy` | DQ-17a | real-install exact |
 | DQ-19 | Quest-list rows (status, groups, `Failed` filter), `QuestDetail`, `tracked_view` (journal-ui.md "Tracked quest") | `ol_rpg_ui` | DQ-17a | unit |
 | DQ-20 | Journal quest tab + HUD `hud.quest` tracked line (Modern), book only (Classic) | `ol_ui_screens`, `mw_ui` | DQ-19 | owner DJ-5 |
@@ -158,7 +158,7 @@ engine ready for ambient lines.
 |---|---|---|---|---|
 | DQ-22 | Spec: rpg.md "Dialogue" rewrite (facts, criteria, specificity, priority, once/cooldown, writes) | docs | – | **done 2026-11-26** (new `openlands/docs/specs/dialogue-rules.md`; rpg.md "Database"/"Adapter hook" pointers + session contract; rpg-adapter.md "Rule compilation (DQ-24) and Voice barks (DQ-25)"; ai/world-reactions/crime `BarkCue` pointers) |
 | DQ-23a | Rule DB + `Facts` trait + selection, indexed by concept (dialogue-rules.md "Facts", "Rules", "Selection") | `ol_rpg` | DQ-22 | exact unit; seeded tie-break |
-| DQ-23b | `DialogueMemory` (once, cooldown, recency, `memory.*` writes), `RuleFired`, save section `sf/dialogue` v1 | `ol_rpg`, `ol_save_bevy` | DQ-23a | exact unit; round trip + age rebase |
+| DQ-23b | `DialogueMemory` (once, cooldown, recency, `memory.*` writes), `RuleFired`, save section `ol/dialogue` v1 | `ol_rpg`, `ol_save_bevy` | DQ-23a | exact unit; round trip + age rebase |
 | DQ-24a | INFO filters compiled to rules with OpenMW-order priority (rpg-adapter "Rule compilation") | `mw_rpg` | DQ-23a | equivalence test: same INFO as `accepts()` across sampled contexts on the real install; µs per query printed |
 | DQ-24b | Session, topic list, Info/Service Refusal on the rule DB (rpg.md "Adapter hook"); `accepts` kept only as the test oracle | `ol_rpg`, `mw_rpg`, `mw_rpg_bevy` | DQ-24a | DQ-24a test still exact; DQ-3 unchanged |
 | DQ-25a | `ol_rpg::barks`: `BarkCue` queue, dedupe, gates, budget, `BarkLine` out (dialogue-rules.md "Barks") | `ol_rpg` | DQ-23b | headless exact (storm of 20 cues) |

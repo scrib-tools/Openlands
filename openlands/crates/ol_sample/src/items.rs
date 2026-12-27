@@ -47,14 +47,14 @@ const CLEAR: f32 = 1e-3; // tunables: const (a rounding margin)
 pub struct Item {
     /// Its name: a key of `l10n/`, or the words themselves.
     pub name: String,
-    /// The `sf.interact.def` whose verbs it offers while it lies in the world.
+    /// The `ol.interact.def` whose verbs it offers while it lies in the world.
     pub interact: String,
     pub shape: Shape,
     #[serde(default)]
     pub material: Material,
     /// Where it is held, from the character's feet: to the right, up, ahead; meters.
     pub hold: Vec3,
-    /// The `sf.craft.page` that is read from it, if it is one.
+    /// The `ol.craft.page` that is read from it, if it is one.
     #[serde(default)]
     pub page: Option<String>,
 }
@@ -319,7 +319,7 @@ pub(crate) fn lay(
     }
 }
 
-/// Lets `owner` be used as the `sf.interact.def` that `kind` (record kind, def) names.
+/// Lets `owner` be used as the `ol.interact.def` that `kind` (record kind, def) names.
 pub(crate) fn offer(data: &mut InteractionData, index: &mut MessageWriter<IndexChange>, kind: (&str, &str), placement: PlacementId, object: Frame, owner: Entity) {
     let facts = ObjectFacts { record: RecordId::new(kind.1), model: None, class: TagId::of(kind.0) };
     if let Resolved::Data(def) = data.resolve(&facts, None) {

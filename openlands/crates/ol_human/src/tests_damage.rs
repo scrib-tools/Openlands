@@ -184,7 +184,7 @@ fn some_marks(bytes: &[u8]) -> Result<(), String> {
     Marks::from_text(text(bytes)?).map(drop).map_err(|e| e.to_string())
 }
 
-const RACE: &str = r#"[define(kind: "sf.human.race", id: "hill.tall", value: (shape: {"z_1": 0.5}, spread: {"z_2": 0.3},
+const RACE: &str = r#"[define(kind: "ol.human.race", id: "hill.tall", value: (shape: {"z_1": 0.5}, spread: {"z_2": 0.3},
   skin: Some((tone: (0.4, 0.3, 0.2), spread: 0.2, regions: {"face": (1.0, 0.9, 0.9)}))))]"#;
 const MARKS: &str = r#"[(point: "nose", place: At((0.0, 1.6, 0.1))), (point: "chin", place: View(view: "front", at: (12.0, 40.5)), sigma: Some(0.002))]"#;
 

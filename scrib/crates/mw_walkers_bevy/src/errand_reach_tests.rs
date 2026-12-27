@@ -356,7 +356,7 @@ fn a_given_cup_put_down_later_is_set_on_the_surface_below_it() {
 fn a_left_handed_errand_pick_up_aligns_onto_the_errands_own_stand_pose() {
     use ol_nav_bevy::NavCorridor;
     let Some(asset) = asset() else { return };
-    let left = r#"[ patch(kind: "sf.interact.use", id: "cup.pick_up", set: { "hands": left }) ]"#;
+    let left = r#"[ patch(kind: "ol.interact.use", id: "cup.pick_up", set: { "hands": left }) ]"#;
     let mut goals = Vec::new();
     for (hand, patches) in [("right", ""), ("left", left)] {
         let (mut app, walker) = setup_with(&asset, patches);

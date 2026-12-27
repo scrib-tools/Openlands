@@ -601,7 +601,7 @@ fn lost_links(exterior: &world::ExteriorReport) -> Option<String> {
     (exterior.unresolved_link_ends > 0).then(|| format!("{} door link ends lead to unindexed worldspaces", exterior.unresolved_link_ends))
 }
 
-/// Bakes the map layers the records name (every `sf.map.layer`), each in its own style, reading `view` and
+/// Bakes the map layers the records name (every `ol.map.layer`), each in its own style, reading `view` and
 /// writing `write`. Returns the map steps' manifest; prints the report, `left` keeps what did not bake and `progress` is told of it. `pictures`: where to put the assembled images.
 fn map_part(
     db: &Arc<ol_records::RecordDb>,
@@ -615,7 +615,7 @@ fn map_part(
     use mw_bake::map::{assemble_image, bake_map, write_png};
     let layers: Vec<ol_map::MapLayerId> = db.iter::<ol_map::MapLayer>().map(|(id, _)| ol_map::MapLayerId(id.clone())).collect();
     if layers.is_empty() {
-        println!("map: no sf.map.layer record; not baked");
+        println!("map: no ol.map.layer record; not baked");
         return None;
     }
     let mut merged = ol_bake::Manifest::default();

@@ -1,9 +1,9 @@
 //! `worldgen-town` (S3a, scrib-worldgen `docs/specs/settlements.md` "Milestone 2 files"): the settlement tool's
 //! `placements.json` (format 1) as a **native mod** Scrib loads like any other (`ol_mods::NativeRecords`), one
-//! `sf.placement_group` record ([`ol_world::PlacementGroup`]) holding the town's instances.
+//! `ol.placement_group` record ([`ol_world::PlacementGroup`]) holding the town's instances.
 //!
 //! - Mod folder (`--out`): `mod.toml` (id = `--id`, else the folder's name; `[content] assets = ["data"]`,
-//!   `records = ["records/town.ron"]`) and `data/records/town.ron`, one `define` of kind `sf.placement_group`, id
+//!   `records = ["records/town.ron"]`) and `data/records/town.ron`, one `define` of kind `ol.placement_group`, id
 //!   `worldgen.town.<name>` ([`group_id`]), worldspace [`mw_world::ids::EXTERIOR`] (the exterior a `view
 //!   "world:<guide>"` run streams).
 //! - One placement per instance, in file order, key = the instance's `id` (stable, unique; a repeated id is an
@@ -32,7 +32,7 @@
 //!
 //! The file's numbers are written in their shortest round-trip form (`{:?}`: positions as absolute engine metres
 //! read back to the same `WorldPos`; the rotation is the flora one, which `WorldTransform`'s serde form normalizes
-//! on read, up to an ulp); same inputs, same bytes. Loading it needs `sf.placement_group` registered with serde (`RecordDb::register_serde`).
+//! on read, up to an ulp); same inputs, same bytes. Loading it needs `ol.placement_group` registered with serde (`RecordDb::register_serde`).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -316,7 +316,7 @@ pub fn manifest(mod_id: &str, file: &PlacementsFile) -> String {
         id = ron_str(mod_id),
         name = ron_str(&format!("Worldgen town {}", file.name)),
         desc = ron_str(&format!(
-            "The settlement tool's {} town ({}, recipe {}, seed {}) as one sf.placement_group.",
+            "The settlement tool's {} town ({}, recipe {}, seed {}) as one ol.placement_group.",
             file.name, file.producer, file.recipe, file.seed
         )),
         root = ron_str(ASSET_ROOT),

@@ -38,7 +38,7 @@ pub struct Below {
 pub struct DriftStep {
     /// From this murk on: what the water takes of light a metre, the mean of its three colours.
     pub from_per_m: f32,
-    /// The id of a `sf.fx.effect` record that follows the eye, or [`NOTHING`].
+    /// The id of a `ol.fx.effect` record that follows the eye, or [`NOTHING`].
     pub effect: RecordId,
 }
 

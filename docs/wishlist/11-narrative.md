@@ -53,11 +53,11 @@ run), `D` = docs only.
 
 ## Feature table
 
-`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. DQ-n = `docs/roadmaps/dialogue-quests.md`.
+`ol/` = `openlands/crates/`, `mw/` = `scrib/crates/`. DQ-n = `docs/roadmaps/dialogue-quests.md`.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends |
 |---|---|---|---|---|---|---|---|
-| Conversation session: greeting, topics, choices, one speaker per player | BG3 | built | `sf/ol_rpg/src/dialogue.rs`, `mw/mw_rpg_bevy/src/dialogue.rs` | V | Fargoth flow owner-confirmed (DJ-1) | - | |
+| Conversation session: greeting, topics, choices, one speaker per player | BG3 | built | `ol/ol_rpg/src/dialogue.rs`, `mw/mw_rpg_bevy/src/dialogue.rs` | V | Fargoth flow owner-confirmed (DJ-1) | - | |
 | Conditional line selection (INFO filters), text macros, result scripts | Morrowind/OpenMW | built | `mw/mw_rpg/src/{filter,text,runner}.rs` | V | disposition and stat paths mostly headless | S | DQ-10 |
 | Dialogue window with clickable topic links | classic RPG | built | `ol_rpg/src/link.rs`, `ol_rpg_ui`, `ol_ui_screens/src/dialogue.rs` | V | resizable window wished | S | |
 | Persuasion and services from dialogue | Morrowind | partial | `mw_rpg_bevy/src/dialogue/{persuasion,services}.rs` | V | awaiting owner (DJ-2) | S | |

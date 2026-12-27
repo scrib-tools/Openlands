@@ -12,6 +12,6 @@
   define(kind: "sample.creature", id: "sample/crab", value: (
     height: 0.8, radius: 0.35, material: Yellow, fight: (moveset: "post", health: 30.0, stamina: 100.0, attack: 0.0),
   )),
-  define(kind: "sf.tunable", id: "swim.breath.hold_s", value: (value: "15", source: "guess: long enough to look round on the bottom")),
-  define(kind: "sf.tunable", id: "swim.breath.damage_per_s", value: (value: "10", source: "guess: ten seconds from full health")),
+  define(kind: "ol.tunable", id: "swim.breath.hold_s", value: (value: "15", source: "guess: long enough to look round on the bottom")),
+  define(kind: "ol.tunable", id: "swim.breath.damage_per_s", value: (value: "10", source: "guess: ten seconds from full health")),
 ]

@@ -1,12 +1,12 @@
 --!strict
--- Script API v0.1 tour (openlands docs/specs/scripting.md "Curated API"): every @sf module once.
+-- Script API v0.1 tour (openlands docs/specs/scripting.md "Curated API"): every @ol module once.
 -- Activate something: it gets the "lamp" entity script, and a copy of it appears 1 m above it for
 -- three seconds.
-local core = require("@sf/core")
-local events = require("@sf/events")
-local timers = require("@sf/timers")
-local world = require("@sf/world")
-local interfaces = require("@sf/interfaces")
+local core = require("@ol/core")
+local events = require("@ol/events")
+local timers = require("@ol/timers")
+local world = require("@ol/world")
+local interfaces = require("@ol/interfaces")
 
 -- Top level: registration only. The world isn't readable here (no slot is open); use on_load.
 local s = core.storage()

@@ -357,7 +357,7 @@ fn the_classic_entries_are_there_at_once() {
     until(&mut app, "the save before it", |app| app.world().resource::<SaveSession>().last_path.as_ref() == Some(&saves[0]));
 
     // A backup alone is a save too.
-    let bak = saves[0].with_extension("sfsave.bak");
+    let bak = saves[0].with_extension("olsave.bak");
     std::fs::rename(&saves[0], &bak).expect("only the backup is left");
     std::fs::remove_file(&saves[1]).expect("deleted");
     let mut app = start_over(&slow, &root, 10.0, |app| set(app, "ui.main_menu.look", Value::Str("classic".into())));

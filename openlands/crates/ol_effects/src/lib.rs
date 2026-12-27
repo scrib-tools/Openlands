@@ -11,7 +11,7 @@
 //!
 //! Slice E1 (core): the stat archetypes, inflict / end / skip, stacking, events, [`TestRules`].
 //! Slice E2 (rules seam): [`EffectRules`] with [`CastModel`], [`LandModel`], [`ItemModel`], and the
-//! modern defaults [`StandardEffectRules`] as pure `sf.effects.*` rule functions.
+//! modern defaults [`StandardEffectRules`] as pure `ol.effects.*` rule functions.
 //! Slice E3 (book + casting): [`SpellBook`] and [`SourceTable`], [`apply_book`] with `Cast`,
 //! `Learn` / `Forget` / `Select`, cures, powers recharging on [`GameMinutes`], cooldowns, and the
 //! `Request` archetype ([`EffectRequest`]). Slice E4 (saves): [`EffectsSave`] with tick rebasing and

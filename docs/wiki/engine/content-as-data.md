@@ -18,17 +18,17 @@ Records live in `scrib/base/records/` unless another path is given.
 
 | To add or change | Record kind | File |
 |---|---|---|
-| A routine (a chain of object uses) | `sf.interact.activity` | `activities.ron` |
-| An everyday gesture, what it asks for nearby | `sf.interact.mannerism`, `.landmark` | `mannerisms.ron` |
-| How an object is held and used, kinds of object | `sf.interact.use`, `.prop_class`, `.carry_class`, `.bind`; `sf.anim.hand_pose`, `.hand_frame` | `object_use.ron` |
-| Places to sit, lie, lean; verbs; clip families and fallbacks; bases (what a body is in: parts, sleeps, hips on the seat) and which census furniture shape gets which family (`measured`) | `sf.interact.def`, `.verb`, `.clip_family`, `.clip_fallback` | `interaction.ron` |
-| Who is where at what hour | `sf.ai.schedule`, `mw.ai.schedule_rule` | `schedules.ron` |
-| What there is to do in a kind of place, and which places are of that kind | `sf.ai.place`, `.offer_group`; `mw.ai.place_rule` | `places.ron` |
-| Who takes cover when they shoot, and how gladly | `sf.ai.cover_of`; `sf.ai.cover` | `cover.ron` |
-| How people react, and who has which temper | `sf.ai.concern_kind`, `.concern_rule`; `sf.ai.temperament_of` | `reactions.ron`, `temperaments.ron` |
-| The bodies that walk, a navmesh each (size, step, slope, water, grain); bake after a change | `sf.nav.agent` | `nav_agents.ron` |
-| Who may mantle, vault, drop or jump at a navmesh link, and how far | `sf.ai.moves_of` | `moves.ron` |
-| Framework defaults of reactions and drives | `sf.ai.concern_feed`, `.temperament`; `.drive`, `.consideration` | `openlands/base/framework/records/` |
+| A routine (a chain of object uses) | `ol.interact.activity` | `activities.ron` |
+| An everyday gesture, what it asks for nearby | `ol.interact.mannerism`, `.landmark` | `mannerisms.ron` |
+| How an object is held and used, kinds of object | `ol.interact.use`, `.prop_class`, `.carry_class`, `.bind`; `ol.anim.hand_pose`, `.hand_frame` | `object_use.ron` |
+| Places to sit, lie, lean; verbs; clip families and fallbacks; bases (what a body is in: parts, sleeps, hips on the seat) and which census furniture shape gets which family (`measured`) | `ol.interact.def`, `.verb`, `.clip_family`, `.clip_fallback` | `interaction.ron` |
+| Who is where at what hour | `ol.ai.schedule`, `mw.ai.schedule_rule` | `schedules.ron` |
+| What there is to do in a kind of place, and which places are of that kind | `ol.ai.place`, `.offer_group`; `mw.ai.place_rule` | `places.ron` |
+| Who takes cover when they shoot, and how gladly | `ol.ai.cover_of`; `ol.ai.cover` | `cover.ron` |
+| How people react, and who has which temper | `ol.ai.concern_kind`, `.concern_rule`; `ol.ai.temperament_of` | `reactions.ron`, `temperaments.ron` |
+| The bodies that walk, a navmesh each (size, step, slope, water, grain); bake after a change | `ol.nav.agent` | `nav_agents.ron` |
+| Who may mantle, vault, drop or jump at a navmesh link, and how far | `ol.ai.moves_of` | `moves.ron` |
+| Framework defaults of reactions and drives | `ol.ai.concern_feed`, `.temperament`; `.drive`, `.consideration` | `openlands/base/framework/records/` |
 | The clip behind a slot | none (a table) | `scrib/base/animation/sources.ron` |
 | The clip a clip starts from or ends on | `starts_from`, `ends_on` of its slot; how much gap the bake closes: the `pose_match` block | the same file |
 | A posed move | none (a file each) | `scrib/base/animation/poses/` |
@@ -51,41 +51,41 @@ Records live in `scrib/base/records/` unless another path is given.
 | Which of the game's land textures stand for those materials (read at load, no bake) | none (a table) | `scrib/base/worldgen/ground_materials.toml` |
 | Which of the game's models stand for a generated world's plants and rocks (read at load, no bake) | none (a table per world) | `scrib/base/worldgen/scatter_models.toml` |
 | The framework's combat difficulty rows, ragdoll reaction curves, rock classes, climate classes and rock regimes | none (a file each) | `openlands/base/framework/{combat,ragdoll,rockgen,worldgen}/` |
-| Who buys stolen goods, and at what part of the price (counts while `crime.fence.enabled` is on) | `sf.crime.fence` | `fences.ron` |
-| How a spell's bolt flies (size, speed, drop, life), for all or for one magic effect | `sf.combat.projectile` | `projectiles.ron` |
-| What a quest asks for, by stage (read once the tracked quest has its host) | `sf.quest.steps` | `quest_steps.ron` |
-| A magic effect, a word, a spell made of words (read by the engine, no game registers the kinds yet) | `sf.effects.effect`, `sf.effects.word`, `sf.effects.spell` | `openlands/docs/specs/magic.md` M1 |
-| What burns, gets wet, freezes: a state that lasts, and what sets it off or ends it | `sf.effects.state`, `sf.effects.reaction` | `world_reacts.ron` |
-| Which materials and lamps react at all, for objects nobody gave tags | `sf.effects.thing` | `world_reacts.ron` |
-| A group of the magic window (which spells, which items cast by hand, title, column) | `sf.effects.book_section` | `magic_window.ron` |
+| Who buys stolen goods, and at what part of the price (counts while `crime.fence.enabled` is on) | `ol.crime.fence` | `fences.ron` |
+| How a spell's bolt flies (size, speed, drop, life), for all or for one magic effect | `ol.combat.projectile` | `projectiles.ron` |
+| What a quest asks for, by stage (read once the tracked quest has its host) | `ol.quest.steps` | `quest_steps.ron` |
+| A magic effect, a word, a spell made of words (read by the engine, no game registers the kinds yet) | `ol.effects.effect`, `ol.effects.word`, `ol.effects.spell` | `openlands/docs/specs/magic.md` M1 |
+| What burns, gets wet, freezes: a state that lasts, and what sets it off or ends it | `ol.effects.state`, `ol.effects.reaction` | `world_reacts.ron` |
+| Which materials and lamps react at all, for objects nobody gave tags | `ol.effects.thing` | `world_reacts.ron` |
+| A group of the magic window (which spells, which items cast by hand, title, column) | `ol.effects.book_section` | `magic_window.ron` |
 | A game screen's layer and whether the world waits (every screen; a mod patches or adds one; read by `mw_boot_bevy/src/ui_screens.rs`, a saved change counts from the next opening) | `ui.screen` | `scrib/base/records/screens.ron` |
 | An entry of a menu, and where it stands (so far the pause menu; what an entry does is a `PauseChoice`) | `ui.menu_entry` | `scrib/base/records/screens.ron`; the sample's `records/ui.ron` |
-| A particle effect | `sf.fx.effect` | `fx/<name>.ron`, one file each ([particles](particles.md)) |
-| A kind of cloth | `sf.cloth.kind` | `cloth/<name>.ron`, one file each ([cloth](cloth.md)) |
-| A kind of hot air that bends the picture (a plume, a layer) | `sf.heat.source` | `heat.ron` ([heat haze](heat-haze.md)); where in a test level: its word `heat` |
-| Which particle effects a spell plays (cast, trail, burst, hit), for all or for one magic effect | `sf.fx.spell` | `spell_fx.ron` |
+| A particle effect | `ol.fx.effect` | `fx/<name>.ron`, one file each ([particles](particles.md)) |
+| A kind of cloth | `ol.cloth.kind` | `cloth/<name>.ron`, one file each ([cloth](cloth.md)) |
+| A kind of hot air that bends the picture (a plume, a layer) | `ol.heat.source` | `heat.ron` ([heat haze](heat-haze.md)); where in a test level: its word `heat` |
+| Which particle effects a spell plays (cast, trail, burst, hit), for all or for one magic effect | `ol.fx.spell` | `spell_fx.ron` |
 | Which items are soul gems | `mw.soul_gems` | `soul_gems.ron` |
 | Who drowns and who sinks in the engine's sample | `sample.swimmer` | `openlands/crates/ol_sample/base/assets/records/swimming.ron` |
-| Which splash a fall into water plays, by its energy | `sf.fx.water` | `water_fx.ron` |
-| What a fight sounds like: a weapon's swing and what it adds to a hit; a sound under a name of its own, with its range of pitch and volume | `sf.combat.weapon_sound`; `sf.audio.cue` | `blow_sounds.ron` (what the struck material adds: `sound` in `hit_feel.ron`) |
-| What a swing throws up on a wall, a tree or a rock, by the surface's name | `sf.fx.surface` | `surface_fx.ron` |
-| What a landed hit shows (and may override in its feel), by weapon weight, tier and struck material | `sf.combat.hit_feel` | `hit_feel.ron` |
-| Which music plays when (a mood: its folders and tracks, when, priority) | `sf.audio.music` | `music.ron` |
-| What a surface sounds like when something of it hits something, or slides | `sf.audio.impact` | `impact_sounds.ron` |
+| Which splash a fall into water plays, by its energy | `ol.fx.water` | `water_fx.ron` |
+| What a fight sounds like: a weapon's swing and what it adds to a hit; a sound under a name of its own, with its range of pitch and volume | `ol.combat.weapon_sound`; `ol.audio.cue` | `blow_sounds.ron` (what the struck material adds: `sound` in `hit_feel.ron`) |
+| What a swing throws up on a wall, a tree or a rock, by the surface's name | `ol.fx.surface` | `surface_fx.ron` |
+| What a landed hit shows (and may override in its feel), by weapon weight, tier and struck material | `ol.combat.hit_feel` | `hit_feel.ron` |
+| Which music plays when (a mood: its folders and tracks, when, priority) | `ol.audio.music` | `music.ron` |
+| What a surface sounds like when something of it hits something, or slides | `ol.audio.impact` | `impact_sounds.ron` |
 | What an item is made of, by its class or its id | `mw.item.surface` | `item_surfaces.ron` |
-| The shape of a print in snow and ash; who leaves which (worn boots, race, creature, model) | `sf.surface.print`; `mw.foot.print` | `foot_prints/*.ron`; `foot_rules.ron` |
+| The shape of a print in snow and ash; who leaves which (worn boots, race, creature, model) | `ol.surface.print`; `mw.foot.print` | `foot_prints/*.ron`; `foot_rules.ron` |
 | What moss looks like (a picture, or one drawn from noise); how mossy a region is | `surface.layer`; `moss` of `weather.climate` | `scrib/base/weather/surface-looks.ron`; `weather/level-climates.ron` |
-| What a model is made of, by a word in its textures' names; live for loaded models | `sf.surface.texture` | `texture_surfaces.ron` |
+| What a model is made of, by a word in its textures' names; live for loaded models | `ol.surface.texture` | `texture_surfaces.ron` |
 | Which objects break, into what, how much they hold; one object more (`mw.break.object`) or one kept whole | `mw.break.class`, `.object`, `.whole` | `breakables.ron` |
-| What a thing is for making (traits), where things are thrown together, what comes out, what it can do, a recipe page (`ol_crafting`; the sample's: `ol_sample/base/assets/records/making.ron`, with its tables, `sample.table`) | `sf.craft.traits`, `.way`, `.outcome`, `.power`, `.page` | `openlands/docs/specs/crafting.md` "Record formats" |
-| What a human body is measured by, a slider that shapes it (what it changes, what it holds), a ready-made person; fit again after a change of the first two | `sf.human.measure`, `.point`, `.slider`; `.preset` | `openlands/base/framework/records/human.ron` ([spec](../../../openlands/docs/specs/human-measures.md)) |
-| Which of those sliders and parts the creation screen's step of shaping a person offers, and which parts a second person changes (asked only with `character.human.enabled` on); the words of a person, slider or part | step `kind: shape` of `sf.chargen.flow`; Fluent `chargen-person-<id>`, `chargen-slider-<id>` (dashes for underscores; without one the id is shown) | `scrib/base/records/chargen.ron`, `scrib/base/l10n/en/scrib.ftl` ([spec](../../../openlands/docs/specs/human-creator.md)) |
+| What a thing is for making (traits), where things are thrown together, what comes out, what it can do, a recipe page (`ol_crafting`; the sample's: `ol_sample/base/assets/records/making.ron`, with its tables, `sample.table`) | `ol.craft.traits`, `.way`, `.outcome`, `.power`, `.page` | `openlands/docs/specs/crafting.md` "Record formats" |
+| What a human body is measured by, a slider that shapes it (what it changes, what it holds), a ready-made person; fit again after a change of the first two | `ol.human.measure`, `.point`, `.slider`; `.preset` | `openlands/base/framework/records/human.ron` ([spec](../../../openlands/docs/specs/human-measures.md)) |
+| Which of those sliders and parts the creation screen's step of shaping a person offers, and which parts a second person changes (asked only with `character.human.enabled` on); the words of a person, slider or part | step `kind: shape` of `ol.chargen.flow`; Fluent `chargen-person-<id>`, `chargen-slider-<id>` (dashes for underscores; without one the id is shown) | `scrib/base/records/chargen.ron`, `scrib/base/l10n/en/scrib.ftl` ([spec](../../../openlands/docs/specs/human-creator.md)) |
 | Which expressions of the ready-made human can move while it is shown; colour and roughness of each of its surfaces | none (a file; a mod's wins, live) | `openlands/base/framework/human/human.ron` ([adjustable human](parametric-human.md)); who stands in a test level: its word `humans`; its sliders: rows of the level's kit |
 | How skin, eyes and hair answer to light, by name; one more look | none (a file; a mod's wins, live) | `openlands/base/framework/human/looks.ron` ([skin, eyes and hair](skin-eyes-hair.md)); pieces in a test level: its word `body_parts` |
 | What the ready-made human can put on (a garment cut from the body), and how every garment is fitted to a body | none (a file; a mod's wins, live) | `openlands/base/framework/human/wardrobe.ron`; which joints make which part of the body: `parts.ron` beside it |
-| A feel number of a system | `sf.tunable` over a declared tunable | the base game: `tunables.ron`; a mod: a line `name = value  # why` in its `tunables/<anything>.toml` (no manifest entry; spec `tunables.md`); your own values: `<user data>/mods/my-tunables/tunables/my/<system>.toml`, written by a dev run with every tunable commented out (baked values only in a mod, then bake). All live when saved in a dev build |
+| A feel number of a system | `ol.tunable` over a declared tunable | the base game: `tunables.ron`; a mod: a line `name = value  # why` in its `tunables/<anything>.toml` (no manifest entry; spec `tunables.md`); your own values: `<user data>/mods/my-tunables/tunables/my/<system>.toml`, written by a dev run with every tunable commented out (baked values only in a mod, then bake). All live when saved in a dev build |
 
-How an object moves when used (lever, button, bell): `motions` of its `sf.interact.def` (`base/records/touch.ron`).
+How an object moves when used (lever, button, bell): `motions` of its `ol.interact.def` (`base/records/touch.ron`).
 
 ## How it works
 

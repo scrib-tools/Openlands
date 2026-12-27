@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Bevy-free generic game calendar for openlands: a data-driven `sf.calendar` record (months, leap rule, weekdays, eras, seasons, epoch) and an O(1) date view over the game clock"
+description = "Bevy-free generic game calendar for openlands: a data-driven `ol.calendar` record (months, leap rule, weekdays, eras, seasons, epoch) and an O(1) date view over the game clock"
 
 # clock.md "Calendar (C3)": strings and records, so not in `ol_ids` (ids + the integer clock).
 # Bevy-free and in hakari `final-excludes`: builds cold in seconds.

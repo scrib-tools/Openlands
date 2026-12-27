@@ -1,5 +1,5 @@
 // The controls of scene `level-human-races` (test-scene-kit.md). No keys: Insert (pad L3+R3) opens the panel. The peoples are the records
-// `sf.human.race` that are loaded; one more is one more record. `human.shape.<name>` as in human.kit.ron.
+// `ol.human.race` that are loaded; one more is one more record. `human.shape.<name>` as in human.kit.ron.
 Kit(
   title: "Peoples",
   sections: [

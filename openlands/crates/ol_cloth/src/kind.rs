@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordError};
 
 /// Record kind of a kind of cloth.
-pub const KIND: &str = "sf.cloth.kind";
+pub const KIND: &str = "ol.cloth.kind";
 /// The most single points one cloth is held at.
 pub const MAX_POINTS: usize = 8; // tunables: const (capacity: the shader's point slots)
 

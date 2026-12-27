@@ -4,16 +4,16 @@ Status: spec written 2026-11-26 (LW0c: moved out of [crime.md](crime.md), rewrit
 [crime roadmap](../../../docs/roadmaps/crime.md) decisions 8, 9 and 10); LW3, LW6, LW7 built 2026-11-29..12-01; "The pick
 seam" rewritten 2026-12-20 (LW0g) for the owner's lockpicking answers (DECISIONS "Lockpicking"; research
 `docs/research/locks-2026-12-20/`), its slices not built. Part of the crime system: shares
-its crates, `ObjectLaw`, `OffenceAttempt`, co-op rules and the `sf/crime` save section. Meets the activation pipeline
+its crates, `ObjectLaw`, `OffenceAttempt`, co-op rules and the `ol/crime` save section. Meets the activation pipeline
 of [interaction.md](interaction.md) "Activation contract" (as built: `ol_interaction_bevy/src/activate.rs`). Morrowind
 numbers: [crime-adapter.md](../../../scrib/docs/specs/crime-adapter.md) "Locks and traps (A5)".
 
 <!-- agent-summary -->
 > **Agent summary.** Crime owns the lock (`LockState { level, locked, key, hp, broken, impossible }`), the trap
 > (`TrapState`), keys, `LockRules` (pick, probe, force), `LockRequest` / `LockOutcome`, the trespass hook and the
-> lock and trap overlay in `sf/crime`. Interaction owns the door. A gate system in `ActivationSystems::Gates` refuses
+> lock and trap overlay in `ol/crime`. Interaction owns the door. A gate system in `ActivationSystems::Gates` refuses
 > an open with `Locked` or `TrapSprung`; `pick` and `probe` verbs become `LockRequest`s. Picking and probing go through one
-> seam: a minigame is a challenge kind, a data record (`sf.challenge.kind`) naming a Rust solver; every kind takes the
+> seam: a minigame is a challenge kind, a data record (`ol.challenge.kind`) naming a Rust solver; every kind takes the
 > same `ChallengeStart` and gives the same closed result set; the chance roll is the first kind ("auto", Classic).
 > Mastery and the per-player Normal / Simplified / Auto option act through the start inputs. Outcomes make noise
 > through `NoiseEvent`.
@@ -43,7 +43,7 @@ physical noise (IN18), the trap's effect (effects.md `Inflict`), perception (ai.
 
 | Who | Owns |
 |---|---|
-| Crime (`ol_crime`, `ol_crime_bevy`) | `LockState` (with `hp`), `TrapState`, keys, the gate, `LockRules` pick/probe/force, `LockRequest` / `LockOutcome`, trespass and vandalism offences, outcome noise, the lock and trap overlay in `sf/crime` |
+| Crime (`ol_crime`, `ol_crime_bevy`) | `LockState` (with `hp`), `TrapState`, keys, the gate, `LockRules` pick/probe/force, `LockRequest` / `LockOutcome`, trespass and vandalism offences, outcome noise, the lock and trap overlay in `ol/crime` |
 | IN33 swing doors | the swing slot (Open/Closed, hinge, doorway queue); reads "Locked" from the gate's refusal |
 | IN37 forced entry | the blow: strength, weapon, contents risk, impact noise; writes `Bashed` (crime turns it into `LockRequest::Force`) |
 | IN18 noise | physical noise: impacts, doors, breaks |
@@ -140,16 +140,16 @@ chance roll is the first kind: "auto" and Classic pick it. Probe goes through th
 
 ### Kinds and slots are records
 
-`sf.challenge.kind` and `sf.challenge.slot` (`ol_crime::register_kinds`), read through `ol_vfs`/`ol_mods` like every
+`ol.challenge.kind` and `ol.challenge.slot` (`ol_crime::register_kinds`), read through `ol_vfs`/`ol_mods` like every
 record; defaults in `openlands/base/framework/records/challenges.ron`, patched by a game or mod. Live in a dev build;
 an open session keeps the kind it started with.
 
 ```ron
-define(kind: "sf.challenge.kind", id: "sweet_spot", value: (solver: "sweet_spot", view: Some("sweet_spot"), fallback: "roll",
+define(kind: "ol.challenge.kind", id: "sweet_spot", value: (solver: "sweet_spot", view: Some("sweet_spot"), fallback: "roll",
     params: { "window_min_deg": 6, "window_max_deg": 40, "partial_deg": 15, "turn_s": 1.0, "jam_s": 0.6,
               "notches.novice": 1, "notches.apprentice": 1, "notches.adept": 2, "notches.expert": 2, "notches.master": 3 },
     simplified: { "window_scale": 2.0, "break_scale": 0.0, "hold_to_turn": 0 })),
-define(kind: "sf.challenge.slot", id: "lock.pick", value: (default: "sweet_spot", auto: "roll")),
+define(kind: "ol.challenge.slot", id: "lock.pick", value: (default: "sweet_spot", auto: "roll")),
 ```
 
 - **Params** are named numbers; each solver declares them with unit, range and default (`ParamDef`, shaped like a
@@ -263,7 +263,7 @@ New tunables `lock.term_full`, `lock.auto_min_chance`, `lock.snap_chance.<tier>`
 
 **As built (LW11a part 3, 2026-12-22):** an approved use of a `Pick` or `Probe` class verb becomes the `LockRequest`
 (`request_sessions`). A verb's `requires` reads the object's state tags and its user's tags together (`locked` +
-`holding.lockpick`), and a `sf.interact.bind` with `adds: true` lays its def over whatever the object has. Morrowind's side:
+`holding.lockpick`), and a `ol.interact.bind` with `adds: true` lays its def over whatever the object has. Morrowind's side:
 `mw_crime_bevy/src/locks.rs` (held tool, stats, rules, wear, trap costs). Until `sweet_spot` has a solver every pick runs `roll`.
 The key wins: `mirror_key_tags` gives a player the user tag `has.key` (`TAG_HAS_KEY`) while the lock it looks at has a key it carries,
 and `pick` asks for its absence (one fixed tick behind the focus).
@@ -302,7 +302,7 @@ lock, trap }`, `TrapSprung { object, actor, source }`, `Refused { reason }`. `Ge
 **Scheduled locks** (a shop's street door at closing; MA8f, 2026-12-01): the schedule's owner (the AI's shop hours) sends
 `CrimeCommand::Lock { level }` at the closing edge and `Unlock` at the opening edge, as a script would. No second,
 rule-owned lock layer: crime stays the one source of lock state, so the gate, the `locked` tag, the prompt and the
-`sf/crime` save need nothing new, and a pick, bash or Open spell between edges wins until the next edge (the morning
+`ol/crime` save need nothing new, and a pick, bash or Open spell between edges wins until the next edge (the morning
 `Unlock` is a no-op on an open door; the evening `Lock` relocks a forced one, `broken` cleared like a script `Lock`).
 A level-less `Lock` uses the adapter's default (`script_lock_level`; Morrowind 100); the schedule may pass its own.
 
@@ -314,7 +314,7 @@ and input streams, never state. One challenge session per object; one `LockChang
 
 ## Saves
 
-`sf/crime` `objects: Vec<ObjectLaw>` carries `lock: Option<LockState>` and `trap: Option<Option<RecordId>>` as a sparse
+`ol/crime` `objects: Vec<ObjectLaw>` carries `lock: Option<LockState>` and `trap: Option<Option<RecordId>>` as a sparse
 overlay on content defaults: only changed objects, reverting equals base. Open challenge sessions are not saved (an attempt
 in progress is dropped, no wear); nothing of a minigame is saved ("Leaving and returning"). Shape golden with crime.md "Saves" (constructor: crime.md "Seams in code").
 
@@ -387,7 +387,7 @@ Bevy-free, exact, seeded (`ol_crime`), headless for the host (`ol_crime_bevy`):
 Rows and checks: [crime roadmap](../../../docs/roadmaps/crime.md) §4, Stage 1. **Built** (as-built detail: wiki
 rpg-and-scripting, ledger crime): LW3 `ol_crime/src/lock.rs` (gate, `StandardLockRules`, `Roll` `pick`/`probe` under
 `RollMode`, force, spells, `roll_seed`); LW6 `ol_crime_bevy/src/host.rs` (`LockAction::{Force, Open, Lock}`, no
-`Pick`/`Probe` yet); LW7 the `sf/crime` overlay.
+`Pick`/`Probe` yet); LW7 the `ol/crime` overlay.
 
 **Next, picking (owner 2026-12-20), one commit each, in order.** Engine first: checks run on a synthetic level
 `level-locks` (made in LW11a): chests at the five tiers, one trapped, a keyed door, a "requires a key" door, picks and

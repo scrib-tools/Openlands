@@ -41,7 +41,7 @@ fn records(rows: &str) -> Arc<RecordDb> {
 }
 
 fn fence(id: &str, value: &str) -> String {
-    format!(r#"define(kind: "sf.crime.fence", id: "{id}", value: ({value})),"#)
+    format!(r#"define(kind: "ol.crime.fence", id: "{id}", value: ({value})),"#)
 }
 
 struct Shop {

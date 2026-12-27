@@ -209,7 +209,7 @@ skill-raised = Your { $skill } skill increased to { $level }.
 item-broken = { $name } is broken.
 
 ## The graphics page (mw_exterior_bevy graphics_page.rs, tunables T5d): the overall preset and its
-## groups (keys `sf.graphics_preset`, `sg.*`); options `-<level>`, `custom` shown when the values
+## groups (keys `ol.graphics_preset`, `sg.*`); options `-<level>`, `custom` shown when the values
 ## match no level.
 -graphics-extremely_low = Extremely Low
 -graphics-low = Low

@@ -105,7 +105,7 @@ impl TravelBook {
         (Self { networks, stops, outgoing, baseline, operator_stops }, issues)
     }
 
-    /// Every `sf.travel.network` record of `db`, in first-definition order.
+    /// Every `ol.travel.network` record of `db`, in first-definition order.
     pub fn from_records(db: &RecordDb) -> (Self, Vec<BuildIssue>) {
         Self::build(db.iter::<TravelNetwork>().map(|(id, n)| (id.clone(), n.clone())))
     }

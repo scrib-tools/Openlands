@@ -1,4 +1,4 @@
-//! What a character sheet lists: [`SheetSection`] records (`sf.stats.section`), read against the content's
+//! What a character sheet lists: [`SheetSection`] records (`ol.stats.section`), read against the content's
 //! [`StatTable`]. One more section, or one more stat in one, is one more row in a file.
 
 use serde::{Deserialize, Serialize};
@@ -7,7 +7,7 @@ use ol_records::{RecordDb, RecordError};
 use crate::{SheetRead, StatIdx, StatTable};
 
 /// The record kind.
-pub const SECTION_RECORD: &str = "sf.stats.section";
+pub const SECTION_RECORD: &str = "ol.stats.section";
 
 /// Keeps the stats whose companion counter `<prefix><stat key>` holds `value`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

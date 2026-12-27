@@ -1,13 +1,13 @@
 // Scrib's graphics presets (builtin mod `mw`; tunables spec "Presets are bundles of tunables",
-// slice T5b): one `sf.tunable_preset` record per driver. `sf.graphics_preset` sets the UE-style
+// slice T5b): one `ol.tunable_preset` record per driver. `ol.graphics_preset` sets the UE-style
 // scalability groups (`sg.*`); each group's levels write its tunables at the `Preset` layer.
 // A mod changes a level with its own record naming the same driver (merged in load order, the
 // later value wins). Sources: `source` for the record, `sources` per level and key.
 // Low..Ultra are the old `Quality` table (golden-tested in mw_exterior_bevy::quality_presets);
 // Extremely low is the floor for weak machines and CPU/GPU comparisons, below Low.
 [
-  define(kind: "sf.tunable_preset", id: "sf.graphics_preset", value: (
-    driver: "sf.graphics_preset",
+  define(kind: "ol.tunable_preset", id: "ol.graphics_preset", value: (
+    driver: "ol.graphics_preset",
     source: "industry: UE scalability (sg.* groups set together by the overall level)",
     levels: {
       "extremely_low": { "sg.view_distance": "extremely_low", "sg.shadows": "extremely_low", "sg.lighting": "extremely_low", "sg.post": "extremely_low", "sg.textures": "extremely_low", "sg.effects": "extremely_low", "sg.water": "extremely_low", "sg.sky": "extremely_low" },
@@ -21,7 +21,7 @@
   // View distance (industry-audit.md J1): one bias scales LOD selection, size culling and the far
   // handoff d1 (the baked 400 m x bias); the size-culling cutoff matches OpenMW's 2 px on High, our
   // 1 px LOD budget on Ultra (ledger statics 2026-10-12).
-  define(kind: "sf.tunable_preset", id: "sg.view_distance", value: (
+  define(kind: "ol.tunable_preset", id: "sg.view_distance", value: (
     driver: "sg.view_distance",
     source: "measured: docs/ledger/statics.md 2026-10-12 (bias and size culling per level)",
     levels: {
@@ -49,7 +49,7 @@
   // shadows 2026-10-19, presets cut to 160-280 m; F5's λ 0.92 on High and Ultra reverted 2026-11-29, owner SH-39:
   // worse from afar); PCSS on High and Ultra (shadows F5);
   // Hardware2x2 on Low, else temporal under TAA/DLSS (SH-12).
-  define(kind: "sf.tunable_preset", id: "sg.shadows", value: (
+  define(kind: "ol.tunable_preset", id: "sg.shadows", value: (
     driver: "sg.shadows",
     source: "measured: docs/ledger/shadows.md 2026-10-19 (cascades), owner 2026-11-01 (lamp contact), SH-12/SH-14/SH-16",
     levels: {
@@ -117,7 +117,7 @@
 
   // Lighting: GTAO 1x2 / 2x2 / 3x3 on Medium / High / Ultra (ledger shadows 2026-10-21, ~0.9 ms at
   // 1440p High); the probe GI on High and Ultra (gi.md slice 1).
-  define(kind: "sf.tunable_preset", id: "sg.lighting", value: (
+  define(kind: "ol.tunable_preset", id: "sg.lighting", value: (
     driver: "sg.lighting",
     source: "measured: docs/ledger/shadows.md 2026-10-21 (GTAO per level); gi.md slice 1",
     levels: {
@@ -138,7 +138,7 @@
   // Post: bloom off on Low (screen-space-effects research 4.11), its scatter two thirds of
   // Bloom::NATURAL; MSAA on Low, else a temporal resolve (DLSS in DLSS builds: Quality on High/Ultra, owner 2026-11-17, `auto` on Medium; TAA otherwise;
   // ROADMAP 1.3). Extremely low: DLSS Performance where the build has DLSS, else MSAA.
-  define(kind: "sf.tunable_preset", id: "sg.post", value: (
+  define(kind: "ol.tunable_preset", id: "sg.post", value: (
     driver: "sg.post",
     source: "industry: screen-space-effects research 4.11 (bloom); ROADMAP 1.3 (temporal resolve)",
     levels: {
@@ -167,7 +167,7 @@
   )),
   // Builds without DLSS: TAA where the others say `auto` (which would resolve to TAA anyway), and MSAA
   // (no temporal resolve) on Extremely low instead of an upscaler the build can't run.
-  define(kind: "sf.tunable_preset", id: "sg.post.no_dlss", value: (
+  define(kind: "ol.tunable_preset", id: "sg.post.no_dlss", value: (
     driver: "sg.post",
     when: "!dlss",
     source: "industry: ROADMAP 1.3 (TAA in builds without DLSS)",
@@ -185,7 +185,7 @@
   // Textures: the load cap Low 512, Medium 1024, High 2048, Ultra none (ledger textures 2026-11-13,
   // textures.md §6); parallax none on Low, 16-layer occlusion on Medium, 32/5 and 64/8 relief on
   // High and Ultra (textures.md §9 T4d).
-  define(kind: "sf.tunable_preset", id: "sg.textures", value: (
+  define(kind: "ol.tunable_preset", id: "sg.textures", value: (
     driver: "sg.textures",
     source: "measured: docs/ledger/textures.md 2026-11-13 (cap); textures.md §9 T4d (parallax)",
     levels: {
@@ -204,7 +204,7 @@
   )),
 
   // Effects: no puddles and no shelter map on Low (surface-weather.md "Budget").
-  define(kind: "sf.tunable_preset", id: "sg.effects", value: (
+  define(kind: "ol.tunable_preset", id: "sg.effects", value: (
     driver: "sg.effects",
     source: "industry: surface-weather.md \"Budget\"",
     levels: {
@@ -220,7 +220,7 @@
   )),
 
   // Water: the FFT tier of the level (water.md "Performance budgets"); Low is the lowest tier.
-  define(kind: "sf.tunable_preset", id: "sg.water", value: (
+  define(kind: "ol.tunable_preset", id: "sg.water", value: (
     driver: "sg.water",
     source: "industry: water.md \"Performance budgets\"",
     levels: {
@@ -261,7 +261,7 @@
   )),
 
   // Sky: the clouds' weather map per sample on High and Ultra (weather.md, distant weather).
-  define(kind: "sf.tunable_preset", id: "sg.sky", value: (
+  define(kind: "ol.tunable_preset", id: "sg.sky", value: (
     driver: "sg.sky",
     source: "industry: weather.md (distant weather)",
     levels: {

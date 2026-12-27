@@ -222,7 +222,7 @@ fn display_a_run_with_its_own_window_ignores_the_file() {
     let file = dir.path().join("machine.toml");
     std::fs::write(
         &file,
-        "[sf]\nwindow_mode = \"windowed\"\nresolution = \"1600x900\"\nvsync = false\n",
+        "[ol]\nwindow_mode = \"windowed\"\nresolution = \"1600x900\"\nvsync = false\n",
     )
     .unwrap();
     let mut app = start(Some(&file), false, Window::default());
@@ -241,7 +241,7 @@ fn display_a_run_with_its_own_window_ignores_the_file() {
 fn display_a_size_from_a_bigger_monitor_comes_back_after_a_revert() {
     let dir = tempfile::tempdir().unwrap();
     let file = dir.path().join("machine.toml");
-    let saved = "[sf]\nwindow_mode = \"windowed\"\nresolution = \"2560x1440\"\n";
+    let saved = "[ol]\nwindow_mode = \"windowed\"\nresolution = \"2560x1440\"\n";
     std::fs::write(&file, saved).unwrap();
     let mut app = start(Some(&file), true, borderless());
     monitor(&mut app, 1920, 1080);
@@ -370,7 +370,7 @@ fn display_a_saved_monitor_gets_the_window_in_the_first_frame() {
     let file = dir.path().join("machine.toml");
     let run = |mode: &str, saved: bool, plugged: bool| {
         let text = format!(
-            "[sf]\nmonitor = \"tv\"\nwindow_mode = \"{mode}\"\nresolution = \"1600x900\"\n"
+            "[ol]\nmonitor = \"tv\"\nwindow_mode = \"{mode}\"\nresolution = \"1600x900\"\n"
         );
         std::fs::write(&file, text).unwrap();
         let mut app = start(Some(&file), saved, borderless());

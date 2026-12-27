@@ -40,7 +40,7 @@ pub const HUD_SAFE_PCT: Def<f32> = def!(float "ui.hud.safe_pct" = 2.5)
     .lifetime(Lifetime::Live);
 
 /// `ui.hud.layout`: the id of the `ui.hud_layout` record under the player's own arrangement. A game's mod names another with
-/// an `sf.tunable` record, which is also what an id nobody defines falls back to. Without a record of the default's id the
+/// an `ol.tunable` record, which is also what an id nobody defines falls back to. Without a record of the default's id the
 /// parts stand where their own records and code put them.
 pub const HUD_LAYOUT_ACTIVE: Def<&'static str> = def!(text "ui.hud.layout" = "default")
     .help("The arrangement of the HUD the player's own changes go over: the id of a ui.hud_layout record")

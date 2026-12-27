@@ -1,4 +1,4 @@
-//! Interactions as data (interaction-data.md, IN48a): the `sf.interact.def` / `.bind` / `.verb` record
+//! Interactions as data (interaction-data.md, IN48a): the `ol.interact.def` / `.bind` / `.verb` record
 //! kinds, their named file form, validation into [`DataIssue`]s, and the overlay of a data layer onto
 //! the def the code builds. Bevy-free; the shell (`ol_interaction_bevy`) rebuilds and caches.
 //!
@@ -24,15 +24,15 @@ use crate::motion::{Motion, MotionData};
 use crate::outcome::OutcomeData;
 
 /// Record kind of a def layer ([`DefData`]).
-pub const DEF_KIND: &str = "sf.interact.def";
+pub const DEF_KIND: &str = "ol.interact.def";
 /// Record kind of a binding ([`BindData`]).
-pub const BIND_KIND: &str = "sf.interact.bind";
+pub const BIND_KIND: &str = "ol.interact.bind";
 /// Record kind of a verb of the vocabulary ([`VerbData`]).
-pub const VERB_KIND: &str = "sf.interact.verb";
+pub const VERB_KIND: &str = "ol.interact.verb";
 /// Record kind of a kind's fallback clip family ([`ClipFallbackData`]).
-pub const CLIP_FALLBACK_KIND: &str = "sf.interact.clip_fallback";
+pub const CLIP_FALLBACK_KIND: &str = "ol.interact.clip_fallback";
 /// Record kind of how a pose family's clips play ([`ClipFamilyData`]).
-pub const CLIP_FAMILY_KIND: &str = "sf.interact.clip_family";
+pub const CLIP_FAMILY_KIND: &str = "ol.interact.clip_family";
 
 /// Registers this module's kinds, the outcomes' ([`crate::outcome`]), the links' ([`crate::link`]), the activities' and the object-use kinds
 /// ([`crate::object_use::register_kinds`]); the adapter calls this from its `ContentAdapter::register_kinds`.
@@ -134,7 +134,7 @@ pub struct CarryData {
     pub pairs_with: FilterData,
 }
 
-/// `sf.interact.def`: one def layer, record id = its key (a base record id, or a name bindings use).
+/// `ol.interact.def`: one def layer, record id = its key (a base record id, or a name bindings use).
 ///
 /// The maps are plain defaults (absent = empty = nothing overlaid), never `Option<Map>`, so a mod's
 /// `set: {"verbs.read": ..}` finds a map on any layer. A map value `None` removes that entry from the
@@ -152,14 +152,14 @@ pub struct DefData {
     pub carry: Option<CarryData>,
     /// `Some` replaces the code default's; absent keeps it.
     pub destructible: Option<DestructibleDef>,
-    /// The object's `sf.interact.prop_class` (object use, OU3): what its uses and grips are. Not part of the
+    /// The object's `ol.interact.prop_class` (object use, OU3): what its uses and grips are. Not part of the
     /// def: a layer with only this keeps the code default.
     pub prop_class: Option<String>,
     /// How the object moves with its states ([`crate::motion`]). Not part of the def, as `prop_class`.
     pub motions: BTreeMap<String, Option<MotionData>>,
 }
 
-/// What a binding matches: exactly one key (an `sf.interact.outcome` may have none).
+/// What a binding matches: exactly one key (an `ol.interact.outcome` may have none).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MatchData {
@@ -172,12 +172,12 @@ pub struct MatchData {
     pub class: Option<String>,
 }
 
-/// `sf.interact.bind`: which objects a def layer applies to; record id = the binding's own name.
+/// `ol.interact.bind`: which objects a def layer applies to; record id = the binding's own name.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct BindData {
     #[serde(rename = "match")]
     pub matcher: MatchData,
-    /// The `sf.interact.def` record id.
+    /// The `ol.interact.def` record id.
     pub def: RecordId,
     /// `true`: the layer is added over whatever the object already has (its code default and the one layer the most
     /// specific binding picks), on every object matched, instead of competing to be that one layer.
@@ -185,7 +185,7 @@ pub struct BindData {
     pub adds: bool,
 }
 
-/// `sf.interact.verb`: a verb of the vocabulary; record id = the verb's name.
+/// `ol.interact.verb`: a verb of the vocabulary; record id = the verb's name.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct VerbData {
     /// The prompt word (English; the HUD localises it by key).
@@ -197,7 +197,7 @@ pub struct VerbData {
     pub runs: Option<String>,
 }
 
-/// `sf.interact.clip_fallback`: the clip family that plays for a family of its kind with no clips of its own (a
+/// `ol.interact.clip_fallback`: the clip family that plays for a family of its kind with no clips of its own (a
 /// `seat.throne` without clips sits as `seat.chair`); record id = the kind, the first segment of its families
 /// ([`clip_kind`]: `seat`). Never another kind's: a bed is not lain on with a chair's clips. A mod replaces a kind's
 /// fallback with a record of the same id; an empty `family` leaves the kind without one.
@@ -237,12 +237,12 @@ pub struct PoseSettle {
 impl Default for PoseSettle {
     fn default() -> Self {
         // The enter and exit clips step, and the body is moved along their clock.
-        // tunables: const (a record field's default: `sf.interact.clip_family` sets it per family)
+        // tunables: const (a record field's default: `ol.interact.clip_family` sets it per family)
         Self { enter: false, hold: true, exit: false, leave: true }
     }
 }
 
-/// `sf.interact.clip_family`: how the clips of a pose family play; record id = the family (`seat.chair`), or its kind
+/// `ol.interact.clip_family`: how the clips of a pose family play; record id = the family (`seat.chair`), or its kind
 /// ([`clip_kind`]: `seat`) for every family of that kind without a record of its own.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -305,7 +305,7 @@ fn clip_family_known(vocab: &Vocabulary, family: &str) -> bool {
 }
 
 /// The clip families a host loads and plays (interaction.md "Using a slot" 6): the ones the adapter's code defs
-/// name ([`Vocabulary::clip_families`]), every one an `sf.interact.def` record names, and each kind's fallback
+/// name ([`Vocabulary::clip_families`]), every one an `ol.interact.def` record names, and each kind's fallback
 /// ([`ClipFallbackData`]). Built once per load from the record db: a mod's furniture with its own family and clips
 /// needs no code.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -378,7 +378,7 @@ pub struct ObjectFacts {
 }
 
 /// The names the validator accepts, registered by the adapter (code verbs, tags, families) plus the
-/// `sf.interact.verb` records.
+/// `ol.interact.verb` records.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Vocabulary {
     verbs: BTreeMap<String, VerbData>,
@@ -402,10 +402,10 @@ impl Vocabulary {
         self.verbs.insert(name.to_owned(), data);
     }
 
-    /// Adds every `sf.interact.verb` record of `db` (a record relabels a verb added before), and the families of its
-    /// `sf.interact.clip_family` records: each record's kind is a pose family, a record of a family (`seat.chair`) and
+    /// Adds every `ol.interact.verb` record of `db` (a record relabels a verb added before), and the families of its
+    /// `ol.interact.clip_family` records: each record's kind is a pose family, a record of a family (`seat.chair`) and
     /// every family its `measured` shapes give are clip families. A new kind of base is one record, no code. The states
-    /// its `sf.interact.outcome` records add are state tags: adding one is what declares it.
+    /// its `ol.interact.outcome` records add are state tags: adding one is what declares it.
     pub fn add_records(&mut self, db: &RecordDb) {
         for (id, data) in db.iter::<VerbData>() {
             self.add_verb(id.as_str(), data.clone());
@@ -484,7 +484,7 @@ pub enum Problem {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DataIssue {
     pub kind: Problem,
-    /// The record kind (`sf.interact.def`).
+    /// The record kind (`ol.interact.def`).
     pub record_kind: &'static str,
     pub record: RecordId,
     /// The mod that last wrote the record (filled when the record db is known).
@@ -834,7 +834,7 @@ impl Bound {
     }
 }
 
-/// Records by the objects they match, the best one per key: what `sf.interact.bind` and `sf.interact.outcome` share.
+/// Records by the objects they match, the best one per key: what `ol.interact.bind` and `ol.interact.outcome` share.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct MatchIndex {
     by_record: HashMap<RecordId, Bound>,
@@ -929,7 +929,7 @@ pub fn last_source<T: Send + Sync + 'static>(db: &RecordDb, id: &RecordId) -> Op
 }
 
 impl Bindings {
-    /// Every `sf.interact.bind` record of `db`; a binding naming a missing def or with a `match` of
+    /// Every `ol.interact.bind` record of `db`; a binding naming a missing def or with a `match` of
     /// no key or several keys is skipped with one issue.
     #[must_use]
     pub fn from_db(db: &RecordDb) -> (Self, Vec<DataIssue>) {

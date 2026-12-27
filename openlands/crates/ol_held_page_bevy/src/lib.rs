@@ -1,5 +1,5 @@
 //! A page held up in both hands to be read (`docs/specs/map-in-hand.md`): a map, a letter, a journal. The record
-//! ([`ol_interaction::held_page::HeldPage`], `sf.interact.page`) says how the sheet is and which object use holds it; the
+//! ([`ol_interaction::held_page::HeldPage`], `ol.interact.page`) says how the sheet is and which object use holds it; the
 //! host says which screen is on it.
 //!
 //! **Use.** The host asks [`HeldPages::take`] and gets the [`PageSurface`]: it puts `UiTargetCamera(surface.camera)` on the
@@ -99,7 +99,7 @@ impl Default for HeldPageSettings {
 /// A sheet in somebody's hands. Despawning it puts the page away.
 #[derive(Component, Clone, Debug, PartialEq)]
 pub struct PageInHands {
-    /// The `sf.interact.page` record.
+    /// The `ol.interact.page` record.
     pub page: RecordId,
     pub holder: Entity,
     /// The player camera that reads it.

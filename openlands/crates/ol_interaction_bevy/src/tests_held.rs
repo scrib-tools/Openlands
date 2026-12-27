@@ -16,15 +16,15 @@ const BOX: PlacementId = PlacementId(91);
 
 /// `hum` goes on until the user does anything; `drone` only until a jump, half a second at most; `hush` stops both.
 const RECORDS: &str = r#"[
-    define(kind: "sf.interact.verb", id: "hum", value: (label: "Hum", priority: 1)),
-    define(kind: "sf.interact.verb", id: "drone", value: (label: "Drone")),
-    define(kind: "sf.interact.verb", id: "hush", value: (label: "Hush")),
-    define(kind: "sf.interact.def", id: "hum_box", value: (verbs: {
+    define(kind: "ol.interact.verb", id: "hum", value: (label: "Hum", priority: 1)),
+    define(kind: "ol.interact.verb", id: "drone", value: (label: "Drone")),
+    define(kind: "ol.interact.verb", id: "hush", value: (label: "Hush")),
+    define(kind: "ol.interact.def", id: "hum_box", value: (verbs: {
         "hum": (requires: (none: ["humming"])), "drone": (requires: (none: ["humming"])), "hush": (requires: (all: ["humming"])),
     })),
-    define(kind: "sf.interact.outcome", id: "hum", value: (verb: "hum", adds: { "humming": UntilRemoved, "warm": UntilRemoved }, held: ())),
-    define(kind: "sf.interact.outcome", id: "drone", value: (verb: "drone", adds: { "humming": Secs(0.5) }, held: (until: [Jump]))),
-    define(kind: "sf.interact.outcome", id: "hush", value: (verb: "hush", removes: ["humming"])),
+    define(kind: "ol.interact.outcome", id: "hum", value: (verb: "hum", adds: { "humming": UntilRemoved, "warm": UntilRemoved }, held: ())),
+    define(kind: "ol.interact.outcome", id: "drone", value: (verb: "drone", adds: { "humming": Secs(0.5) }, held: (until: [Jump]))),
+    define(kind: "ol.interact.outcome", id: "hush", value: (verb: "hush", removes: ["humming"])),
 ]"#;
 
 #[derive(Resource, Default)]

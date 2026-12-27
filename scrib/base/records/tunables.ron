@@ -1,213 +1,213 @@
-// Scrib's values over framework defaults (builtin mod `mw`, `sf.tunable` records at the `Mod`
+// Scrib's values over framework defaults (builtin mod `mw`, `ol.tunable` records at the `Mod`
 // layer; tunables spec "Names and the split"): the framework keeps its generic default, the game
 // says why it differs. A mod overrides one with its own record of the same id.
 [
-  define(kind: "sf.tunable", id: "scenekit.open_key", value: (
+  define(kind: "ol.tunable", id: "scenekit.open_key", value: (
     value: "insert",
     source: "decision: Ctrl is crouch and lowers the camera in this game, so no Ctrl chord (owner 2026-12-14); Insert is bound by nothing (mw_controls_bevy, live_ab, every kit checked; framework default ctrl+backspace)",
   )),
-  define(kind: "sf.tunable", id: "ui.theme.active", value: (
+  define(kind: "ol.tunable", id: "ui.theme.active", value: (
     value: "golden",
     source: "decision: the look of every screen (docs/specs/ui-golden.md; owner 2026-12-25), also shown when the player's theme is gone; quiet and the old look are choices in Options",
   )),
-  define(kind: "sf.tunable", id: "crime.law.arrest_from", value: (
+  define(kind: "ol.tunable", id: "crime.law.arrest_from", value: (
     value: "1",
     source: "decision: at any bounty a guard comes, stops and speaks at once, no warning first (owner 2026-12-26; framework default 40). Morrowind: a guard who saw the crime does so at any bounty (OpenMW 067accb58 mechanicsmanagerimp.cpp 1415), one who only sees the player from iCrimeThreshold 1000 on (actors.cpp 1201)",
   )),
-  define(kind: "sf.tunable", id: "shadow.sun.anchor", value: (
+  define(kind: "ol.tunable", id: "shadow.sun.anchor", value: (
     value: "true",
     source: "owner: 2026-12-26: SH-53, \"they don't jump from step to step, it's better\" (BG-522; framework default off)",
   )),
-  define(kind: "sf.tunable", id: "shadow.sun.step_deg", value: (
+  define(kind: "ol.tunable", id: "shadow.sun.step_deg", value: (
     value: "0",
     source: "owner: 2026-12-26: SH-53, the sun turns smoothly with the grid at the camera (framework default 0.1)",
   )),
-  define(kind: "sf.tunable", id: "audio.mouth.enabled", value: (
+  define(kind: "ol.tunable", id: "audio.mouth.enabled", value: (
     value: "true",
     source: "owner: 2026-12-26: AU-12, \"mouths move correctly\" (framework default off)",
   )),
-  define(kind: "sf.tunable", id: "fx.coronet.size", value: (
+  define(kind: "ol.tunable", id: "fx.coronet.size", value: (
     value: "0.6",
     source: "owner: 2026-12-26: FX-4, smaller splashes (framework default 1)",
   )),
-  define(kind: "sf.tunable", id: "fx.leaves.seasons", value: (
+  define(kind: "ol.tunable", id: "fx.leaves.seasons", value: (
     value: "false",
     source: "decision: seasons are a choice in this game, off by default (owner 2026-12-25; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "terrain.detail.displacement_m", value: (
+  define(kind: "ol.tunable", id: "terrain.detail.displacement_m", value: (
     value: "0.25",
     source: "decision: ground relief from the packs' `_nh` heights reads right at 20-30 cm on the West Gash ground (owner 2026-12-15, TR-REL1 run 3; framework default 0.05 m). Feet follow the base ground, so they can sink or float by up to this",
   )),
-  define(kind: "sf.tunable", id: "shadow.lamp.fade_m", value: (
+  define(kind: "ol.tunable", id: "shadow.lamp.fade_m", value: (
     value: "35,45",
     source: "guess: covers Balmora street blocks without nearby lamp shadow pop-in (visual-checks/shadows.md, audit 2026-11-01; framework default 15-25 m)",
   )),
-  define(kind: "sf.tunable", id: "anim.tint.stagger.impulse_gain", value: (
+  define(kind: "ol.tunable", id: "anim.tint.stagger.impulse_gain", value: (
     value: "1",
     source: "decision: a combat blow's push is the rules' push (mw_combat::push), applied whole by Delirium's partial ragdoll (delirium-reactions.md D3, owner 2026-12-03; framework default 0.5)",
   )),
-  define(kind: "sf.tunable", id: "combat.poise.per_mv", value: (
+  define(kind: "ol.tunable", id: "combat.poise.per_mv", value: (
     value: "20",
     source: "reference: Veloren poise ladder on a 100 pool, a 1H light ~20 so a bare body breaks on the third (combat-veloren.md §4, combat-adapter.md; was mw.combat.poise.per_mv, BG-126)",
   )),
-  define(kind: "sf.tunable", id: "combat.poise.regen_delay_s", value: (
+  define(kind: "ol.tunable", id: "combat.poise.regen_delay_s", value: (
     value: "1",
     source: "reference: Veloren 1 s re-stun buffer (combat-veloren.md §4; was mw.combat.poise.regen_delay_s)",
   )),
-  define(kind: "sf.tunable", id: "combat.poise.regen_per_s", value: (
+  define(kind: "ol.tunable", id: "combat.poise.regen_per_s", value: (
     value: "0.1",
     source: "reference: Veloren 10/s cap on a 100 pool (combat-veloren.md §4; was mw.combat.poise.regen_per_s)",
   )),
-  define(kind: "sf.tunable", id: "combat.poise.broken_s", value: (
+  define(kind: "ol.tunable", id: "combat.poise.broken_s", value: (
     value: "1.5",
     source: "reference: Veloren Dazed stun, its crit window (combat-veloren.md §4; was mw.combat.poise.broken_s)",
   )),
   // What this game's towns and rooms meter (exposure-tonemap.md "2e"): the framework's defaults are its own bare sky's.
-  define(kind: "sf.tunable", id: "exposure.expected.day", value: (
+  define(kind: "ol.tunable", id: "exposure.expected.day", value: (
     value: "0.3",
     source: "measured: 2026-12-08, Balmora, median of 5 views, Clear: +0.33 at 12:00, +0.23 to +0.35 at 8:00 (framework default 2.4: open ground, no buildings)",
   )),
-  define(kind: "sf.tunable", id: "exposure.expected.horizon", value: (
+  define(kind: "ol.tunable", id: "exposure.expected.horizon", value: (
     value: "-0.5",
     source: "measured: 2026-12-08, Balmora, median of 5 views, Clear: -0.32 at 19:30, -0.78 at 20:00 (framework default 2)",
   )),
-  define(kind: "sf.tunable", id: "exposure.expected.night", value: (
+  define(kind: "ol.tunable", id: "exposure.expected.night", value: (
     value: "-1.2",
     source: "measured: 2026-12-08, Balmora, median of 5 views, Clear: -1.5 at 20:30, -1.2 at 3:30; -3.1 at 21:00, where the exposure floor holds (framework default -1.9)",
   )),
-  define(kind: "sf.tunable", id: "exposure.indoor.expected", value: (
+  define(kind: "ol.tunable", id: "exposure.indoor.expected", value: (
     value: "-4.7",
     source: "measured, weakly: 2026-12-08, one view in each of two rooms, 4.5 and 5.3 stops under EV 7 (framework default 0); caves read brighter, -2.6 in the one read",
   )),
-  define(kind: "sf.tunable", id: "exposure.adapt.dark_near", value: (
+  define(kind: "ol.tunable", id: "exposure.adapt.dark_near", value: (
     value: "0.35",
     source: "measured: 2026-12-08, Balmora at noon: Overcast 1.4 stops under Clear on screen (owner 2026-11-26: about 1.5); 1.2 at the framework's 0.5",
   )),
-  define(kind: "sf.tunable", id: "groundcover.blades.enabled", value: (
+  define(kind: "ol.tunable", id: "groundcover.blades.enabled", value: (
     value: "true",
     source: "owner: 2026-12-09: what is built is on in the real game (GC-3: carpet good, trampling nice; framework default off)",
   )),
-  define(kind: "sf.tunable", id: "sky.clouds.noise.v2", value: (
+  define(kind: "ol.tunable", id: "sky.clouds.noise.v2", value: (
     value: "true",
     source: "owner: 2026-12-09: the new clouds are on in the real game, judged there (WE-20 open; framework default off)",
   )),
-  define(kind: "sf.tunable", id: "travel.follow.radius_m", value: (
+  define(kind: "ol.tunable", id: "travel.follow.radius_m", value: (
     value: "11.43",
     source: "reference: followers within 800 units travel with the player (OpenMW actionteleport.cpp 20-109; framework default 12 m)",
   )),
-  define(kind: "sf.tunable", id: "travel.place.max_door_hops", value: (
+  define(kind: "ol.tunable", id: "travel.place.max_door_hops", value: (
     value: "16",
     source: "guess: OpenMW's marker search walks doors with no cap (worldimp.cpp 3191-3245); a cap of 16 is a guess (framework default 8)",
   )),
   // What offers a ready level-up (openlands/docs/specs/stats.md "Level-up offer"): the game keeps the modern way;
   // the classic one (Morrowind: only after sleeping) is these two rows flipped: menu "false", sleep "true".
-  define(kind: "sf.tunable", id: "level.offer.menu", value: (
+  define(kind: "ol.tunable", id: "level.offer.menu", value: (
     value: "true",
     source: "decision: modern default, the level-up opens from the menu whenever ready (owner 2026-12-20, DECISIONS.md \"Level-up\")",
   )),
-  define(kind: "sf.tunable", id: "level.offer.sleep", value: (
+  define(kind: "ol.tunable", id: "level.offer.sleep", value: (
     value: "false",
     source: "decision: classic arm off by default; true with level.offer.menu false = Morrowind (OpenMW waitdialog.cpp onWaitingFinished; owner 2026-12-20)",
   )),
   // Off in the real game until the owner passed the look and its cost was measured in game (CONTRIBUTING.md "Off in the
   // real game until validated"). Their test scenes turn them on (`flags` in scenes.ron). To validate one, delete its row.
-  define(kind: "sf.tunable", id: "water.foam.look", value: (
+  define(kind: "ol.tunable", id: "water.foam.look", value: (
     value: "false",
     source: "owner: 2026-12-21: the new foam's look has not passed (WA-33, WA-40, WA-42; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "water.foam.field", value: (
+  define(kind: "ol.tunable", id: "water.foam.field", value: (
     value: "false",
     source: "owner: 2026-12-21: foam carried by the water has not passed on the sea (WA-34; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "water.whitecaps", value: (
+  define(kind: "ol.tunable", id: "water.whitecaps", value: (
     value: "false",
     source: "decision: the white crests' look (WA-47) and cost are not passed yet (BG-325, 2026-12-21; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "water.sea_far_waves", value: (
+  define(kind: "ol.tunable", id: "water.sea_far_waves", value: (
     value: "false",
     source: "decision: the far waves' look (WA-47) and cost are not passed yet (BG-325, 2026-12-24; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "water.crest_light", value: (
+  define(kind: "ol.tunable", id: "water.crest_light", value: (
     value: "false",
     source: "decision: the lit crests' look (WA-47) and cost are not passed yet (BG-325, 2026-12-25; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "water.sea_long_swell", value: (
+  define(kind: "ol.tunable", id: "water.sea_long_swell", value: (
     value: "false",
     source: "decision: the storm sea's look (WA-47) and cost are not passed yet (BG-325, 2026-12-25; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "water.sea_even_join", value: (
+  define(kind: "ol.tunable", id: "water.sea_even_join", value: (
     value: "false",
     source: "decision: the sea around the simulated shore (WA-43) is not looked at again yet (BG-325, 2026-12-25; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "water.sea_outer_surf", value: (
+  define(kind: "ol.tunable", id: "water.sea_outer_surf", value: (
     value: "0",
     source: "decision: the outer surf's look (WA-43) and cost are not passed yet (BG-325, 2026-12-25; framework default 1)",
   )),
-  define(kind: "sf.tunable", id: "water.reactive", value: (
+  define(kind: "ol.tunable", id: "water.reactive", value: (
     value: "false",
     source: "owner: 2026-12-21: rings and wakes have not passed (WA-35, BG-349; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "terrain.blend.enabled", value: (
+  define(kind: "ol.tunable", id: "terrain.blend.enabled", value: (
     value: "false",
     source: "owner: 2026-12-21: the look passed (TR-BL1) but the cost was never measured in game (frame-budget.md section 3; framework default on)",
   )),
-  define(kind: "sf.tunable", id: "ai.awareness.sought_alertness", value: (
+  define(kind: "ol.tunable", id: "ai.awareness.sought_alertness", value: (
     value: "1",
     source: "decision: 2026-12-22: guards who notice a wanted player faster have not had their look (BG-378; framework default 2)",
   )),
-  define(kind: "sf.tunable", id: "barks.occluded_mul", value: (
+  define(kind: "ol.tunable", id: "barks.occluded_mul", value: (
     value: "1",
     source: "decision: 2026-12-25: voices stopped by walls have not been heard in the game yet (call-outs.md; framework default 0.5)",
   )),
-  define(kind: "sf.tunable", id: "ai.travel.end_tolerance_m", value: (
+  define(kind: "ol.tunable", id: "ai.travel.end_tolerance_m", value: (
     value: "0.9144",
     source: "reference: OpenMW aitravel.cpp @ 5f3aafb, endTolerance max(64 units, speed * dt) (framework default 1 m)",
   )),
-  define(kind: "sf.tunable", id: "ai.travel.max_range_m", value: (
+  define(kind: "ol.tunable", id: "ai.travel.max_range_m", value: (
     value: "102.4",
     source: "reference: OpenMW aitravel.cpp @ 5f3aafb, isWithinMaxRange 7168 units (framework default: no cap in practice)",
   )),
-  define(kind: "sf.tunable", id: "ai.nav.link.fighters", value: (
+  define(kind: "ol.tunable", id: "ai.nav.link.fighters", value: (
     value: "true",
     source: "decision: 2026-12-25: a foe below a ledge never came up (BG-572); played from New Game to the second smuggler with it, no frame time at rest",
   )),
-  define(kind: "sf.tunable", id: "ai.perception.partial_gain", value: (
+  define(kind: "ol.tunable", id: "ai.perception.partial_gain", value: (
     value: "0",
     source: "decision: 2026-12-22: seeing a covered body by its shoulder has not had its look (BG-378; framework default 0.5)",
   )),
-  define(kind: "sf.tunable", id: "terrain.sand_look.style", value: (
+  define(kind: "ol.tunable", id: "terrain.sand_look.style", value: (
     value: "off",
     source: "owner: 2026-12-21: the shore is not finished, and this is the one part of it that reaches the game's beaches: sand keeps its own texture (framework default swash)",
   )),
-  define(kind: "sf.tunable", id: "camera.fp.ahead_least_m", value: (
+  define(kind: "ol.tunable", id: "camera.fp.ahead_least_m", value: (
     value: "0.25",
     source: "measurement: 2026-12-23 `measure_the_eye_through_a_run_and_a_stop`: a stop after a run takes the eye back 0.08 m, not 0.26 (0.12, not 0.37, with a two-handed weapon); standing it is 0.39 m ahead of the feet, not 0.21 (BG-529; framework default 0). Waits for the owner's look",
   )),
-  define(kind: "sf.tunable", id: "camera.fp.feel.travel", value: (
+  define(kind: "ol.tunable", id: "camera.fp.feel.travel", value: (
     value: "0.35",
     source: "guess: about a third of the steps, leans and nods of walking and running (owner 2026-12-23: very wobbly, BG-529; framework default 1). Waits for the owner's look: the panel's row has both",
   )),
-  define(kind: "sf.tunable", id: "camera.fp.feel.fov_widen", value: (
+  define(kind: "ol.tunable", id: "camera.fp.feel.fov_widen", value: (
     value: "0.15",
     source: "owner: 2026-12-26: wider view in a sprint, \"yes at 0.15\" (FP-6; framework default 0.19)",
   )),
-  define(kind: "sf.tunable", id: "camera.fp.own_eye", value: (
+  define(kind: "ol.tunable", id: "camera.fp.own_eye", value: (
     value: "true",
     source: "owner: 2026-12-26: \"yes, much better\" (FP-6; framework default off)",
   )),
-  define(kind: "sf.tunable", id: "quests.hud.tracked_line", value: (
+  define(kind: "ol.tunable", id: "quests.hud.tracked_line", value: (
     value: "off",
     source: "decision: the followed quest's line on the HUD waits for the owner's look (DJ-17, 2026-12-22; framework default always)",
   )),
-  define(kind: "sf.tunable", id: "audio.step.enabled", value: (
+  define(kind: "ol.tunable", id: "audio.step.enabled", value: (
     value: "true",
     source: "owner: 2026-12-25: the sounds listened to and approved (\"all the sounds seem very good\"); steps by ground and pace, landings, strokes (framework default off)",
   )),
-  define(kind: "sf.tunable", id: "audio.event.enabled", value: (
+  define(kind: "ol.tunable", id: "audio.event.enabled", value: (
     value: "true",
     source: "owner: 2026-12-25: the sounds listened to and approved (\"all the sounds seem very good\"); locks, traps, chests, raised skills (framework default off)",
   )),
-  define(kind: "sf.tunable", id: "audio.impact.enabled", value: (
+  define(kind: "ol.tunable", id: "audio.impact.enabled", value: (
     value: "true",
     source: "owner: 2026-12-25: the sounds listened to and approved (\"all the sounds seem very good\"); things that hit and slide (framework default off)",
   )),

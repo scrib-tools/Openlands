@@ -25,9 +25,9 @@ impl ScriptSource for MemSource {
 
 /// Logs every activation it sees; handles the chest.
 const WATCHER: &str = r#"
-local core = require("@sf/core")
-local events = require("@sf/events")
-local world = require("@sf/world")
+local core = require("@ol/core")
+local events = require("@ol/events")
+local world = require("@ol/world")
 local s = core.storage()
 s.seen = s.seen or ""
 events.on("activated", function(e)

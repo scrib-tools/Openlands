@@ -1,6 +1,6 @@
 //! The start page's systems (`start_page.rs`): its nodes, model to nodes, input.
 //!
-//! Parts: `sf-start` (the opaque root, on `kit::full_screen`, whose title it uses), `-page`, `-version` (in the head), `-status`, `-run` with `-bar`, `-bar-fill` and `-percent`, `-note`, `-top`, `-body` with `-rows`,
+//! Parts: `ol-start` (the opaque root, on `kit::full_screen`, whose title it uses), `-page`, `-version` (in the head), `-status`, `-run` with `-bar`, `-bar-fill` and `-percent`, `-note`, `-top`, `-body` with `-rows`,
 //! `-foot`, `-menu`, `-button`, `-play` (the large one), `-part` with `-part-head`, `-part-name`, `-part-state`, `-part-size`, `-part-clock`,
 //! `-part-cause`, `-part-without`, `-part-buttons`; `-mod` with `-mod-head`, `-mod-name`, `-mod-mark`,
 //! `-mod-buttons`, `-mod-problems`, `-mod-details`; `-folder` with `-folder-head`, `-folder-name`, `-folder-mark` (empty),
@@ -158,28 +158,28 @@ fn buttons() -> Node {
 
 pub(crate) fn spawn_start_page(mut commands: Commands, colors: Res<ScreenColors>, roots: Query<Entity, Added<StartPage>>) {
     for root in &roots {
-        let frame = kit::full_screen(&mut commands, root, "sf-start", "", &colors);
+        let frame = kit::full_screen(&mut commands, root, "ol-start", "", &colors);
         // Nothing lies behind the first screen: its ground hides the window whole, also without a theme.
         commands.entity(root).insert(BackgroundColor(colors.panel.with_alpha(1.0)));
         let title = frame.title;
-        let version = small(&mut commands, frame.head, "sf-start-version", &colors);
+        let version = small(&mut commands, frame.head, "ol-start-version", &colors);
         let page = Node { width: text_px(PAGE_WIDTH), max_width: Val::Percent(100.0), min_height: Val::Px(0.0), ..column(GAP[1] * 2.0) };
-        let page = commands.spawn((part("sf-start-page"), page, ChildOf(frame.body))).id();
-        let status = text(&mut commands, page, "sf-start-status", &colors);
-        let run = commands.spawn((part("sf-start-run"), Node { display: Display::None, column_gap: text_px(GAP[2]), flex_shrink: 0.0, ..line() }, ChildOf(page))).id();
+        let page = commands.spawn((part("ol-start-page"), page, ChildOf(frame.body))).id();
+        let status = text(&mut commands, page, "ol-start-status", &colors);
+        let run = commands.spawn((part("ol-start-run"), Node { display: Display::None, column_gap: text_px(GAP[2]), flex_shrink: 0.0, ..line() }, ChildOf(page))).id();
         let bar = Node { height: Val::Px(14.0), flex_grow: 1.0, overflow: Overflow::clip(), ..Node::default() };
-        let bar = commands.spawn((part_as("sf-start-bar", role::BOX), bar, BackgroundColor(colors.bar_track), ChildOf(run))).id();
-        let percent = text(&mut commands, run, "sf-start-percent", &colors);
+        let bar = commands.spawn((part_as("ol-start-bar", role::BOX), bar, BackgroundColor(colors.bar_track), ChildOf(run))).id();
+        let percent = text(&mut commands, run, "ol-start-percent", &colors);
         let fill = Node { position_type: PositionType::Absolute, left: Val::Px(0.0), top: Val::Px(0.0), width: Val::Percent(0.0), height: Val::Percent(100.0), ..Node::default() };
-        let fill = commands.spawn((part("sf-start-bar-fill"), fill, BackgroundColor(colors.bar_fill), ChildOf(bar))).id();
-        let note = small(&mut commands, page, "sf-start-note", &colors);
-        let top = commands.spawn((part("sf-start-top"), buttons(), ChildOf(page))).id();
+        let fill = commands.spawn((part("ol-start-bar-fill"), fill, BackgroundColor(colors.bar_fill), ChildOf(bar))).id();
+        let note = small(&mut commands, page, "ol-start-note", &colors);
+        let top = commands.spawn((part("ol-start-top"), buttons(), ChildOf(page))).id();
         let body = Node { flex_grow: 0.0, flex_basis: Val::Auto, min_height: Val::Px(0.0), row_gap: text_px(GAP[1] * 2.0), padding: UiRect::right(text_px(GAP[1] * 2.0)), ..scroll_box() };
-        let body = commands.spawn((part("sf-start-body"), body, ScrollArea, WholeLines::default(), ScrollPosition::default(), ChildOf(page))).id();
-        let list = commands.spawn((part("sf-start-rows"), Node { flex_shrink: 0.0, ..column(GAP[1] * 2.0) }, ChildOf(body))).id();
-        let foot = commands.spawn((part("sf-start-foot"), buttons(), ChildOf(page))).id();
+        let body = commands.spawn((part("ol-start-body"), body, ScrollArea, WholeLines::default(), ScrollPosition::default(), ChildOf(page))).id();
+        let list = commands.spawn((part("ol-start-rows"), Node { flex_shrink: 0.0, ..column(GAP[1] * 2.0) }, ChildOf(body))).id();
+        let foot = commands.spawn((part("ol-start-foot"), buttons(), ChildOf(page))).id();
         let menu = Node { align_items: AlignItems::Start, flex_shrink: 0.0, ..column(GAP[1]) };
-        let menu = commands.spawn((part("sf-start-menu"), menu, ChildOf(body))).id();
+        let menu = commands.spawn((part("ol-start-menu"), menu, ChildOf(body))).id();
         commands.entity(root).insert(StartPageParts {
             title, version, status, percent, run, fill, note, body, nodes: HashMap::new(), seen: None, follow: false,
             top: KeyedChildren::new(top), menu: KeyedChildren::new(menu), foot: KeyedChildren::new(foot), rows: KeyedChildren::new(list),
@@ -193,9 +193,9 @@ fn write_acts(commands: &mut Commands, line: &mut KeyedChildren<StartAct>, acts:
     line.sync(commands, acts.iter().cloned(), |commands, act| {
         let large = menu && matches!(act, StartAct::Play | StartAct::Prepare | StartAct::Cancel);
         let name = match act {
-            _ if large => "sf-start-play",
-            StartAct::Switch(_) => "sf-start-switch",
-            _ => "sf-start-button",
+            _ if large => "ol-start-play",
+            StartAct::Switch(_) => "ol-start-switch",
+            _ => "ol-start-button",
         };
         let node = Node {
             max_width: Val::Percent(100.0),
@@ -227,14 +227,14 @@ fn write_acts(commands: &mut Commands, line: &mut KeyedChildren<StartAct>, acts:
 
 fn spawn_part(commands: &mut Commands, colors: &ScreenColors) -> (Entity, PartRow) {
     let root = Node { flex_shrink: 0.0, ..column(GAP[0]) };
-    let root = commands.spawn((part("sf-start-part"), root)).id();
-    let head = commands.spawn((part("sf-start-part-head"), Node { column_gap: text_px(GAP[2]), ..buttons() }, ChildOf(root))).id();
-    let name = text(commands, head, "sf-start-part-name", colors);
+    let root = commands.spawn((part("ol-start-part"), root)).id();
+    let head = commands.spawn((part("ol-start-part-head"), Node { column_gap: text_px(GAP[2]), ..buttons() }, ChildOf(root))).id();
+    let name = text(commands, head, "ol-start-part-name", colors);
     commands.entity(name).entry::<Node>().and_modify(|mut node| node.flex_grow = 1.0);
-    let state = text(commands, head, "sf-start-part-state", colors);
-    let [size, clock] = ["sf-start-part-size", "sf-start-part-clock"].map(|name| small(commands, head, name, colors));
-    let [cause, without] = ["sf-start-part-cause", "sf-start-part-without"].map(|name| small(commands, root, name, colors));
-    let acts = commands.spawn((part("sf-start-part-buttons"), buttons(), ChildOf(root))).id();
+    let state = text(commands, head, "ol-start-part-state", colors);
+    let [size, clock] = ["ol-start-part-size", "ol-start-part-clock"].map(|name| small(commands, head, name, colors));
+    let [cause, without] = ["ol-start-part-cause", "ol-start-part-without"].map(|name| small(commands, root, name, colors));
+    let acts = commands.spawn((part("ol-start-part-buttons"), buttons(), ChildOf(root))).id();
     (root, PartRow { name, state, size, clock, cause, without, acts: KeyedChildren::new(acts) })
 }
 
@@ -258,16 +258,16 @@ fn write_part(commands: &mut Commands, row: &mut PartRow, now: &PartNow, screen:
     ] {
         say(commands, entity, words, color);
     }
-    commands.entity(row.state).insert(classes("sf-start-part-state", &[("better", now.state == PartState::Ready), ("worse", now.state == PartState::Failed)]));
+    commands.entity(row.state).insert(classes("ol-start-part-state", &[("better", now.state == PartState::Ready), ("worse", now.state == PartState::Failed)]));
     let acts = if screen.view() == StartView::Details { screen.model.part_acts(now) } else { Vec::new() };
     write_acts(commands, &mut row.acts, &acts, screen, labels, colors, false);
 }
 
 /// The names of a [`PlainRow`]'s nodes: the row, its head, name, mark, buttons, and the two lines under them.
 type PlainNames = [&'static str; 7];
-const MOD_NAMES: PlainNames = ["sf-start-mod", "sf-start-mod-head", "sf-start-mod-name", "sf-start-mod-mark", "sf-start-mod-buttons", "sf-start-mod-problems", "sf-start-mod-details"];
+const MOD_NAMES: PlainNames = ["ol-start-mod", "ol-start-mod-head", "ol-start-mod-name", "ol-start-mod-mark", "ol-start-mod-buttons", "ol-start-mod-problems", "ol-start-mod-details"];
 const FOLDER_NAMES: PlainNames =
-    ["sf-start-folder", "sf-start-folder-head", "sf-start-folder-name", "sf-start-folder-mark", "sf-start-folder-buttons", "sf-start-folder-path", "sf-start-folder-lacks"];
+    ["ol-start-folder", "ol-start-folder-head", "ol-start-folder-name", "ol-start-folder-mark", "ol-start-folder-buttons", "ol-start-folder-path", "ol-start-folder-lacks"];
 
 fn spawn_plain(commands: &mut Commands, [all, head, name, mark, acts, first, second]: PlainNames, colors: &ScreenColors) -> (Entity, PlainRow) {
     let root = Node { flex_shrink: 0.0, ..column(GAP[0]) };
@@ -307,7 +307,7 @@ fn write_mod(commands: &mut Commands, row: &mut PlainRow, (now, root, inside): (
     if let Some(root) = root {
         commands.entity(root).entry::<Node>().and_modify(move |mut node| node.margin.left = if inside { text_px(GAP[2] * 2.0) } else { Val::ZERO });
     }
-    commands.entity(row.mark).insert(classes("sf-start-mod-mark", &[(role::SMALL, true), ("worse", now.missing)]));
+    commands.entity(row.mark).insert(classes("ol-start-mod-mark", &[(role::SMALL, true), ("worse", now.missing)]));
     write_acts(commands, &mut row.acts, &StartMods::acts(now), screen, labels, colors, false);
 }
 
@@ -378,7 +378,7 @@ fn write_page(commands: &mut Commands, screen: &StartPage, parts: &mut StartPage
     ] {
         say(commands, entity, words, color);
     }
-    commands.entity(parts.status).insert(classes("sf-start-status", &[("worse", status.bad)]));
+    commands.entity(parts.status).insert(classes("ol-start-status", &[("worse", status.bad)]));
     if let Ok(mut bar) = nodes.get_mut(parts.run) {
         show(&mut bar, model.run.is_some());
     }

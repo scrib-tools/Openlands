@@ -1,6 +1,6 @@
 //! Fits the sliders of the framework's records to a converted model and says what each does:
 //!
-//! `cargo run -p ol_human --release --example human_sliders -- target/human/gnm_body.sfhuman`
+//! `cargo run -p ol_human --release --example human_sliders -- target/human/gnm_body.olhuman`
 //!
 //! Writes `<model>.sliders.ron` beside it. Without a model: the made-up human, to see that it runs.
 

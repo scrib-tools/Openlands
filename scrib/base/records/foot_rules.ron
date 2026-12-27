@@ -1,4 +1,4 @@
-// Who leaves which print in snow and ash (`mw.foot.print`): `shape` is a `sf.surface.print` record (`records/foot_prints/`), "" is only the
+// Who leaves which print in snow and ash (`mw.foot.print`): `shape` is a `ol.surface.print` record (`records/foot_prints/`), "" is only the
 // plain oval; `size` is these feet against the shape's own size (1 if left out). The id says whose feet, the first that is there counts:
 //   people:    `item.<id>` of the boots or shoes they wear, then `item` for any; with bare feet `race.<id>`, then `race` for any;
 //   creatures: `creature.<id>`, then `mesh.<its model's file name>`, which its kin share. None: only the plain oval.

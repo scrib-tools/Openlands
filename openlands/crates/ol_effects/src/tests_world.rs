@@ -5,22 +5,22 @@ use ol_records::{RecordDb, RecordFormat, RecordId, apply_record_file};
 use crate::*;
 
 const STATES: &str = r#"[
-  define(kind: "sf.effects.state", id: "glowing", value: (tag: "state.glowing", lasts_s: 6.0, leaves: "cinder", fx: "sparks",
+  define(kind: "ol.effects.state", id: "glowing", value: (tag: "state.glowing", lasts_s: 6.0, leaves: "cinder", fx: "sparks",
     gives_off: (tags: ["element.heat"], reach_m: 1.0, after_s: 2.0, every_s: 1.0))),
-  define(kind: "sf.effects.state", id: "cinder", value: (tag: "state.cinder")),
-  define(kind: "sf.effects.state", id: "damp", value: (tag: "state.damp", lasts_s: 4.0, patch_m: 1.0)),
-  define(kind: "sf.effects.state", id: "pond", value: (tag: "state.damp.deep", gives_off: (tags: ["element.water"], every_s: 0.5))),
-  define(kind: "sf.effects.state", id: "glazed", value: (tag: "state.glazed", lasts_s: 3.0, leaves: "damp", grip: 0.2)),
-  define(kind: "sf.effects.state", id: "stung", value: (tag: "state.stung", lasts_s: 2.5, pulse: (spell: "sting", every_s: 1.0))),
+  define(kind: "ol.effects.state", id: "cinder", value: (tag: "state.cinder")),
+  define(kind: "ol.effects.state", id: "damp", value: (tag: "state.damp", lasts_s: 4.0, patch_m: 1.0)),
+  define(kind: "ol.effects.state", id: "pond", value: (tag: "state.damp.deep", gives_off: (tags: ["element.water"], every_s: 0.5))),
+  define(kind: "ol.effects.state", id: "glazed", value: (tag: "state.glazed", lasts_s: 3.0, leaves: "damp", grip: 0.2)),
+  define(kind: "ol.effects.state", id: "stung", value: (tag: "state.stung", lasts_s: 2.5, pulse: (spell: "sting", every_s: 1.0))),
 ]"#;
 
 const REACTIONS: [&str; 6] = [
-    r#"define(kind: "sf.effects.reaction", id: "a_light", value: (on: ["element.heat"], has: ["fuel"], lacks: ["state.damp", "state.glazed", "state.glowing", "state.cinder"], gives: "glowing"))"#,
-    r#"define(kind: "sf.effects.reaction", id: "b_dry", value: (on: ["element.heat"], has: ["state.damp"], takes: ["state.damp"]))"#,
-    r#"define(kind: "sf.effects.reaction", id: "c_thaw", value: (on: ["element.heat"], has: ["state.glazed"], takes: ["state.glazed"], gives: "damp"))"#,
-    r#"define(kind: "sf.effects.reaction", id: "d_douse", value: (on: ["element.water"], lacks: ["state.glazed"], takes: ["state.glowing"], gives: "damp"))"#,
-    r#"define(kind: "sf.effects.reaction", id: "e_glaze", value: (on: ["element.cold"], has: ["state.damp"], takes: ["state.damp"], gives: "glazed"))"#,
-    r#"define(kind: "sf.effects.reaction", id: "f_sting", value: (on: ["element.cold"], has: ["body"], gives: "stung"))"#,
+    r#"define(kind: "ol.effects.reaction", id: "a_light", value: (on: ["element.heat"], has: ["fuel"], lacks: ["state.damp", "state.glazed", "state.glowing", "state.cinder"], gives: "glowing"))"#,
+    r#"define(kind: "ol.effects.reaction", id: "b_dry", value: (on: ["element.heat"], has: ["state.damp"], takes: ["state.damp"]))"#,
+    r#"define(kind: "ol.effects.reaction", id: "c_thaw", value: (on: ["element.heat"], has: ["state.glazed"], takes: ["state.glazed"], gives: "damp"))"#,
+    r#"define(kind: "ol.effects.reaction", id: "d_douse", value: (on: ["element.water"], lacks: ["state.glazed"], takes: ["state.glowing"], gives: "damp"))"#,
+    r#"define(kind: "ol.effects.reaction", id: "e_glaze", value: (on: ["element.cold"], has: ["state.damp"], takes: ["state.damp"], gives: "glazed"))"#,
+    r#"define(kind: "ol.effects.reaction", id: "f_sting", value: (on: ["element.cold"], has: ["body"], gives: "stung"))"#,
 ];
 
 fn built(files: &[&str]) -> (WorldRules, Vec<String>) {
@@ -169,7 +169,7 @@ fn two_neighbours_do_not_keep_each_other_alight() {
 #[test]
 fn a_bad_record_is_named_and_left_out() {
     let bad = |kind: &str, value: &str| {
-        let text = format!("[define(kind: \"sf.effects.{kind}\", id: \"zz_odd\", value: ({value}))]");
+        let text = format!("[define(kind: \"ol.effects.{kind}\", id: \"zz_odd\", value: ({value}))]");
         let (rules, issues) = built(&[STATES, &format!("[{}]", REACTIONS.join(",")), &text]);
         assert_eq!(rules, self::rules(), "the rest stays");
         assert_eq!(issues.len(), 1, "{issues:?}");
@@ -185,7 +185,7 @@ fn a_bad_record_is_named_and_left_out() {
         (format!("{odd}, gives_off: (tags: [\"x\"], every_s: 0.0)"), "gives_off: every_s: must be over 0, not 0"),
         ("tag: \"state.damp\"".to_owned(), "tag: state `damp` has `state.damp` already; give each state its own"),
     ] {
-        assert_eq!(bad("state", &value), format!("sf.effects.state `zz_odd`: {said}"));
+        assert_eq!(bad("state", &value), format!("ol.effects.state `zz_odd`: {said}"));
     }
     for (value, said) in [
         ("on: [], gives: \"damp\"", "on: names no tag, so nothing sets it off"),
@@ -193,16 +193,16 @@ fn a_bad_record_is_named_and_left_out() {
         ("on: [\"x\"], takes: [\"state.lost\"]", "takes: no state has the tag `state.lost`"),
         ("on: [\"x\"], gives: \"nowhere\"", "gives: there is no state `nowhere`"),
     ] {
-        assert_eq!(bad("reaction", value), format!("sf.effects.reaction `zz_odd`: {said}"));
+        assert_eq!(bad("reaction", value), format!("ol.effects.reaction `zz_odd`: {said}"));
     }
 }
 
 #[test]
 fn a_state_that_is_left_out_takes_along_who_leaves_it() {
     let (rules, issues) = built(&[r#"[
-      define(kind: "sf.effects.state", id: "one", value: (tag: "state.one", lasts_s: 1.0, leaves: "two")),
-      define(kind: "sf.effects.state", id: "two", value: (tag: "state.two", lasts_s: 1.0, leaves: "three")),
-      define(kind: "sf.effects.state", id: "three", value: (tag: "state.three", grip: 7.0)),
+      define(kind: "ol.effects.state", id: "one", value: (tag: "state.one", lasts_s: 1.0, leaves: "two")),
+      define(kind: "ol.effects.state", id: "two", value: (tag: "state.two", lasts_s: 1.0, leaves: "three")),
+      define(kind: "ol.effects.state", id: "three", value: (tag: "state.three", grip: 7.0)),
     ]"#]);
     assert_eq!(rules, WorldRules::default());
     assert_eq!(issues.len(), 3, "{issues:?}");
@@ -214,9 +214,9 @@ fn a_state_wears_its_thing_down_from_its_first_turn_on_and_a_host_can_set_it() {
     register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     let text = r#"[
-      define(kind: "sf.effects.state", id: "rust", value: (tag: "state.rust", harms: Some((amount: 1.0, every_s: 0.5, kind: "rust")), lamp: ["zz.lamp"])),
-      define(kind: "sf.effects.state", id: "bad_a", value: (tag: "state.a", harms: Some((amount: 1.0, every_s: 0.0, kind: "rust")))),
-      define(kind: "sf.effects.state", id: "bad_b", value: (tag: "state.b", spills: Some((tags: [])))),
+      define(kind: "ol.effects.state", id: "rust", value: (tag: "state.rust", harms: Some((amount: 1.0, every_s: 0.5, kind: "rust")), lamp: ["zz.lamp"])),
+      define(kind: "ol.effects.state", id: "bad_a", value: (tag: "state.a", harms: Some((amount: 1.0, every_s: 0.0, kind: "rust")))),
+      define(kind: "ol.effects.state", id: "bad_b", value: (tag: "state.b", spills: Some((tags: [])))),
     ]"#;
     assert_eq!(apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap().errors, []);
     let (rules, issues) = WorldRules::build(&db, |_| true);

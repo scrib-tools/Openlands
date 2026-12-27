@@ -99,7 +99,7 @@ pub(crate) fn arrange(
                 TalkGround::Dark => "dark",
                 TalkGround::Bare => "bare",
             };
-            let mut holder = commands.spawn((part_with("sf-dialogue-box", classes("sf-dialogue-box", &[(ground, true)])), node(of), TalkBoxNode, ChildOf(parts.body())));
+            let mut holder = commands.spawn((part_with("ol-dialogue-box", classes("ol-dialogue-box", &[(ground, true)])), node(of), TalkBoxNode, ChildOf(parts.body())));
             if of.ground != TalkGround::Bare {
                 holder.insert(BackgroundColor(colors.scrim));
             }

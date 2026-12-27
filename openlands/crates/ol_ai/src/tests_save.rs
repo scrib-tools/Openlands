@@ -1,4 +1,4 @@
-//! ai.md "Build plan" AI5 (Bevy-free half): the `sf/ai` shape round-trips byte-identically and
+//! ai.md "Build plan" AI5 (Bevy-free half): the `ol/ai` shape round-trips byte-identically and
 //! carries on identically; a loaded section that breaks a stack's invariants is refused, naming
 //! the actor. The section codec, the shape golden and old saves are tested in `ol_save_bevy`.
 
@@ -68,7 +68,7 @@ fn world() -> Vec<DirectiveStack> {
 
 #[test]
 fn the_section_key_and_version() {
-    assert_eq!(AI_SECTION, "sf/ai");
+    assert_eq!(AI_SECTION, "ol/ai");
     assert_eq!(AI_VERSION, 7);
 }
 

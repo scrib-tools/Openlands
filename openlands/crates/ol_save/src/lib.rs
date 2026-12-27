@@ -1,16 +1,16 @@
 //! Bevy-free save files (`docs/specs/save.md`, slice S1).
 //!
 //! A save is **one self-contained file**: a 64-byte preamble, a table of contents and
-//! **owner-keyed sections** (`sf/overlay`, `mw/globals`, `<mod>/script`), each with its own schema
+//! **owner-keyed sections** (`ol/overlay`, `mw/globals`, `<mod>/script`), each with its own schema
 //! version, postcard-encoded, LZ4-compressed when that helps and blake3-hashed
-//! ([`SaveWriter`], [`SaveFile`]). `sf/meta` comes first and raw, so a save list reads only a
+//! ([`SaveWriter`], [`SaveFile`]). `ol/meta` comes first and raw, so a save list reads only a
 //! few KiB ([`read_meta`]).
 //!
 //! - [`Registry`]: section families, their current and oldest versions and the stepwise
 //!   migrations (`v → v + 1`) that load runs; newer versions are refused by name.
 //! - [`write_atomic`]: temp file, `fsync`, verified read-back, optional `.bak` copy, rename, directory sync,
 //!   over a [`SaveFs`] trait so tests can fail each step.
-//! - [`SlotDir`]: per-world folders, `<sequence>-<reason>.sfsave` names, rotation of automatic
+//! - [`SlotDir`]: per-world folders, `<sequence>-<reason>.olsave` names, rotation of automatic
 //!   saves.
 //! - [`cli`]: `ol_save info|verify|dump`.
 //!

@@ -15,7 +15,7 @@ Sources: `../research/npc-ai-2026-11-08.md` §4, §5.2-5.3, §7.4 (approved); `.
 <!-- agent-summary -->
 > **Agent summary (2026-11-26).** Draft; NV1-NV4c, NV6-NV8, NV11a-d1, NV12a built ("Build plan"). Recast/Detour
 > navmesh per worldspace, ground class and nav region, baked once by `ol_bake` (`nav.tiles`); the ground
-> classes are the game's records (`sf.nav.agent`). Fliers use a clearance height field, swimmers a water-body volume ("Volumes", NV13). Doorways are
+> classes are the game's records (`ol.nav.agent`). Fliers use a clearance height field, swimmers a water-body volume ("Volumes", NV13). Doorways are
 > baked door polygons switched by area/flags; a tile whose walkable ground changed, or a missing one, is rebuilt by the
 > bake's own step on a worker, off the frame, cached ("Runtime rebuild", NV10). Tiles stream with a fixed nav ring
 > around gameplay anchors. Routing: worldspace graph (door links) → per-space route graph (NV12) → Detour over resident
@@ -84,12 +84,12 @@ avoidance, and take only `PathCorridor` and `LocalBoundary` from Detour. Fliers:
 ## Data model
 
 Built in NV1 (`ol_nav::types`, the code is the reference): `AgentClass { id, radius, height, max_climb, max_slope_deg,
-can_swim }` (adapter record `sf.nav.agent`), `AreaDef { id, name, cost: [f32; MAX_CLASSES], flags }` in the
-adapter's `AreaTable` (`sf.nav.area`), `PolyFlags` (WALK, SWIM, DOOR, JUMP, AVOID, DISABLED + adapter bits), `TileKey
+can_swim }` (adapter record `ol.nav.agent`), `AreaDef { id, name, cost: [f32; MAX_CLASSES], flags }` in the
+adapter's `AreaTable` (`ol.nav.area`), `PolyFlags` (WALK, SWIM, DOOR, JUMP, AVOID, DISABLED + adapter bits), `TileKey
 { ws, class, region, x, z }`, `OffMeshLink` ("Links"), `NavPoint { loc, poly }`. Serde except the backend-opaque `PolyRef` /
 `TileRef`, which never leave memory.
 
-- **Agent classes**: content data, one navmesh per (worldspace, class). As built (`ol_nav::agents`): one `sf.nav.agent`
+- **Agent classes**: content data, one navmesh per (worldspace, class). As built (`ol_nav::agents`): one `ol.nav.agent`
   record per agent, its id the name: `class` (its number, `0..8`, part of the tile keys), `radius`, `height`,
   `max_climb`, `max_slope_deg` (left out: the mover's), `can_swim`, `links` (has the moves for them), `cell_size`,
   `cell_height`, `tile_cells`, `detail_spacing` and `detail_error` (the detail mesh's sample distance and height error in
@@ -356,8 +356,8 @@ settlement/landmark tag) `| Door { link: LinkId, side: LinkSide }`. `RouteEdge {
 EdgeKind (Road | Path | Street | Connector), two_way, classes: ClassMask, length_m: f32, cost_m: f32, points: Range<u32> }`;
 the polyline runs a → b as offsets from node `a` (f32; edges longer than `MAX_EDGE_M` = 4096 m are split, precision
 bound ≤ 0.5 mm), `cum_m` holds cumulative lengths per point for O(log k) lookup. Ids: blake3 64-bit like NV11a,
-`RouteNodeId` over tag `sf.route.node/1`, worldspace and key (`Door`: `LinkId` + side, so a retuned approach keeps its id;
-else position quantised to 1 cm, equal keys merge), `RouteEdgeId` over `sf.route.edge/1`, both node ids, kind and the
+`RouteNodeId` over tag `ol.route.node/1`, worldspace and key (`Door`: `LinkId` + side, so a retuned approach keeps its id;
+else position quantised to 1 cm, equal keys merge), `RouteEdgeId` over `ol.route.edge/1`, both node ids, kind and the
 1 cm-quantised points. Nodes and edges are sorted by id; dense indices follow that order.
 
 **Builder** (`RouteGraphBuilder`, pure, the only way in): `add_node(pos, kind) -> RouteNodeId`, `add_edge(a, b, kind,
@@ -477,7 +477,7 @@ tiles with mips, chosen over volumetric representations for memory and query cos
 per agent size; ours is class-free (`floor` + the class's clearance, dilation by mip, added at query): one field, all
 classes, our own choice for memory.
 
-- **Classes** (`sf.nav.agent`): `AgentClass` gains `medium: Ground | Air | Water` (default `Ground`; only ground classes
+- **Classes** (`ol.nav.agent`): `AgentClass` gains `medium: Ground | Air | Water` (default `Ground`; only ground classes
   bake Recast tiles) and, for `Air`, `clearance_m`, `max_climb_deg`, `max_dive_deg`, `max_altitude_m` (content). The
   adapter maps actors to classes and cost profiles (ai-adapter "Navigation": `Flies` → flier, `Swims` without `Walks` →
   swimmer, amphibious = ground with `water` ×1). **Levitation** = class swap to the adapter's flier class (new flight
@@ -581,7 +581,7 @@ Queries exclude `PolyFlags::LINK` unless `with_links()`; a partial, near or flee
   ids: a live tunable and a mover's own abilities both change it.
 - **Who may** (`LinkCosts::limits`, `ol_nav::LinkLimits`; decided by the agents, owner to confirm): highest mantle, deepest
   drop, longest jump (start to landing, as the operator measures it), vault yes or no (a link has no wall height). Rows
-  `sf.ai.moves_of` (`ol_ai::MovesOf`): the first host key with a row decides alone, no row is no move.
+  `ol.ai.moves_of` (`ol_ai::MovesOf`): the first host key with a row decides alone, no row is no move.
 - **Operator** (`ol_ai::link_cross`, `ol_ai_bevy::link_cross`): on an `ActionBody` it writes commands only (stick, Up for a
   mantle or vault so a refusal is no hop, Jump after a run-up), checks that a traversal rule began, waits for the ground
   and checks the landing. `ol_action_bevy::Operated` marks the body; combat's NPC driver leaves its command alone.

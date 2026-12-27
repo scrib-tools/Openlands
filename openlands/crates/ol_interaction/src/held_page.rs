@@ -1,5 +1,5 @@
 //! A page held up to be read (`docs/specs/map-in-hand.md`): the sheet, the use that holds it and how UI is laid out on it, as
-//! a record (`sf.interact.page`). What is drawn on it is the host's: a record names no screen. The runtime is
+//! a record (`ol.interact.page`). What is drawn on it is the host's: a record names no screen. The runtime is
 //! `ol_held_page_bevy`.
 //!
 //! **The sheet's own frame** is the one its use's `prop_motion` and grips are written in: +X towards the holder's left hand,
@@ -15,7 +15,7 @@ use crate::data::{DataIssue, Problem, last_source};
 use crate::object_use::ObjectUseTable;
 
 /// Record kind of a held page ([`HeldPage`]).
-pub const HELD_PAGE_KIND: &str = "sf.interact.page";
+pub const HELD_PAGE_KIND: &str = "ol.interact.page";
 
 /// How far the shapes of the sheet and of the UI on it may differ before the record is refused: a share of the shape.
 const SHAPE_TOLERANCE: f32 = 0.01; // tunables: const (what counts as the same shape)
@@ -31,7 +31,7 @@ pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
 /// One page to hold.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct HeldPage {
-    /// The `sf.interact.use` that holds it, a use without an end of its own.
+    /// The `ol.interact.use` that holds it, a use without an end of its own.
     #[serde(rename = "use")]
     pub use_id: RecordId,
     /// Width and height of the sheet, metres.
@@ -118,10 +118,10 @@ mod tests {
         crate::data::register_kinds(&mut db).unwrap();
         let src = db.add_source("made-up", &[]);
         let page = |id: &str, held_by: &str, logical: &str| {
-            format!(r#"define(kind: "sf.interact.page", id: "{id}", value: (use: "{held_by}", size: (0.6, 0.4), logical: {logical}, fill: 0.8)),"#)
+            format!(r#"define(kind: "ol.interact.page", id: "{id}", value: (use: "{held_by}", size: (0.6, 0.4), logical: {logical}, fill: 0.8)),"#)
         };
         let text = format!(
-            r#"[define(kind: "sf.anim.hand_frame", id: "thing", value: (left_bone: "l", right_bone: "r", points: {{ "chest": (bone: "c") }})), define(kind: "sf.interact.prop_class", id: "slate", value: ()), define(kind: "sf.interact.use", id: "slate.read", value: (grips: {{ "main": (at: (0.0, 0.0, 0.0)) }}, prop_motion: before_body(point: "chest", at: (t: (0.0, 0.0, 0.4))), held: true, length_s: 5.0, clips: "use.read.slate")), {} {} {}]"#,
+            r#"[define(kind: "ol.anim.hand_frame", id: "thing", value: (left_bone: "l", right_bone: "r", points: {{ "chest": (bone: "c") }})), define(kind: "ol.interact.prop_class", id: "slate", value: ()), define(kind: "ol.interact.use", id: "slate.read", value: (grips: {{ "main": (at: (0.0, 0.0, 0.0)) }}, prop_motion: before_body(point: "chest", at: (t: (0.0, 0.0, 0.4))), held: true, length_s: 5.0, clips: "use.read.slate")), {} {} {}]"#,
             page("slate", "slate.read", "(600.0, 400.0)"),
             page("nobody", "nothing", "(600.0, 400.0)"),
             page("stretched", "slate.read", "(600.0, 600.0)"),

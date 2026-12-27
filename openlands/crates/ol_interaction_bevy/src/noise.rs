@@ -4,7 +4,7 @@
 //! `FixedUpdate` in [`NoiseSystems::Emit`]. The host maps them to its perception's vocabulary
 //! (`ol_ai_bevy::NoiseEvent`, `IN18c`); this crate never depends on the AI.
 //!
-//! - **Materials**: [`InteractionMaterials`] (the host fills it from `sf.interact.material`) gives
+//! - **Materials**: [`InteractionMaterials`] (the host fills it from `ol.interact.material`) gives
 //!   a placement's def material its `impact_reach_m`. The door, bash and lock pick reaches are set
 //!   for a reference material (`interact.noise.material_ref_m`, wood): a material's ratio is its
 //!   reach over that one; no material, or one the table lacks, is the reference (ratio 1).
@@ -54,7 +54,7 @@ pub const NOISE_DOOR: TagId = TagId::of("noise.door");
 /// The kind of an object breaking.
 pub const NOISE_BREAK: TagId = TagId::of("noise.break");
 
-/// The material records by id (`sf.interact.material`), filled by the host.
+/// The material records by id (`ol.interact.material`), filled by the host.
 #[derive(Resource, Clone, Debug, Default)]
 pub struct InteractionMaterials(BTreeMap<TagId, MaterialDef>);
 

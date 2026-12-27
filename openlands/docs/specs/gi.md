@@ -143,14 +143,14 @@ the dev console's `render.gi_intensity` / `render.gi_ambient` write every `GiVol
 - **Ray-tracing mesh variants (slice 1b):** Solari takes only uncompressed position/normal/uv0/tangent meshes with
   u32 indices, so streamed models need a second copy. `ol_world_bevy::RayTracingVariants` (resource: which
   worldspaces, `ol_world::RayTracedWorldspaces::{None, Single, All}`, and the LOD level) makes streaming load a
-  worldspace's cooked models with `SfMeshLoaderSettings::ray_tracing_lod`; `lod_live::spawn_levels` puts
+  worldspace's cooked models with `OlMeshLoaderSettings::ray_tracing_lod`; `lod_live::spawn_levels` puts
   `RayTracingMesh` on the traced level's parts and `NoRayTracing` on the others (both components now live in
   `ol_model_bevy`, re-exported by `ol_sky_bevy`). The game sets `Single` (interiors: `Partition::Single`) at Startup
   when `GiSupport` is true or the ray-traced path is active, level `mw_assets::cooked::RAY_TRACING_LOD` (0).
   Exteriors stay without (BLAS memory); adding them is `All` plus a reduced level. Caveat: Bevy keeps one asset per
   path and ignores settings on a path already loading, so a model first loaded for an untraced worldspace has no
   variant until all its users drop it (`StreamStats::ray_tracing_misses`).
-- **Precombined buckets:** cell precombines (`.sfnear`, only for worldspaces with a far field) are merged at bake time
+- **Precombined buckets:** cell precombines (`.olnear`, only for worldspaces with a far field) are merged at bake time
   and loaded with default loader settings. Ray-traced worldspaces skip them (`start_fetch`) and trace the per-model
   meshes: correct with no new loader path, and free today since interiors are never precombined. Exteriors under
   RT would rather build bucket variants (fewer, larger BLAS/TLAS instances) in the `CellPrecombine` loader.

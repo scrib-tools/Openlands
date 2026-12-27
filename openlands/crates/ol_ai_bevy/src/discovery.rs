@@ -162,7 +162,7 @@ impl RelationOf for Relations<'_> {
     }
 }
 
-/// The drive records the arbiter runs (`sf.ai.drive`, `sf.ai.consideration`) and the `Notice` inputs.
+/// The drive records the arbiter runs (`ol.ai.drive`, `ol.ai.consideration`) and the `Notice` inputs.
 #[derive(Resource, Clone, Debug)]
 pub struct AiDrives {
     /// `None`: no drive records (the shipped file broken), so nothing is investigated.

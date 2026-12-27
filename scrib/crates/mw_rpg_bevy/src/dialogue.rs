@@ -448,9 +448,9 @@ pub struct Rpg {
     pub(crate) script_uses: script_uses::ScriptUses,
     /// Crime calls, map marks and due jails scripts asked for, sent by [`crime_hooks::send_crime_hooks`].
     crime: crime_hooks::CrimeHooks,
-    /// Merchant purses on the game clock, saved as `sf/services` (`mw_saves_bevy`).
+    /// Merchant purses on the game clock, saved as `ol/services` (`mw_saves_bevy`).
     pub services: WorldServices,
-    /// The quest the host player follows ([`crate::quest_track`]), saved as `sf/quests` (`mw_saves_bevy`).
+    /// The quest the host player follows ([`crate::quest_track`]), saved as `ol/quests` (`mw_saves_bevy`).
     pub quests: ol_rpg::tracked::PlayerQuests,
     /// Open trade sessions, by id and player (not saved: staged items never moved).
     sessions: ServiceSessions,
@@ -2465,10 +2465,10 @@ mod tests {
             .add_systems(Update, pause_player);
         app.update();
         assert!(!app.world().resource::<PlayerMode>().paused);
-        app.world_mut().resource_mut::<ScreenStackRes>().0.push(&mw_boot_bevy::ui_screens::screens(), "sf.message_box").unwrap();
+        app.world_mut().resource_mut::<ScreenStackRes>().0.push(&mw_boot_bevy::ui_screens::screens(), "ol.message_box").unwrap();
         app.update();
         assert!(app.world().resource::<PlayerMode>().paused, "a message box keeps the cursor grabbed");
-        app.world_mut().resource_mut::<ScreenStackRes>().0.close("sf.message_box");
+        app.world_mut().resource_mut::<ScreenStackRes>().0.close("ol.message_box");
         app.update();
         assert!(!app.world().resource::<PlayerMode>().paused);
     }

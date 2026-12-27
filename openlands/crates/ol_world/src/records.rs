@@ -168,7 +168,7 @@ pub struct Worldspace {
 }
 
 impl Worldspace {
-    pub const KIND: &'static str = "sf.worldspace";
+    pub const KIND: &'static str = "ol.worldspace";
 
     pub fn new(name: impl Into<String>) -> Self {
         Self {
@@ -213,7 +213,7 @@ fn yes() -> bool {
 }
 
 impl DoorLink {
-    pub const KIND: &'static str = "sf.door_link";
+    pub const KIND: &'static str = "ol.door_link";
 
     /// The ends a traveler can leave from, each paired with where it leads.
     pub fn exits(&self) -> impl Iterator<Item = (&LinkEnd, &LinkEnd)> {
@@ -283,7 +283,7 @@ pub const LINK_ID_POS_STEP: f64 = 1.0e-3; // tunables: const (id format: changin
 /// tunable.
 pub const LINK_ID_ROT_STEP: f64 = 1.0e-4; // tunables: const (id format: changing it changes every LinkId)
 /// Domain tag, so a link id never equals another hash of the same bytes.
-const LINK_ID_DOMAIN: &[u8] = b"sf.door_link.id/1";
+const LINK_ID_DOMAIN: &[u8] = b"ol.door_link.id/1";
 
 impl fmt::Debug for LinkId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

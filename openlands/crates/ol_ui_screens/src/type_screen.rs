@@ -2,7 +2,7 @@
 //! field ([`UiTypeText`]). It has its own copy of the text ([`ol_ui::typing::Typist`]); Done writes it into the field, which the screen
 //! below reads like typing, Back leaves the field alone. The letters are `ui.type_keys` records ([`TypeKeys`]).
 //!
-//! Parts: `sf-type` (the root), `-window`, `-text`, `-row`, `-key` (`.letter`; a verb's is `.selected` while its page is on).
+//! Parts: `ol-type` (the root), `-window`, `-text`, `-row`, `-key` (`.letter`; a verb's is `.selected` while its page is on).
 
 use std::collections::BTreeMap;
 
@@ -33,7 +33,7 @@ use crate::{is_target, on_target};
 
 /// The `ui.screen` record the keyboard opens as; without it a pad's confirm activates the field.
 // content: code (the engine's own screen, which each game's records place, as its message box)
-pub const TYPE_SCREEN: &str = "sf.typing";
+pub const TYPE_SCREEN: &str = "ol.typing";
 
 /// The letters of the loaded records and the ones in use. The game hands in its records ([`Self::set_records`]).
 #[derive(Resource, Default)]
@@ -170,7 +170,7 @@ pub(crate) fn spawn_type_screen(mut commands: Commands, colors: Res<ScreenColors
     for (root, screen) in &roots {
         let c = &mut commands;
         c.entity(root).insert((
-            part("sf-type"),
+            part("ol-type"),
             Node {
                 position_type: PositionType::Absolute,
                 width: Val::Percent(100.0),
@@ -183,15 +183,15 @@ pub(crate) fn spawn_type_screen(mut commands: Commands, colors: Res<ScreenColors
             },
         ));
         let window = Node { flex_direction: FlexDirection::Column, row_gap: text_px(GAP[1]), padding: UiRect::all(text_px(GAP[2])), max_width: Val::Percent(100.0), ..Node::default() };
-        let window = c.spawn((part_as("sf-type-window", role::WINDOW), window, BackgroundColor(colors.panel), ChildOf(root))).id();
-        let text = c.spawn((label("sf-type-text", "", &colors), ChildOf(window))).id();
+        let window = c.spawn((part_as("ol-type-window", role::WINDOW), window, BackgroundColor(colors.panel), ChildOf(root))).id();
+        let text = c.spawn((label("ol-type-text", "", &colors), ChildOf(window))).id();
         let mut keys = Vec::new();
         for (row, len) in screen.typist.shape().into_iter().enumerate() {
             // Only the words may need a second line.
             let verbs = screen.typist.verb(TypeSpot { row, at: 0 }).is_some();
             let flex_wrap = if verbs { FlexWrap::Wrap } else { FlexWrap::NoWrap };
             let line = Node { column_gap: text_px(GAP[0]), justify_content: JustifyContent::Center, flex_wrap, ..Node::default() };
-            let line = c.spawn((part("sf-type-row"), line, ChildOf(window))).id();
+            let line = c.spawn((part("ol-type-row"), line, ChildOf(window))).id();
             for at in 0..len {
                 let spot = TypeSpot { row, at };
                 let words = match screen.typist.verb(spot) {
@@ -202,14 +202,14 @@ pub(crate) fn spawn_type_screen(mut commands: Commands, colors: Res<ScreenColors
                     Some(TypeVerb::Done) => own.done.clone(),
                     None => String::new(),
                 };
-                let (key, _) = spawn_framed_button(c, Some(line), "sf-type-key", words, &colors);
+                let (key, _) = spawn_framed_button(c, Some(line), "ol-type-key", words, &colors);
                 c.entity(key).insert(TypeKeyAt(spot)).entry::<Node>().and_modify(|mut node| {
                     node.min_width = text_px(KEY_WIDTH);
                     node.justify_content = JustifyContent::Center;
                 });
                 if !verbs {
                     // A theme's least width of a button is for words.
-                    c.entity(key).insert(classes("sf-type-key", &[(role::FRAMED, true), ("letter", true)]));
+                    c.entity(key).insert(classes("ol-type-key", &[(role::FRAMED, true), ("letter", true)]));
                 }
                 keys.push((spot, key));
             }
@@ -328,7 +328,7 @@ pub(crate) fn sync_type_screen(
                     Some(TypeVerb::Symbols) => now.page() == TypePage::Symbols,
                     _ => continue,
                 };
-                set_classes(&mut commands, *key, classes("sf-type-key", &[(role::FRAMED, true), ("selected", on)]));
+                set_classes(&mut commands, *key, classes("ol-type-key", &[(role::FRAMED, true), ("selected", on)]));
             }
         }
         if parts.seen.as_ref() != Some(now) {

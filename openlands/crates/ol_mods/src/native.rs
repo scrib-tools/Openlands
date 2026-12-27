@@ -3,7 +3,7 @@
 //! were registered with serde (mods.md "Native record files").
 //!
 //! A `tunables/<anything>.toml` is the short form for one kind: `name = value  # reason` lines that
-//! become the mod's `sf.tunable` records ([`ol_tunables::place`]). Every mod's are read, without a
+//! become the mod's `ol.tunable` records ([`ol_tunables::place`]). Every mod's are read, without a
 //! manifest entry, after its other record files.
 
 use ol_records::{RecordFormat, RecordId, apply_record_file};

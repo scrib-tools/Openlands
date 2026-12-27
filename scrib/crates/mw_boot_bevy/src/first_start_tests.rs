@@ -291,7 +291,7 @@ fn data_of_another_format_is_prepared_again_and_not_played_with() {
     let store = Store::open(machine.at("bake")).unwrap();
     let mut made = store.load_manifest(&profile).unwrap();
     // The mark of a movement graph and a format no build ever writes.
-    let mut graph = b"SFAG".to_vec();
+    let mut graph = b"OLAG".to_vec();
     graph.extend(u32::MAX.to_le_bytes());
     made.products.insert(ProductKey::new("animgraph.compile", "people"), store.put(&graph, false).unwrap());
     store.save_manifest(&profile, &made).unwrap();
@@ -391,7 +391,7 @@ fn the_start_pages_switch_is_the_games_then_the_players() {
     let mut db = RecordDb::new();
     ol_tunables_bevy::presets::register_kinds(&mut db).unwrap();
     let game = db.add_source("game", &[]);
-    let line = r#"[define(kind: "sf.tunable", id: "ui.setup.start_page", value: (value: true, source: "a test"))]"#;
+    let line = r#"[define(kind: "ol.tunable", id: "ui.setup.start_page", value: (value: true, source: "a test"))]"#;
     let outcome = ol_records::apply_record_file(&mut db, game, line, ol_records::RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     assert!(switched(&db, &[]) && !switched(&db, &own("false")));

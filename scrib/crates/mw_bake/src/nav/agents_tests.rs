@@ -72,7 +72,7 @@ fn walks(baker: &Baker, db: &RecordDb, class: AgentClassId, to: Vec3) -> PathSta
 const ACROSS: Vec3 = Vec3::new(10.0, 0.0, 15.0);
 const ASIDE: Vec3 = Vec3::new(4.0, 0.0, 5.0);
 
-const OX: &str = r#"define(kind: "sf.nav.agent", id: "ox", value: (class: 4, radius: 1.0, height: 2.0, max_climb: 0.4,
+const OX: &str = r#"define(kind: "ol.nav.agent", id: "ox", value: (class: 4, radius: 1.0, height: 2.0, max_climb: 0.4,
     cell_size: 0.25, cell_height: 0.1, tile_cells: 64, detail_spacing: 0.9, detail_error: 0.2)),"#;
 
 #[test]
@@ -123,7 +123,7 @@ fn one_more_record_is_one_more_navmesh_and_leaves_the_others() {
 #[test]
 fn no_agent_is_a_named_failure_and_the_rest_of_the_pass_runs() {
     let dir = tempfile::tempdir().unwrap();
-    for db in [RecordDb::new(), db_with(r#"[delete(kind: "sf.nav.agent", id: "humanoid")]"#)] {
+    for db in [RecordDb::new(), db_with(r#"[delete(kind: "ol.nav.agent", id: "humanoid")]"#)] {
         let mut baker = baker(dir.path());
         let report = bake(&mut baker, &db);
         let failed = failures(&report);
@@ -138,9 +138,9 @@ fn no_agent_is_a_named_failure_and_the_rest_of_the_pass_runs() {
 fn a_bad_record_and_a_number_used_twice_are_named_and_the_rest_bakes() {
     let dir = tempfile::tempdir().unwrap();
     let bad = r#"
-        define(kind: "sf.nav.agent", id: "flat", value: (class: 2, radius: 0.3, height: 0.0, max_climb: 0.4,
+        define(kind: "ol.nav.agent", id: "flat", value: (class: 2, radius: 0.3, height: 0.0, max_climb: 0.4,
             cell_size: 0.25, cell_height: 0.1, tile_cells: 64, detail_spacing: 0.9, detail_error: 0.2)),
-        define(kind: "sf.nav.agent", id: "second", value: (class: 0, radius: 0.5, height: 1.0, max_climb: 0.4,
+        define(kind: "ol.nav.agent", id: "second", value: (class: 0, radius: 0.5, height: 1.0, max_climb: 0.4,
             cell_size: 0.25, cell_height: 0.1, tile_cells: 64, detail_spacing: 0.9, detail_error: 0.2)),"#;
     let db = db_with(&format!("[{bad}{OX}]"));
     let mut baker = baker(dir.path());
@@ -148,7 +148,7 @@ fn a_bad_record_and_a_number_used_twice_are_named_and_the_rest_bakes() {
     let failed = failures(&report);
     assert!(
         matches!(&failed[..], [(flat, a), (second, b)]
-            if flat == "sf.nav.agent flat" && a.contains("height 0") && second == "sf.nav.agent second" && b.contains("humanoid")),
+            if flat == "ol.nav.agent flat" && a.contains("height 0") && second == "ol.nav.agent second" && b.contains("humanoid")),
         "{failed:?}"
     );
     assert_eq!(report.classes.iter().map(|c| c.name.as_str()).collect::<Vec<_>>(), ["humanoid", "ox"]);

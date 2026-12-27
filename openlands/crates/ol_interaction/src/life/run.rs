@@ -87,7 +87,7 @@ pub enum Leave {
 /// The base the brain wants.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WantBase {
-    /// A base record (an `sf.interact.clip_family` with a `base`).
+    /// A base record (an `ol.interact.clip_family` with a `base`).
     pub base: RecordId,
     /// The slot, for a base `at: slot` (where a base `at: spot` stands is the activity's `spot`, the host's to find).
     pub slot: Option<Bound>,

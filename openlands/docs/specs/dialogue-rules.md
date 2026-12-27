@@ -17,7 +17,7 @@ reputation), [world-reactions.md](world-reactions.md) (`ConcernRules` Bark rung)
 > trait (`speaker.*`, `listener.*`, `player.*`, `world.*`, `quest.*`, `event.*`, `memory.*`, adapter `mw.*`); the
 > winner is the highest **priority**, then the most **specific** (sum of criterion weights), then the **least
 > recently used**, then a **seeded pick** (hash of host tick, speaker, concept). A winning rule may be **once** or on
-> **cooldown** and **writes** only `memory.*` facts; these live in `DialogueMemory` (host, `sf/dialogue` v1). Morrowind
+> **cooldown** and **writes** only `memory.*` facts; these live in `DialogueMemory` (host, `ol/dialogue` v1). Morrowind
 > INFOs compile to rules with a unique priority per INFO in OpenMW order, so classic selection is identical (DQ-24
 > equivalence test). Barks: emitters send `BarkCue` (owned by ai.md, AI30); `ol_rpg::barks` gates, dedupes, budgets
 > and queries, and hands `BarkLine`s to the `Barks` presenter. Quick replies (DQ-39) and interrupts (DQ-31) are more
@@ -150,7 +150,7 @@ pub struct FactWrite { key: FactKey /* memory.* only */, op: Set(i64) | Add(i64)
   entries per concept).
 - **Writes touch only `memory.*`.** Effects on other state (quests, disposition, items, AI) are the response's job:
   the session's `RunResult` (adapter scripts) or the line's commands, so each piece of state keeps one writer.
-- **Rule records:** `sf.dialogue.rule` (RON, through `ol_records` / `ol_mods`, mod-patchable by id). Text form of a
+- **Rule records:** `ol.dialogue.rule` (RON, through `ol_records` / `ol_mods`, mod-patchable by id). Text form of a
   criterion: `"<key> <op> <value>"`, `"<key> is <id>"`, `"<key> present"`, `"<key> absent"`, suffix `?pass` / `?fail` for missing, `^w`
   for weight. Adapters may insert compiled rules directly (`RuleDb::insert`). Records author `cooldown`,
   `then.delay` and `expires` in seconds; load converts them to ticks at the host's fixed rate (rounded up, ≥ 1).
@@ -187,7 +187,7 @@ impl RuleDb { pub fn select(&self, q: &Query, facts: &dyn Facts, mem: &DialogueM
    (rpg.md "Co-op" rule 1), identical on replay.
 5. **Result.** The caller shows the line and, if the rule has `once`, `cooldown`, `writes` or a tie group > 1,
    hands `RuleFired { rule, ctx, tick }` to `DialogueMemory::fire` (DQ-REV: not an `RpgCommand`, since
-   `WorldRpg::apply` would put memory into `sf/rpg`; selection is host-only, so no client ever sends it). Morrowind's
+   `WorldRpg::apply` would put memory into `ol/rpg`; selection is host-only, so no client ever sends it). Morrowind's
    compiled rules have none of these, so classic conversations write nothing.
 
 **Cost** (standard technique: Ruskin's sorted buckets with early out; rules evaluated on events, never per frame).
@@ -286,7 +286,7 @@ Spec: `dialogue-recall.md` (split out for size). In short: what a speaker knows 
 `RecallSource` seam (ol_ai memory implements it, DQ-49a) as `KnownView`s; `speaker.knows.<kind>.{conf,hops,age_days,value,
 teller,place}` reads the fact named by `event.fact`, else the best of that kind; recall is rules on `talk.recall.<kind>`
 (greeting: quest > recall > generic) and `bark.recall.<kind>` (first sight), tried per candidate fact, one per meeting
-(`dialogue.recall.gap_s`); `once` may be per fact (`<rule>@<fact>` marks, `sf/dialogue` unchanged); recall rules declare a
+(`dialogue.recall.gap_s`); `once` may be per fact (`<rule>@<fact>` marks, `ol/dialogue` unchanged); recall rules declare a
 `voice` (`saw` implies `hops == 0`, `heard` `>= 1`); `{place}`, `{when}`, `{teller}`, `{value}` expand from the fact; `Tell`
 and `Silence` are effects applied by ol_ai. Slices DQ-49a, DQ-49b, DQ-50, DQ-51 (DQ-52, DQ-53 parked on AI44, MA13).
 
@@ -303,7 +303,7 @@ and `Silence` are effects applied by ol_ai. Slices DQ-49a, DQ-49b, DQ-50, DQ-51 
 
 - Selection runs on the host only, on its fixed tick, from host state; the seed is the host tick and speaker key,
   so a replay or a host migration repeats the pick. Clients receive `DialogueOutput` (rpg.md) and `BarkLine`.
-- **`sf/dialogue` v1** (shape and version owned by `ol_rpg::rules` (`memory.rs`): `DIALOGUE_SECTION`, `DIALOGUE_VERSION`,
+- **`ol/dialogue` v1** (shape and version owned by `ol_rpg::rules` (`memory.rs`): `DIALOGUE_SECTION`, `DIALOGUE_VERSION`,
   registered in `ol_save_bevy/src/sections/mod.rs` like `services`, `:304`): `DialogueMemory` with
   ticks saved as **ages** (save tick minus stamp; expiries as remaining ticks) and rebased on load, so no global
   tick has to persist; player scopes as `PlayerKey`. Load: rule ids no rule has any more are kept (dormant mod
@@ -348,12 +348,12 @@ pass/fail; `soft` near miss; tie group least-recent then seeded pick (fixed tick
 ticks differ; the seed of one fixed query is a literal in the test, so a hasher change fails it); quest shim
 (`quest.<id>.stage`/`.status` from `QuestLog`, objectives `Missing`); `once` per scope (world vs speaker vs player); cooldown expiry; writes only `memory.*` (load error
 otherwise); expiring fact reads `Missing`; `Exists` and `Ranked` per slot; speaker sub-bucket merge equals a flat
-scan; bark dedupe, gates, budget carry-over, TTL drop, pre-empt; memory caps and eviction; `sf/dialogue` round trip
+scan; bark dedupe, gates, budget carry-over, TTL drop, pre-empt; memory caps and eviction; `ol/dialogue` round trip
 and age rebase. Measurement (`#[ignore]`): query µs per bucket size on the real install (DQ-24).
 
 ## Slices
 
-DQ-23a rule DB + `Facts` + selection (`ol_rpg::rules`), DQ-23b `DialogueMemory` + `RuleFired` + `sf/dialogue` v1,
+DQ-23a rule DB + `Facts` + selection (`ol_rpg::rules`), DQ-23b `DialogueMemory` + `RuleFired` + `ol/dialogue` v1,
 DQ-24a INFO compiler + equivalence test (`mw_rpg`), DQ-24b session and refusals on rules (`accepts` becomes the test
 oracle), DQ-25a `ol_rpg::barks` queue, DQ-25b Morrowind voice on rules + bark triggers. Roadmap table rows.
 
@@ -367,7 +367,7 @@ Memory is read through the `MemoryView` trait (`NoMemory` until DQ-23b). `Respon
 within `dialogue.recency_window_s`, `fact` by name text so saves survive re-interning), `fire(&RuleDb, &RuleFired)`
 marks once, stamps recency + cooldown scope, applies writes (expired facts of the written scope dropped first), then
 the per-speaker and total caps (oldest stamps, then expired facts; once marks never, `capped` reported). Players key
-by `PlayerKey` (`bind_player` at join). `sf/dialogue` v1 (`DialogueMemorySave`: ages and remaining ticks) registered
+by `PlayerKey` (`bind_player` at join). `ol/dialogue` v1 (`DialogueMemorySave`: ages and remaining ticks) registered
 in `ol_save_bevy::sections::dialogue` (order 325); `restore(save, now)` rebases onto the loading session's tick.
 
 **As built (DQ-25a, 2026-12-01).** `ol_rpg::barks` (`barks/mod.rs`): `BarkQueue::run(now, &dyn BarkHost, facts, db, &mut

@@ -1,4 +1,4 @@
-//! The `sf/map` section provider (map.md "Co-op and saves"): [`map_section`] pairs the core's
+//! The `ol/map` section provider (map.md "Co-op and saves"): [`map_section`] pairs the core's
 //! [`MapSave`] codec with the world's [`MapRevealRes`]. Wire it with `add_save_section(map_section())` and
 //! `on_load_reset(forget_map)`: what the section does not carry (where players stand, the marks) must not outlive a load.
 //!
@@ -19,13 +19,13 @@ use crate::{MapBookRes, MapExplorers, MapMarks, MapRevealRes, PlaceDiscoveredMsg
 /// to them, the map keys on record ids only).
 pub const MAP_SECTION_ORDER: i32 = 360; // tunables: const (an ordering slot among the section orders)
 
-/// The section name below the framework owner (`sf/map`).
+/// The section name below the framework owner (`ol/map`).
 const NAME: &str = "map";
 
-/// `sf/map` v1: `get` is `None` while no player has a map (such a world writes no section).
+/// `ol/map` v1: `get` is `None` while no player has a map (such a world writes no section).
 #[must_use]
 pub fn map_section() -> SaveSection {
-    debug_assert_eq!(SECTION, "sf/map");
+    debug_assert_eq!(SECTION, "ol/map");
     SaveSection::value::<MapSave, _, _>(
         key(NAME),
         SAVE_VERSION,
@@ -60,7 +60,7 @@ fn load(w: &mut World, save: MapSave) {
     let Some(book) = w.get_resource::<MapBookRes>() else {
         // A world without a map (a test level) loads the empty section of every save.
         if !save.players.is_empty() {
-            log::warn!("map: a save has an sf/map section but no map data is loaded; the map starts empty");
+            log::warn!("map: a save has an ol/map section but no map data is loaded; the map starts empty");
         }
         w.insert_resource(MapRevealRes::default());
         return;
@@ -72,7 +72,7 @@ fn load(w: &mut World, save: MapSave) {
             w.write_message_batch(report.discovered.into_iter().map(PlaceDiscoveredMsg));
         }
         // The check refused this before; kept so a direct call cannot leave half a state.
-        Err(e) => log::warn!("map: sf/map refused: {e}"),
+        Err(e) => log::warn!("map: ol/map refused: {e}"),
     }
 }
 

@@ -83,7 +83,7 @@ locks: crime's gate runs in its `ActivationSystems::Gates` ([crime-locks.md](cri
 - **AI side not built yet** (AI loop): `OffenceObserved`, the fact store (`crime.witnessed`, `Wanted`, `Jailed`), the
   `Report` directive (AI22) and heat (AI29). `ol_crime` takes witnessed ids and `wanted_known` as plain inputs and
   emits `Pardon`/`HeatRaise` as data; nothing in crime waits on the fact store.
-- **Saves.** `sf/crime` is built like `sf/ai`: the constructor `SaveSection::value(key(CRIME), CRIME_VERSION, ..)` in
+- **Saves.** `ol/crime` is built like `ol/ai`: the constructor `SaveSection::value(key(CRIME), CRIME_VERSION, ..)` in
   `ol_save_bevy/src/sections/mod.rs`, shape and version in `ol_crime::save`, ordered after the RPG state and overlay.
 
 ### Ownership
@@ -448,7 +448,7 @@ its offer and says why on the deal bar, so the player takes the piece out and go
 the trade back to the dialogue, as before, with the reason as a toast. Text: the label's Fluent key, `-` for `.`.
 
 **Fences as records** (as built 2026-12-22; decided by the agents, owner to confirm):
-- *Who:* records `sf.crime.fence` (`FenceDef { buys: bool = true, price: Option<f32> }`), id `npc:<record>`, `class:<id>`
+- *Who:* records `ol.crime.fence` (`FenceDef { buys: bool = true, price: Option<f32> }`), id `npc:<record>`, `class:<id>`
   or `faction:<id>`. Of a merchant's keys, in that order, the first with a row decides alone, so one person can say no for a
   listed faction. A price outside 0-1 refuses the row (an error line). No price: `crime.fence.fresh_price_mult`.
 - *Which pieces:* `hot_pieces(n) = min(n - (held - stolen), stolen)`, honest copies first, one function for the veto and the
@@ -529,7 +529,7 @@ exposure: Hidden | Caution | Searched | Detected }` (LW12, [stealth-eye.md](stea
 saves, HUD"): Unaware is Hidden; Curious, Suspicious are Caution; Searching is Searched; Alerted is Detected. Classic shows
 Morrowind's sneak icon only. `BountyView { jurisdiction, name, bounty }` shows the `CurrentJurisdiction`'s bounty
 (hidden at 0); the stats screen lists every nonzero jurisdiction with its causes (LW17). Screens send intents only;
-themes style `sf-crime-*` parts.
+themes style `ol-crime-*` parts.
 
 **The eye as built (LW12, 2026-12-23):** `AwarenessBand::exposure` (`ol_ai`), drawn by `ol_ui_screens` `stealth_eye.rs` from `StealthEyeView`; off
 (`ui.stealth.enabled`). One addition to the table above: an onlooker without a concern has a meter that never rises, so its sight contact counts as
@@ -583,12 +583,12 @@ merchant), `HeldChanged` (reconcile), daily `cool` (`crime.stolen.cool_*`; Class
 
 ## Saves
 
-- `sf/crime` (owner `ol_crime`, v2, optional): `players: Map<PlayerKey, PlayerLaw { stolen: Vec<(RecordId, OwnerKey,
+- `ol/crime` (owner `ol_crime`, v2, optional): `players: Map<PlayerKey, PlayerLaw { stolen: Vec<(RecordId, OwnerKey,
   Vec<Lot>)>, crime: Vec<(JurisdictionId, CrimeLedger)>, reports: Vec<Report>, sentence: Option<Sentence>, fights: Vec<ActorKey> }>`
   (`fights`, v2: who fights the player for the law's sake, so that a pardon after a load ends it);
   `objects: Vec<ObjectLaw { object: ObjectKey, lock: Option<LockState>, trap: Option<Option<RecordId>>, ownership:
   Option<Ownership> }>`, a sparse overlay of changed objects (lock, trap: crime-locks.md "Saves"). Empty parts omitted.
-- Elsewhere: bounty is a stat per jurisdiction (`sf.character`), witness crime ids are AI facts, heat is AI29's
+- Elsewhere: bounty is a stat per jurisdiction (`ol.character`), witness crime ids are AI facts, heat is AI29's
   directive, evidence stores are containers. `CurrentJurisdiction` is not saved (re-resolved from the position on
   load); a `Report` saves its jurisdiction. Adapter-side migrations of old single-bounty saves: the adapter's spec.
 - Arrest sessions are not saved (the guard re-offers on sight). Nor is a chase: a load drops the directives of origin
@@ -597,7 +597,7 @@ merchant), `HeldChanged` (reconcile), daily `cool` (`crime.stolen.cool_*`; Class
 
 **As built (LW7, 2026-11-29):** shape `ol_crime::save` (`CrimeSave`, `PlayerLaw`, `ObjectLawSave::{diff, apply}`,
 `check`: overlay strictly ordered, one ledger per jurisdiction), section `ol_save_bevy::sections::crime` (order 340,
-after RPG/overlay, before AI), golden `tests/shapes/sf.crime.v2.json`; host `ol_crime_bevy::{crime_save, crime_load}`.
+after RPG/overlay, before AI), golden `tests/shapes/ol.crime.v2.json`; host `ol_crime_bevy::{crime_save, crime_load}`.
 Entries whose object has no base yet wait in `ObjectLaws` (applied on `insert_base`, saved again as they are), so
 "unknown keys dropped" is not done: crime cannot tell an unloaded cell from a removed object. `HeldLaw` keeps an absent
 player's law and the parts no host resource holds yet (ledgers, reports, sentence until LW9a/LW15); a joining player
@@ -653,7 +653,7 @@ Bevy-free, exact assertions, synthetic records and GMSTs (`ol_crime` tests):
 - **Witnesses**: a fake `WitnessQuery`; allies and the dead never report; deterministic order.
 - **Co-op** (headless, two `PlayerId`s): A steals, only A's bounty and ledger change; B is not a witness; both open
   the same chest, one `LockChanged`; a second `ArrestRequest` on a claimed guard fails `Busy`.
-- **Saves**: `sf/crime` serde round trip, shape golden, sparse overlay equals base after revert, unknown key dropped.
+- **Saves**: `ol/crime` serde round trip, shape golden, sparse overlay equals base after revert, unknown key dropped.
 - **View-models**: prompt marker equals `use_allowed`; stolen count; lock row hidden when `level == 0`.
 
 ## Build plan

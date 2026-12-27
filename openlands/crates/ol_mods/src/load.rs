@@ -140,7 +140,7 @@ impl LoadedProfile {
             h.update(bytes);
         }
         let mut h = blake3::Hasher::new();
-        h.update(b"sf_mods.profile.v1");
+        h.update(b"ol_mods.profile.v1");
         let mut files: Vec<VfsPath> = Vec::new();
         for m in self.shared_mods() {
             let manifest = &m.manifest;

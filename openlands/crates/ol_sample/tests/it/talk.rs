@@ -148,11 +148,11 @@ fn a_new_person_topic_and_choice_are_records() {
         r#"(id: "test/bo", at: (0.0, 0.0, 6.0)),"#,
         r#"[
         define(kind: "sample.person", id: "test/bo", value: (name: "Bo", interact: "sample/person", height: 1.5, radius: 0.4)),
-        define(kind: "sf.dialogue.rule", id: "test/hey", value: (concept: Greeting, criteria: ["speaker.id is test/bo"],
+        define(kind: "ol.dialogue.rule", id: "test/hey", value: (concept: Greeting, criteria: ["speaker.id is test/bo"],
             line: Some((topic: "greeting", response: "hey.")), options: Some("test/hey"))),
-        define(kind: "sf.dialogue.rule", id: "test/well", value: (concept: Topic("well"), criteria: ["speaker.id is test/bo"],
+        define(kind: "ol.dialogue.rule", id: "test/well", value: (concept: Topic("well"), criteria: ["speaker.id is test/bo"],
             line: Some((topic: "well", response: "it is dry.")), effects: [Item(item: "sample/stone", count: 2)])),
-        define(kind: "sf.dialogue.rule", id: "test/ask", value: (concept: Named("option.test/hey"),
+        define(kind: "ol.dialogue.rule", id: "test/ask", value: (concept: Named("option.test/hey"),
             line: Some((topic: "greeting", response: "and the well?")), then: Some((concept: "ann/fine", who: Speaker)))),
         ]"#,
     ));
@@ -169,7 +169,7 @@ fn a_new_person_topic_and_choice_are_records() {
 /// `dialogue.*` set while the game runs: fewer choices under the next line, and what people remember, after a load too.
 #[test]
 fn the_engines_dialogue_tunables_are_obeyed() {
-    let more = |id: &str| r#"define(kind: "sf.dialogue.rule", id: "test/%s", value: (concept: Named("option.ann/stone"), line: Some((topic: "greeting", response: "%s")))),"#.replace("%s", id);
+    let more = |id: &str| r#"define(kind: "ol.dialogue.rule", id: "test/%s", value: (concept: Named("option.ann/stone"), line: Some((topic: "greeting", response: "%s")))),"#.replace("%s", id);
     let mut run = Run::new(with("", &format!("[{}{}]", more("one"), more("two"))));
     run.frames(120);
     for (name, value) in [("dialogue.options.max", "2"), ("dialogue.memory.per_speaker", "3")] {
@@ -213,7 +213,7 @@ fn the_end_of_a_conversation_is_told_once() {
 #[test]
 fn a_rule_the_sample_cannot_run_is_refused() {
     let refused = |rest: &str| {
-        let rule = format!(r#"[define(kind: "sf.dialogue.rule", id: "test/x", value: (concept: Greeting, {rest}))]"#);
+        let rule = format!(r#"[define(kind: "ol.dialogue.rule", id: "test/x", value: (concept: Greeting, {rest}))]"#);
         SamplePlugin::new(with("", &rule)).err().is_some_and(|e| e.contains("test/x"))
     };
     assert!(!refused(r#"criteria: ["player.item.sample/stone >= 1"]"#));

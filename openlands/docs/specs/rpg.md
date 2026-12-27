@@ -108,11 +108,11 @@ All ids are `RecordId` (case-folded strings) unless noted. All types derive
 
 ### Loot lists
 
-`ol_rpg/src/loot.rs`, record kind `sf.rpg.loot`: what a chest, a body or a trader holds, from text files. Built 2026-12-24;
+`ol_rpg/src/loot.rs`, record kind `ol.rpg.loot`: what a chest, a body or a trader holds, from text files. Built 2026-12-24;
 the sample's chest and dead creatures are filled from it (`ol_sample/src/search.rs`), the adapter's not yet.
 
 ```ron
-define(kind: "sf.rpg.loot", id: "cave-chest", value: (pick: All, entries: {
+define(kind: "ol.rpg.loot", id: "cave-chest", value: (pick: All, entries: {
   "pearls": (item: "pearl", count: (2, 5)),
   "tool": (list: "tools"),
   "key": (item: "key", when: ["player.level >= 3", "quest.gate.stage >= 10"]),
@@ -143,7 +143,7 @@ define(kind: "sf.rpg.loot", id: "cave-chest", value: (pick: All, entries: {
 sample's blade and lamp use it (`ol_sample/src/meters.rs`), the adapter's wear and charge not yet.
 
 ```ron
-define(kind: "sf.effects.item", id: "lantern", value: (   // the id is the item's
+define(kind: "ol.effects.item", id: "lantern", value: (   // the id is the item's
   meters: { "fuel": (title: "Fuel", unit: "s", max: 300.0, warn_below: 60.0, gives: { "light": (0.0, 1.0) }) },
   changes: { "burns": (on: Every(1.0), meter: "fuel", by: -1.0) },
 )),
@@ -213,8 +213,8 @@ tracked quest and markers. Here only the stage store it extends:
 
 - `WorldRpg { quests: QuestLog, journal: Journal, topics: Topics }`: shared, host-owned. Quest status,
   objectives and filled aliases live in `quests` (quests.md "Data model"), so every player and every reader
-  (dialogue rules, AI, UI) sees one state; saved as `sf/rpg` (v2 with DQ-17, quests.md "Co-op and saves").
-- `QuestDb` (quest definitions, `sf.quest` records): built at load like `DialogueDb`, never saved.
+  (dialogue rules, AI, UI) sees one state; saved as `ol/rpg` (v2 with DQ-17, quests.md "Co-op and saves").
+- `QuestDb` (quest definitions, `ol.quest` records): built at load like `DialogueDb`, never saved.
 - `CharacterRpg { loadout: Loadout }`: one per player character (and per NPC that carries items).
   Stats arrive in M7.
 - `PlayerQuests { tracked }`: per player, presentation only (the tracked quest), saved in that player's

@@ -52,13 +52,13 @@ read or grepped, not run or looked at), `D` = docs only. All web sources below w
 
 ## Feature table
 
-`sf/` = `openlands/crates/`, `mw/` = `scrib/crates/`. Specs: `openlands/docs/specs/ui.md`, `menus.md`,
+`ol/` = `openlands/crates/`, `mw/` = `scrib/crates/`. Specs: `openlands/docs/specs/ui.md`, `menus.md`,
 `map.md`, `ui-text.md`.
 
 | Feature | Best in class | Status | Where | Ev | Gap | Size | Depends |
 |---|---|---|---|---|---|---|---|
-| Screens, slots, themes as mod records; screen stack, input routing | CommonUI | built | `sf/ol_ui/src/stack.rs`, `ol_ui_bevy/src/router.rs` | V | Lua UI parked | - | |
-| CSS theming, one layer per mod, error attribution | Gameface | built | `sf/ol_ui_css/src/compose.rs` | V | game sheet not hot-reloaded (TODO in `mw_boot_bevy/src/ui_theme.rs`) | S | |
+| Screens, slots, themes as mod records; screen stack, input routing | CommonUI | built | `ol/ol_ui/src/stack.rs`, `ol_ui_bevy/src/router.rs` | V | Lua UI parked | - | |
+| CSS theming, one layer per mod, error attribution | Gameface | built | `ol/ol_ui_css/src/compose.rs` | V | game sheet not hot-reloaded (TODO in `mw_boot_bevy/src/ui_theme.rs`) | S | |
 | Gamepad navigation, device switching, glyphs | all console titles | partial | `ol_ui_bevy` `nav.rs`, `device.rs` | V | glyph names only (no icons seen); no controller-specific layout found; no gamepad-only pass logged | M | art |
 | Rebinding, conflicts, hold/toggle | UE, TLOU2 | built | `ol_ui/src/rebind.rs`, `mw/mw_controls_bevy` | V | journal is a hard-coded J, no pad (`mw_rpg_bevy/src/dialogue.rs:84`); key labels ignore layout | S | |
 | Look sensitivity, invert, dead zones, FOV | all | missing | constants in `mw_player_bevy/src/lib.rs:106` | V | player cannot change them; against the tunables rule | S | tunables |
@@ -71,9 +71,9 @@ read or grepped, not run or looked at), `D` = docs only. All web sources below w
 | Compass | Skyrim | partial | `hud.rs` heading text | V | no strip or places (MAP4) | S | map |
 | World map, fog, places, pins | Elden Ring, TotK | specced | `map.md`, MAP1-MAP5 | V | no map code at all; M key action unused | L | bake |
 | Minimap, route line, diegetic guidance | GTA, Tsushima | specced | TV19-TV20 (route line, auto-ride) | D | no minimap or wind-style hint designed in detail | M | map, nav |
-| Inventory screen | SkyUI, KCD2 | partial | `sf/ol_ui_inventory`, `mw_rpg_bevy/src/inventory_ui.rs` | V | no equip, drop, split, tooltip stats, paper doll | M | equip, 10 |
+| Inventory screen | SkyUI, KCD2 | partial | `ol/ol_ui_inventory`, `mw_rpg_bevy/src/inventory_ui.rs` | V | no equip, drop, split, tooltip stats, paper doll | M | equip, 10 |
 | Container, barter, service list | all RPGs | built | `container.rs`, `trade.rs`, `service_list.rs` | V | barter and services mostly untested in game (D) | - | |
-| Dialogue window, journal | BG3, KCD2 | built | `dialogue.rs`, `journal.rs`, `sf/ol_rpg_ui` | V | cinematic presenter in 11 | - | |
+| Dialogue window, journal | BG3, KCD2 | built | `dialogue.rs`, `journal.rs`, `ol/ol_rpg_ui` | V | cinematic presenter in 11 | - | |
 | Books and scrolls | Skyrim, KCD2 | partial | `ol_ui_bevy/src/reader.rs`, `mw/mw_ui/src/book.rs` | V | the game never spawns the reader | S | |
 | Toasts, message boxes | all | built | `ol_ui_bevy/src/notify.rs` | V | | - | |
 | Stats, magic, level-up, wait/rest, character creation screens | all RPGs | missing | stats and spell list only named in `ui.md` "Screens" | V | blocks the RPG loop | L | stats, effects |
@@ -91,7 +91,7 @@ read or grepped, not run or looked at), `D` = docs only. All web sources below w
 | Rumble, adaptive triggers | DualSense titles | missing | no rumble call in either part | V | settings and event map | S | 08 |
 | Tutorials, hints, in-game help | all AAA | missing | - | D | nothing designed | M | |
 | Difficulty and assists menu | TLOU2 | missing | rows specced for combat only (`combat-npc.md`) | D | no player page | S | 08 |
-| Console, perf and feature panels | engines | built | `sf/ol_console`, `mw/mw_devtools_bevy` | V | | - | |
+| Console, perf and feature panels | engines | built | `ol/ol_console`, `mw/mw_devtools_bevy` | V | | - | |
 
 ## Christmas list
 

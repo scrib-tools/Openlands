@@ -77,7 +77,7 @@ impl TimerQueue {
     }
 }
 
-/// PCG32 (O'Neill 2014, XSH-RR variant): `math.random` and `sf.random` per context, seeded and
+/// PCG32 (O'Neill 2014, XSH-RR variant): `math.random` and `ol.random` per context, seeded and
 /// saved with the context. A 20-line generator instead of `rand_pcg` because its state must be
 /// plain data in our snapshot and the stream must never change under a dependency update.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

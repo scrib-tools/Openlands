@@ -248,7 +248,7 @@ pub enum RigError {
     BadIndex(usize),
 }
 
-const MAGIC: &[u8; 4] = b"SFRP";
+const MAGIC: &[u8; 4] = b"OLRP";
 /// Version of the cooked rig-profile format.
 pub const RIG_PROFILE_FORMAT: u32 = 1;
 

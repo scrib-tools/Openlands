@@ -15,7 +15,7 @@
 //!   refuse hot goods in Modern unless [`FenceRules::price_mult`] says it is a fence; fences buy them at
 //!   [`fence_price`]. Which pieces of a sale are hot is one count for the veto and the price
 //!   ([`hot_pieces`], [`sale_price`]).
-//! - **Who is a fence is data**: `sf.crime.fence` records ([`FENCE_KIND`], [`FenceTable`]) keyed `npc:<id>`,
+//! - **Who is a fence is data**: `ol.crime.fence` records ([`FENCE_KIND`], [`FenceTable`]) keyed `npc:<id>`,
 //!   `class:<id>` or `faction:<id>`; of a merchant's [`MerchantView::keys`] the first with a row decides.
 //!
 //! MM = `apps/openmw/mwmechanics/mechanicsmanagerimp.cpp` at `OpenMW` commit `ca5e2576`
@@ -258,7 +258,7 @@ impl FenceRules for NoFences {
 
 /// Record kind: who buys hot goods. The id is one of a merchant's [`MerchantView::keys`]: `npc:<id>`, `class:<id>`
 /// or `faction:<id>`.
-pub const FENCE_KIND: &str = "sf.crime.fence";
+pub const FENCE_KIND: &str = "ol.crime.fence";
 
 /// A [`FENCE_KIND`] record.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]

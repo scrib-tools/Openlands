@@ -6,10 +6,10 @@ use super::tests::*;
 use super::*;
 
 const MEADOW: &str = r#"[
-  define(kind: "sf.effects.state", id: "flaring", value: (tag: "state.glowing.moss", lasts_s: 1.0, leaves: "bald", fx: "sparks",
+  define(kind: "ol.effects.state", id: "flaring", value: (tag: "state.glowing.moss", lasts_s: 1.0, leaves: "bald", fx: "sparks",
     gives_off: (tags: ["heat"], reach_m: 0.7, after_s: 0.5, every_s: 1.0))),
-  define(kind: "sf.effects.state", id: "bald", value: (tag: "state.bald", lasts_s: 20.0)),
-  define(kind: "sf.effects.reaction", id: "flare", value: (on: ["heat"], has: ["material.moss"], lacks: ["state"], gives: "flaring")),
+  define(kind: "ol.effects.state", id: "bald", value: (tag: "state.bald", lasts_s: 20.0)),
+  define(kind: "ol.effects.reaction", id: "flare", value: (on: ["heat"], has: ["material.moss"], lacks: ["state"], gives: "flaring")),
 ]"#;
 
 fn meadow() -> App {

@@ -10,10 +10,10 @@
 //!   get a `LoopEmitter` child when their cell's near level spawns (a placement-spawner hook,
 //!   like `scripts.rs`'s); they unload with the cell. `emitter_census` logs how many are loaded
 //!   and audible.
-//! - Music ([`music`]): the moods of the `sf.audio.music` records, by whether somebody fights the player and whether the
+//! - Music ([`music`]): the moods of the `ol.audio.music` records, by whether somebody fights the player and whether the
 //!   player is dead.
 //! - Scripts ([`script_sound`]): the voice lines and tracks a script plays (`Say`, `StreamMusic`).
-//! - Steps ([`steps`]): by the clips' keys, the ground and the footwear, out of the `sf.audio.step` records; landings and strokes.
+//! - Steps ([`steps`]): by the clips' keys, the ground and the footwear, out of the `ol.audio.step` records; landings and strokes.
 //! - A shooter's clips ([`clip_sounds`]): the `Sound: <id>` keys of its moves, the pull and the release of a shot.
 //! - Interior beds: vanilla interiors get their ambience from sound activators (positional, the
 //!   emitters above); the `AmbienceLayers` "cell" bed table for the modern preset is a follow-up.
@@ -83,7 +83,7 @@ pub fn add(app: &mut App, db: Option<Arc<RecordDb>>, vfs: &Arc<Vfs>) {
     // The volume sliders of the options screen (`ol_ui` audio page) feed the mixer live.
     let files = Some(ol_vfs::SharedVfs::new(Arc::clone(vfs)));
     app.add_plugins((OlAudioPlugin { bank: sounds.bank, playback: true, vfs: files }, ol_audio_bevy::settings::SettingsAudioPlugin))
-        // What a shot sounds like: `sf.audio.flight`, sent along by whoever launches it (`mw_rpg_bevy::shot`).
+        // What a shot sounds like: `ol.audio.flight`, sent along by whoever launches it (`mw_rpg_bevy::shot`).
         .add_plugins(ol_audio_bevy::flight::FlightAudioPlugin)
         .insert_resource(AudioCues(sounds.cues))
         .insert_resource(MwAudio { doors: sounds.doors })

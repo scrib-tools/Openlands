@@ -457,7 +457,7 @@ for a time after (`crosshairdistance_time`); fades in a quarter of a second, als
 Answer 3 A, built 2026-12-25 (`ol_ui_screens/src/name_tags.rs`): `NameTag { text, height }` on whoever has a name, `NameTagsPlugin<C>` for the camera with a `C`. The engine's part knows nothing
 of a session. Shown while the look passes within `ui.names.look_deg` of the body, anywhere from feet to head, and `ui.names.hold_s` longer; or while the body is further than `ui.names.far_m`.
 No upper distance: a friend is found again however far (decided by the agents after Veloren's group range, owner to confirm). Walls do not hide a name, as in all three games read. It fades over
-`ui.names.fade_s`, stands under every screen, and has a node only while it is seen. A sheet styles `.sf-name-tag`. Known gap: two names in one line of sight cover each other (Xonotic fades the further one).
+`ui.names.fade_s`, stands under every screen, and has a node only while it is seen. A sheet styles `.ol-name-tag`. Known gap: two names in one line of sight cover each other (Xonotic fades the further one).
 
 ### Reuse check
 

@@ -145,8 +145,8 @@ docs** — authoritative, and where an implementer looks — and in
   layout version in the header; **v3 has no reserved bytes left** (`table.rs:42,94`). The model section exists for
   exactly one purpose: it is what the bake derives chain subjects from (`SceneBake::chain_keys`) and what lets a chain
   dedup across cells.
-- **The bake emits a chain's geometry; the runtime holds asset handles.** `scene.chains` writes **one `.sfmesh` per
-  chain, with one LOD level per chain level**, read through the existing `baked://` source and `SfMeshLoader`, so a
+- **The bake emits a chain's geometry; the runtime holds asset handles.** `scene.chains` writes **one `.olmesh` per
+  chain, with one LOD level per chain level**, read through the existing `baked://` source and `OlMeshLoader`, so a
   level is just a `Handle<Mesh>` and a geometry range is `{ mesh: meshes[level], first_index: 0, index_count: 0 }`.
   **There is no runtime concatenate-and-rebase**: that work has no streaming stage and no budget, and the table's level
   records and the uploaded geometry now come from one function (`chain_layout`). The module doc of `ol_scene::chain`
@@ -444,7 +444,7 @@ RT-only proxy set as entities near the camera (as today's `RayTracingMesh` level
 | **Per-view output memory** (`MeshUniform` data buffer) | sized by **visible** instances, never by reserved capacity |
 
 **The stream-in row's two carve-outs**, both of them obligations rather than slack. (1) **The chain asset load.** A
-cell's first reference to a chain starts a `.sfmesh` load on the asset pool (§2); the 0.2 ms is the record upload only,
+cell's first reference to a chain starts a `.olmesh` load on the asset pool (§2); the 0.2 ms is the record upload only,
 and **readiness is a gate, not a free action** — a cell may not publish instances whose chain geometry is not in
 `MeshAllocator` (§3), so the streaming scheduler must hold them, not draw a garbage index range. (2) **Fixed batch
 capacity.** Capacity is set at plugin configuration and is **never grown at stream-in**: growing it reallocates the

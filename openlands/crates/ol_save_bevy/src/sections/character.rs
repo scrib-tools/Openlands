@@ -1,4 +1,4 @@
-//! `sf/character/<player key>`: one player's character (save.md "`CharacterSave`").
+//! `ol/character/<player key>`: one player's character (save.md "`CharacterSave`").
 //!
 //! One section per player who ever played in the world, so a guest's character file can carry
 //! the exact same bytes (S4). Positions are `Location`s (net rule 7); the body is the gameplay
@@ -56,7 +56,7 @@ pub struct CharacterSave {
     pub ext: BTreeMap<String, VersionedBlob>,
 }
 
-/// `sf/character/<32 hex digits of the player key>`.
+/// `ol/character/<32 hex digits of the player key>`.
 pub fn character_key(player: PlayerKey) -> SectionKey {
     SectionKey::new(OWNER, format!("{CHARACTER}/{}", ol_save::id_hex(player.0))).expect("valid key")
 }
@@ -67,11 +67,11 @@ pub fn player_of(key: &SectionKey) -> Option<PlayerKey> {
     (hex.len() == 32).then(|| u128::from_str_radix(hex, 16).ok().map(PlayerKey)).flatten()
 }
 
-/// Frozen older shapes of `sf/character` and their typed steps (save.md "Versioning and
+/// Frozen older shapes of `ol/character` and their typed steps (save.md "Versioning and
 /// migration"). The types keep their original names so their serde shapes match the old goldens
-/// (`tests/shapes/sf.character.v<n>.json`, checked in `tests_formats.rs`).
+/// (`tests/shapes/ol.character.v<n>.json`, checked in `tests_formats.rs`).
 pub mod legacy {
-    /// `sf.character.v1` (S2, until combat C1a): `ActionState` without `forced` and `lock`,
+    /// `ol.character.v1` (S2, until combat C1a): `ActionState` without `forced` and `lock`,
     /// `ModeState` without `moveset`. The unchanged leaves (`ActionClock`, `Timers`,
     /// `Locomotion`, ...) are still the live types; the v1 shape golden catches a change to them.
     pub mod v1 {
@@ -160,7 +160,7 @@ pub mod legacy {
         }
     }
 
-    /// `sf.character.v2` (combat C1a until stats S4): no stats sheet. The leaves are the live
+    /// `ol.character.v2` (combat C1a until stats S4): no stats sheet. The leaves are the live
     /// types; the v2 shape golden catches a change to them.
     pub mod v2 {
         use std::collections::BTreeMap;
@@ -200,7 +200,7 @@ pub mod legacy {
         }
     }
 
-    /// `sf.character.v3` (stats S4 until effects E4): no effects. The leaves are the live types;
+    /// `ol.character.v3` (stats S4 until effects E4): no effects. The leaves are the live types;
     /// the v3 shape golden catches a change to them.
     pub mod v3 {
         use std::collections::BTreeMap;

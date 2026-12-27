@@ -193,8 +193,8 @@ pub enum AboardAt { Seat(SlotRef), Deck { deck: u8, local: Iso, local_velocity: 
   on the first tick; `Left { tick, who, vehicle, how }` after `interact.vehicle.leave_s` off deck and volume (a jump
   is not a leave). travel's `RideState.passengers` lists who; this says where.
 - **Saves** ([save.md](save.md) catalog): the player's `CharacterSave` extension blob `interaction` v1 holds
-  `seated: Option<SlotRef>` (IN2's to-do, static furniture) and `aboard: Option<Aboard>`; an NPC's goes in `sf/ai`
-  activity state. The vehicle's pose is its owner's: `sf/travel` `RideState.s_m` for a route (pure pose), the actor
+  `seated: Option<SlotRef>` (IN2's to-do, static furniture) and `aboard: Option<Aboard>`; an NPC's goes in `ol/ai`
+  activity state. The vehicle's pose is its owner's: `ol/travel` `RideState.s_m` for a route (pure pose), the actor
   location for a mount, the overlay's moved placement for kind 3. **Load**: vehicles first, then passengers at
   `vehicle_pose * local` with `local_velocity`, so a mid-air save on a deck lands on the deck.
 - **Replication** ([net.md](net.md) "Prediction", rules 5, 8): an aboard snapshot carries `(vehicle, local pose, local
@@ -233,7 +233,7 @@ section before IN22 is built (travel roadmap §5).
 - **TV18.** Stamina drains per gait, recovers at rest, caps the ladder at zero. A hit staggering mount or rider past
   `interact.mount.buck_poise_ratio` of the mount's poise bucks the rider (`Dismounted { Forced(Bucked) }` with point
   velocity, then a combat reaction). A load door while mounted dismounts and ties the mount at the door's world side
-  (tied flag + position in its `sf/ai` state); it waits there.
+  (tied flag + position in its `ol/ai` state); it waits there.
 
 ## Co-op, budgets and tunables
 

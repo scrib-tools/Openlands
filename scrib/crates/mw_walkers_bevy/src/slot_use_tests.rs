@@ -58,7 +58,7 @@ pub(super) const LOOP: &str = "seat.chair.b48.loop";
 const BED_BAND: f32 = 0.74;
 pub(super) const BED_LOOP: &str = "cot.doze.b74.loop";
 /// The made-up bed's base: it sleeps, its parts the slot's own set.
-const COT: &str = r#"[define(kind: "sf.interact.clip_family", id: "cot", value: (base: (at: slot, sleeps: true,
+const COT: &str = r#"[define(kind: "ol.interact.clip_family", id: "cot", value: (base: (at: slot, sleeps: true,
     parts: (enter: [(clip: "{slot}")], loop: [(clip: "{slot}")], exit: [(clip: "{slot}")]))))]"#;
 /// The host player, as a sight target.
 const PLAYER: PerceptTarget = PerceptTarget::Player(mw_game_core::player::HOST_KEY);
@@ -448,7 +448,7 @@ fn a_demoted_sleeper_wakes() {
 /// slot's own clip set, and that is what the body holds. Without the record the body has no clip for the slot.
 #[test]
 fn a_new_base_is_a_record_and_its_clip() {
-    const KNEEL: &str = r#"[define(kind: "sf.interact.clip_family", id: "kneel", value: (base: (at: slot,
+    const KNEEL: &str = r#"[define(kind: "ol.interact.clip_family", id: "kneel", value: (base: (at: slot,
         parts: (loop: [(clip: "kneel.shrine.hold"), (clip: "kneel.shrine.other", weight: 3.0)]))))]"#;
     let shrine = pose_def("test_shrine", "kneel", "kneel", "kneel.shrine", 0.0, Entrance { side: Side::Front, approach: Vec3::new(0.0, 0.0, 0.6) });
     let mut app = app_of(&shrine);
@@ -466,7 +466,7 @@ fn a_new_base_is_a_record_and_its_clip() {
     assert_eq!(run_until_seated(&mut bare, &[e], 5), None, "knelt with no base record naming the clip");
 }
 
-/// Test data: the bases (`sf.interact.clip_family` records) of `text` as the shell loads them.
+/// Test data: the bases (`ol.interact.clip_family` records) of `text` as the shell loads them.
 pub(crate) fn test_bases(text: &str) -> ol_interaction_bevy::ObjectUseData {
     let mut db = ol_records::RecordDb::new();
     ol_interaction_bevy::ol_interaction::data::register_kinds(&mut db).unwrap();

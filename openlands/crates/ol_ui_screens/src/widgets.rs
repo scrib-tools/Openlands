@@ -1,10 +1,10 @@
 //! The widget kit the stock screens are built from (ui.md U3): plain `bevy_ui` nodes with the
 //! headless `bevy_ui_widgets` behaviour, each part named and classed for theme sheets.
 //!
-//! Every part carries the same three things: a `Name` (`#sf-dialogue-topic` in CSS), a
+//! Every part carries the same three things: a `Name` (`#ol-dialogue-topic` in CSS), a
 //! [`UiPart`] (the same string, for queries) and a [`UiClass`] holding that name plus state
 //! classes (`new`, `selected`, `focused`, `disabled`, `low`, ...). A theme styles
-//! `.sf-dialogue-topic.new`; nothing here names a game. The fallback look ([`ScreenColors`])
+//! `.ol-dialogue-topic.new`; nothing here names a game. The fallback look ([`ScreenColors`])
 //! keeps the screens readable without a theme; theme sheets override it.
 
 use bevy_color::Color;
@@ -28,32 +28,32 @@ pub fn part_with(name: &'static str, class: UiClass) -> (Name, UiPart, UiClass) 
 }
 
 /// Role classes (ui.md "Role classes"): what a part is, for themes that draw by role rather
-/// than naming every part (`.sf-window { .. }` frames every window). A part's name stays its
+/// than naming every part (`.ol-window { .. }` frames every window). A part's name stays its
 /// first class; the role follows it.
 pub mod role {
     /// A screen's main framed panel (a window, a modal, a popup panel).
-    pub const WINDOW: &str = "sf-window";
+    pub const WINDOW: &str = "ol-window";
     /// The box of a [`Question`](super::Question), a window too: the room around its words and its width are one rule.
-    pub const QUESTION: &str = "sf-question";
+    pub const QUESTION: &str = "ol-question";
     /// A framed area inside a window: a list, a pane, a text area.
-    pub const BOX: &str = "sf-box";
+    pub const BOX: &str = "ol-box";
     /// A button drawn with a frame (OK, Back, Goodbye), as opposed to the bare text buttons of
     /// topic lists, rows and tabs.
-    pub const FRAMED: &str = "sf-framed";
+    pub const FRAMED: &str = "ol-framed";
     /// The root of a screen that fills the window ([`crate::kit::full_screen`]).
-    pub const SCREEN: &str = "sf-screen";
+    pub const SCREEN: &str = "ol-screen";
     /// A text of the largest size: the name of the screen, the name of the thing it is about.
-    pub const TITLE: &str = "sf-title";
+    pub const TITLE: &str = "ol-title";
     /// A text of the smallest size: a group's heading, a note, a count, a hint.
-    pub const SMALL: &str = "sf-small";
+    pub const SMALL: &str = "ol-small";
     /// A line of a list: words at the left, at most one value at the right.
-    pub const ROW: &str = "sf-row";
+    pub const ROW: &str = "ol-row";
     /// One of the pages of a screen.
-    pub const TAB: &str = "sf-tab";
+    pub const TAB: &str = "ol-tab";
     /// The square of one item.
-    pub const CELL: &str = "sf-cell";
+    pub const CELL: &str = "ol-cell";
     /// The box beside a thing that says more about it.
-    pub const TIP: &str = "sf-tip";
+    pub const TIP: &str = "ol-tip";
 }
 
 /// Name and part of `name`, classed `name role` (a [`role`] class).
@@ -325,7 +325,7 @@ pub fn panel(name: &'static str, node: Node, colors: &ScreenColors) -> impl Bund
     (part(name), node, BackgroundColor(colors.panel))
 }
 
-/// A [`panel`] with a [`role`] class (`sf-window` for a screen's main panel, `sf-box` inside).
+/// A [`panel`] with a [`role`] class (`ol-window` for a screen's main panel, `ol-box` inside).
 pub fn panel_as(name: &'static str, role: &str, node: Node, colors: &ScreenColors) -> impl Bundle {
     (part_as(name, role), node, BackgroundColor(colors.panel))
 }
@@ -414,7 +414,7 @@ impl Question {
         // Over the whole screen and under the question: what is behind is dim and takes no click.
         let dim = commands
             .spawn((
-                part("sf-question-dim"),
+                part("ol-question-dim"),
                 Node {
                     position_type: PositionType::Absolute,
                     left: Val::Px(0.0),
@@ -539,7 +539,7 @@ pub fn place(
 }
 
 /// A value bar (health, magicka, fatigue, encumbrance): a track with a fill child whose width
-/// is `current / max`. Classes: `sf-bar`, the bar's part name, its `kind`, `low` under a
+/// is `current / max`. Classes: `ol-bar`, the bar's part name, its `kind`, `low` under a
 /// quarter, `over` above the maximum (encumbrance).
 #[derive(Component, Clone, Debug, PartialEq)]
 #[require(Node)]
@@ -597,7 +597,7 @@ pub fn spawn_bar_in(
             BackgroundColor(colors.bar_track),
             ChildOf(parent),
             children![(
-                part("sf-bar-fill"),
+                part("ol-bar-fill"),
                 StatBarFill,
                 Node {
                     width: Val::Percent(0.0),
@@ -700,7 +700,7 @@ pub(crate) fn sync_bars(
             0.0
         };
         commands.entity(entity).insert(classes(
-            &format!("sf-bar {} {}", part.0, bar.kind),
+            &format!("ol-bar {} {}", part.0, bar.kind),
             &[("low", ratio < 0.25), ("over", ratio > 1.0)],
         ));
     }

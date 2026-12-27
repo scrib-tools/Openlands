@@ -7,12 +7,12 @@ screen and Continue.
 
 ## How it works
 - **File** (Bevy-free `openlands/crates/ol_save`): 64-byte preamble, table of contents, sections postcard-encoded,
-  LZ4 when it helps, blake3-hashed (`container.rs:311` `SaveWriter`, `:421` `SaveFile`). `sf/meta` first and raw so a
+  LZ4 when it helps, blake3-hashed (`container.rs:311` `SaveWriter`, `:421` `SaveFile`). `ol/meta` first and raw so a
   list reads a few KiB (`read_meta` `:556`). `Registry` (`registry.rs:149`): current/oldest versions, stepwise
   `v -> v+1` migrations; newer versions refused by name.
 - **Write**: `write_atomic` (`fs.rs:242`): temp, fsync, read-back verify, optional `.bak` (only of a file that loads: a damaged save never replaces its good `.bak`, one whose picture alone is bad never a whole one), rename;
   a file another program holds is retried for 150 ms (`retrying`), an old save that stays unreadable is not overwritten. Slots: `SlotDir`
-  (`slots.rs:126`), `<n>-<reason>.sfsave`, automatic saves rotate. CLI `ol_save info|verify|dump`.
+  (`slots.rs:126`), `<n>-<reason>.olsave`, automatic saves rotate. CLI `ol_save info|verify|dump`.
 - **Plugin** (`ol_save_bevy/src/lib.rs`): `SaveRequest` (`:399`) -> `SaveGate` (`:183`; transient blockers wait;
   `refuse(reason)`, the player is dead, answers every save at once while held; a refused autosave retries every
   `AUTOSAVE_RETRY` 1 s) -> snapshot at frame end after `FixedUpdate` -> encode and write on the IO pool -> `SaveDone`.
@@ -37,7 +37,7 @@ screen and Continue.
   `save.exit_wait_s` (10 s real time). Loads are refused meanwhile. Without an exit save it still
   waits, as long, for a save being written (an autosave without its picture) and a quick or manual one asked for before. Game: `ol_menu_bevy/src/leave.rs` (pause menu,
   window close; a promised save that did not happen is told in the menu; release start only).
-- **Pictures** (`ol_save_bevy/src/picture.rs`; `save.thumbnail.on`, off until the owner has seen it): optional section `sf/thumbnail`, an RGB PNG, 16:9, `save.thumbnail.width` 256, `.color_bits` 6. `start_save`
+- **Pictures** (`ol_save_bevy/src/picture.rs`; `save.thumbnail.on`, off until the owner has seen it): optional section `ol/thumbnail`, an RGB PNG, 16:9, `save.thumbnail.width` 256, `.color_bits` 6. `start_save`
   snapshots, asks (`SavePictures`) and holds the write; `start_held` starts it with the answer, or without one: declined, no
   source, off, `.wait_s` 0.5 s real time, half of `save.exit_wait_s` while leaving, or at once when the world goes. Crop, scale and PNG
   run in the save job. The source calls `set_source(true)`, polls `take_ask()`, answers `answer(id, Option<Picture>)`.
@@ -46,19 +46,19 @@ screen and Continue.
   A load skips the section, so it is never dormant. The list (`mw_saves_bevy/src/pictures.rs`): `read_picture` per row on the
   IO pool (`read_section`: the file's head and that section only), kept while the screen is open; no or a bad one: no
   room is kept. Shown beside the list for the chosen save only, never enlarged; switched off, not at all (`SaveLoadModel::pictures`).
-- **Game sections** (`mw_saves_bevy/src/lib.rs:1-60`): `sf/overlay` (taken/removed placements by `PlacementId`; v2:
+- **Game sections** (`mw_saves_bevy/src/lib.rs:1-60`): `ol/overlay` (taken/removed placements by `PlacementId`; v2:
   each may carry a reset stamp, class + born game ms, that a cell load's `reconcile` expires; v3: the hidden ones,
   `set_disabled`, none in an older save; `ol_world/src/overlay.rs`),
-  `sf/rpg`, `sf/clock`, `sf/weather` (seed, overrides, surface), `sf/character/<key>` (position, `ActionState`,
-  `Locomotion`, inventory, effects), `sf/effects`, `sf/services`, `sf/quests` (the quest each
-  player follows, left out when nobody chose; `mw_saves_bevy/src/quests.rs`), `sf/map` (land uncovered, places found, pins; map.md), `mw/rpg` (dialogue state, containers, script
+  `ol/rpg`, `ol/clock`, `ol/weather` (seed, overrides, surface), `ol/character/<key>` (position, `ActionState`,
+  `Locomotion`, inventory, effects), `ol/effects`, `ol/services`, `ol/quests` (the quest each
+  player follows, left out when nobody chose; `mw_saves_bevy/src/quests.rs`), `ol/map` (land uncovered, places found, pins; map.md), `mw/rpg` (dialogue state, containers, script
   locals/globals), `mw/waiting` (below, "Commands under way"), `mw/ai_runs` and `mw/follow_ends` (what scripts read of an actor's packages; where their follow orders end, by actor and
-  the `DirectiveId` of `sf/ai`), `mw/greetings` (whom a script's `ForceGreeting` sent and who is not heard to the end, the one
+  the `DirectiveId` of `ol/ai`), `mw/greetings` (whom a script's `ForceGreeting` sent and who is not heard to the end, the one
   talking first; `mw_saves_bevy/src/greetings.rs`, applied after `mw/scripts`), `mw/questions` (the scripts' boxes with buttons nobody
   answered yet, the answers no script read yet, and the questions of scripts with a call that does not run yet, whose answer was
   thrown away, by asker; `mw_saves_bevy/src/questions.rs`, applied after `mw/scripts`: the boxes come up again in the next frame,
   the last kind only once the script runs whole, else it stays in the saves; an asker gone from the content is dropped). Stable ids only, never entity bits.
-- **Files**: `<user data>/saves/single/<world id>/<n>-quick.sfsave`. F5/F9, rebindable (`mw_controls_bevy::Control::QuickSave`).
+- **Files**: `<user data>/saves/single/<world id>/<n>-quick.olsave`. F5/F9, rebindable (`mw_controls_bevy::Control::QuickSave`).
 - **Quickload** runs in the live game behind a blackout: sections replaced at the cut, `StartTravel { reload: true }`
   moves the player and respawns resident cells from the overlay. Its arrival gives the player a fresh body
   (`mw_player_bevy/src/lib.rs` `respawn_on_load`; every hold of the old one, death, knockdown, physics layer, goes with
@@ -90,7 +90,7 @@ fills it (Load most recent save = `LoadRequest::latest(None)`). A door's arrival
 (`autosave_on_rest`, not when dead; a load drops a rest still pending). Spec `openlands/docs/specs/player-death.md`.
 
 ## Dead actors (2026-12-20)
-Rides `sf/overlay`; spec save.md "Dead actors".
+Rides `ol/overlay`; spec save.md "Dead actors".
 - **Written:** a kill writes the placement's `death` blob (game ms, pinned; `mw_walkers_bevy/src/deaths.rs`
   `remember_deaths`). Once the corpse is `PoseAtRest` (Rapier ragdoll asleep, Delirium's frozen after lying still; never a
   blown-up or timed-out one), `remember_death_poses` keeps the `death_pose` blob (`ol_character_bevy::death::DeathPose`:
@@ -113,7 +113,7 @@ The blob (`PlayerExt`, v4): view, `PlayerIdentity` (v3, whose layout is frozen a
 saves). Every load sets them, also to none. While an unreadable blob is kept, books read meanwhile are not saved.
 
 ## Records made in play
-`sf/records` (`ol_save_bevy/src/sections/records.rs` `RecordOverlay`) holds them; it loads first (`order::RECORDS`), before bags, stores, dropped things and spell books that name a `save:` id (a made spell is an effect source again in the same step). The game's set is `mw_rpg_bevy/src/created.rs` `replace`: the save's list replaces the running one whole. A save without the section, and a new game (the baseline), load none. `next_id` is saved, and an id somebody has is passed over. An entry the content can't take is logged and kept. A made record wins over content that brings the same id later. Inside, a value has the fields of the `tes3` crate's struct, none with a default: a field that crate adds would leave every older potion out, so `created_tests.rs` `the_saved_layout_of_a_potion_is_pinned` (and `.._spell_..`) holds the layout and says what to do when it changes.
+`ol/records` (`ol_save_bevy/src/sections/records.rs` `RecordOverlay`) holds them; it loads first (`order::RECORDS`), before bags, stores, dropped things and spell books that name a `save:` id (a made spell is an effect source again in the same step). The game's set is `mw_rpg_bevy/src/created.rs` `replace`: the save's list replaces the running one whole. A save without the section, and a new game (the baseline), load none. `next_id` is saved, and an id somebody has is passed over. An entry the content can't take is logged and kept. A made record wins over content that brings the same id later. Inside, a value has the fields of the `tes3` crate's struct, none with a default: a field that crate adds would leave every older potion out, so `created_tests.rs` `the_saved_layout_of_a_potion_is_pinned` (and `.._spell_..`) holds the layout and says what to do when it changes.
 
 ## Commands under way
 `StatCommand` and `EffectCommand` wait for the fixed tick, which stands while a screen is open. A save holds the players'

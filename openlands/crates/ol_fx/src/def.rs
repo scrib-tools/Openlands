@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordError};
 
 /// Record kind of an effect; the record id is the name it is asked for by.
-pub const KIND: &str = "sf.fx.effect";
+pub const KIND: &str = "ol.fx.effect";
 /// The most keys `size_m` takes: what one instance's properties hold.
 pub const MAX_KEYS: usize = 4; // tunables: const (format: the shader's key slots)
 /// The most keys `color` takes.

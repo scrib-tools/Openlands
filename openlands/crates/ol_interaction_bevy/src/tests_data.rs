@@ -59,13 +59,13 @@ fn facts(record: &str) -> ObjectFacts {
 }
 
 const BASE: &str = r#"[
-    define(kind: "sf.interact.def", id: "chair_01", value: (verbs: { "take": None })),
+    define(kind: "ol.interact.def", id: "chair_01", value: (verbs: { "take": None })),
 ]"#;
 const MOD: &str = r#"[
-    patch(kind: "sf.interact.def", id: "chair_01", set: { "verbs.read": (priority: 4) }),
+    patch(kind: "ol.interact.def", id: "chair_01", set: { "verbs.read": (priority: 4) }),
 ]"#;
 const TYPO: &str = r#"[
-    define(kind: "sf.interact.def", id: "lamp_01", value: (verbs: { "raed": (), "read": () })),
+    define(kind: "ol.interact.def", id: "lamp_01", value: (verbs: { "raed": (), "read": () })),
 ]"#;
 
 fn apply(db: &mut RecordDb, source: SourceId, text: &str) {
@@ -114,7 +114,7 @@ fn two_mods_resolve_the_merged_layer_and_a_typo_is_one_issue_with_its_mod() {
 
 #[test]
 fn a_layer_that_removes_every_use_resolves_to_none() {
-    let all_gone = r#"[define(kind: "sf.interact.def", id: "chair_01", value: (verbs: { "take": None }, slots: { "sit_0": None }))]"#;
+    let all_gone = r#"[define(kind: "ol.interact.def", id: "chair_01", value: (verbs: { "take": None }, slots: { "sit_0": None }))]"#;
     let db = db_of(&[("base", all_gone)]);
     let mut data = InteractionData::default();
     data.rebuild(&db, &vocab());
@@ -154,7 +154,7 @@ fn rebuild_time_over_a_thousand_layers() {
     for i in 0..1000 {
         writeln!(
             text,
-            "define(kind: \"sf.interact.def\", id: \"obj_{i}\", value: (verbs: {{ \"read\": (priority: 1) }}, \
+            "define(kind: \"ol.interact.def\", id: \"obj_{i}\", value: (verbs: {{ \"read\": (priority: 1) }}, \
              slots: {{ \"sit_0\": (kind: Pose(family: \"seat\"), verb: \"sit\") }})),"
         )
         .expect("write to a String");

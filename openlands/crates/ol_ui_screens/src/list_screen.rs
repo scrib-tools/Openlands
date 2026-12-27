@@ -257,10 +257,10 @@ impl ListScreenParts {
 pub(crate) fn spawn_list_screen(mut commands: Commands, colors: Res<ScreenColors>, roots: Query<Entity, Added<ListScreen>>) {
     for root in &roots {
         let c = &mut commands;
-        let screen = kit::full_screen(c, root, "sf-list", "", &colors);
-        let about = c.spawn((kit::small_text("sf-list-about", "", &colors), ChildOf(screen.head))).insert(kit::reading_width()).id();
-        let list = kit::list(c, screen.body, "sf-list-rows", SHARES[0]);
-        let detail = kit::list(c, screen.body, "sf-list-detail", SHARES[1]);
+        let screen = kit::full_screen(c, root, "ol-list", "", &colors);
+        let about = c.spawn((kit::small_text("ol-list-about", "", &colors), ChildOf(screen.head))).insert(kit::reading_width()).id();
+        let list = kit::list(c, screen.body, "ol-list-rows", SHARES[0]);
+        let detail = kit::list(c, screen.body, "ol-list-detail", SHARES[1]);
         c.entity(root).insert(ListScreenParts { screen, about, list, detail, rows: Vec::new(), seen: None, seen_focus: None });
     }
 }
@@ -314,7 +314,7 @@ pub(crate) fn picture_row(
     let row = kit::row(c, parent, name, "", "", colors);
     let picture = picture.map(|picture| {
         // Out of the line, so the words stay the row's first child, which `relabel` writes.
-        let entity = painter.small(c, row.button, "sf-list-picture", picture);
+        let entity = painter.small(c, row.button, "ol-list-picture", picture);
         let side = text_px(SMALL_PICTURE);
         c.entity(entity).insert(Node { position_type: PositionType::Absolute, left: text_px(GAP[1]), top: text_px(GAP[0]), width: side, height: side, ..Node::default() });
         entity
@@ -336,9 +336,9 @@ fn group_head(c: &mut Commands, parent: Entity, group: &ListGroup, colors: &Scre
         padding: UiRect::axes(text_px(GAP[1] * 2.0), Val::Px(0.0)),
         ..Node::default()
     };
-    let line = c.spawn((part("sf-list-group"), node, ChildOf(parent))).id();
+    let line = c.spawn((part("ol-list-group"), node, ChildOf(parent))).id();
     for words in [&group.title, &group.value_title] {
-        c.spawn((kit::small_text("sf-list-heading", words.clone(), colors), ChildOf(line)));
+        c.spawn((kit::small_text("ol-list-heading", words.clone(), colors), ChildOf(line)));
     }
 }
 
@@ -355,7 +355,7 @@ fn build_rows(c: &mut Commands, list: Entity, model: &ListScreenModel, painter: 
             group_head(c, list, group, colors);
         }
         for view in &group.rows {
-            let (row, picture) = picture_row(c, list, "sf-list-row", view.picture.as_ref(), painter, colors);
+            let (row, picture) = picture_row(c, list, "ol-list-row", view.picture.as_ref(), painter, colors);
             c.entity(row.button).insert(ListPart(rows.len()));
             rows.push(RowParts { row, picture });
         }
@@ -374,27 +374,27 @@ pub(crate) fn write_detail(
 ) {
     c.entity(parent).despawn_children();
     let gap = |i: usize| text_px(GAP[i]);
-    let head = c.spawn((part("sf-list-head"), Node { flex_shrink: 0.0, flex_wrap: FlexWrap::Wrap, justify_content: JustifyContent::SpaceBetween, column_gap: gap(2), row_gap: gap(1), ..Node::default() }, ChildOf(parent))).id();
+    let head = c.spawn((part("ol-list-head"), Node { flex_shrink: 0.0, flex_wrap: FlexWrap::Wrap, justify_content: JustifyContent::SpaceBetween, column_gap: gap(2), row_gap: gap(1), ..Node::default() }, ChildOf(parent))).id();
     // In a column too narrow for both the picture stands under the words.
     let words = Node { flex_direction: FlexDirection::Column, flex_grow: 1.0, flex_basis: text_px(LARGE_PICTURE), min_width: Val::Px(0.0), row_gap: gap(1), ..Node::default() };
-    let words = c.spawn((part("sf-list-words"), words, ChildOf(head))).id();
+    let words = c.spawn((part("ol-list-words"), words, ChildOf(head))).id();
     if !detail.over.is_empty() {
-        c.spawn((kit::small_text("sf-list-over", detail.over.clone(), colors), ChildOf(words)));
+        c.spawn((kit::small_text("ol-list-over", detail.over.clone(), colors), ChildOf(words)));
     }
     if !name.is_empty() {
-        c.spawn((kit::title_text("sf-list-name", name, colors), ChildOf(words)));
+        c.spawn((kit::title_text("ol-list-name", name, colors), ChildOf(words)));
     }
     for note in &detail.notes {
-        c.spawn((label("sf-list-note", note.clone(), colors), breaks_words(), ChildOf(words))).insert(kit::reading_width());
+        c.spawn((label("ol-list-note", note.clone(), colors), breaks_words(), ChildOf(words))).insert(kit::reading_width());
     }
     if let Some(picture) = picture {
-        Painter::large(c, head, "sf-list-large", picture);
+        Painter::large(c, head, "ol-list-large", picture);
     }
     for block in &detail.blocks {
         let node = Node { flex_direction: FlexDirection::Column, flex_shrink: 0.0, margin: UiRect::top(gap(2)), row_gap: gap(1), max_width: kit::reading_width().max_width, ..Node::default() };
-        let holder = c.spawn((part("sf-list-block"), Section, node, ChildOf(parent))).id();
+        let holder = c.spawn((part("ol-list-block"), Section, node, ChildOf(parent))).id();
         if !block.title.is_empty() {
-            c.spawn((kit::small_text("sf-list-heading", block.title.clone(), colors), ChildOf(holder)));
+            c.spawn((kit::small_text("ol-list-heading", block.title.clone(), colors), ChildOf(holder)));
         }
         for line in &block.lines {
             write_line(c, holder, line, painter, colors);
@@ -402,33 +402,33 @@ pub(crate) fn write_detail(
     }
     if !detail.aside.is_empty() {
         let node = Node { flex_shrink: 0.0, margin: UiRect::top(gap(2)), ..kit::reading_width() };
-        c.spawn((kit::small_text("sf-list-aside", detail.aside.clone(), colors), ChildOf(parent))).insert(node);
+        c.spawn((kit::small_text("ol-list-aside", detail.aside.clone(), colors), ChildOf(parent))).insert(node);
     }
 }
 
 fn write_line(c: &mut Commands, holder: Entity, line: &DetailLine, painter: &mut Painter, colors: &ScreenColors) {
-    let whole = c.spawn((part("sf-list-line"), Node { flex_direction: FlexDirection::Column, flex_shrink: 0.0, row_gap: text_px(GAP[0]), ..Node::default() }, ChildOf(holder))).id();
-    let top = c.spawn((part("sf-list-line-top"), Node { flex_shrink: 0.0, ..Node::default() }, ChildOf(whole))).id();
+    let whole = c.spawn((part("ol-list-line"), Node { flex_direction: FlexDirection::Column, flex_shrink: 0.0, row_gap: text_px(GAP[0]), ..Node::default() }, ChildOf(holder))).id();
+    let top = c.spawn((part("ol-list-line-top"), Node { flex_shrink: 0.0, ..Node::default() }, ChildOf(whole))).id();
     if let Some(picture) = line.picture.as_ref().filter(|p| p.shows()) {
-        painter.small(c, top, "sf-list-picture", picture);
+        painter.small(c, top, "ol-list-picture", picture);
     }
     let words = Node { flex_direction: FlexDirection::Column, flex_grow: 1.0, flex_basis: Val::Px(0.0), min_width: Val::Px(0.0), ..Node::default() };
-    let words = c.spawn((part("sf-list-words"), words, ChildOf(top))).id();
-    c.spawn((label("sf-list-fact", line.name.clone(), colors), breaks_words(), ChildOf(words)));
+    let words = c.spawn((part("ol-list-words"), words, ChildOf(top))).id();
+    c.spawn((label("ol-list-fact", line.name.clone(), colors), breaks_words(), ChildOf(words)));
     if !line.about.is_empty() {
-        c.spawn((kit::small_text("sf-list-side", line.about.clone(), colors), ChildOf(words)));
+        c.spawn((kit::small_text("ol-list-side", line.about.clone(), colors), ChildOf(words)));
     }
     if !line.value.is_empty() {
-        c.spawn((label("sf-list-value", line.value.clone(), colors), ChildOf(top))).insert(Node { flex_shrink: 0.0, margin: UiRect::left(text_px(GAP[2])), ..Node::default() });
+        c.spawn((label("ol-list-value", line.value.clone(), colors), ChildOf(top))).insert(Node { flex_shrink: 0.0, margin: UiRect::left(text_px(GAP[2])), ..Node::default() });
     }
     if line.change.is_some() {
         let (word, class, color) = change_words(line.change, colors);
         let node = Node { flex_shrink: 0.0, margin: UiRect::left(text_px(GAP[1])), ..Node::default() };
-        c.spawn((label("sf-list-change", word, colors), ChildOf(top)))
-            .insert((node, TextColor(color), classes("sf-list-change", &[(class, !class.is_empty())])));
+        c.spawn((label("ol-list-change", word, colors), ChildOf(top)))
+            .insert((node, TextColor(color), classes("ol-list-change", &[(class, !class.is_empty())])));
     }
     if let Some(current) = line.fraction {
-        let bar = spawn_bar(c, whole, "sf-list-bar", StatBar { current, max: 1.0, kind: String::new() }, colors);
+        let bar = spawn_bar(c, whole, "ol-list-bar", StatBar { current, max: 1.0, kind: String::new() }, colors);
         c.entity(bar).insert(Node { width: Val::Percent(100.0), height: text_px(BAR), flex_shrink: 0.0, ..Node::default() });
     }
 }
@@ -483,7 +483,7 @@ pub(crate) fn sync_list_screen(
                     continue;
                 }
                 let color = if view.muted { colors.unavailable } else { colors.text };
-                commands.entity(drawn.row.button).insert(classes("sf-list-row", &[(role::ROW, true), ("selected", view.chosen), ("muted", view.muted)]));
+                commands.entity(drawn.row.button).insert(classes("ol-list-row", &[(role::ROW, true), ("selected", view.chosen), ("muted", view.muted)]));
                 set_label(&mut commands, drawn.row.label, view.name.clone(), color);
                 set_label(&mut commands, drawn.row.value, view.value.clone(), colors.muted);
                 if let (Some(node), Some(picture)) = (drawn.picture, &view.picture)

@@ -1,6 +1,6 @@
 //! Bevy-free interaction core (`openlands/docs/specs/interaction.md` "The shared core").
 //!
-//! - [`def`]: smart-object definitions (`sf.interact.def` records): slots and their kinds, verbs,
+//! - [`def`]: smart-object definitions (`ol.interact.def` records): slots and their kinds, verbs,
 //!   entrances, carry and destruction data.
 //! - [`claims`]: the host's claim table: priority with preemption of Reserved claims only, queue
 //!   tickets, leases, exclusion groups, one body hold per user plus hand claims, typed refusals,
@@ -30,12 +30,12 @@
 //!   mappers from the door, light, destroy and fire events, `fold_tick`: one event per transition).
 //! - [`bash`]: one bash blow on a lock or door: `bash` (threshold by material, kind factor, self damage or
 //!   weapon wear, contents risk), the `Bashed` event and its `bash_seed`.
-//! - [`data`]: interactions as data (`sf.interact.def` / `.bind` / `.verb` records): `compile` (names to tags,
+//! - [`data`]: interactions as data (`ol.interact.def` / `.bind` / `.verb` records): `compile` (names to tags,
 //!   validation into `DataIssue`s), `overlay` onto the code default, `slot_keys`, `Bindings::resolve`.
-//! - [`link`]: a use of one object that runs a verb on another, as data (`sf.interact.link`), and what waits for a
+//! - [`link`]: a use of one object that runs a verb on another, as data (`ol.interact.link`), and what waits for a
 //!   target that is not loaded ([`PendingLinks`]).
-//! - [`motion`]: how an object moves with its states, as data (`motions` of an `sf.interact.def`).
-//! - [`outcome`]: what a use does, as data (`sf.interact.outcome`): `Outcome` (needs, states, noise, the names the
+//! - [`motion`]: how an object moves with its states, as data (`motions` of an `ol.interact.def`).
+//! - [`outcome`]: what a use does, as data (`ol.interact.outcome`): `Outcome` (needs, states, noise, the names the
 //!   host carries out), `Outcomes::resolve` over the bindings' matching.
 //! - [`cook`]: `interact.cook`, the one-time def bake (stub).
 //! - [`life`]: activity model 2: bases, riders, goals, weighted moves, state on things, the runner (`Wanted` / `Report`).

@@ -11,16 +11,20 @@
 
 mod ini;
 mod steam;
-mod user_folder;
 
 pub use ini::MorrowindIni;
-pub use user_folder::{env_var, take_over_settings, user_folder};
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 /// Environment variable that overrides detection.
 pub const ENV_VAR: &str = "SCRIB_MORROWIND";
+
+/// Where the player's own things live (saves, settings, mods, the bake): `<local data dir>/scrib` (`%LOCALAPPDATA%` on
+/// Windows, `~/.local/share` on Linux).
+pub fn user_folder() -> Option<PathBuf> {
+    dirs::data_local_dir().map(|d| d.join("scrib"))
+}
 
 /// A validated Morrowind installation.
 #[derive(Clone, Debug)]
@@ -136,7 +140,7 @@ pub fn candidates(explicit: Option<&Path>) -> Vec<Candidate> {
     if let Some(path) = explicit {
         out.push(Candidate { origin: Origin::Explicit, path: path.to_path_buf() });
     }
-    if let Some(path) = env_var(ENV_VAR) {
+    if let Some(path) = std::env::var_os(ENV_VAR) {
         out.push(Candidate { origin: Origin::Environment, path: path.into() });
     }
     if let Some(path) = REMEMBERED.get() {
@@ -246,7 +250,7 @@ mod tests {
         let found: Vec<_> = candidates(Some(given)).into_iter().filter(|c| c.origin != Origin::Environment).collect();
         assert_eq!((&found[0].origin, found[0].path.as_path()), (&Origin::Explicit, given));
         assert_eq!((&found[1].origin, found[1].path.as_path()), (&Origin::Remembered, dir.path()));
-        if env_var(ENV_VAR).is_none() {
+        if std::env::var_os(ENV_VAR).is_none() {
             assert_eq!(MorrowindInstall::detect(None).unwrap().1, Origin::Remembered);
         }
     }

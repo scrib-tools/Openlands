@@ -61,7 +61,7 @@ fn boxes_fit_boxes_with_exact_mass_properties() {
     }
     // Codec round trip.
     assert_eq!(BodyShape::from_bytes(&body.to_bytes()).unwrap(), body);
-    assert!(BodyShape::from_bytes(b"SFBDxxxx").is_err());
+    assert!(BodyShape::from_bytes(b"OLBDxxxx").is_err());
 }
 
 #[test]

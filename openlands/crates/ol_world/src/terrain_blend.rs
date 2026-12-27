@@ -7,7 +7,7 @@ use ol_records::{RecordDb, RecordError, glob};
 use ol_tunables::{Def, Lifetime, Source, Unit, def};
 
 /// Record kind of a blend rule; the record id only names the rule.
-pub const KIND: &str = "sf.terrain.blend_rule";
+pub const KIND: &str = "ol.terrain.blend_rule";
 
 /// Registers [`KIND`] with `db`.
 pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
@@ -83,8 +83,8 @@ mod tests {
         register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         let text = r#"[
-            define(kind: "sf.terrain.blend_rule", id: "late", value: (model: "kit/*", blend: false, order: 5)),
-            define(kind: "sf.terrain.blend_rule", id: "early", value: (model: "kit/kerb_*.x", blend: true)),
+            define(kind: "ol.terrain.blend_rule", id: "late", value: (model: "kit/*", blend: false, order: 5)),
+            define(kind: "ol.terrain.blend_rule", id: "early", value: (model: "kit/kerb_*.x", blend: true)),
         ]"#;
         let out = apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);

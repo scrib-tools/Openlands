@@ -94,8 +94,8 @@ fn a_profile_record_override_changes_the_behaviour() {
     register_gate_kinds(&mut db).unwrap();
     assert_eq!(gate_profile(&db, "moonhop"), GateProfile::all_on(), "no record: every gate on");
     let files = [
-        r#"[define(kind: "sf.travel.gates", id: "moonhop", value: (on: [TeleportBlocked, HostilesAlerted]))]"#,
-        r#"[define(kind: "sf.travel.gates", id: "moonhop", value: (on: [TeleportBlocked], adapter: ["lunar"]))]"#,
+        r#"[define(kind: "ol.travel.gates", id: "moonhop", value: (on: [TeleportBlocked, HostilesAlerted]))]"#,
+        r#"[define(kind: "ol.travel.gates", id: "moonhop", value: (on: [TeleportBlocked], adapter: ["lunar"]))]"#,
     ];
     let mut seen = vec![];
     for (i, text) in files.iter().enumerate() {

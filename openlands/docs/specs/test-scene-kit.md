@@ -79,7 +79,7 @@ of that tab's tunables and restores action defaults. The model (rows, ordering, 
   keyboard goes to the panel only for the focused text/number row.
 - **Quick keys**: optional, at most one per row, `Alt+1..9` only. They fire when the panel is closed, post the same toast and
   appear in the scene line. A headless test refuses any quick key that is in the game keymap or the dev set.
-- **BRP/console**: a row's tunable is already settable by name; actions are triggered by `sf.scenekit/press <scene> <id>` so agents
+- **BRP/console**: a row's tunable is already settable by name; actions are triggered by `ol.scenekit/press <scene> <id>` so agents
   can drive and verify without the owner's window (agents never launch the game; they build and hand over the BRP checks).
 
 ## How a scene declares controls
@@ -127,7 +127,7 @@ sitting per day). The questions are the entry's own; the kit never judges.
 | TK-4 | Open/close chord, cursor and `PlayerMode` seam, pointer gating | chord press sets `paused` and cursor visible; second press restores the prior `paused` (also when it was already true); Esc closes |
 | TK-5 | Toast and scene line (one line, confirmation 3 s) | a change shows the toast text for `scenekit.toast_s` then clears; line never exceeds one line at 1440p width with 9 quick keys |
 | TK-6 | Collision guard: quick keys vs game keymap and dev keys, one test per scene kit found under `levels/` | for every `levels/*.kit.ron`: no quick key and not the open chord is in `mw_controls_bevy`'s default bindings or the dev set (fails when someone binds Alt+3 to a game action) |
-| TK-7 | Action rows and `sf.scenekit/press` BRP method; `ab` row | pressing an action id calls its closure and returns the confirmation; an `ab` row sets arm A, then B, on one tunable; BRP press equals a panel click |
+| TK-7 | Action rows and `ol.scenekit/press` BRP method; `ab` row | pressing an action id calls its closure and returns the confirmation; an `ab` row sets arm A, then B, on one tunable; BRP press equals a panel click |
 | TK-8 | Port sparring lab (K N L U M J I V Z become rows; delete its overlay line and key consts) | existing sparring tests moved to actions; `the_sparring_kit_loads_and_every_tunable_exists`; J is no longer read by the lab |
 | TK-9 | Port cloud lab (rows, drop `H`/`0` keys), talk lab (`=`, `-`, `0`, `7`, `8` become buttons), keep each lab's reachability tests | each lab's existing test green; kit loads; panel opens in a headless run |
 | TK-10 | Port texture, shadow, water, rock, texture-stream labs, one commit each | per lab: kit loads, every bound tunable exists |

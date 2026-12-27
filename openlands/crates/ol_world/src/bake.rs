@@ -33,8 +33,8 @@ use crate::{
     WorldSource, WorldspaceId, build_directory, build_pages,
 };
 
-const REGION_MAGIC: [u8; 4] = *b"SFWR";
-const LAYOUT_MAGIC: [u8; 4] = *b"SFWL";
+const REGION_MAGIC: [u8; 4] = *b"OLWR";
+const LAYOUT_MAGIC: [u8; 4] = *b"OLWL";
 
 /// Step ids.
 pub const REGION_STEP: &str = "world.region";

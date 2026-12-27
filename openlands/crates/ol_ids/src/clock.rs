@@ -4,7 +4,7 @@
 //! the sky's fractional day ([`GameInstant::days`]), `ol_rpg::GameTime` minutes, `ol_effects`
 //! `GameMinutes`, the AI tick's `now`, an adapter's calendar (`MWScript`'s `GameHour`...).
 //!
-//! Plain serde data (a Bevy `Resource` behind the `bevy` feature): the host owns the one value, saves it (`sf/clock`) and `ol_net`
+//! Plain serde data (a Bevy `Resource` behind the `bevy` feature): the host owns the one value, saves it (`ol/clock`) and `ol_net`
 //! replicates it (net.md "Net-ready rules" 1 and 4). Integer, so two machines given the same
 //! fixed ticks reach the same instant and a save round trip is exact.
 
@@ -71,7 +71,7 @@ impl GameInstant {
     }
 
     /// The instant `days` days after the epoch, rounded down to the millisecond (the inverse of
-    /// [`GameInstant::days`]; old `sf/clock` v1 saves stored days). Negative and NaN give the
+    /// [`GameInstant::days`]; old `ol/clock` v1 saves stored days). Negative and NaN give the
     /// epoch.
     #[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "clamped to 0..")]
     #[expect(clippy::cast_precision_loss, reason = "day_ms < 2^53")]

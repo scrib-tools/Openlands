@@ -1,5 +1,5 @@
 //! A level object's interaction hook (`ol_level::Object::interact`): an object that names a data def
-//! (`sf.interact.def`) puts that def's slots in the interaction index at the object's footprint frame (its `at`,
+//! (`ol.interact.def`) puts that def's slots in the interaction index at the object's footprint frame (its `at`,
 //! turned by its `yaw`), as a cell load indexes furniture. This is how a level places an authored spot that no
 //! record binds. The def is looked up as the data layers resolve a record whose id is the def's own
 //! (`InteractionData::resolve`), and indexed again after every data rebuild (a dev build's live reload).

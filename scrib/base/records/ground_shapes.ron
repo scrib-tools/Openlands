@@ -1,6 +1,6 @@
-// Shapes cut into the ground or built on it (record kind `sf.terrain.ground_shape`; openlands terrain.md "Ground
+// Shapes cut into the ground or built on it (record kind `ol.terrain.ground_shape`; openlands terrain.md "Ground
 // shapes"). The original data is never edited: the bake lays these over it, so a change here needs `scrib bake`
-// (only the tiles it reaches are made again). Off: `sf.tunable` `terrain.ground_shapes` = false, then a bake.
+// (only the tiles it reaches are made again). Off: `ol.tunable` `terrain.ground_shapes` = false, then a bake.
 //
 // One more riverbed, pit or dyke = one more `define`, here or in a mod's own file; a mod patches or deletes these by id.
 //   op: lower (cut) or raise (build up). points: x metres east, y metres north, level = height of the bed's middle over
@@ -9,7 +9,7 @@
 //   land gets a shallow channel over it, never a canyon. A level above the ground does nothing.
 [
     // The Odai's spring course above Balmora: from the rocks of the east ridge to the small lake (a natural hollow) ...
-    define(kind: "sf.terrain.ground_shape", id: "odai_spring_to_lake", value: (
+    define(kind: "ol.terrain.ground_shape", id: "odai_spring_to_lake", value: (
         worldspace: "@exterior", op: lower, side_slope: 0.7, bowl_m: 0.12, max_change_m: 3.5,
         points: [
             (x: -78.48, y: 116.00, level: 29.63, width: 1.8),
@@ -38,7 +38,7 @@
     )),
     // ... over the lake's sill (16.87), along the shelf beside the Caldera road, across the Balmora road (the ford: 6 m
     // wide at (-118..-122, -65.5)) and over the lip into the Odai's head.
-    define(kind: "sf.terrain.ground_shape", id: "odai_lake_to_head", value: (
+    define(kind: "ol.terrain.ground_shape", id: "odai_lake_to_head", value: (
         worldspace: "@exterior", op: lower, side_slope: 0.7, bowl_m: 0.12, max_change_m: 3.5,
         points: [
             (x: -127.22, y: 40.07, level: 16.87, width: 3.0),
@@ -105,7 +105,7 @@
         ],
     )),
     // The low bank of the shelf where the ground falls away to the Caldera road: without it the brook runs down onto the road.
-    define(kind: "sf.terrain.ground_shape", id: "odai_shelf_bank", value: (
+    define(kind: "ol.terrain.ground_shape", id: "odai_shelf_bank", value: (
         worldspace: "@exterior", op: raise, side_slope: 1.0, max_change_m: 0.8,
         points: [
             (x: -131.6, y: 34.0, level: 17.25, width: 0.7),
@@ -119,7 +119,7 @@
             (x: -126.1, y: 13.5, level: 16.50, width: 0.7),
         ],
     )),
-    define(kind: "sf.terrain.ground_shape", id: "odai_shelf_bank_south", value: (
+    define(kind: "ol.terrain.ground_shape", id: "odai_shelf_bank_south", value: (
         worldspace: "@exterior", op: raise, side_slope: 1.0, max_change_m: 0.8,
         points: [
             (x: -130.2, y: -29.5, level: 14.90, width: 0.7),
@@ -134,7 +134,7 @@
             (x: -116.6, y: -56.6, level: 13.60, width: 0.7),
         ],
     )),
-    define(kind: "sf.terrain.ground_shape", id: "odai_shelf_bank_middle", value: (
+    define(kind: "ol.terrain.ground_shape", id: "odai_shelf_bank_middle", value: (
         worldspace: "@exterior", op: raise, side_slope: 1.0, max_change_m: 0.8,
         points: [
             (x: -126.1, y: 13.5, level: 16.50, width: 0.7),
@@ -147,7 +147,7 @@
         ],
     )),
     // The same on the south side of the first metres from the spring, above a hollow.
-    define(kind: "sf.terrain.ground_shape", id: "odai_spring_bank", value: (
+    define(kind: "ol.terrain.ground_shape", id: "odai_spring_bank", value: (
         worldspace: "@exterior", op: raise, side_slope: 1.0, max_change_m: 0.8,
         points: [
             (x: -81.0, y: 114.3, level: 30.00, width: 0.7),
@@ -163,7 +163,7 @@
         ],
     )),
     // The ford's low south edge: keeps the brook out of the road's dip south of it. The bed above still cuts through.
-    define(kind: "sf.terrain.ground_shape", id: "odai_ford_edge", value: (
+    define(kind: "ol.terrain.ground_shape", id: "odai_ford_edge", value: (
         worldspace: "@exterior", op: raise, side_slope: 0.15, max_change_m: 0.3,
         points: [
             (x: -123.0, y: -70.2, level: 11.75, width: 0.5),

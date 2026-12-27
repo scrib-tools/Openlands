@@ -1,7 +1,7 @@
 //! How an NPC answers a concern it noticed (`AI20a`; world-reactions.md "Pipeline" 5, "Data records"
 //! `ConcernRules`): a record table `(concern kind, relation, culprit known) -> ladder rung`, mod-patchable.
 //!
-//! - [`CONCERN_RULE_KIND`] (`sf.ai.concern_rule`): one row per key, the key in the record id,
+//! - [`CONCERN_RULE_KIND`] (`ol.ai.concern_rule`): one row per key, the key in the record id,
 //!   `<concern kind>.<relation>.<known|unknown|any>` (`trespass.owner.known`), so a mod overrides a row by
 //!   defining the same id and two rows can never claim one key. The value is `(rung: Confront)`.
 //! - **Relation** ([`ConcernRelation`]) of the observer to the concern (the object's owner, or the actor for an
@@ -28,7 +28,7 @@ use crate::ids::ConcernKindId;
 use crate::temperament::{TemperamentId, Temperaments};
 
 /// `ol_records` kind of the concern → rung rows.
-pub const CONCERN_RULE_KIND: &str = "sf.ai.concern_rule";
+pub const CONCERN_RULE_KIND: &str = "ol.ai.concern_rule";
 
 /// The response ladder, cheapest first (world-reactions.md "Pipeline" 5); `Ord` follows the ladder.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -133,7 +133,7 @@ impl RelationOf for OwnerOrStranger {
     }
 }
 
-/// An `sf.ai.concern_rule` record (the key is its id, module docs).
+/// An `ol.ai.concern_rule` record (the key is its id, module docs).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ConcernRuleDef {

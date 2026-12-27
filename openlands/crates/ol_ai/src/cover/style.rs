@@ -1,5 +1,5 @@
-//! Who uses cover and how gladly: a style (`sf.ai.cover`, its name is the id) and the host's keys for it (`sf.ai.cover_of`), as
-//! `sf.ai.temperament` and `sf.ai.temperament_of` ([`crate::Temperaments`]). No row: no cover. One more style, or one more kind of
+//! Who uses cover and how gladly: a style (`ol.ai.cover`, its name is the id) and the host's keys for it (`ol.ai.cover_of`), as
+//! `ol.ai.temperament` and `ol.ai.temperament_of` ([`crate::Temperaments`]). No row: no cover. One more style, or one more kind of
 //! person who does it, needs a file.
 
 use std::collections::BTreeMap;
@@ -8,11 +8,11 @@ use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordError};
 
 /// `ol_records` kind of the styles.
-pub const COVER_KIND: &str = "sf.ai.cover";
+pub const COVER_KIND: &str = "ol.ai.cover";
 /// `ol_records` kind of the host key -> style rows.
-pub const COVER_OF_KIND: &str = "sf.ai.cover_of";
+pub const COVER_OF_KIND: &str = "ol.ai.cover_of";
 
-/// An `sf.ai.cover` record.
+/// An `ol.ai.cover` record.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CoverDef {
@@ -28,7 +28,7 @@ pub struct CoverDef {
     pub moves: u32,
 }
 
-/// An `sf.ai.cover_of` record (the host key is its id).
+/// An `ol.ai.cover_of` record (the host key is its id).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CoverOfDef {
@@ -57,7 +57,7 @@ pub struct CoverStyles {
 }
 
 impl CoverStyles {
-    /// The styles of `db` and their `sf.ai.cover_of` rows; the second value lists the refused rows.
+    /// The styles of `db` and their `ol.ai.cover_of` rows; the second value lists the refused rows.
     #[must_use]
     pub fn from_db(db: &RecordDb) -> (Self, Vec<String>) {
         let mut errors = Vec::new();

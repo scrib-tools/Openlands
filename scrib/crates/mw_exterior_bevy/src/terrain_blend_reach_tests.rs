@@ -71,7 +71,7 @@ fn the_corner_s_statics_carry_the_blend_and_a_live_rule_or_height_changes_it() {
     let Some(bake) = mw_testkit::bake() else { return };
     let ext = mw_bake::world::exterior();
     let manifest = Arc::new(bake.manifest.clone());
-    let mut extensions = BTreeMap::from([("mesh.cook".to_owned(), mw_bake::SFMESH_EXT.to_owned())]);
+    let mut extensions = BTreeMap::from([("mesh.cook".to_owned(), mw_bake::OLMESH_EXT.to_owned())]);
     extensions.extend(ol_scene_bevy::baked_extensions());
     let mut config = StreamingConfig::default();
     config.scheduler.rings.near = RingRadii::new(40.0, 60.0);
@@ -122,8 +122,8 @@ fn the_corner_s_statics_carry_the_blend_and_a_live_rule_or_height_changes_it() {
     let mut db = rule_db();
     let src = db.add_source("test", &[]);
     let text = format!(
-        r#"[define(kind: "sf.terrain.blend_rule", id: "a", value: (model: "*/{WALL}.nif", blend: false)),
-            define(kind: "sf.terrain.blend_rule", id: "b", value: (model: "*/{SIGNPOST}.nif", blend: true))]"#
+        r#"[define(kind: "ol.terrain.blend_rule", id: "a", value: (model: "*/{WALL}.nif", blend: false)),
+            define(kind: "ol.terrain.blend_rule", id: "b", value: (model: "*/{SIGNPOST}.nif", blend: true))]"#
     );
     let out = apply_record_file(&mut db, src, &text, RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);

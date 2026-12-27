@@ -3,46 +3,46 @@
 
 /* ---------------------------------------------------------------- crate and body, bag, worn view */
 
-.sf-carry-name,
-.sf-carry-delta,
-.sf-inventory-view-tab-name {
+.ol-carry-name,
+.ol-carry-delta,
+.ol-inventory-view-tab-name {
     font-size: var(--text-title);
 }
 
 /* The one headline number of an item. */
-.sf-carry-number {
+.ol-carry-number {
     font-size: var(--text-number);
 }
 
-.sf-container-empty,
-.sf-carry-line,
-.sf-carry-facts,
-.sf-carry-tab-name,
-.sf-carry-tab-word,
-.sf-carry-sort-name,
-.sf-carry-fit-name {
+.ol-container-empty,
+.ol-carry-line,
+.ol-carry-facts,
+.ol-carry-tab-name,
+.ol-carry-tab-word,
+.ol-carry-sort-name,
+.ol-carry-fit-name {
     font-size: var(--text-body);
 }
 
-.sf-carry-count {
+.ol-carry-count {
     font-size: var(--text-small);
 }
 
-.sf-carry-weight,
-.sf-carry-money {
+.ol-carry-weight,
+.ol-carry-money {
     color: var(--quiet-muted);
     font-size: var(--text-small);
 }
 
 /* A key beside what it turns (the views, the categories) looks as in the line of keys. */
-.sf-carry-key {
+.ol-carry-key {
     background-color: transparent;
     outline-width: 1px;
     outline-offset: -1px;
     outline-color: var(--quiet-line);
 }
 
-.sf-carry-glyph {
+.ol-carry-glyph {
     color: var(--mw-normal);
     font-size: var(--text-small);
 }
@@ -50,57 +50,57 @@
 /* ---------------------------------------------------------------- amount box, tooltip */
 
 /* Its edge is in the box itself (`amount.rs`). Solid: words lie behind it. */
-.sf-inventory-split {
+.ol-inventory-split {
     padding: 0px;
     background-color: var(--quiet-cell);
 }
 
-.sf-inventory-split-body {
+.ol-inventory-split-body {
     background-color: transparent;
 }
 
 /* The number asked for: the size of an item's headline number above. */
-.sf-inventory-split-count {
+.ol-inventory-split-count {
     color: var(--mw-header);
     font-size: var(--text-number);
 }
 
-.sf-inventory-split-total {
+.ol-inventory-split-total {
     color: var(--quiet-muted);
     font-size: var(--text-body);
 }
 
-.sf-inventory-split-less,
-.sf-inventory-split-more {
+.ol-inventory-split-less,
+.ol-inventory-split-more {
     font-size: var(--text-body);
 }
 
-.sf-inventory-split-less:hover,
-.sf-inventory-split-more:hover {
+.ol-inventory-split-less:hover,
+.ol-inventory-split-more:hover {
     background-color: var(--quiet-hover);
 }
 
-.sf-inventory-split-bar {
+.ol-inventory-split-bar {
     background-color: var(--quiet-line);
 }
 
-.sf-inventory-split-bar .sf-bar-fill {
+.ol-inventory-split-bar .ol-bar-fill {
     background-color: var(--quiet-muted);
 }
 
-.sf-inventory-split-thumb {
+.ol-inventory-split-thumb {
     background-color: var(--mw-normal);
 }
 
-.sf-tooltip-name {
+.ol-tooltip-name {
     color: var(--mw-header);
     font-size: var(--text-body);
 }
 
-.sf-tooltip-line.better {
+.ol-tooltip-line.better {
     color: var(--quiet-better);
 }
 
-.sf-tooltip-line.worse {
+.ol-tooltip-line.worse {
     color: var(--quiet-worse);
 }

@@ -122,7 +122,7 @@ pub fn add_source(app: &mut App, vfs: Arc<Vfs>) {
 }
 
 /// After `OlUiPlugin` and the game's registry: styling on, with the themes and presets of `db` (every loaded mod's, the later
-/// wins), the style sheets of the mods and the player's theme (`ui.theme.active`; the game's own is an `sf.tunable` record).
+/// wins), the style sheets of the mods and the player's theme (`ui.theme.active`; the game's own is an `ol.tunable` record).
 ///
 /// `ThemeDef::fonts` reaches nothing: books and notes measure their pages with `RichTextTheme`, whose font is not the
 /// theme's today, so setting it would change every page of the default look.
@@ -217,7 +217,7 @@ mod tests {
     #[test]
     fn sheet_styles_roles_not_bronze_borders() {
         let sheet = &shipped_rules();
-        for role in [".sf-window {", ".sf-box {", ".sf-framed,"] {
+        for role in [".ol-window {", ".ol-box {", ".ol-framed,"] {
             assert!(sheet.contains(role), "no {role} rule");
         }
         assert!(!sheet.contains("var(--mw-frame)"), "thick bronze border left");
@@ -230,20 +230,20 @@ mod tests {
         let map = sheet.matches("border-color: var(--map-ink)").count();
         assert_eq!(sheet.matches("border-color:").count(), 1 + quiet + map, "a border of no style");
         let frames: Vec<_> = crate::ui_frames::FRAME_SETS.iter().flat_map(|s| s.roles).collect();
-        for role in [".sf-window", ".sf-box", ".sf-framed"] {
+        for role in [".ol-window", ".ol-box", ".ol-framed"] {
             assert!(frames.contains(&&role), "no frame draws {role}");
         }
     }
 
-    /// A row that cannot be picked is grey (BG-131): its rule comes after every other `.sf-button` rule. A question over a
+    /// A row that cannot be picked is grey (BG-131): its rule comes after every other `.ol-button` rule. A question over a
     /// menu's rows is opaque (BG-389).
     #[test]
     fn dead_rows_are_grey_and_questions_opaque() {
         let sheet = &shipped_rules();
-        let dead = sheet.find(".sf-button.disabled {").expect("a rule for dead rows");
-        assert!(!sheet[dead + 1..].contains("\n.sf-button"), "a later button rule wins over it");
-        let opaque = sheet.split('}').find(|r| r.contains(".sf-dialogue-submenu-panel")).expect("the opaque popups");
-        for question in [".sf-question", ".sf-main-menu-confirm", ".sf-options-confirm", ".sf-pause-confirm", ".sf-saveload-confirm", ".sf-service-confirm"] {
+        let dead = sheet.find(".ol-button.disabled {").expect("a rule for dead rows");
+        assert!(!sheet[dead + 1..].contains("\n.ol-button"), "a later button rule wins over it");
+        let opaque = sheet.split('}').find(|r| r.contains(".ol-dialogue-submenu-panel")).expect("the opaque popups");
+        for question in [".ol-question", ".ol-main-menu-confirm", ".ol-options-confirm", ".ol-pause-confirm", ".ol-saveload-confirm", ".ol-service-confirm"] {
             assert!(opaque.contains(question), "{question} shows the rows behind it");
         }
         assert!(opaque.contains("background-color: rgb(0, 0, 0)"));

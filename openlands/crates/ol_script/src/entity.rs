@@ -9,7 +9,7 @@
 //! L3 decision: the states live in the owning context and travel in its snapshot (saves and hot
 //! reload use one blob per mod), not in the placement overlay as the draft said; they survive
 //! cell unloads because the context, not the cell, holds them. `ol_script` stays Bevy-free:
-//! [`install`] adds the Lua functions to whatever module exposes them (`@sf/world` in
+//! [`install`] adds the Lua functions to whatever module exposes them (`@ol/world` in
 //! `ol_script_bevy`), and the runtime runs the handlers (`ScriptRuntime::activate`,
 //! `tick_entities`).
 
@@ -23,9 +23,9 @@ use crate::handle::Handle;
 use crate::state::{StateError, StateValue};
 
 /// Registry table: script name → handler table.
-pub(crate) const DEFS: &str = "sf.entity_defs";
+pub(crate) const DEFS: &str = "ol.entity_defs";
 /// Registry table: handle key → state table.
-pub(crate) const STATES: &str = "sf.entity_states";
+pub(crate) const STATES: &str = "ol.entity_states";
 
 /// One attachment as plain data (in `ContextSnapshot`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

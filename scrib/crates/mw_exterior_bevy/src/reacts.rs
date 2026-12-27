@@ -1,7 +1,7 @@
 //! What of this game's world reacts to magic besides its bodies (`ol_reactions_bevy`; bodies and bolts: `mw_rpg_bevy::cast::world`).
 //!
 //! - **A level's objects** ([`of`]): one with `tags` is a carrier of them.
-//! - **The game's own** ([`bodies`]): crates, furniture and lights of the bake, by the material of their def (`sf.effects.thing`).
+//! - **The game's own** ([`bodies`]): crates, furniture and lights of the bake, by the material of their def (`ol.effects.thing`).
 //! - **What can be used** ([`thing`]): one with a def too burns, breaks and is lit as its records say (`ol_burning_things_bevy`).
 //! - **Rain** ([`rain`]): what falls and wets the ground, however the weather came. Kept while the camera is indoors, as the
 //!   weather is; a roof keeps it off.

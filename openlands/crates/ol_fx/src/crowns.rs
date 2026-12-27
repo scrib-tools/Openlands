@@ -18,7 +18,7 @@ pub struct Crown {
     pub half: Vec3,
     /// The ground below it: a place on it and its way up.
     pub ground: (WorldPos, Vec3),
-    /// A `sf.fx.shed` record.
+    /// A `ol.fx.shed` record.
     pub sheds: RecordId,
 }
 

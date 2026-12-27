@@ -11,10 +11,10 @@ use ol_nav_recast::{RecastBackend, RecastConfig};
 use super::*;
 
 const THINGS: &str = r#"[
-    define(kind: "sf.interact.clip_family", id: "loiter", value: (base: (at: spot))),
-    define(kind: "sf.interact.landmark", id: "t_brazier", value: (is: "glow")),
-    define(kind: "sf.interact.activity", id: "t.pace", value: (bases: ["loiter"], spot: (away_m: (3.0, 8.0)), moves: [(rest: (60.0, 60.0))])),
-    define(kind: "sf.interact.activity", id: "t.glow", value: (
+    define(kind: "ol.interact.clip_family", id: "loiter", value: (base: (at: spot))),
+    define(kind: "ol.interact.landmark", id: "t_brazier", value: (is: "glow")),
+    define(kind: "ol.interact.activity", id: "t.pace", value: (bases: ["loiter"], spot: (away_m: (3.0, 8.0)), moves: [(rest: (60.0, 60.0))])),
+    define(kind: "ol.interact.activity", id: "t.glow", value: (
         bases: ["loiter"], roles: {"it": landmark(is: "glow", within_m: 12.0)}, spot: (before: "it", off_m: 1.2), moves: [(rest: (60.0, 60.0))],
     )),
 ]"#;

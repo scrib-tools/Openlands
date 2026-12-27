@@ -19,7 +19,7 @@
 //! The host pauses it too ([`DialogueSession::pause`], another conversation opened) until
 //! [`DialogueSession::resume`]. A line becomes history, runs its result and effects, and reports
 //! its memory fire only once it finished, so a cut line replays exactly. Walking talks never
-//! block saving ([`crate::Conversations::blocks_save`]); open ones save as `sf/walktalk`
+//! block saving ([`crate::Conversations::blocks_save`]); open ones save as `ol/walktalk`
 //! ([`WalkTalksSave`]) and load paused. Bevy-free, host-only, on the fixed tick.
 
 use serde::{Deserialize, Serialize};
@@ -36,7 +36,7 @@ use crate::rules::{
 };
 
 /// The save section ([`WalkTalksSave`]); `ol_save_bevy` registers it.
-pub const WALKTALK_SECTION: &str = "sf/walktalk";
+pub const WALKTALK_SECTION: &str = "ol/walktalk";
 /// Schema version of [`WALKTALK_SECTION`].
 pub const WALKTALK_VERSION: u32 = 1;
 
@@ -235,7 +235,7 @@ pub struct WalkSave {
     pub paused_age: u64,
 }
 
-/// `sf/walktalk` v1: every open walking talk.
+/// `ol/walktalk` v1: every open walking talk.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct WalkTalksSave {
     pub talks: Vec<WalkSave>,
@@ -451,7 +451,7 @@ impl DialogueSession {
         });
     }
 
-    /// The talk for `sf/walktalk` (`None` unless an open walking talk): the last `history_lines`
+    /// The talk for `ol/walktalk` (`None` unless an open walking talk): the last `history_lines`
     /// lines, the unplayed step, the pause as an age.
     pub fn to_walk_save(&self, player: PlayerKey, now: DialogueTick, history_lines: usize) -> Option<WalkSave> {
         let SessionMode::Walking { pause_m, resume_m } = self.mode else { return None };

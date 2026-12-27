@@ -8,7 +8,7 @@ used objects ask too, each **off** by a switch of its own.
 
 ## How it works
 
-- **File.** Record kind `sf.fx.effect`, checked by `EffectDef::check` (`openlands/crates/ol_fx/src/def.rs:274`). Commented examples:
+- **File.** Record kind `ol.fx.effect`, checked by `EffectDef::check` (`openlands/crates/ol_fx/src/def.rs:274`). Commented examples:
   `scrib/base/records/fx/`. A mod's record folder works the same.
 - **Library.** `GameFxPlugin` (`scrib/crates/mw_fx_bevy/src/lib.rs:18`) fills `FxLibrary` from the loaded records and again on
   `RecordsChanged` (dev builds). A refused effect keeps its last good version; a reload with record errors changes nothing. What runs
@@ -28,7 +28,7 @@ used objects ask too, each **off** by a switch of its own.
   (`scrib/crates/mw_assets/src/gpu_particles.rs`) says one as an effect, shared by all copies of the model. What it cannot say
   (`Refusal`: emission windows, births along nodes, a moving emitter, a pull to a point, an animated material, over 8 colour keys) and what
   an actor's animation steers stays on the CPU either way; the reason is a `debug!` line. Seen up to `mw.particles.gpu_distance_m` (200), an actor's up to its `ParticleRange`.
-- **New effects in their place** (`mw.particles.stand_ins`, off; needs `mw.particles.gpu`, not `fx.enabled`): a record `sf.fx.stand_in`
+- **New effects in their place** (`mw.particles.stand_ins`, off; needs `mw.particles.gpu`, not `fx.enabled`): a record `ol.fx.stand_in`
   (`openlands/crates/ol_fx/src/stand_in.rs`; `scrib/base/records/fx_stand_ins.ron`) knows an emitter by its picture and by how high it reaches
   (`height_m` in `gpu_particles.rs`) and names a record's effect, played as high as the emitter was (`StandingFx::size`), or `none`. It also takes emitters the format
   has no word for, but none born along nodes or moving in the model. Shipped: only the made-up models of `level-fire`. Which pictures the real models have:
@@ -69,7 +69,7 @@ used objects ask too, each **off** by a switch of its own.
   `Box` told by who asks, the cards keep theirs. A `StandingFx` knows no ground and no spread.
 - **Under water** (`in_water: true`, lit and plain cards only): it dims with its own depth and the water between it and the eye hides it (`shaders/water_update.wgsl`, in place of the air's
   fog); over the surface it is not drawn. Plays only while the eye is under (`EyeMedium`, `openlands/crates/ol_render_order_bevy/src/medium.rs`). Nothing asks for one yet (`water-below-life.md`).
-- **Falling leaves** (`fx.leaves.enabled`, off; `fall-leaves.md`): a record `sf.fx.shed` says what one kind of tree sheds, by wind, season and rain (`openlands/crates/ol_fx/src/shed.rs`).
+- **Falling leaves** (`fx.leaves.enabled`, off; `fall-leaves.md`): a record `ol.fx.shed` says what one kind of tree sheds, by wind, season and rain (`openlands/crates/ol_fx/src/shed.rs`).
   Who knows trees lists their crowns in `SheddingCrowns` when `wanted` changes (`openlands/crates/ol_fx/src/crowns.rs`): planted woods do (`openlands/crates/ol_bigworld_bevy/src/crowns.rs`, from the near trees' own tiles, while
   `bigworld.mesh.enabled`), by a `ForestSheds` that says what each kind of tree sheds and how high the ground is. A level's `scatter` species names its record in `sheds`.
   `openlands/crates/ol_weather_bevy/src/leaves.rs` asks for the nearest. Leaf and needle pictures: `openlands/tools/leaf_cards`.
@@ -81,7 +81,7 @@ used objects ask too, each **off** by a switch of its own.
 
 ### Spells
 
-`scrib/crates/mw_rpg_bevy/src/cast/fx.rs` asks, from `sf.fx.spell` records (`base/records/spell_fx.ron`), one per magic effect by its
+`scrib/crates/mw_rpg_bevy/src/cast/fx.rs` asks, from `ol.fx.spell` records (`base/records/spell_fx.ron`), one per magic effect by its
 key; a field left out takes the `default` record's, `"none"` plays nothing (`SpellFx::effect`, `openlands/crates/ol_fx/src/spell.rs:57`).
 Tint: the magic effect's colour. The first entry of the spell speaks for cast, trail and burst.
 
@@ -97,7 +97,7 @@ Tint: the magic effect's colour. The first entry of the spell speaks for cast, t
 ### Weapon hits
 
 `show_hits` (`scrib/crates/mw_player_bevy/src/hit_feel.rs:161`) asks once per `HitLanded`, at the contact, along attacker to
-defender, hit feel on or off, while `fx.hits.enabled` is on. The effect is the `vfx` of the matching `sf.combat.hit_feel` row (`base/records/hit_feel.ron`; by weapon
+defender, hit feel on or off, while `fx.hits.enabled` is on. The effect is the `vfx` of the matching `ol.combat.hit_feel` row (`base/records/hit_feel.ron`; by weapon
 weight, tier, material); an id that is no effect is warned of at load and asks for nothing.
 
 - **People**: `flesh` (also clothing), `light_armor`, `medium_armor`, `heavy_armor`: one worn slot picked per hit, the
@@ -110,8 +110,8 @@ weight, tier, material); an id that is no effect is warned of at load and asks f
 
 `look` (`openlands/crates/ol_combat_bevy/src/swing_world.rs`) casts one ray a tick from the body's axis to the blade's tip while a hit row
 is open: the first static or terrain it meets is one `SwingMetWorld` per swing, unless the swing landed on a body. It only reads the fight.
-`scrib/crates/mw_player_bevy/src/surface_fx.rs` plays the surface's `sf.fx.surface` `hit` there, along the normal (`base/records/surface_fx.ron`;
-none: `default`'s, a puff of dust) and the cues of its `sf.combat.surface_sound` (`blow_sounds.ron`), on whoever swung. The ray runs while
+`scrib/crates/mw_player_bevy/src/surface_fx.rs` plays the surface's `ol.fx.surface` `hit` there, along the normal (`base/records/surface_fx.ron`;
+none: `default`'s, a puff of dust) and the cues of its `ol.combat.surface_sound` (`blow_sounds.ron`), on whoever swung. The ray runs while
 either is on: `fx.enabled` and `fx.hits.enabled`, or `combat.sound.enabled`. Names and ids: `SurfaceNames` (`openlands/crates/ol_controller/src/probe.rs`), in the
 resource `Surfaces`; a level's object says `surface: "stone"`. A blow on a breakable (`BlowLanded`) plays the record of its material's name instead
 ([interaction.md](interaction.md) "What a blow looks and sounds like").
@@ -119,7 +119,7 @@ resource `Surfaces`; a level's object says `surface: "stone"`. A blow on a break
 ### Splashes
 
 `WaterFxPlugin` (`scrib/crates/mw_environment_bevy/src/water_fx.rs`) asks once per fall into water, at the surface, upward, only while `fx.enabled` and `fx.water.enabled` are on.
-Which effect and how large: the record `sf.fx.water` `default` (`base/records/water_fx.ron`), by the energy ½mv² of the fall: the
+Which effect and how large: the record `ol.fx.water` `default` (`base/records/water_fx.ron`), by the energy ½mv² of the fall: the
 highest step reached, its size the fourth root of energy over `from_j` (`WaterFx::splash`, `openlands/crates/ol_fx/src/water.rs`).
 
 - **Things, corpses**: from `EnteredWater`, the first bone or body fast enough, with the mass of the whole `Floater`; again only

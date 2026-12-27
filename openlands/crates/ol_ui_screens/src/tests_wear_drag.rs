@@ -124,7 +124,7 @@ fn during_a_drag_the_picture_follows_the_slots_answer_and_nothing_moves() {
     assert!([0, 1, 3].iter().all(|i| class(&ui, *i).contains("aside")), "the others step back");
     let ghosts = |ui: &mut Ui| {
         let all: Vec<(Entity, String)> = ui.world_mut().query::<(Entity, &Node)>().iter(ui.world()).map(|(e, _)| (e, ui.class_of(e))).collect();
-        all.into_iter().filter(|(_, c)| c == "sf-wear-drag").map(|(e, _)| e).collect::<Vec<_>>()
+        all.into_iter().filter(|(_, c)| c == "ol-wear-drag").map(|(e, _)| e).collect::<Vec<_>>()
     };
     let ghost = ghosts(&mut ui);
     assert_eq!(ghost.len(), 1);

@@ -19,7 +19,7 @@
 //!   covers), else the nearest navmesh floor on the spiral, else the anchor. A refused `Give` or a spot with no path
 //!   places it around the carrier's feet instead. `Place` = [`LetGo`] `{ at }`: set upright on the spot, left to settle.
 //! - **Pre-emption** (a reaction drives the actor): the errand pauses. A fight ([`Fights`], row 1) interrupts the carry use, whose
-//!   own `on_interrupt` decides whether the prop drops (data, `sf.interact.use`); a search or a curious look keeps it
+//!   own `on_interrupt` decides whether the prop drops (data, `ol.interact.use`); a search or a curious look keeps it
 //!   (ai.md "Held prop under pre-emption"). Back in the routine, a dropped prop is fetched again.
 //! - **Give** asks the one link's hand-over ([`GiveProp`], `IN45`) when the recipient (a walker or the player, any
 //!   body in the same worldspace) is in reach with free hands; it waits `ai.errand.give_wait_s` at most.

@@ -12,7 +12,7 @@
 //! - **When**: `PostUpdate` after the view-model, transform propagation and the camera update,
 //!   before the UI layout, as the marker.
 //! - **Look**: [`EnemyBarStyle`] (logical px and default colours: layout, not tunables); hosts set
-//!   it. Themes recolour the parts by name (`#sf-enemy-target-health`, [`part_name`]): the roots are
+//!   it. Themes recolour the parts by name (`#ol-enemy-target-health`, [`part_name`]): the roots are
 //!   [`UiStyleRoot`]s, so the theme sheet (`ol_ui_css`) styles them as it styles the HUD's bars; a
 //!   colour the sheet writes becomes the part's base (BG-126).
 
@@ -71,7 +71,7 @@ pub struct BarColor {
     pub drawn: Color,
 }
 
-/// The part names themes select (`#sf-enemy-<bar>-<part>`): `bar` is `target` or `boss`, `part` one
+/// The part names themes select (`#ol-enemy-<bar>-<part>`): `bar` is `target` or `boss`, `part` one
 /// of `bar` (the root), `track`, `trail`, `health`, `taken` (lit by a blow), `poise` (the strip), `poise-fill`, `name`.
 #[must_use]
 pub fn part_name(kind: BarKind, part: &str) -> String {
@@ -79,7 +79,7 @@ pub fn part_name(kind: BarKind, part: &str) -> String {
         BarKind::Target => "target",
         BarKind::Boss => "boss",
     };
-    format!("sf-enemy-{bar}-{part}")
+    format!("ol-enemy-{bar}-{part}")
 }
 
 /// The bars' look: sizes in logical px and colours. Hosts set it (e.g. to their HUD's colours).

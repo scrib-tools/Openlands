@@ -9,42 +9,42 @@ use crate::*;
 /// A guard: fight (engage) if it can, else flee, else eat (get food first), else idle with a
 /// pause. Four compound tasks would do; three keep the expected lists short.
 const LIBRARY: &str = r#"[
-  define(kind: "sf.ai.task", id: "be_guard", value: Compound),
-  define(kind: "sf.ai.task", id: "engage", value: Compound),
-  define(kind: "sf.ai.task", id: "get_food", value: Compound),
-  define(kind: "sf.ai.task", id: "p_moveto", value: Primitive(operator: "MoveTo")),
-  define(kind: "sf.ai.task", id: "p_attack", value: Primitive(operator: "Attack", pre: [Ref(key: "threat", set: true)])),
-  define(kind: "sf.ai.task", id: "p_draw", value: Primitive(operator: "Draw",
+  define(kind: "ol.ai.task", id: "be_guard", value: Compound),
+  define(kind: "ol.ai.task", id: "engage", value: Compound),
+  define(kind: "ol.ai.task", id: "get_food", value: Compound),
+  define(kind: "ol.ai.task", id: "p_moveto", value: Primitive(operator: "MoveTo")),
+  define(kind: "ol.ai.task", id: "p_attack", value: Primitive(operator: "Attack", pre: [Ref(key: "threat", set: true)])),
+  define(kind: "ol.ai.task", id: "p_draw", value: Primitive(operator: "Draw",
     effects: [SetBit(key: "armed", value: true)])),
-  define(kind: "sf.ai.task", id: "p_flee", value: Primitive(operator: "Flee")),
-  define(kind: "sf.ai.task", id: "p_buy", value: Primitive(operator: "Buy",
+  define(kind: "ol.ai.task", id: "p_flee", value: Primitive(operator: "Flee")),
+  define(kind: "ol.ai.task", id: "p_buy", value: Primitive(operator: "Buy",
     pre: [Int(key: "gold", op: Ge, value: 5)],
     effects: [AddInt(key: "gold", by: -5), SetBit(key: "has_food", value: true)])),
-  define(kind: "sf.ai.task", id: "p_unpack", value: Primitive(operator: "Unpack")),
-  define(kind: "sf.ai.task", id: "p_eat", value: Primitive(operator: "Eat",
+  define(kind: "ol.ai.task", id: "p_unpack", value: Primitive(operator: "Unpack")),
+  define(kind: "ol.ai.task", id: "p_eat", value: Primitive(operator: "Eat",
     pre: [Bit(key: "has_food", value: true)],
     effects: [SetBit(key: "hungry", value: false), SetBit(key: "has_food", value: false)])),
-  define(kind: "sf.ai.task", id: "p_wander", value: Primitive(operator: "Wander")),
-  define(kind: "sf.ai.task", id: "p_wait", value: Primitive(operator: "Wait")),
+  define(kind: "ol.ai.task", id: "p_wander", value: Primitive(operator: "Wander")),
+  define(kind: "ol.ai.task", id: "p_wait", value: Primitive(operator: "Wait")),
 
   // Defined out of priority order on purpose: the library sorts.
-  define(kind: "sf.ai.method", id: "idle", value: (task: "be_guard", priority: 0,
+  define(kind: "ol.ai.method", id: "idle", value: (task: "be_guard", priority: 0,
     subtasks: [Task("p_wander"), Pause, Task("p_wait")])),
-  define(kind: "sf.ai.method", id: "flee", value: (task: "be_guard", priority: 20,
+  define(kind: "ol.ai.method", id: "flee", value: (task: "be_guard", priority: 20,
     pre: [Bit(key: "enemy_visible", value: true)], subtasks: [Task("p_flee")])),
-  define(kind: "sf.ai.method", id: "fight", value: (task: "be_guard", priority: 30,
+  define(kind: "ol.ai.method", id: "fight", value: (task: "be_guard", priority: 30,
     pre: [Bit(key: "enemy_visible", value: true), Int(key: "health", op: Ge, value: 30)],
     subtasks: [Task("engage")])),
-  define(kind: "sf.ai.method", id: "eat", value: (task: "be_guard", priority: 10,
+  define(kind: "ol.ai.method", id: "eat", value: (task: "be_guard", priority: 10,
     pre: [Bit(key: "hungry", value: true)], subtasks: [Task("get_food"), Task("p_eat")])),
-  define(kind: "sf.ai.method", id: "engage_armed", value: (task: "engage", priority: 10,
+  define(kind: "ol.ai.method", id: "engage_armed", value: (task: "engage", priority: 10,
     pre: [Bit(key: "armed", value: true), Ref(key: "threat", set: true)],
     subtasks: [Task("p_moveto"), Task("p_attack")])),
-  define(kind: "sf.ai.method", id: "engage_draw", value: (task: "engage", priority: 5,
+  define(kind: "ol.ai.method", id: "engage_draw", value: (task: "engage", priority: 5,
     pre: [Ref(key: "threat", set: true)], subtasks: [Task("p_draw"), Task("p_moveto"), Task("p_attack")])),
-  define(kind: "sf.ai.method", id: "food_in_pack", value: (task: "get_food", priority: 10,
+  define(kind: "ol.ai.method", id: "food_in_pack", value: (task: "get_food", priority: 10,
     pre: [Bit(key: "has_food", value: true)], subtasks: [Task("p_unpack")])),
-  define(kind: "sf.ai.method", id: "food_at_market", value: (task: "get_food", priority: 5,
+  define(kind: "ol.ai.method", id: "food_at_market", value: (task: "get_food", priority: 5,
     subtasks: [Task("p_moveto"), Task("p_buy")])),
 ]"#;
 
@@ -378,25 +378,25 @@ fn plans_record_the_keys_they_read() {
 #[test]
 fn unknown_names_fail_the_load_with_a_report_naming_them() {
     let text = r#"[
-      define(kind: "sf.ai.task", id: "root", value: Compound),
-      define(kind: "sf.ai.task", id: "p_dance", value: Primitive(operator: "Dance")),
-      define(kind: "sf.ai.task", id: "p_wait", value: Primitive(operator: "Wait",
+      define(kind: "ol.ai.task", id: "root", value: Compound),
+      define(kind: "ol.ai.task", id: "p_dance", value: Primitive(operator: "Dance")),
+      define(kind: "ol.ai.task", id: "p_wait", value: Primitive(operator: "Wait",
         pre: [Int(key: "armed", op: Ge, value: 1)])),
-      define(kind: "sf.ai.method", id: "jump", value: (task: "root",
+      define(kind: "ol.ai.method", id: "jump", value: (task: "root",
         pre: [Bit(key: "stamina_ok", value: true)], subtasks: [Task("p_jump"), Task("p_wait")])),
-      define(kind: "sf.ai.method", id: "orphan", value: (task: "roam", subtasks: [])),
-      define(kind: "sf.ai.method", id: "on_primitive", value: (task: "p_wait", subtasks: [])),
+      define(kind: "ol.ai.method", id: "orphan", value: (task: "roam", subtasks: [])),
+      define(kind: "ol.ai.method", id: "on_primitive", value: (task: "p_wait", subtasks: [])),
     ]"#;
     let report = load(text).unwrap_err();
     assert_eq!(
         report.to_string(),
         "HTN library: 6 error(s)\n  \
-         sf.ai.task `p_dance`: unknown operator `Dance`\n  \
-         sf.ai.task `p_wait`: state key `armed` is of kind bit, expected int\n  \
-         sf.ai.method `jump`: unknown task `p_jump`\n  \
-         sf.ai.method `jump`: unknown state key `stamina_ok`\n  \
-         sf.ai.method `orphan`: unknown task `roam`\n  \
-         sf.ai.method `on_primitive`: task `p_wait` is primitive and can't have methods"
+         ol.ai.task `p_dance`: unknown operator `Dance`\n  \
+         ol.ai.task `p_wait`: state key `armed` is of kind bit, expected int\n  \
+         ol.ai.method `jump`: unknown task `p_jump`\n  \
+         ol.ai.method `jump`: unknown state key `stamina_ok`\n  \
+         ol.ai.method `orphan`: unknown task `roam`\n  \
+         ol.ai.method `on_primitive`: task `p_wait` is primitive and can't have methods"
     );
     assert!(matches!(&report.errors[2], LoadError::UnknownTask { name, .. } if name == "p_jump"));
 }
@@ -404,8 +404,8 @@ fn unknown_names_fail_the_load_with_a_report_naming_them() {
 #[test]
 fn a_recursive_method_hits_the_depth_limit_instead_of_hanging() {
     let text = r#"[
-      define(kind: "sf.ai.task", id: "loop", value: Compound),
-      define(kind: "sf.ai.method", id: "again", value: (task: "loop", subtasks: [Task("loop")])),
+      define(kind: "ol.ai.task", id: "loop", value: Compound),
+      define(kind: "ol.ai.method", id: "again", value: (task: "loop", subtasks: [Task("loop")])),
     ]"#;
     let lib = load(text).unwrap();
     let ws = WorldState::new(lib.keys());
@@ -447,23 +447,23 @@ fn state_keys_fold_names_share_same_kind_and_reject_clashes() {
 /// first method spends the gold and doesn't make ready; only its second one enables `p_use`: a
 /// choice inside an earlier, already planned sibling. `shift` is the same work after a pause.
 const BACKTRACK: &str = r#"[
-  define(kind: "sf.ai.task", id: "job", value: Compound),
-  define(kind: "sf.ai.task", id: "shift", value: Compound),
-  define(kind: "sf.ai.task", id: "outer", value: Compound),
-  define(kind: "sf.ai.task", id: "inner", value: Compound),
-  define(kind: "sf.ai.task", id: "p_spend", value: Primitive(operator: "Spend",
+  define(kind: "ol.ai.task", id: "job", value: Compound),
+  define(kind: "ol.ai.task", id: "shift", value: Compound),
+  define(kind: "ol.ai.task", id: "outer", value: Compound),
+  define(kind: "ol.ai.task", id: "inner", value: Compound),
+  define(kind: "ol.ai.task", id: "p_spend", value: Primitive(operator: "Spend",
     effects: [AddInt(key: "gold", by: -5), SetBit(key: "scouted", value: true)])),
-  define(kind: "sf.ai.task", id: "p_ready", value: Primitive(operator: "Ready",
+  define(kind: "ol.ai.task", id: "p_ready", value: Primitive(operator: "Ready",
     effects: [SetBit(key: "ready", value: true)])),
-  define(kind: "sf.ai.task", id: "p_use", value: Primitive(operator: "Use",
+  define(kind: "ol.ai.task", id: "p_use", value: Primitive(operator: "Use",
     pre: [Bit(key: "ready", value: true), Int(key: "gold", op: Ge, value: 5)])),
-  define(kind: "sf.ai.task", id: "p_x", value: Primitive(operator: "Step")),
-  define(kind: "sf.ai.method", id: "job_do", value: (task: "job", subtasks: [Task("outer"), Task("p_use")])),
-  define(kind: "sf.ai.method", id: "shift_do", value: (task: "shift",
+  define(kind: "ol.ai.task", id: "p_x", value: Primitive(operator: "Step")),
+  define(kind: "ol.ai.method", id: "job_do", value: (task: "job", subtasks: [Task("outer"), Task("p_use")])),
+  define(kind: "ol.ai.method", id: "shift_do", value: (task: "shift",
     subtasks: [Task("p_x"), Pause, Task("outer"), Task("p_use")])),
-  define(kind: "sf.ai.method", id: "outer_only", value: (task: "outer", subtasks: [Task("inner"), Task("p_x")])),
-  define(kind: "sf.ai.method", id: "inner_spend", value: (task: "inner", priority: 10, subtasks: [Task("p_spend")])),
-  define(kind: "sf.ai.method", id: "inner_ready", value: (task: "inner", priority: 5, subtasks: [Task("p_ready")])),
+  define(kind: "ol.ai.method", id: "outer_only", value: (task: "outer", subtasks: [Task("inner"), Task("p_x")])),
+  define(kind: "ol.ai.method", id: "inner_spend", value: (task: "inner", priority: 10, subtasks: [Task("p_spend")])),
+  define(kind: "ol.ai.method", id: "inner_ready", value: (task: "inner", priority: 5, subtasks: [Task("p_ready")])),
 ]"#;
 
 /// [`Fixture`] over `text` (only the names it uses are looked up).
@@ -625,13 +625,13 @@ fn the_try_limit_stops_an_exponential_search_deterministically() {
     subtasks.push_str("Task(\"p_never\")");
     let text = format!(
         r#"[
-      define(kind: "sf.ai.task", id: "root", value: Compound),
-      define(kind: "sf.ai.task", id: "c", value: Compound),
-      define(kind: "sf.ai.task", id: "p_ok", value: Primitive(operator: "Step")),
-      define(kind: "sf.ai.task", id: "p_never", value: Primitive(operator: "Use", pre: [Bit(key: "ready", value: true)])),
-      define(kind: "sf.ai.method", id: "root_m", value: (task: "root", subtasks: [{subtasks}])),
-      define(kind: "sf.ai.method", id: "c_a", value: (task: "c", priority: 10, subtasks: [Task("p_ok")])),
-      define(kind: "sf.ai.method", id: "c_b", value: (task: "c", priority: 5, subtasks: [Task("p_ok")])),
+      define(kind: "ol.ai.task", id: "root", value: Compound),
+      define(kind: "ol.ai.task", id: "c", value: Compound),
+      define(kind: "ol.ai.task", id: "p_ok", value: Primitive(operator: "Step")),
+      define(kind: "ol.ai.task", id: "p_never", value: Primitive(operator: "Use", pre: [Bit(key: "ready", value: true)])),
+      define(kind: "ol.ai.method", id: "root_m", value: (task: "root", subtasks: [{subtasks}])),
+      define(kind: "ol.ai.method", id: "c_a", value: (task: "c", priority: 10, subtasks: [Task("p_ok")])),
+      define(kind: "ol.ai.method", id: "c_b", value: (task: "c", priority: 5, subtasks: [Task("p_ok")])),
     ]"#
     );
     let f = fixture_of(&text, "root");

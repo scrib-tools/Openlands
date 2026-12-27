@@ -7,7 +7,7 @@ use ol_records::{RecordDb, RecordId, glob};
 use crate::NOTHING;
 
 /// Record kind of the stand-ins.
-pub const STAND_IN_KIND: &str = "sf.fx.stand_in";
+pub const STAND_IN_KIND: &str = "ol.fx.stand_in";
 
 /// What plays instead of a model's own emitters with one of these pictures (record [`STAND_IN_KIND`]).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -26,7 +26,7 @@ pub struct StandInStep {
     /// Emitters at least this high, metres.
     #[serde(default, deserialize_with = "not_below_0")]
     pub from_m: f32,
-    /// The id of a `sf.fx.effect` record, or [`NOTHING`]: the emitter is not seen at all.
+    /// The id of a `ol.fx.effect` record, or [`NOTHING`]: the emitter is not seen at all.
     pub effect: RecordId,
     /// How high the effect is as its file says; it is played as high as the emitter was.
     #[serde(deserialize_with = "above_0")]

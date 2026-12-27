@@ -1,5 +1,5 @@
 //! A class of one's own (`docs/specs/chargen-classic.md`): a `CLAS` record made in play ([`crate::created`]), so whoever
-//! reads classes reads it, and the save holds it in `sf/records`, which loads before the player it belongs to.
+//! reads classes reads it, and the save holds it in `ol/records`, which loads before the player it belongs to.
 //!
 //! - **While creating** it is no record: the pick is [`DRAFT`], and what needs the record reads a copy of the stats with it
 //!   in ([`with_class`]).

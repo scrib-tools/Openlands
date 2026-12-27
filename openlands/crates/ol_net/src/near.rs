@@ -13,7 +13,7 @@ use crate::wire::{decode, encode, tidy_name};
 
 /// In front of both messages. It changes only with their layout, not with [`crate::wire::PROTOCOL`]: a game of another version is
 /// still seen, and says why one cannot join it.
-const MARK: [u8; 8] = *b"SFNEAR01"; // tunables: const (a format's name)
+const MARK: [u8; 8] = *b"OLNEAR01"; // tunables: const (a format's name)
 /// How long a question is; shorter ones get no answer.
 pub const ASK_BYTES: usize = 512; // tunables: const (a format)
 /// The longest word in an answer: with all four at this length it still fits.
@@ -151,7 +151,7 @@ mod tests {
         assert_eq!(asked(&said[..ASK_BYTES - 1], "teapots"), None, "a short question would get a longer answer");
         let back = answer(7, &notice(1, "Ann"));
         assert_eq!((answered(&back, 7), answered(&back, 8)), (Some(notice(1, "Ann")), None));
-        for wrong in [&b""[..], b"SFNEAR01", b"SFNEAR01\xff\xff\xff", &said] {
+        for wrong in [&b""[..], b"OLNEAR01", b"OLNEAR01\xff\xff\xff", &said] {
             assert_eq!(answered(wrong, 7), None);
         }
     }

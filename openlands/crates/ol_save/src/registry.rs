@@ -20,7 +20,7 @@ use crate::key::SectionKey;
 pub type StepFn = Arc<dyn Fn(&[u8]) -> Result<Vec<u8>, String> + Send + Sync>;
 
 /// Which keys a spec covers: an owner (or any owner) and a family (the name up to its first
-/// `/`, see [`SectionKey::family`]). `sf/character/<key>` is family `character` of owner `sf`;
+/// `/`, see [`SectionKey::family`]). `ol/character/<key>` is family `character` of owner `ol`;
 /// `<mod id>/script` is family `script` of any owner.
 #[derive(Clone, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Family {
@@ -261,7 +261,7 @@ mod tests {
         r.register(SectionSpec::new("special", "script", 2).step(1, |b| Ok(b.to_vec()))).unwrap();
         assert_eq!(r.spec(&key("some_mod/script")).unwrap().current(), 1);
         assert_eq!(r.spec(&key("special/script")).unwrap().current(), 2);
-        assert_eq!(r.spec(&key("sf/character/00ff")).map(SectionSpec::current), None);
+        assert_eq!(r.spec(&key("ol/character/00ff")).map(SectionSpec::current), None);
         assert!(matches!(r.register(SectionSpec::any_owner("script", 1)), Err(RegistryError::Duplicate(_))));
         let gap = SectionSpec::new("x", "y", 3).step(1, |b| Ok(b.to_vec()));
         assert!(matches!(r.register(gap), Err(RegistryError::Gap { missing: 2, .. })));

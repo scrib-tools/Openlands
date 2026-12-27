@@ -1,7 +1,7 @@
 // Frost that lies on something: glints of ice and a cold mist close to it (`world_reacts.ron`, states `frozen` and `chilled`). Two
-// metres wide as written. (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// metres wide as written. (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "ice_mist", value: (
+  define(kind: "ol.fx.effect", id: "ice_mist", value: (
     max_distance_m: 60.0,
     emitters: [
       // The glints: they stand still, come and go.

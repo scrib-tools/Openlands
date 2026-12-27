@@ -19,12 +19,12 @@ pub const NEAR_STEP: &str = "lod.near";
 /// File extensions the runtime loaders register, per step (pass them to
 /// `ol_model_bevy::baked_source`).
 pub const EXTENSIONS: [(&str, &str); 6] = [
-    (L1_STEP, "sfnode"),
-    (L2_STEP, "sfnode"),
-    (L3_STEP, "sfnode"),
-    (DIR_STEP, "sffar"),
-    (IMPOSTOR_STEP, "sfimp"),
-    (NEAR_STEP, "sfnear"),
+    (L1_STEP, "olnode"),
+    (L2_STEP, "olnode"),
+    (L3_STEP, "olnode"),
+    (DIR_STEP, "olfar"),
+    (IMPOSTOR_STEP, "olimp"),
+    (NEAR_STEP, "olnear"),
 ];
 
 /// The step making nodes of `level`.

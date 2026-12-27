@@ -2,7 +2,7 @@
 //! mods (`base/records/backdrops.ron`), chosen by `ol_ui::pick_backdrop` under the player's `ui.backdrop.mode`.
 //!
 //! - **Real sizes, off the frame.** An IO task reads each candidate's header ([`look_at`]). Until it answers, and when no
-//!   candidate is chosen, the layer is empty and the background the theme draws shows (`theme.css` `.sf-main-menu`).
+//!   candidate is chosen, the layer is empty and the background the theme draws shows (`theme.css` `.ol-main-menu`).
 //! - **The layer** is a clipping child of the menu's root behind its parts (`ZIndex(-1)`). It goes with the root and on
 //!   leaving the front end, which stops a video's decode thread. The media inside it is sized by [`fit`]: filling the
 //!   window, or whole over the drawn background; hidden until its size is known (no white flash).

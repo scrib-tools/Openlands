@@ -68,8 +68,8 @@ pub struct PlayerKey(pub u128);
 pub struct ActorKey(pub u128);
 
 impl ActorKey {
-    /// The high half of every player's key: ASCII `sfplayer`.
-    pub const PLAYERS: u128 = 0x7366_706c_6179_6572_0000_0000_0000_0000;
+    /// The high half of every player's key: ASCII `olplayer`.
+    pub const PLAYERS: u128 = 0x6f6c_706c_6179_6572_0000_0000_0000_0000;
     /// The low half: the [`PlayerKey`].
     const PLAYER_BITS: u128 = 0xffff_ffff_ffff_ffff;
 
@@ -160,7 +160,7 @@ mod tests {
             let key = ActorKey::player(PlayerKey(raw));
             assert_eq!(key.as_player(), Some(PlayerKey(raw)));
             assert!(key.is_player());
-            assert_eq!(key.0 >> 64, 0x7366_706c_6179_6572, "the high half is the tag");
+            assert_eq!(key.0 >> 64, 0x6f6c_706c_6179_6572, "the high half is the tag");
             assert_eq!(key.0 & u128::from(u64::MAX), raw);
         }
         assert_ne!(ActorKey::player(PlayerKey(1)), ActorKey::player(PlayerKey(2)));

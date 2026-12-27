@@ -18,7 +18,7 @@ fn words(list: &[(&str, &str)]) -> Arc<RecordDb> {
     mw_records::register_kinds(&mut db).unwrap();
     mw_world::item_surfaces::register_kinds(&mut db).unwrap();
     ol_controller::register_surface_kinds(&mut db).unwrap();
-    let define = |(id, surface): &(&str, &str)| format!("define(kind: \"sf.surface.texture\", id: {id:?}, value: (surface: {surface:?})),");
+    let define = |(id, surface): &(&str, &str)| format!("define(kind: \"ol.surface.texture\", id: {id:?}, value: (surface: {surface:?})),");
     let src = db.add_source("test", &[]);
     let outcome = apply_record_file(&mut db, src, &format!("[{}]", list.iter().map(define).collect::<String>()), RecordFormat::Ron).unwrap();
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);

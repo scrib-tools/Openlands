@@ -11,7 +11,7 @@ m1.DATA = OUT / time.strftime('damaged-%m%d-%H%M%S')
 
 def saves():
     """The saves of the copy, newest last."""
-    return sorted(m1.DATA.glob('saves/**/*.sfsave'), key=lambda p: p.stat().st_mtime)
+    return sorted(m1.DATA.glob('saves/**/*.olsave'), key=lambda p: p.stat().st_mtime)
 
 
 def cut(path):

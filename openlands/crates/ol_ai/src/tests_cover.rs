@@ -404,10 +404,10 @@ fn a_style_is_a_record_and_its_chance_is_thrown_once_a_fight() {
     register_concern_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
     let text = r#"[
-        define(kind: "sf.ai.cover", id: "sly", value: (chance: 0.5, hidden_s: (1.0, 2.0), out_s: 4.0, leave_m: 5.0, moves: 3)),
-        define(kind: "sf.ai.cover", id: "wrong", value: (chance: 2.0, hidden_s: (1.0, 2.0), out_s: 4.0, leave_m: 5.0, moves: 3)),
-        define(kind: "sf.ai.cover_of", id: "trade:poacher", value: (cover: "sly")),
-        define(kind: "sf.ai.cover_of", id: "trade:baker", value: (cover: "nobody wrote it")),
+        define(kind: "ol.ai.cover", id: "sly", value: (chance: 0.5, hidden_s: (1.0, 2.0), out_s: 4.0, leave_m: 5.0, moves: 3)),
+        define(kind: "ol.ai.cover", id: "wrong", value: (chance: 2.0, hidden_s: (1.0, 2.0), out_s: 4.0, leave_m: 5.0, moves: 3)),
+        define(kind: "ol.ai.cover_of", id: "trade:poacher", value: (cover: "sly")),
+        define(kind: "ol.ai.cover_of", id: "trade:baker", value: (cover: "nobody wrote it")),
     ]"#;
     let out = apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap();
     assert!(out.errors.is_empty(), "{:?}", out.errors);

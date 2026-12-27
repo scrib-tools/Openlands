@@ -86,8 +86,8 @@ fn at_the_foot(clips: &str) -> (App, Entity, Entity) {
         );
     });
     let records = format!(
-        r#"[define(kind: "sf.interact.verb", id: "scale", value: (label: "Scale")),
-            define(kind: "sf.interact.def", id: "steps", value: (slots: {{ "way": (
+        r#"[define(kind: "ol.interact.verb", id: "scale", value: (label: "Scale")),
+            define(kind: "ol.interact.def", id: "steps", value: (slots: {{ "way": (
                 kind: Ladder((chain: [(0.0, 0.0, 0.3), (0.0, 4.0, 0.3)], rung_spacing: 0.3, clips: {clips})), verb: "scale",
                 entrances: [(side: Bottom, approach: (0.0, 0.0, 0.8))],
             ) }}))]"#

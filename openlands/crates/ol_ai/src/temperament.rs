@@ -1,17 +1,17 @@
 //! An individual's temperament (`AI49`; ai.md "Temperament"): how one NPC bends the rung the concern table
 //! gave it, so two shopkeepers facing the same trespasser do not answer alike (one flees, one confronts).
 //!
-//! - [`TEMPERAMENT_KIND`] (`sf.ai.temperament`): a named temperament and its **remap**, rung to rung
+//! - [`TEMPERAMENT_KIND`] (`ol.ai.temperament`): a named temperament and its **remap**, rung to rung
 //!   (`flee` turns `Confront` into `Flee`); a rung it does not list is kept. The shipped five (`flee`, `freeze`,
 //!   `confront`, `fight`, `test`) are rows in [`crate::DEFAULT_CONCERNS`]; a mod adds or patches one by id.
-//! - [`TEMPERAMENT_OF_KIND`] (`sf.ai.temperament_of`): who has which, keyed by an opaque host key in the record
+//! - [`TEMPERAMENT_OF_KIND`] (`ol.ai.temperament_of`): who has which, keyed by an opaque host key in the record
 //!   id (a role, a record id, anything the host looks up by: the framework never reads it). The host asks
 //!   [`Temperaments::pick`] with its keys in priority order (the individual first, then the role) when an actor
 //!   spawns, and answers [`crate::RelationOf::temperament`] with the pick.
 //! - **Applied** in [`crate::ConcernRules::rung_for`]: the table's rung, then the observer's remap. No
 //!   temperament (none picked, or the host answers none, as the Classic rules do) keeps the table's rung.
 //! - **Table** ([`Temperaments::from_db`]): names in id order ([`TemperamentId`] is the index); an
-//!   `sf.ai.temperament_of` row naming an unknown temperament is refused with an error line and skipped.
+//!   `ol.ai.temperament_of` row naming an unknown temperament is refused with an error line and skipped.
 //!
 //! Later consumers (morale `AI37`, the combat drive `AI15`) read the same pick. Bevy-free, never names a game.
 
@@ -23,9 +23,9 @@ use ol_records::RecordDb;
 use crate::concern_rules::Rung;
 
 /// `ol_records` kind of the named temperaments.
-pub const TEMPERAMENT_KIND: &str = "sf.ai.temperament";
+pub const TEMPERAMENT_KIND: &str = "ol.ai.temperament";
 /// `ol_records` kind of the host key -> temperament rows.
-pub const TEMPERAMENT_OF_KIND: &str = "sf.ai.temperament_of";
+pub const TEMPERAMENT_OF_KIND: &str = "ol.ai.temperament_of";
 
 /// One rung a temperament replaces.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -35,7 +35,7 @@ pub struct RungSwap {
     pub to: Rung,
 }
 
-/// An `sf.ai.temperament` record (the name is its id).
+/// An `ol.ai.temperament` record (the name is its id).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TemperamentDef {
@@ -43,7 +43,7 @@ pub struct TemperamentDef {
     pub remap: Vec<RungSwap>,
 }
 
-/// An `sf.ai.temperament_of` record (the host key is its id).
+/// An `ol.ai.temperament_of` record (the host key is its id).
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TemperamentOfDef {
@@ -63,7 +63,7 @@ pub struct Temperaments {
 }
 
 impl Temperaments {
-    /// The temperaments of `db` and their `sf.ai.temperament_of` rows; the second value lists the refused rows.
+    /// The temperaments of `db` and their `ol.ai.temperament_of` rows; the second value lists the refused rows.
     #[must_use]
     pub fn from_db(db: &RecordDb) -> (Self, Vec<String>) {
         let mut t = Self::default();

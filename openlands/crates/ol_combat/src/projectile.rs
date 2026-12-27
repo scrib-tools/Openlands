@@ -35,7 +35,7 @@ pub(crate) const GRAVITY: f32 = 9.81;
 const BISECTIONS: usize = 24;
 
 /// The record kind of a [`ProjectileSpec`].
-pub const PROJECTILE_KIND: &str = "sf.combat.projectile";
+pub const PROJECTILE_KIND: &str = "ol.combat.projectile";
 
 pub const MAX_LIVE: Def<u32> = def!(count "combat.delivery.projectile.max_live" = 256)
     .range(16, 1024)

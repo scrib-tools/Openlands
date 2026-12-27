@@ -4,7 +4,7 @@
 //! - `body.cook`, subject a model path: a [`BodyShape`] from the adapter's
 //!   authored collision ([`BodyRules::authored`]) or a fit of the `mesh.cook`
 //!   LOD0 (`mesh.rest` for models the plain cook skips). Mods can ship
-//!   `bodies/<model path>.sfbody`, which wins.
+//!   `bodies/<model path>.olbody`, which wins.
 //! - `items.check`, subject a `world.page` subject: a **settle test** of the
 //!   page's items. Each item, lowest first, becomes an awake body over the
 //!   static collision and terrain around it and the items already tested
@@ -55,7 +55,7 @@ pub const SUPPORT_COOK: &str = "support.cook";
 
 /// Version of the `items.check` product format (2: `supports`).
 pub const ITEMS_FORMAT: u32 = 2;
-const ITEMS_MAGIC: [u8; 4] = *b"SFIC";
+const ITEMS_MAGIC: [u8; 4] = *b"OLIC";
 
 fn step_error(step: &str, subject: &str, e: impl std::fmt::Display) -> BakeError {
     BakeError::step(&ProductKey::new(step, subject), e)
@@ -140,7 +140,7 @@ impl Step for BodyCookStep {
         fit_render(&mesh.0, &mesh.1, &self.settings).map(|b| b.to_bytes()).map_err(|e| fail(&e))
     }
     fn override_path(&self, subject: &str) -> Option<String> {
-        Some(format!("bodies/{subject}.sfbody"))
+        Some(format!("bodies/{subject}.olbody"))
     }
 }
 

@@ -1,11 +1,11 @@
 //! Morrowind actors as framework characters, Bevy-free: the
 //! `CharacterSource` for `NPC_` and `CREA` records ([`MwActors`]).
 //!
-//! - **Parts** (`sf.body_part`, built on first use through [`ol_character::PartLookup`]):
+//! - **Parts** (`ol.body_part`, built on first use through [`ol_character::PartLookup`]):
 //!   one per (`BODY`, part slot), id `"<body id>#<slot>"`. Skinned models carry
 //!   the slot's node filter (a skin file holds both sides); rigid ones are
 //!   bolted to the slot's bone, mirrored on left-side bones.
-//! - **Wearables** (`sf.wearable`): one per `ARMO`/`CLOT` and body sex, id
+//! - **Wearables** (`ol.wearable`): one per `ARMO`/`CLOT` and body sex, id
 //!   `"<item id>#m"`/`"#f"`, from the item's part list (female parts fall back
 //!   to male), with the original part priorities as layers and hidden slots.
 //! - **Recipes**: race skin parts, head, hair, auto-equipped inventory

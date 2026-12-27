@@ -1,10 +1,10 @@
 // A torch that burns on: a flame that stands on its head and leans with the wind, sparks, a thread of smoke. Put it where the flame
 // starts. `Upright` cards stand on their place, `tall` times as high as wide; `flipbook`: their picture is a sheet of frames, made by
 // openlands/tools/fluid_sheet; `core`: the colour where the flame is bright, `color` where it is weak.
-// (`sf.fx.effect`; the other words are explained in spark_burst.ron.) Every value is a Guess until the owner looked, but the glow: the
+// (`ol.fx.effect`; the other words are explained in spark_burst.ron.) Every value is a Guess until the owner looked, but the glow: the
 // numbers of the game's emitter class `flame` (openlands/docs/specs/emitters.md, E2).
 [
-  define(kind: "sf.fx.effect", id: "torch_flame", value: (
+  define(kind: "ol.fx.effect", id: "torch_flame", value: (
     max_distance_m: 120.0,
     emitters: [
       // The flame: a sheet of a simulated fire that goes round (`flipbook`), about two cards at a time, each from a moment of its own, half

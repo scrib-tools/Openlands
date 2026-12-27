@@ -45,7 +45,7 @@ use super::*;
 /// Of the made-up quests two of different names.
 const QUESTS: [&str; 2] = ["tst_kettle", "tst_mill"];
 
-const HANDS: &str = r#"[define(kind: "sf.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
+const HANDS: &str = r#"[define(kind: "ol.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
     points: { "mouth": (bone: "head"), "chest": (bone: "chest") }))]"#;
 
 /// The camera meets nothing.

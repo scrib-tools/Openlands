@@ -1,7 +1,7 @@
 //! The `baked://` asset source: bake products by (step, subject).
 //!
 //! Asset path: `baked://<step>/<subject>[.<ext>]`, e.g.
-//! `baked://mesh.cook/meshes/x/rock.nif.sfmesh`. The optional extension
+//! `baked://mesh.cook/meshes/x/rock.nif.olmesh`. The optional extension
 //! (registered per step) is what makes Bevy pick the right loader; it is
 //! stripped before the manifest lookup.
 

@@ -502,7 +502,7 @@ fn a_driver_switch_reaches_the_bound_resource_the_same_frame() {
     assert_eq!(app.world().resource::<Tunables>().text(app.world().resource::<Tunables>().id("sg.shadows").expect("driver")), "custom");
 }
 
-/// T5b: `sf.tunable` and `sf.tunable_preset` records from a record store, in load order; the values
+/// T5b: `ol.tunable` and `ol.tunable_preset` records from a record store, in load order; the values
 /// land at the `Mod` layer.
 #[test]
 fn record_kinds_apply_at_the_mod_layer_in_load_order() {
@@ -512,14 +512,14 @@ fn record_kinds_apply_at_the_mod_layer_in_load_order() {
     let base = db.add_source("base", &[]);
     let later = db.add_source("later", &[base]);
     let text = r#"[
-  define(kind: "sf.tunable", id: "test.lamp.count", value: (value: 6, source: "measured: x")),
-  define(kind: "sf.tunable", id: "test.contact", value: (value: false)),
-  define(kind: "sf.tunable_preset", id: "base/shadows", value: (driver: "sg.shadows", levels: { "low": { "test.lamp.count": 0 } })),
+  define(kind: "ol.tunable", id: "test.lamp.count", value: (value: 6, source: "measured: x")),
+  define(kind: "ol.tunable", id: "test.contact", value: (value: false)),
+  define(kind: "ol.tunable_preset", id: "base/shadows", value: (driver: "sg.shadows", levels: { "low": { "test.lamp.count": 0 } })),
 ]"#;
     let outcome = apply_record_file(&mut db, base, text, RecordFormat::Ron).expect("parses");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
-    let text = r#"[ define(kind: "sf.tunable", id: "test.lamp.fade_start_m", value: (value: 35.0)),
-  define(kind: "sf.tunable", id: "test.lamp.count", value: (value: 2)) ]"#;
+    let text = r#"[ define(kind: "ol.tunable", id: "test.lamp.fade_start_m", value: (value: 35.0)),
+  define(kind: "ol.tunable", id: "test.lamp.count", value: (value: 2)) ]"#;
     let outcome = apply_record_file(&mut db, later, text, RecordFormat::Ron).expect("parses");
     assert!(outcome.errors.is_empty(), "{:?}", outcome.errors);
     let values = crate::presets::mod_values(&db);

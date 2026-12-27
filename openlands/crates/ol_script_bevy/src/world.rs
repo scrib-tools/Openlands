@@ -1,5 +1,5 @@
 //! Placement handles for scripts (scripting.md "Entity handles and entity scripts") and
-//! `@sf/world` (API v0.1).
+//! `@ol/world` (API v0.1).
 //!
 //! A [`Handle`] is a placement's stable 128-bit id (`ol_world::PlacementId.0`), never an ECS
 //! entity. [`ScriptPlacements`] is the loaded-placement map handles resolve through: the app's
@@ -70,9 +70,9 @@ pub enum WorldCommand {
     Despawn { handle: Handle, context: String },
 }
 
-/// Slot resource of `@sf/world`: the command queue and per-context spawn counters.
+/// Slot resource of `@ol/world`: the command queue and per-context spawn counters.
 ///
-/// Spawned handles are `FNV-1a-128("sf.script.spawn", context, n)` with the top bit set: stable
+/// Spawned handles are `FNV-1a-128("ol.script.spawn", context, n)` with the top bit set: stable
 /// for the same script run (determinism), distinct from baked ids in practice. The counters
 /// persist with the placement overlay once saves exist (M7).
 #[derive(Resource, Default, Debug)]
@@ -86,7 +86,7 @@ impl ScriptWorld {
         let n = self.spawned.entry(context.to_owned()).or_default();
         *n += 1;
         let mut h: u128 = 0x6c62_272e_07bb_0142_62b8_2175_6295_c58d;
-        for b in b"sf.script.spawn\0".iter().chain(context.as_bytes()).chain(&[0]).chain(&n.to_le_bytes()) {
+        for b in b"ol.script.spawn\0".iter().chain(context.as_bytes()).chain(&[0]).chain(&n.to_le_bytes()) {
             h = (h ^ u128::from(*b)).wrapping_mul(0x0000_0000_0100_0000_0000_0000_0000_013b);
         }
         Handle(h | (1 << 127))
@@ -98,7 +98,7 @@ impl ScriptWorld {
     }
 }
 
-/// `@sf/world`. Installing it also hands every context the runtime's slot guard.
+/// `@ol/world`. Installing it also hands every context the runtime's slot guard.
 pub struct WorldModule {
     pub(crate) access: SlotAccess,
 }
@@ -137,7 +137,7 @@ fn distance(a: [f64; 3], b: [f64; 3]) -> f64 {
 
 impl ApiModule for WorldModule {
     fn name(&self) -> &'static str {
-        "@sf/world"
+        "@ol/world"
     }
     fn version(&self) -> semver::Version {
         semver::Version::new(0, 1, 0)

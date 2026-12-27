@@ -330,7 +330,7 @@ fn collect_meta(world: &mut World) -> Meta {
         let (yaw, _, _) = rot.to_euler(EulerRot::YXZ);
         format!("{:.0} {:.0} {:.0} yaw {:.0}", pos.x, pos.y, pos.z, yaw.to_degrees())
     });
-    let preset = world.get_resource::<Tunables>().and_then(|t| t.id("sf.graphics_preset").map(|id| t.get(id).to_string())).unwrap_or_else(|| "preset unknown".to_owned());
+    let preset = world.get_resource::<Tunables>().and_then(|t| t.id("ol.graphics_preset").map(|id| t.get(id).to_string())).unwrap_or_else(|| "preset unknown".to_owned());
     let window = world.query_filtered::<&Window, With<PrimaryWindow>>().iter(world).next().map(|w| (w.physical_width(), w.physical_height()));
     // The main view's render size: the upscaler's override, else the camera's target.
     let render = world

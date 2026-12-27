@@ -5,7 +5,7 @@
 //!
 //! - a context reads only `scripts/<mod>/...` of its own mods and, through `@<dep>/...`, of its
 //!   declared dependencies; `..` can't leave those mods' script roots;
-//! - `@sf/...` and adapter aliases (`@mw/...`) resolve to registered API modules;
+//! - `@ol/...` and adapter aliases (`@mw/...`) resolve to registered API modules;
 //! - only source text is loaded (chunk mode `Text`): mod-shipped bytecode is never executed.
 
 use std::collections::HashSet;
@@ -42,8 +42,8 @@ pub fn script_root(mod_id: &str) -> String {
 }
 
 const EXTENSIONS: [&str; 2] = ["luau", "lua"];
-/// Registry table holding installed API module tables by name (`@sf/core`).
-pub(crate) const API_REGISTRY: &str = "sf.api";
+/// Registry table holding installed API module tables by name (`@ol/core`).
+pub(crate) const API_REGISTRY: &str = "ol.api";
 
 #[derive(Clone, Debug)]
 enum Pos {
@@ -54,7 +54,7 @@ enum Pos {
         segs: Vec<String>,
         resolved: Option<String>,
     },
-    /// An API alias path (`["sf", "core"]`).
+    /// An API alias path (`["ol", "core"]`).
     Api {
         segs: Vec<String>,
     },
@@ -65,7 +65,7 @@ pub(crate) struct ModRequirer {
     source: Arc<dyn ScriptSource>,
     /// Mods whose scripts this context may load relative to a requirer, or by `@<mod>`.
     readable: HashSet<String>,
-    /// API module names (`@sf/core`) and their alias roots (`sf`).
+    /// API module names (`@ol/core`) and their alias roots (`ol`).
     api: HashSet<String>,
     api_aliases: HashSet<String>,
     pos: Pos,

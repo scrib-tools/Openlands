@@ -21,7 +21,7 @@ pub struct CarryDef { pub grips: SmallVec<[Grip; 2]>, pub class: RecordId, pub r
                       pub pairs_with: TagFilter /* e.g. a table edge, for Relocate */ }
 pub struct CarryClass { pub id: RecordId, pub clips: ClipFamily /* carry.one_hand, carry.two_hand, carry.shoulder, drag.chair */,
                         pub hands: u8, pub drag: bool, pub speed_mul: f32 /* ratio 0.2-1.0 */,
-                        pub can_sprint: bool, pub can_roll: bool }   // `sf.interact.carry_class` records, mod data
+                        pub can_sprint: bool, pub can_roll: bool }   // `ol.interact.carry_class` records, mod data
 ```
 
 - **One thing held** per holder (owner 2026-11-25): a carry verb while holding is not offered; the hold list shows
@@ -40,7 +40,7 @@ pub struct CarryClass { pub id: RecordId, pub clips: ClipFamily /* carry.one_han
 - **Furniture is grabbable** when its def has `carry`: a static in the static scene is **promoted** first (static-scene
   §1: one flag write, an entity spawned with the same placement id), then gets a dynamic body. Heavy pieces drag
   (mass > `carry_mass`), light ones carry; its slots follow the body and refresh on sleep.
-- **Moved furniture persists** through `sf/overlay` moved placements (save.md; the physics blob already stores item
+- **Moved furniture persists** through `ol/overlay` moved placements (save.md; the physics blob already stores item
   poses). Ownership: moving is not theft (physics-adapter.md), taking is.
 
 **NPC.** A simulated grab (joint + motors) for every NPC is costly and unpredictable; the industry attaches, so NPCs
@@ -68,7 +68,7 @@ unchanged). **Nav**: moved furniture is not carved by default (nav.md: ORCA and 
 into carving (`carves_nav`, NV10). **Static scene**: a moved or destroyed scene placement must stay an entity on the
 next cell load (the overlay must make it ineligible): to confirm with scene-coord (adapter eligibility hook, §1).
 **Net**: the host simulates; a held prop replicates as its link (holder, grips, class), not a transform stream, for
-both presentations; dynamic furniture replicates like any body. **Save**: moved placements in `sf/overlay`; a held
+both presentations; dynamic furniture replicates like any body. **Save**: moved placements in `ol/overlay`; a held
 prop saves as placed at its current pose, the link is not saved (on load it rests where it was; an NPC's plan is
 rebuilt). **Risk**:
 medium (hand IK quality, carry clips); relocation is ahead of the industry (no verified shipped example), so it comes
@@ -82,7 +82,7 @@ last (IN9).
   `ol_character_bevy::HeldProp`, the equipped-item props). The game's `mw_interaction_bevy/src/held.rs` `link` puts it
   on the player body when the carrier grabs: the item is the pivot whose body it holds (`PhysicsStreaming::body`), its
   class comes from the data layers' bindings on the pivot's new `ol_physics_bevy::ItemBase` (base record + model).
-- **Class gates** are data: `sf.interact.carry_class` records (`speed_mul` 0.2-1.0, `can_sprint`, `can_roll`; a bad
+- **Class gates** are data: `ol.interact.carry_class` records (`speed_mul` 0.2-1.0, `can_sprint`, `can_roll`; a bad
   `speed_mul` is clamped with one issue) named by a use's `carry_class`; the `<class>.carry` use's gates are the link's.
   Replaces the illustrative `CarryClass` struct's role (its clips and hands are the use's now). Applied in both views by
   `mw_walkers_bevy` `carry_commands`: sprint (held free-run) and dodge drop out of the tick command (the moves never
@@ -102,7 +102,7 @@ last (IN9).
   (`CarryInput::Release { velocity }`: dropped with the hand's velocity × `interact.use.drop_velocity_mul`).
 - **Fingers.** A post-pose step in the framework: `ol_anim_bevy::PoseOverride` (joint local rotations slerped over the
   graph's pose by weight, after Evaluate, before the bones are written); the host resolves each grip's
-  `sf.anim.hand_pose` on the body's skeleton (`ol_interaction_bevy::hand_pose_rotations`: rest × delta, the left hand
+  `ol.anim.hand_pose` on the body's skeleton (`ol_interaction_bevy::hand_pose_rotations`: rest × delta, the left hand
   through the family's `mirror` map; a clip pose source is reported, not built). No graph layer and no `mw_graphs`
   change: any host and any skeleton use it the same way.
 - **Not built:** drag in third person keeps the spring (the drag clip and hand IK are IN6's furniture); `stow` drops;
@@ -197,7 +197,7 @@ holder are untouched. A cell that is not Active takes nothing: the piece stays i
   shipped engine requires of dynamic bodies, mesh against mesh having no contacts; awake, CCD on) and moves to the
   props' layer (a static layer meets no static); a resident one is promoted to an entity as in IN6a. State
   `PieceState::Loose { body, layer }`. Refused `NotListed`, `NoBody`, `NotStatic` (a use moves it).
-- **Mass is data:** the class's new `mass_kg` (`sf.interact.prop_class`, validated positive; OU6's first field,
+- **Mass is data:** the class's new `mass_kg` (`ol.interact.prop_class`, validated positive; OU6's first field,
   mod-patchable); absent, the insert path's own volume × `physics.density`, clamped to the mass range (now one
   function, `world::simulated_mass`, shared by insert and the switch). Pack: chair 7 kg, stool 4 kg (Guess; carried,
   not dragged, at the default Strength). No mass or density literal in code.
@@ -218,7 +218,7 @@ holder are untouched. A cell that is not Active takes nothing: the piece stays i
 - **The pull-out is a use, chained to the seat by data.** The slot's object is a listed movable piece (IN6a); its
   class's use whose `then` is `slot:<the slot's verb>` leads in (`ol_interaction_bevy::furniture::lead_in`: the
   pack's `chair.pull_out`), and that use's new `on_leave` field names the use that undoes it after the exit
-  (`chair.push_in`, slide `+z` 0.4 m; `sf.interact.use` `on_leave`, validated like `then`). This replaces the
+  (`chair.push_in`, slide `+z` 0.4 m; `ol.interact.use` `on_leave`, validated like `then`). This replaces the
   2026-11-11 `pre_move: Slide` on the entrance: the slide is the use's prop track (OU2), so it follows the clip's
   contact-to-release playhead.
 - **Framework bridge** (`furniture.rs`): a stand-in prop entity with `FurnitureProp { placement, start,
@@ -249,7 +249,7 @@ holder are untouched. A cell that is not Active takes nothing: the piece stays i
 
 ### As built (IN9b2 pull-out from behind the backrest, 2026-12-03)
 
-- **Stand spot as data.** `sf.interact.use` `approach: (at: (x, y, z), yaw: deg)` in the seat frame (front +Z),
+- **Stand spot as data.** `ol.interact.use` `approach: (at: (x, y, z), yaw: deg)` in the seat frame (front +Z),
   validated finite (else one `BadValue` issue, ignored); `Approach::in_frame` places it in a seat's world frame. Pack:
   `chair.pull_out` and `chair.push_in` at `(0, 0, -0.85)`, yaw 0, grips swapped for a user behind the backrest
   (`left` at `back_top` +0.18 x, `right` -0.18 x, palm rotations with them), all Guess (clip session 2026-12-03).

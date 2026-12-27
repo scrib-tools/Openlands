@@ -301,7 +301,7 @@ fn fixture_with(
     let mut index = MemoryIndex::new();
     index.insert(&ol_world::WorldIndex { directory, pages, stats: ol_world::IndexStats::default() });
 
-    let mut extensions = BTreeMap::from([("mesh.cook".to_owned(), "sfmesh".to_owned())]);
+    let mut extensions = BTreeMap::from([("mesh.cook".to_owned(), "olmesh".to_owned())]);
     extensions.extend(baked_extensions());
     let mut app = App::new();
     app.register_asset_source(BAKED_SOURCE, baked_source(store, BakedManifest::new(manifest), extensions));

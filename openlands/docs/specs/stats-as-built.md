@@ -64,7 +64,7 @@ Decisions taken while building (the spec text is the design; these are the detai
 - **Saves**: `SheetSave { values, pools, counters: Vec<{key, ..}>, groups }`, shape golden
   `ol_stats/tests/shapes/ol_stats.SheetSave.v1.json` (bless with `OL_SAVE_BLESS=1`); `from_save` reports `dropped`
   (unknown key or another kind now) and `missing` (in the table, not in the save: the adapter's init fills them).
-  Wiring into `sf.character` v3 and the overlay blob is S8.
+  Wiring into `ol.character` v3 and the overlay blob is S8.
 - **Measurement** (release, owner laptop, other builds idle-ish): 500 sheets × 77 stats, 10 % applying one op per tick,
   all 500 regenerating: **0.040 ms per tick** (budget 0.05 ms). Snapshots are inline `SmallVec`s (no heap per step).
 
@@ -191,8 +191,8 @@ functions stubs. S5 and S6 remove these; S4 adds sheets beside them.
   `Apply`) on `Added<Character>` of an NPC or creature record, not `PlayerAvatar`; owner `ActorKey` = placement id
   (`dialogue::key`, entity bits without a placement: the dummy). `Inputs`: `is_player`; `carried` 0 (TODO: loadout
   weight, containers have none yet); `combatant` is S5's.
-- **Saves**: `sf.character` v3 (`stats: Option<SheetSave>`), frozen `legacy::v2` + step (v1 → v2 → v3 chain), shape
-  golden `sf.character.v3.json`, new current golden `character-v3.sfsave`; `weather-v2.sfsave` is now a released golden
+- **Saves**: `ol.character` v3 (`stats: Option<SheetSave>`), frozen `legacy::v2` + step (v1 → v2 → v3 chain), shape
+  golden `ol.character.v3.json`, new current golden `character-v3.olsave`; `weather-v2.olsave` is now a released golden
   (test: loads through the character step). NPCs: overlay blob `stats` (postcard `SheetSave`), `BlobVersions` 1 (old
   saves have none: version 1 by default, they load), written by `ActorStatsSpawner::deactivate` (wraps
   `CharacterSpawner`; skipped on a reload's discard) and `persist_actor_stats` (the save's overlay copy), only when

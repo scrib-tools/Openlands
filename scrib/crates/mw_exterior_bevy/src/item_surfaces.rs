@@ -1,5 +1,5 @@
 //! Live reload of what things are made of: items (`mw.item.surface`, [`mw_walkers_bevy::item_surfaces`]) and the textures of
-//! models (`sf.surface.texture`, [`mw_walkers_bevy::texture_surfaces`]). When a dev build's records reload, both tables are made
+//! models (`ol.surface.texture`, [`mw_walkers_bevy::texture_surfaces`]). When a dev build's records reload, both tables are made
 //! again from [`LiveRecords`]. An item takes it as it comes into the world, a model at once.
 
 use bevy::prelude::*;

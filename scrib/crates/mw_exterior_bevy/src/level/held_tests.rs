@@ -34,7 +34,7 @@ use crate::level::actors::ActorSetup;
 
 const LEVEL: &str = "map-hold";
 /// The biped's bones for the shipped records' humanoid.
-const BONES: &str = r#"[define(kind: "sf.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
+const BONES: &str = r#"[define(kind: "ol.anim.hand_frame", id: "humanoid", value: (left_bone: "hand_l", right_bone: "hand_r",
     left: (t: (0.08, 0.0, 0.0)), right: (t: (-0.08, 0.0, 0.0)),
     points: { "mouth": (bone: "head", t: (0.0, 0.0, 0.1)), "chest": (bone: "chest", t: (0.0, 0.0, 0.0)) }))]"#;
 

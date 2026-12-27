@@ -210,7 +210,7 @@ serves guar-like, dog-like and cat-like creatures.
   knees +Y); `FootSpec { toe, sole, max_tilt, contact }`; mirror pairs;
   `Measures`), `detect_profile` and `RigHints` (template, limb hints by
   joint names, extra chains, support height, full-profile override). The
-  product is postcard (`SFRP` v1); the RON review/override file is read
+  product is postcard (`OLRP` v1); the RON review/override file is read
   by the adapter into `RigHints::profile` (no RON in `ol_anim` at runtime).
 - **Detection rules as built**: helpers are `end`/`twist`-tagged leaves;
   support leaves lie within 5% of the height above the lowest joint and

@@ -7,7 +7,7 @@
     (id: "camera", rows: ["sample.camera.mouse_rad", "sample.camera.stick_radps", "sample.camera.distance_m"]),
     (id: "ships", rows: ["ship.wheel_only"]),
     (id: "saving", rows: ["save.on_exit"]),
-    (id: "keys", rows: ["sf.keybinds"]),
+    (id: "keys", rows: ["ol.keybinds"]),
   ])),
   define(kind: "ui.setting", id: "sample.camera.mouse_rad", value: (
     label: "set-mouse", description: Some("set-mouse-desc"), page: Some("gameplay"), group: Some("camera"),

@@ -40,7 +40,7 @@ pub struct HeldUse {
     pub actor: Handle,
     pub target: PlacementId,
     pub verb: TagId,
-    /// The `sf.interact.outcome` record.
+    /// The `ol.interact.outcome` record.
     pub outcome: RecordId,
     /// The states it added.
     pub states: SmallVec<[TagId; 4]>,

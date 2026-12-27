@@ -1,4 +1,4 @@
-//! The `sf.interact.activity` record (interaction-activities.md; activity model 2, `docs/roadmaps/life.md` section 3):
+//! The `ol.interact.activity` record (interaction-activities.md; activity model 2, `docs/roadmaps/life.md` section 3):
 //! roles, the bases it rides on, start quantities, a goal and weighted moves. Compiled and run by [`crate::life`]; the
 //! host finds the roles (a role's `all`, `near` and `within_m` are its search hints).
 
@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordError};
 
 /// Record kind of an activity ([`ActivityData`]).
-pub const ACTIVITY_KIND: &str = "sf.interact.activity";
+pub const ACTIVITY_KIND: &str = "ol.interact.activity";
 
 /// Registers the kind (called by [`crate::data::register_kinds`]).
 ///
@@ -51,7 +51,7 @@ pub enum RoleData {
     },
     /// A thing of one of these classes the actor carries.
     Own { any: Vec<String> },
-    /// The nearest object that is `is` (a `fire`: the objects' `sf.interact.landmark` records) within `within_m` of the
+    /// The nearest object that is `is` (a `fire`: the objects' `ol.interact.landmark` records) within `within_m` of the
     /// actor. It only says where: several may have the same.
     Landmark { is: String, within_m: f32 },
 }

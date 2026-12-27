@@ -1,4 +1,4 @@
-//! Usable objects nobody gave a carrier get one from their def (`sf.effects.thing`): by its material, and by being a lamp.
+//! Usable objects nobody gave a carrier get one from their def (`ol.effects.thing`): by its material, and by being a lamp.
 //!
 //! - **Listed** ([`list`]): what the interaction index holds and could be such a thing, always; it costs nothing until a cell comes.
 //! - **Stands** ([`stand`]): while the reactions are on, each of them has a carrier of its own. It hangs on what moves the object if

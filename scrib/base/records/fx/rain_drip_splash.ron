@@ -1,9 +1,9 @@
 // What the drops from an edge (`rain_drip.ron`) throw up on the ground or the water below it: heavier than the rain's own splashes.
 // Its births are its own, they do not wait for a drop to arrive: below an edge that runs, nobody can tell.
 // Played around the eye by the rain (`rain_splash.ron` says how), from the same intensity on as the drops.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "rain_drip_splash", value: (
+  define(kind: "ol.fx.effect", id: "rain_drip_splash", value: (
     max_distance_m: 60.0,
     emitters: [
       (

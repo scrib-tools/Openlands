@@ -5,7 +5,7 @@ lights, fire, landings; reset at rest, holder link, `burnt` class). Research:
 [world-reactions-2026-11-11](../research/world-reactions-2026-11-11.md). The "use" half (slots, claims, carrying,
 destruction, mounts) is [interaction.md](interaction.md); this is the "react" half. Touches [ai.md](ai.md) "Perception
 and stimuli", "Memory and relationships", "Drives", "Tiers and budget"; [crime.md](crime.md) `OffenceAttempt`,
-`WitnessQuery`, `StolenLedger`; [save.md](save.md) `sf/overlay`; [net.md](net.md).
+`WitnessQuery`, `StolenLedger`; [save.md](save.md) `ol/overlay`; [net.md](net.md).
 
 <!-- agent-summary -->
 > **Agent summary.** Interaction and combat emit `WorldChange` events (destroyed, displaced, occupied, doors, locks,
@@ -205,7 +205,7 @@ owned, wild, dungeon, pinned), so "it depends" is data. Defaults, from shipped g
 - **Burnt ground is not a delta.** Burn cells save in the `interaction` blob and regrow in closed form over
   `interact.burn.regrow_h` (owner: fast); [interaction-world-rules.md](interaction-world-rules.md) "Ground burn grid".
   Only charred objects and vegetation swaps take the `burnt` class.
-- Save growth: `persistence` + `born` on spawned `sf/overlay` entries; per-cell cap 256 deltas (ephemeral first, then
+- Save growth: `persistence` + `born` on spawned `ol/overlay` entries; per-cell cap 256 deltas (ephemeral first, then
   oldest); facts aggregated; concerns not saved.
 - Co-op: host game time; any player present in a cell blocks its reset.
 
@@ -214,8 +214,8 @@ respawn, broken, burnt, state, stock; cosmetic is never saved) and `Delta { clas
 host's `GameInstant`); `mark` stamps a change (a later one restarts the window, pinned clears it), unstamped = never resets.
 `reconcile(ws, partition, cell, indexed, now_ms, ttl)` before `apply`: each stamped delta of the cell (home placements not
 living elsewhere + moved/spawned ones in it) with `now - born >= ttl` is `reset` whole (removal undone, moved -> authored,
-spawned forgotten, state blobs and stamp cleared). Overlay format v2 (`deltas`), v1 bytes load with none; `sf/overlay`
-section v2 with an identity step (shape unchanged), golden `overlay-v2.sfsave`. Next: host clock + `ResetRules` + the
+spawned forgotten, state blobs and stamp cleared). Overlay format v2 (`deltas`), v1 bytes load with none; `ol/overlay`
+section v2 with an identity step (shape unchanged), golden `overlay-v2.olsave`. Next: host clock + `ResetRules` + the
 stamps at the change sites (IN15b), per-cell cap and at-rest snap (IN15c).
 
 **As built (IN15b, 2026-12-01).** `ol_world/src/reset.rs`: `PlaceKind` (settled incl. owned, wild incl. dungeons, pinned)
@@ -283,7 +283,7 @@ effects), `ResetRules` (class × place kind → ttl; classes include `burnt` and
 | Slice | Deliverable | Depends on | Verify |
 |---|---|---|---|
 | IN14 | `WorldChange` vocabulary (table above) + authored-placement diff, emitted by door, lock, bash, lever, light, fire, landing, destruction, combat and drop paths | IN0, IN1, IN6, IN33 | exact: one event per transition; displaced = diff; one `Ignited`/`Burnt` per burn region |
-| IN15 | `ResetRules`, persistence classes (incl. `burnt`, door/lever/light state), `born`/ttl on overlay entries, per-cell cap, lazy reconcile, at-rest snap, holder link on stream-out | IN1, IN30, `sf/overlay` | exact: expiry math, eviction order, round trip, old saves load, no mid-air delta, held prop follows its holder |
+| IN15 | `ResetRules`, persistence classes (incl. `burnt`, door/lever/light state), `born`/ttl on overlay entries, per-cell cap, lazy reconcile, at-rest snap, holder link on stream-out | IN1, IN30, `ol/overlay` | exact: expiry math, eviction order, round trip, old saves load, no mid-air delta, held prop follows its holder |
 | LW10 | `Culprit` in `OffenceAttempt` / `OffenceObserved`, NPC culprits through witness, ledger, reactions | LW2, LW6 | exact: NPC theft witnessed and not, ledger rows |
 | AI19 | `ConcernBoard`: kinds, merge, cap, severity, ttl, per-cell index, fed by IN14 + witness query | AI8, IN14 | exact: merge, eviction, attribution |
 | AI20 | `Notice` drive + `ConcernRules` + Glance/Bark rungs | AI7, AI19 | exact scores, rate limit, tier invariance |
@@ -300,10 +300,10 @@ effects), `ResetRules` (class × place kind → ttl; classes include `burnt` and
 (`merge_by_room`, from the kind table), the culprit is the latest known one; the host board and its feed are AI19c.
 *As built AI19b (2026-12-01):* step 2's query is `ol_ai_bevy::AiWitnesses` (ai-as-built.md "AI19b"), also crime's
 `WitnessQuery` (`CrimeWitnesses`); crime LW9a will call it too.
-*As built AI19c (2026-12-01):* `WorldChangeKinds` is the record pair `sf.ai.concern_kind` / `sf.ai.concern_feed`
+*As built AI19c (2026-12-01):* `WorldChangeKinds` is the record pair `ol.ai.concern_kind` / `ol.ai.concern_feed`
 (framework rows `openlands/base/framework/records/ol_ai_concerns.ron`); the host board is `ol_ai_bevy::AiConcernPlugin`, culprit known only to
 the witnesses who saw (`Concern::known_by`); ai-as-built.md "AI19c".
-*As built AI20a (2026-12-01):* `ConcernRules` is the record `sf.ai.concern_rule`, keyed by id
+*As built AI20a (2026-12-01):* `ConcernRules` is the record `ol.ai.concern_rule`, keyed by id
 `<kind>.<relation>.<known|unknown|any>`; relation "self" is `owner`; a missing row is Ignore; ai-as-built.md "AI20a".
 *As built AI20b (2026-12-01):* `ol_ai::notice` (pick, rate limit, overlays vs the weight-2 `notice` drive, a won
 decision pushes a `Reaction` `Investigate`); the band stays with AI8h2's reaction layer; unbuilt rungs stand in

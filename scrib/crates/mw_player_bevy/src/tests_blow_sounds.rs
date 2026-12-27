@@ -93,8 +93,8 @@ fn one_more_weapon_or_material_needs_only_a_file() {
     frames(&mut app, 60);
     heard(&mut app);
     let text = r#"[
-        define(kind: "sf.combat.hit_feel", id: "zorp", value: (material: "zorpstuff", feel: (sound: ["squelch", "gone"]))),
-        patch(kind: "sf.combat.weapon_sound", id: "none", set: {"hit": ["bonk"]}),
+        define(kind: "ol.combat.hit_feel", id: "zorp", value: (material: "zorpstuff", feel: (sound: ["squelch", "gone"]))),
+        patch(kind: "ol.combat.weapon_sound", id: "none", set: {"hit": ["bonk"]}),
     ]"#;
     app.insert_resource(mw_boot_bevy::hot_reload::LiveRecords(records(text)));
     app.world_mut().entity_mut(npc).insert(HitMaterial { body: vec![ol_action::TagId::of("zorpstuff")], guard: None });

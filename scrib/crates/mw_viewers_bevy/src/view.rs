@@ -139,7 +139,7 @@ pub fn run(vfs: Arc<Vfs>, options: ViewOptions) -> Result<(), Box<dyn std::error
     let mut app = App::new();
     app.register_asset_source(AssetSourceId::Default, ol_vfs::bevy::asset_source(vfs.clone()));
     if let Some(baked) = options.baked {
-        let extensions = BTreeMap::from([(MeshCookStep::ID.to_owned(), mw_bake::SFMESH_EXT.to_owned())]);
+        let extensions = BTreeMap::from([(MeshCookStep::ID.to_owned(), mw_bake::OLMESH_EXT.to_owned())]);
         app.register_asset_source(BAKED_SOURCE, baked_source(baked.store, BakedManifest::new(baked.manifest), extensions));
     }
     let render = options.render;

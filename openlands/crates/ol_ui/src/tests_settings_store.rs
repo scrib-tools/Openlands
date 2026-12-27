@@ -298,13 +298,13 @@ fn an_old_value_without_a_row_moves_to_the_setting_that_has_one() {
     assert_eq!(store.to_machine().to_string(), "[m]\nkettle = 0\n");
 
     let old: std::collections::BTreeMap<String, toml::Table> =
-        [("m".to_owned(), toml::from_str("lost = true").unwrap()), ("sf".to_owned(), toml::from_str("audio_music_muted = true\naudio_music_volume = 0.6\naudio_sfx_volume = 0.4").unwrap())].into();
+        [("m".to_owned(), toml::from_str("lost = true").unwrap()), ("ol".to_owned(), toml::from_str("audio_music_muted = true\naudio_music_volume = 0.6\naudio_sfx_volume = 0.4").unwrap())].into();
     assert_eq!(store.load_profile(&old), []);
     assert_eq!(store.get_bool("m.lost"), Some(false), "its successor is not there");
-    let music = |s: &SettingsStore| (s.get_bool("sf.audio_music_muted"), s.get_f64("sf.audio_music_volume"));
+    let music = |s: &SettingsStore| (s.get_bool("ol.audio_music_muted"), s.get_f64("ol.audio_music_volume"));
     assert_eq!(music(&store), (Some(false), Some(0.0)), "muted music shows a volume of 0, which its row can raise");
-    assert_eq!(store.get_f64("sf.audio_sfx_volume"), Some(0.4), "the others are untouched");
-    assert!(store.take_changes().iter().any(|c| c.key.as_str() == "sf.audio_music_volume"), "the mixer hears of it");
+    assert_eq!(store.get_f64("ol.audio_sfx_volume"), Some(0.4), "the others are untouched");
+    assert!(store.take_changes().iter().any(|c| c.key.as_str() == "ol.audio_music_volume"), "the mixer hears of it");
 }
 
 /// The page records place a setting whatever its own record says.

@@ -606,7 +606,7 @@ mod loose_tests;
 #[path = "water_tests.rs"]
 mod water_tests;
 
-/// How much of an effect one sees against a wall of a plain colour in the same light: `FX_FILE` names a file of `sf.fx.effect` records (its whole path).
+/// How much of an effect one sees against a wall of a plain colour in the same light: `FX_FILE` names a file of `ol.fx.effect` records (its whole path).
 /// A line per wall and moment: the area that differs by more than 10 of 255 levels, how much of it lies more than 0.35 m aside (where the
 /// back of who struck, seen from behind, no longer hides it), and the most any pixel differs.
 #[test]

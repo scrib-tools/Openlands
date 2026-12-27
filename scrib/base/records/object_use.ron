@@ -2,7 +2,7 @@
 // skeleton's hands sit, its finger poses, the prop classes and their uses, and which records are which class.
 // Every grip, keypoint, angle and finger value lives here, not in code. The game reads this file at run time;
 // in a dev build, saving it rebuilds the table and a running use takes the new grip on
-// the next frame. A mod patches one field (`patch(kind: "sf.interact.use", id: "cup.drink", set: { "grips.main.curl": 0.8 })`).
+// the next frame. A mod patches one field (`patch(kind: "ol.interact.use", id: "cup.drink", set: { "grips.main.curl": 0.8 })`).
 //
 // Frames: object (class) frame +Y up, metres; rotations `(x, y, z)` Euler degrees applied X, Y, Z. The hand frame
 // (framework): origin at the palm centre, +Y toward the middle fingertip, +Z out of the palm, +X toward the
@@ -14,7 +14,7 @@
 // palm offsets, finger curls, keypoint offsets and keep limits are Guess, to be tuned on the object-use test scene.
 [
   // --- Skeleton: the humanoid (Bip01) hands and the body points keep rules aim at.
-  define(kind: "sf.anim.hand_frame", id: "humanoid", value: (
+  define(kind: "ol.anim.hand_frame", id: "humanoid", value: (
     left_bone: "Bip01 L Hand",
     right_bone: "Bip01 R Hand",
     // Palm X = bone +Y, palm Y (fingers) = bone +X, palm Z (out of the palm) = bone -Z.
@@ -33,69 +33,69 @@
   // --- Finger poses (right hand; curl = about the finger bone's local +Y, toward the palm). Only the joints the
   // stock skeleton has (base_anim.nif: thumb Finger0/01, index Finger1/11, the other three as one Finger2/21; BG-211):
   // a pose naming a joint the skeleton lacks is not laid at all.
-  define(kind: "sf.anim.hand_pose", id: "flat_palm", value: (skeletons: { "humanoid": (joints: {
+  define(kind: "ol.anim.hand_pose", id: "flat_palm", value: (skeletons: { "humanoid": (joints: {
     "Bip01 R Finger1": (0.0, 0.0, 0.0), "Bip01 R Finger2": (0.0, 0.0, 0.0),
   }) })),
-  define(kind: "sf.anim.hand_pose", id: "wrap_cyl", value: (skeletons: { "humanoid": (joints: {
+  define(kind: "ol.anim.hand_pose", id: "wrap_cyl", value: (skeletons: { "humanoid": (joints: {
     "Bip01 R Finger0": (0.0, 25.0, 0.0), "Bip01 R Finger01": (0.0, 30.0, 0.0),
     "Bip01 R Finger1": (0.0, 55.0, 0.0), "Bip01 R Finger11": (0.0, 60.0, 0.0),
     "Bip01 R Finger2": (0.0, 55.0, 0.0), "Bip01 R Finger21": (0.0, 60.0, 0.0),
   }) })),
-  define(kind: "sf.anim.hand_pose", id: "pole_two_hand", value: (skeletons: { "humanoid": (joints: {
+  define(kind: "ol.anim.hand_pose", id: "pole_two_hand", value: (skeletons: { "humanoid": (joints: {
     "Bip01 R Finger0": (0.0, 35.0, 0.0), "Bip01 R Finger01": (0.0, 40.0, 0.0),
     "Bip01 R Finger1": (0.0, 75.0, 0.0), "Bip01 R Finger11": (0.0, 75.0, 0.0),
     "Bip01 R Finger2": (0.0, 75.0, 0.0), "Bip01 R Finger21": (0.0, 75.0, 0.0),
   }) })),
-  define(kind: "sf.anim.hand_pose", id: "hook_handle", value: (skeletons: { "humanoid": (joints: {
+  define(kind: "ol.anim.hand_pose", id: "hook_handle", value: (skeletons: { "humanoid": (joints: {
     "Bip01 R Finger1": (0.0, 20.0, 0.0), "Bip01 R Finger11": (0.0, 80.0, 0.0),
     "Bip01 R Finger2": (0.0, 20.0, 0.0), "Bip01 R Finger21": (0.0, 80.0, 0.0),
   }) })),
-  define(kind: "sf.anim.hand_pose", id: "pinch", value: (skeletons: { "humanoid": (joints: {
+  define(kind: "ol.anim.hand_pose", id: "pinch", value: (skeletons: { "humanoid": (joints: {
     "Bip01 R Finger0": (0.0, 35.0, 0.0), "Bip01 R Finger01": (0.0, 20.0, 0.0),
     "Bip01 R Finger1": (0.0, 35.0, 0.0), "Bip01 R Finger11": (0.0, 30.0, 0.0),
     "Bip01 R Finger2": (0.0, 45.0, 0.0), "Bip01 R Finger21": (0.0, 50.0, 0.0),
   }) })),
-  define(kind: "sf.anim.hand_pose", id: "flat_support", value: (skeletons: { "humanoid": (joints: {
+  define(kind: "ol.anim.hand_pose", id: "flat_support", value: (skeletons: { "humanoid": (joints: {
     "Bip01 R Finger1": (0.0, 10.0, 0.0), "Bip01 R Finger2": (0.0, 10.0, 0.0),
   }) })),
 
   // --- Carry classes (IN35): what holding for a carry use does to the holder's moves, in both views. Values Guess
   // (RDR2/TLOU-era carries: two-handed loads walk slower and never sprint or roll; one hand keeps the pace but no
   // roll, it would spill or drop the thing); tuned on the object-use test scene.
-  define(kind: "sf.interact.carry_class", id: "one_hand", value: (speed_mul: 1.0, can_sprint: true, can_roll: false)),
-  define(kind: "sf.interact.carry_class", id: "pole", value: (speed_mul: 0.95, can_sprint: true, can_roll: false)),
-  define(kind: "sf.interact.carry_class", id: "two_hand", value: (speed_mul: 0.75, can_sprint: false, can_roll: false)),
+  define(kind: "ol.interact.carry_class", id: "one_hand", value: (speed_mul: 1.0, can_sprint: true, can_roll: false)),
+  define(kind: "ol.interact.carry_class", id: "pole", value: (speed_mul: 0.95, can_sprint: true, can_roll: false)),
+  define(kind: "ol.interact.carry_class", id: "two_hand", value: (speed_mul: 0.75, can_sprint: false, can_roll: false)),
 
   // --- Classes: only geometry, as expressions over each model's bounds.
-  define(kind: "sf.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "base": "bottom", "body": "centre" })),
-  define(kind: "sf.interact.prop_class", id: "tankard", value: (keypoints: { "opening": "top", "base": "bottom", "body": "centre" })),
-  define(kind: "sf.interact.prop_class", id: "bottle", value: (keypoints: { "opening": "top", "neck": "top-0.05", "body": "centre-0.02", "base": "bottom" })),
+  define(kind: "ol.interact.prop_class", id: "cup", value: (keypoints: { "opening": "top", "base": "bottom", "body": "centre" })),
+  define(kind: "ol.interact.prop_class", id: "tankard", value: (keypoints: { "opening": "top", "base": "bottom", "body": "centre" })),
+  define(kind: "ol.interact.prop_class", id: "bottle", value: (keypoints: { "opening": "top", "neck": "top-0.05", "body": "centre-0.02", "base": "bottom" })),
   // `mass_kg` (IN6b, OU6's first field): what a loose piece weighs when physics moves it (carried, put down); absent,
   // its collision volume x the physics density (a solid block: a chair would weigh its clamp, 60 kg). Guess: a wooden
   // chair 7 kg, a stool 4 kg (both carried, not dragged, at the default Strength: carry mass 15 kg).
-  define(kind: "sf.interact.prop_class", id: "chair", value: (keypoints: { "seat": "centre", "back_top": "top&min_z+0.03z-0.03", "base": "bottom" }, mass_kg: 7.0)),
-  define(kind: "sf.interact.prop_class", id: "stool", value: (keypoints: { "seat": "top", "rim_left": "top&min_x-0.02", "rim_right": "top&max_x-0.02", "base": "bottom" }, mass_kg: 4.0)),
+  define(kind: "ol.interact.prop_class", id: "chair", value: (keypoints: { "seat": "centre", "back_top": "top&min_z+0.03z-0.03", "base": "bottom" }, mass_kg: 7.0)),
+  define(kind: "ol.interact.prop_class", id: "stool", value: (keypoints: { "seat": "top", "rim_left": "top&min_x-0.02", "rim_right": "top&max_x-0.02", "base": "bottom" }, mass_kg: 4.0)),
   // Dragged at the default Strength (carry 15 kg, drag 120 kg), and a counter nobody of average strength moves. Guess.
-  define(kind: "sf.interact.prop_class", id: "bench", value: (keypoints: { "left": "top&min_x", "right": "top&max_x", "base": "bottom" }, mass_kg: 25.0)),
-  define(kind: "sf.interact.prop_class", id: "table", value: (keypoints: { "left": "top&min_x", "right": "top&max_x", "base": "bottom" }, mass_kg: 60.0)),
-  define(kind: "sf.interact.prop_class", id: "bar_counter", value: (keypoints: { "left": "top&min_x", "right": "top&max_x", "base": "bottom" }, mass_kg: 200.0)),
+  define(kind: "ol.interact.prop_class", id: "bench", value: (keypoints: { "left": "top&min_x", "right": "top&max_x", "base": "bottom" }, mass_kg: 25.0)),
+  define(kind: "ol.interact.prop_class", id: "table", value: (keypoints: { "left": "top&min_x", "right": "top&max_x", "base": "bottom" }, mass_kg: 60.0)),
+  define(kind: "ol.interact.prop_class", id: "bar_counter", value: (keypoints: { "left": "top&min_x", "right": "top&max_x", "base": "bottom" }, mass_kg: 200.0)),
   // A broom lies along its +Y when stood up: head at the bottom, the handle's top at the top.
-  define(kind: "sf.interact.prop_class", id: "broom", value: (keypoints: { "handle_top": "top-0.15", "handle_mid": "top-0.55", "head": "bottom+0.1" })),
+  define(kind: "ol.interact.prop_class", id: "broom", value: (keypoints: { "handle_top": "top-0.15", "handle_mid": "top-0.55", "head": "bottom+0.1" })),
   // `edge_*`: an open book held up as a page (`book.hold_open`), laid as the map's sheet below.
-  define(kind: "sf.interact.prop_class", id: "book", value: (keypoints: { "spine": "min_x", "body": "centre", "top_edge": "top", "edge_left": "max_x", "edge_right": "min_x" })),
+  define(kind: "ol.interact.prop_class", id: "book", value: (keypoints: { "spine": "min_x", "body": "centre", "top_edge": "top", "edge_left": "max_x", "edge_right": "min_x" })),
   // A sheet lies face up (+y) with the reader's top edge at +z: seen from its face, the reader's left is +x.
-  define(kind: "sf.interact.prop_class", id: "map", value: (keypoints: { "edge_left": "max_x", "edge_right": "min_x", "body": "centre" })),
-  define(kind: "sf.interact.prop_class", id: "hammer", value: (keypoints: { "handle": "bottom+0.06", "head": "top-0.03" })),
-  define(kind: "sf.interact.prop_class", id: "bucket", value: (keypoints: { "bail": "top+0.02", "opening": "top", "body": "centre", "base": "bottom" })),
+  define(kind: "ol.interact.prop_class", id: "map", value: (keypoints: { "edge_left": "max_x", "edge_right": "min_x", "body": "centre" })),
+  define(kind: "ol.interact.prop_class", id: "hammer", value: (keypoints: { "handle": "bottom+0.06", "head": "top-0.03" })),
+  define(kind: "ol.interact.prop_class", id: "bucket", value: (keypoints: { "bail": "top+0.02", "opening": "top", "body": "centre", "base": "bottom" })),
 
   // --- Uses: one grip per hand, finger pose and curl, orientation rules, clip family, prop motion.
-  define(kind: "sf.interact.use", id: "cup.carry", value: (
+  define(kind: "ol.interact.use", id: "cup.carry", value: (
     grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.045), r: (0.0, 0.0, 90.0)), pose: "wrap_cyl", curl: 0.9, pivot: "body", twist: 180.0) },
     keep: [(axis: "up", toward: "world_up", within: 15.0)],
     carry_class: "one_hand",
     clips: "use.carry.cup",
   )),
-  define(kind: "sf.interact.use", id: "cup.drink", value: (
+  define(kind: "ol.interact.use", id: "cup.drink", value: (
     grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.045), r: (0.0, 0.0, 90.0)), pose: "wrap_cyl", curl: 1.0, pivot: "body", twist: 180.0) },
     keep: [(axis: "up", toward: "world_up", within: 15.0, during: "carry"), (keypoint: "opening", toward: "bone:mouth", within: 20.0, during: "tilt")],
     clips: "use.drink.cup",
@@ -108,14 +108,14 @@
   // clip's `attach`, then ends at the clip's end (the carry takes over); the put-down's `release` lets go at rest
   // where the hand set it (the clips assume a table top at 0.80 m; full body: the reach bends at the hips). Grips as
   // the carry (Guess).
-  define(kind: "sf.interact.use", id: "cup.pick_up", value: (
+  define(kind: "ol.interact.use", id: "cup.pick_up", value: (
     grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.045), r: (0.0, 0.0, 90.0)), pose: "wrap_cyl", curl: 0.9, pivot: "body", twist: 180.0) },
     keep: [(axis: "up", toward: "world_up", within: 15.0)],
     carry_class: "one_hand",
     layer: full,
     clips: "use.pick_up.cup",
   )),
-  define(kind: "sf.interact.use", id: "cup.put_down", value: (
+  define(kind: "ol.interact.use", id: "cup.put_down", value: (
     grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.045), r: (0.0, 0.0, 90.0)), pose: "wrap_cyl", curl: 0.9, pivot: "body", twist: 180.0) },
     keep: [(axis: "up", toward: "world_up", within: 15.0)],
     carry_class: "one_hand",
@@ -124,13 +124,13 @@
   )),
   // A tankard is held by its handle, on one side of the model (`misc_com_tankard_01`: 30 degrees off +X toward -Z,
   // its bar 0.09 m from the middle): no `twist`, so every use holds it the same way. Clips are the cup's. Guess.
-  define(kind: "sf.interact.use", id: "tankard.carry", value: (
+  define(kind: "ol.interact.use", id: "tankard.carry", value: (
     grips: { "main": (at: "body", palm: (t: (0.087, 0.0, -0.055), r: (0.0, -60.0, 90.0)), pose: "wrap_cyl", curl: 0.9) },
     keep: [(axis: "up", toward: "world_up", within: 15.0)],
     carry_class: "one_hand",
     clips: "use.carry.cup",
   )),
-  define(kind: "sf.interact.use", id: "tankard.drink", value: (
+  define(kind: "ol.interact.use", id: "tankard.drink", value: (
     grips: { "main": (at: "body", palm: (t: (0.087, 0.0, -0.055), r: (0.0, -60.0, 90.0)), pose: "wrap_cyl", curl: 1.0) },
     keep: [(axis: "up", toward: "world_up", within: 15.0, during: "carry"), (keypoint: "opening", toward: "bone:mouth", within: 20.0, during: "tilt")],
     clips: "use.drink.cup",
@@ -139,32 +139,32 @@
     marks: { "swallow": (at_s: 1.6, safe: true) },
     effects: [add(at: "swallow", quantity: "sips", by: -1.0)],
   )),
-  define(kind: "sf.interact.use", id: "tankard.pick_up", value: (
+  define(kind: "ol.interact.use", id: "tankard.pick_up", value: (
     grips: { "main": (at: "body", palm: (t: (0.087, 0.0, -0.055), r: (0.0, -60.0, 90.0)), pose: "wrap_cyl", curl: 0.9) },
     keep: [(axis: "up", toward: "world_up", within: 15.0)],
     carry_class: "one_hand",
     layer: full,
     clips: "use.pick_up.cup",
   )),
-  define(kind: "sf.interact.use", id: "tankard.put_down", value: (
+  define(kind: "ol.interact.use", id: "tankard.put_down", value: (
     grips: { "main": (at: "body", palm: (t: (0.087, 0.0, -0.055), r: (0.0, -60.0, 90.0)), pose: "wrap_cyl", curl: 0.9) },
     keep: [(axis: "up", toward: "world_up", within: 15.0)],
     carry_class: "one_hand",
     layer: full,
     clips: "use.put_down.cup",
   )),
-  define(kind: "sf.interact.use", id: "bottle.carry", value: (
+  define(kind: "ol.interact.use", id: "bottle.carry", value: (
     grips: { "main": (at: "body", palm: (t: (0.0, 0.0, -0.04), r: (0.0, 90.0, 0.0)), pose: "wrap_cyl", curl: 0.9, pivot: "body", twist: 180.0) },
     keep: [(axis: "up", toward: "world_up", within: 20.0)],
     carry_class: "one_hand",
     clips: "use.carry.bottle",
   )),
-  define(kind: "sf.interact.use", id: "bottle.drink", value: (
+  define(kind: "ol.interact.use", id: "bottle.drink", value: (
     grips: { "main": (at: "neck", palm: (t: (0.0, 0.0, -0.025), r: (0.0, 90.0, 0.0)), pose: "wrap_cyl", curl: 1.0, pivot: "neck", twist: 180.0) },
     keep: [(keypoint: "opening", toward: "bone:mouth", within: 15.0, during: "tilt")],
     clips: "use.drink.bottle",
   )),
-  define(kind: "sf.interact.use", id: "chair.carry", value: (
+  define(kind: "ol.interact.use", id: "chair.carry", value: (
     hands: both,
     grips: {
       "left": (at: "back_top", palm: (t: (-0.15, 0.0, 0.0), r: (0.0, 0.0, -90.0)), pose: "hook_handle", curl: 0.9),
@@ -176,7 +176,7 @@
   )),
   // IN9b2 (clip session 2026-12-03, all Guess): the user stands behind the backrest (approach, seat frame, facing
   // +Z), so its left hand is on the chair's +X side; the clips are authored in place (walkers take no root motion).
-  define(kind: "sf.interact.use", id: "chair.pull_out", value: (
+  define(kind: "ol.interact.use", id: "chair.pull_out", value: (
     hands: both,
     grips: {
       "left": (at: "back_top", palm: (t: (0.18, 0.0, 0.0), r: (0.0, 0.0, 90.0)), pose: "hook_handle", curl: 0.8),
@@ -191,7 +191,7 @@
     on_interrupt: keep,
     clips: "use.pull_out.chair",
   )),
-  define(kind: "sf.interact.use", id: "bench.carry", value: (
+  define(kind: "ol.interact.use", id: "bench.carry", value: (
     hands: both,
     grips: {
       "left": (at: "left", palm: (t: (0.0, 0.0, 0.0), r: (0.0, 0.0, -90.0)), pose: "hook_handle", curl: 0.8),
@@ -200,7 +200,7 @@
     carry_class: "two_hand",
     clips: "use.carry.chair",
   )),
-  define(kind: "sf.interact.use", id: "table.carry", value: (
+  define(kind: "ol.interact.use", id: "table.carry", value: (
     hands: both,
     grips: {
       "left": (at: "left", palm: (t: (0.0, 0.0, 0.0), r: (0.0, 0.0, -90.0)), pose: "hook_handle", curl: 0.8),
@@ -209,7 +209,7 @@
     carry_class: "two_hand",
     clips: "use.carry.chair",
   )),
-  define(kind: "sf.interact.use", id: "bar_counter.carry", value: (
+  define(kind: "ol.interact.use", id: "bar_counter.carry", value: (
     hands: both,
     grips: {
       "left": (at: "left", palm: (t: (0.0, 0.0, 0.0), r: (0.0, 0.0, -90.0)), pose: "hook_handle", curl: 0.8),
@@ -219,7 +219,7 @@
     clips: "use.carry.chair",
   )),
   // The pull-out's push back after the sitter stood up (IN9b): the same spot, backrest grips and distance.
-  define(kind: "sf.interact.use", id: "chair.push_in", value: (
+  define(kind: "ol.interact.use", id: "chair.push_in", value: (
     hands: both,
     grips: {
       "left": (at: "back_top", palm: (t: (0.18, 0.0, 0.0), r: (0.0, 0.0, 90.0)), pose: "hook_handle", curl: 0.8),
@@ -236,7 +236,7 @@
   // in up to the table and pushes it back out before it stands. `slide` is the most it goes: the way in stops at the chair's
   // home, the way out goes back by what the way in moved. Hands on the seat's sides (Guess: no clip yet, a stand-in plays
   // it; `length_s` is the stand-in's length, Guess).
-  define(kind: "sf.interact.use", id: "chair.scoot_in", value: (
+  define(kind: "ol.interact.use", id: "chair.scoot_in", value: (
     hands: both,
     grips: {
       "left": (at: "seat", palm: (t: (0.2, -0.03, 0.05), r: (0.0, 0.0, 90.0)), pose: "hook_handle", curl: 0.8),
@@ -247,7 +247,7 @@
     clips: "use.scoot_in.chair",
     length_s: 1.2,
   )),
-  define(kind: "sf.interact.use", id: "chair.scoot_out", value: (
+  define(kind: "ol.interact.use", id: "chair.scoot_out", value: (
     hands: both,
     grips: {
       "left": (at: "seat", palm: (t: (0.2, -0.03, 0.05), r: (0.0, 0.0, 90.0)), pose: "hook_handle", curl: 0.8),
@@ -258,7 +258,7 @@
     clips: "use.scoot_out.chair",
     length_s: 1.2,
   )),
-  define(kind: "sf.interact.use", id: "stool.carry", value: (
+  define(kind: "ol.interact.use", id: "stool.carry", value: (
     hands: both,
     grips: {
       "left": (at: "rim_left", palm: (t: (0.0, 0.0, 0.0), r: (0.0, 0.0, -90.0)), pose: "hook_handle", curl: 0.8),
@@ -268,24 +268,24 @@
     carry_class: "two_hand",
     clips: "use.carry.stool",
   )),
-  define(kind: "sf.interact.use", id: "broom.carry", value: (
+  define(kind: "ol.interact.use", id: "broom.carry", value: (
     grips: { "main": (at: "handle_mid", palm: (t: (0.0, 0.0, -0.02), r: (0.0, 0.0, 0.0)), pose: "pole_two_hand", curl: 0.9, pivot: "handle_mid", twist: 180.0) },
     carry_class: "pole",
     clips: "use.carry.broom",
   )),
-  define(kind: "sf.interact.use", id: "broom.pick_up", value: (
+  define(kind: "ol.interact.use", id: "broom.pick_up", value: (
     grips: { "main": (at: "handle_mid", palm: (t: (0.0, 0.0, -0.02), r: (0.0, 0.0, 0.0)), pose: "pole_two_hand", curl: 0.9, pivot: "handle_mid", twist: 180.0) },
     carry_class: "pole",
     layer: full,
     clips: "use.pick_up.broom",
   )),
-  define(kind: "sf.interact.use", id: "broom.put_down", value: (
+  define(kind: "ol.interact.use", id: "broom.put_down", value: (
     grips: { "main": (at: "handle_mid", palm: (t: (0.0, 0.0, -0.02), r: (0.0, 0.0, 0.0)), pose: "pole_two_hand", curl: 0.9, pivot: "handle_mid", twist: 180.0) },
     carry_class: "pole",
     layer: full,
     clips: "use.put_down.broom",
   )),
-  define(kind: "sf.interact.use", id: "broom.sweep", value: (
+  define(kind: "ol.interact.use", id: "broom.sweep", value: (
     hands: both,
     grips: {
       "left": (at: "handle_top", palm: (t: (0.0, 0.0, -0.02), r: (0.0, 0.0, 0.0)), pose: "pole_two_hand", curl: 0.9),
@@ -295,24 +295,24 @@
     clips: "use.sweep.broom",
     channels: [hand_l, hand_r], held: true, length_s: 2.0,
   )),
-  define(kind: "sf.interact.use", id: "book.carry", value: (
+  define(kind: "ol.interact.use", id: "book.carry", value: (
     grips: { "main": (at: "spine", palm: (t: (-0.01, 0.0, 0.0), r: (0.0, 90.0, 0.0)), pose: "flat_support", curl: 0.7, pivot: "body", twist: 180.0) },
     carry_class: "one_hand",
     clips: "use.carry.book",
   )),
-  define(kind: "sf.interact.use", id: "book.pick_up", value: (
+  define(kind: "ol.interact.use", id: "book.pick_up", value: (
     grips: { "main": (at: "spine", palm: (t: (-0.01, 0.0, 0.0), r: (0.0, 90.0, 0.0)), pose: "flat_support", curl: 0.7, pivot: "body", twist: 180.0) },
     carry_class: "one_hand",
     layer: full,
     clips: "use.pick_up.book",
   )),
-  define(kind: "sf.interact.use", id: "book.put_down", value: (
+  define(kind: "ol.interact.use", id: "book.put_down", value: (
     grips: { "main": (at: "spine", palm: (t: (-0.01, 0.0, 0.0), r: (0.0, 90.0, 0.0)), pose: "flat_support", curl: 0.7, pivot: "body", twist: 180.0) },
     carry_class: "one_hand",
     layer: full,
     clips: "use.put_down.book",
   )),
-  define(kind: "sf.interact.use", id: "book.read", value: (
+  define(kind: "ol.interact.use", id: "book.read", value: (
     hands: both,
     grips: {
       "left": (at: "spine", palm: (t: (-0.01, 0.0, 0.0), r: (0.0, 90.0, 0.0)), pose: "flat_support", curl: 0.6),
@@ -324,7 +324,7 @@
   )),
   // H2 (openlands map-in-hand.md): a sheet held up in both hands over the idle, no clip. Each palm lies behind its short
   // edge, fingers inward and up. All Guess, for the owner's first look.
-  define(kind: "sf.interact.use", id: "map.read", value: (
+  define(kind: "ol.interact.use", id: "map.read", value: (
     hands: both,
     grips: {
       "left": (at: "edge_left", palm: (t: (0.0, -0.012, 0.0), r: (-90.0, 0.0, 125.0)), pose: "flat_support", curl: 0.6),
@@ -337,12 +337,12 @@
     channels: [hand_l, hand_r, gaze], held: true, length_s: 8.0,
   )),
   // The sheet the map screen is on while `map.hand.enabled` is on: the page's id is the screen's. The paper is the map style's.
-  define(kind: "sf.interact.page", id: "map", value: (
+  define(kind: "ol.interact.page", id: "map", value: (
     use: "map.read", size: (0.60, 0.42), logical: (1312.0, 918.0), thickness: 0.004,
     paper: (0.886, 0.816, 0.659), roughness: 0.9, fill: 0.85, stick_pointer: false,
   )),
   // An open book held up as a page (openlands journal-in-hand.md), one palm behind each half, as `map.read`: no clip. All Guess.
-  define(kind: "sf.interact.use", id: "book.hold_open", value: (
+  define(kind: "ol.interact.use", id: "book.hold_open", value: (
     hands: both,
     grips: {
       "left": (at: "edge_left", palm: (t: (0.0, -0.012, 0.0), r: (-90.0, 0.0, 125.0)), pose: "flat_support", curl: 0.6),
@@ -355,42 +355,42 @@
     channels: [hand_l, hand_r, gaze], held: true, length_s: 8.0,
   )),
   // The page the journal is on while `journal.hand.enabled` is on (screen `journal_page`). The paper is the map's.
-  define(kind: "sf.interact.page", id: "journal", value: (
+  define(kind: "ol.interact.page", id: "journal", value: (
     use: "book.hold_open", size: (0.46, 0.32), logical: (920.0, 640.0), thickness: 0.004,
     paper: (0.886, 0.816, 0.659), roughness: 0.9, fill: 0.85, stick_pointer: false,
   )),
   // The pages a book and a note found in the world are read on while `reading.hand.enabled` is on (screen `reading_page`).
-  define(kind: "sf.interact.page", id: "book", value: (
+  define(kind: "ol.interact.page", id: "book", value: (
     use: "book.hold_open", size: (0.46, 0.32), logical: (920.0, 640.0), thickness: 0.004,
     paper: (0.886, 0.816, 0.659), roughness: 0.9, fill: 0.85, stick_pointer: false,
   )),
-  define(kind: "sf.interact.page", id: "note", value: (
+  define(kind: "ol.interact.page", id: "note", value: (
     use: "map.read", size: (0.30, 0.38), logical: (600.0, 760.0), thickness: 0.002,
     paper: (0.886, 0.816, 0.659), roughness: 0.9, fill: 0.85, stick_pointer: false,
   )),
-  define(kind: "sf.interact.use", id: "hammer.carry", value: (
+  define(kind: "ol.interact.use", id: "hammer.carry", value: (
     grips: { "main": (at: "handle", palm: (t: (0.0, 0.0, -0.02), r: (0.0, 0.0, 0.0)), pose: "pole_two_hand", curl: 1.0, pivot: "handle", twist: 180.0) },
     carry_class: "one_hand",
     clips: "use.carry.hammer",
   )),
-  define(kind: "sf.interact.use", id: "hammer.pick_up", value: (
+  define(kind: "ol.interact.use", id: "hammer.pick_up", value: (
     grips: { "main": (at: "handle", palm: (t: (0.0, 0.0, -0.02), r: (0.0, 0.0, 0.0)), pose: "pole_two_hand", curl: 1.0, pivot: "handle", twist: 180.0) },
     carry_class: "one_hand",
     layer: full,
     clips: "use.pick_up.hammer",
   )),
-  define(kind: "sf.interact.use", id: "hammer.put_down", value: (
+  define(kind: "ol.interact.use", id: "hammer.put_down", value: (
     grips: { "main": (at: "handle", palm: (t: (0.0, 0.0, -0.02), r: (0.0, 0.0, 0.0)), pose: "pole_two_hand", curl: 1.0, pivot: "handle", twist: 180.0) },
     carry_class: "one_hand",
     layer: full,
     clips: "use.put_down.hammer",
   )),
-  define(kind: "sf.interact.use", id: "hammer.strike", value: (
+  define(kind: "ol.interact.use", id: "hammer.strike", value: (
     grips: { "main": (at: "handle", palm: (t: (0.0, 0.0, -0.02), r: (0.0, 0.0, 0.0)), pose: "pole_two_hand", curl: 1.0) },
     clips: "use.strike.hammer",
     channels: [hand_r], held: true, length_s: 1.2,
   )),
-  define(kind: "sf.interact.use", id: "bucket.carry", value: (
+  define(kind: "ol.interact.use", id: "bucket.carry", value: (
     grips: { "main": (at: "bail", palm: (t: (0.0, 0.03, 0.0), r: (90.0, 0.0, 0.0)), pose: "hook_handle", curl: 1.0, pivot: "bail", twist: 180.0) },
     keep: [(axis: "up", toward: "world_up", within: 10.0)],
     carry_class: "two_hand",
@@ -398,40 +398,40 @@
   )),
 
   // --- Which records are which class (IN48 bindings; a layer with only `prop_class` keeps the code def).
-  define(kind: "sf.interact.def", id: "use/cup", value: (prop_class: "cup")),
-  define(kind: "sf.interact.def", id: "use/tankard", value: (prop_class: "tankard")),
-  define(kind: "sf.interact.def", id: "use/bottle", value: (prop_class: "bottle")),
+  define(kind: "ol.interact.def", id: "use/cup", value: (prop_class: "cup")),
+  define(kind: "ol.interact.def", id: "use/tankard", value: (prop_class: "tankard")),
+  define(kind: "ol.interact.def", id: "use/bottle", value: (prop_class: "bottle")),
   // `move` (IN6): the player takes the piece up, or drags it when it is heavy, by its class's `mass_kg`; below every other
   // use of the piece (Sit 0). One more movable piece: a bind to one of these; one more weight: a class, a def and a bind.
-  define(kind: "sf.interact.verb", id: "move", value: (label: "Move", priority: -1)),
-  define(kind: "sf.interact.def", id: "use/chair", value: (prop_class: "chair", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
-  define(kind: "sf.interact.def", id: "use/stool", value: (prop_class: "stool", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
-  define(kind: "sf.interact.def", id: "use/bench", value: (prop_class: "bench", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
-  define(kind: "sf.interact.def", id: "use/table", value: (prop_class: "table", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
-  define(kind: "sf.interact.def", id: "use/bar_counter", value: (prop_class: "bar_counter", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
-  define(kind: "sf.interact.def", id: "use/broom", value: (prop_class: "broom")),
-  define(kind: "sf.interact.def", id: "use/book", value: (prop_class: "book")),
-  define(kind: "sf.interact.def", id: "use/map", value: (prop_class: "map")),
-  define(kind: "sf.interact.def", id: "use/hammer", value: (prop_class: "hammer")),
-  define(kind: "sf.interact.def", id: "use/bucket", value: (prop_class: "bucket")),
-  define(kind: "sf.interact.bind", id: "use/redware_cups", value: (match: (prefix: "misc_com_redware_cup"), def: "use/cup")),
-  define(kind: "sf.interact.bind", id: "use/silverware_cups", value: (match: (prefix: "misc_imp_silverware_cup"), def: "use/cup")),
-  define(kind: "sf.interact.bind", id: "use/tankards", value: (match: (prefix: "misc_com_tankard"), def: "use/tankard")),
-  define(kind: "sf.interact.bind", id: "use/bottles", value: (match: (prefix: "misc_com_bottle"), def: "use/bottle")),
-  define(kind: "sf.interact.bind", id: "use/r_chairs", value: (match: (prefix: "furn_com_r_chair"), def: "use/chair")),
-  define(kind: "sf.interact.bind", id: "use/rm_chairs", value: (match: (prefix: "furn_com_rm_chair"), def: "use/chair")),
-  define(kind: "sf.interact.bind", id: "use/de_p_chairs", value: (match: (prefix: "furn_de_p_chair"), def: "use/chair")),
-  define(kind: "sf.interact.bind", id: "use/de_p_stools", value: (match: (prefix: "furn_de_p_stool"), def: "use/stool")),
-  define(kind: "sf.interact.bind", id: "use/de_ex_stools", value: (match: (prefix: "furn_de_ex_stool"), def: "use/stool")),
-  define(kind: "sf.interact.bind", id: "use/com_rm_stools", value: (match: (prefix: "furn_com_rm_stool"), def: "use/stool")),
-  define(kind: "sf.interact.bind", id: "use/com_pm_stools", value: (match: (prefix: "furn_com_pm_stool"), def: "use/stool")),
-  define(kind: "sf.interact.bind", id: "use/com_rm_benches", value: (match: (prefix: "furn_com_rm_bench"), def: "use/bench")),
-  define(kind: "sf.interact.bind", id: "use/de_r_benches", value: (match: (prefix: "furn_de_r_bench"), def: "use/bench")),
-  define(kind: "sf.interact.bind", id: "use/com_rm_tables", value: (match: (prefix: "furn_com_rm_table"), def: "use/table")),
-  define(kind: "sf.interact.bind", id: "use/de_r_tables", value: (match: (prefix: "furn_de_r_table"), def: "use/table")),
-  define(kind: "sf.interact.bind", id: "use/de_bar_01", value: (match: (record: "furn_de_bar_01"), def: "use/bar_counter")),
-  define(kind: "sf.interact.bind", id: "use/brooms", value: (match: (prefix: "misc_com_broom"), def: "use/broom")),
-  define(kind: "sf.interact.bind", id: "use/books", value: (match: (class: "book"), def: "use/book")),
-  define(kind: "sf.interact.bind", id: "use/repair_hammers", value: (match: (prefix: "hammer_repair"), def: "use/hammer")),
-  define(kind: "sf.interact.bind", id: "use/buckets", value: (match: (prefix: "misc_com_bucket"), def: "use/bucket")),
+  define(kind: "ol.interact.verb", id: "move", value: (label: "Move", priority: -1)),
+  define(kind: "ol.interact.def", id: "use/chair", value: (prop_class: "chair", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
+  define(kind: "ol.interact.def", id: "use/stool", value: (prop_class: "stool", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
+  define(kind: "ol.interact.def", id: "use/bench", value: (prop_class: "bench", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
+  define(kind: "ol.interact.def", id: "use/table", value: (prop_class: "table", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
+  define(kind: "ol.interact.def", id: "use/bar_counter", value: (prop_class: "bar_counter", verbs: { "move": Some((requires: Some((all: ["moves.furniture"])))) })),
+  define(kind: "ol.interact.def", id: "use/broom", value: (prop_class: "broom")),
+  define(kind: "ol.interact.def", id: "use/book", value: (prop_class: "book")),
+  define(kind: "ol.interact.def", id: "use/map", value: (prop_class: "map")),
+  define(kind: "ol.interact.def", id: "use/hammer", value: (prop_class: "hammer")),
+  define(kind: "ol.interact.def", id: "use/bucket", value: (prop_class: "bucket")),
+  define(kind: "ol.interact.bind", id: "use/redware_cups", value: (match: (prefix: "misc_com_redware_cup"), def: "use/cup")),
+  define(kind: "ol.interact.bind", id: "use/silverware_cups", value: (match: (prefix: "misc_imp_silverware_cup"), def: "use/cup")),
+  define(kind: "ol.interact.bind", id: "use/tankards", value: (match: (prefix: "misc_com_tankard"), def: "use/tankard")),
+  define(kind: "ol.interact.bind", id: "use/bottles", value: (match: (prefix: "misc_com_bottle"), def: "use/bottle")),
+  define(kind: "ol.interact.bind", id: "use/r_chairs", value: (match: (prefix: "furn_com_r_chair"), def: "use/chair")),
+  define(kind: "ol.interact.bind", id: "use/rm_chairs", value: (match: (prefix: "furn_com_rm_chair"), def: "use/chair")),
+  define(kind: "ol.interact.bind", id: "use/de_p_chairs", value: (match: (prefix: "furn_de_p_chair"), def: "use/chair")),
+  define(kind: "ol.interact.bind", id: "use/de_p_stools", value: (match: (prefix: "furn_de_p_stool"), def: "use/stool")),
+  define(kind: "ol.interact.bind", id: "use/de_ex_stools", value: (match: (prefix: "furn_de_ex_stool"), def: "use/stool")),
+  define(kind: "ol.interact.bind", id: "use/com_rm_stools", value: (match: (prefix: "furn_com_rm_stool"), def: "use/stool")),
+  define(kind: "ol.interact.bind", id: "use/com_pm_stools", value: (match: (prefix: "furn_com_pm_stool"), def: "use/stool")),
+  define(kind: "ol.interact.bind", id: "use/com_rm_benches", value: (match: (prefix: "furn_com_rm_bench"), def: "use/bench")),
+  define(kind: "ol.interact.bind", id: "use/de_r_benches", value: (match: (prefix: "furn_de_r_bench"), def: "use/bench")),
+  define(kind: "ol.interact.bind", id: "use/com_rm_tables", value: (match: (prefix: "furn_com_rm_table"), def: "use/table")),
+  define(kind: "ol.interact.bind", id: "use/de_r_tables", value: (match: (prefix: "furn_de_r_table"), def: "use/table")),
+  define(kind: "ol.interact.bind", id: "use/de_bar_01", value: (match: (record: "furn_de_bar_01"), def: "use/bar_counter")),
+  define(kind: "ol.interact.bind", id: "use/brooms", value: (match: (prefix: "misc_com_broom"), def: "use/broom")),
+  define(kind: "ol.interact.bind", id: "use/books", value: (match: (class: "book"), def: "use/book")),
+  define(kind: "ol.interact.bind", id: "use/repair_hammers", value: (match: (prefix: "hammer_repair"), def: "use/hammer")),
+  define(kind: "ol.interact.bind", id: "use/buckets", value: (match: (prefix: "misc_com_bucket"), def: "use/bucket")),
 ]

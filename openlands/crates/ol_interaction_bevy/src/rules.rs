@@ -54,7 +54,7 @@ pub const HOST_OWNED: &[TagId] = &[LIT];
 /// The damage or stage kind of a rule whose cause has no source tag.
 pub const RULE_SOURCE: TagId = TagId::of("rule");
 
-/// The rules table (`sf.interact.rule`, record order), filled by the host.
+/// The rules table (`ol.interact.rule`, record order), filled by the host.
 #[derive(Resource, Clone, Debug, Default)]
 pub struct InteractionRules(pub Rules);
 

@@ -19,18 +19,18 @@ use crate::slot_use::NoOrder;
 use crate::{Person, doing::PersonFacts};
 
 const WORK: &str = r#"[
-    define(kind: "sf.interact.use", id: "box.pick_up", value: (grips: { "main": (at: "body") }, clips: "use.pick_up.box")),
-    define(kind: "sf.interact.use", id: "box.put_down", value: (grips: { "main": (at: "body") }, clips: "use.put_down.box")),
-    define(kind: "sf.interact.use", id: "box.shape", value: (
+    define(kind: "ol.interact.use", id: "box.pick_up", value: (grips: { "main": (at: "body") }, clips: "use.pick_up.box")),
+    define(kind: "ol.interact.use", id: "box.put_down", value: (grips: { "main": (at: "body") }, clips: "use.put_down.box")),
+    define(kind: "ol.interact.use", id: "box.shape", value: (
         grips: { "main": (at: "body") }, clips: "use.shape.box", channels: [hand_r], held: true, length_s: 0.5,
         marks: { "pressed": (at_s: 0.2, safe: true) }, effects: [add(at: "pressed", quantity: "rough", by: -1.0)],
     )),
-    define(kind: "sf.interact.activity", id: "shape_pot", value: (
+    define(kind: "ol.interact.activity", id: "shape_pot", value: (
         roles: {"pot": prop(any: ["box"], within_m: 3.0)},
         start: {"pot": {"rough": 2.0}}, goal: ["prop.pot.rough <= 0"], moves: [(use: "shape", role: "pot")],
     )),
 ]"#;
-const PLACE: &str = r#"[define(kind: "sf.ai.place", id: "workshop", value: (offers: {
+const PLACE: &str = r#"[define(kind: "ol.ai.place", id: "workshop", value: (offers: {
     "wheel": (activity: "shape_pot", for: ["work"], when: ["self.trade is potter"]),
 }))]"#;
 

@@ -1,7 +1,7 @@
-// A trail of embers behind something that moves (`sf.fx.effect`, openlands/docs/specs/particles.md "File"): by the metre, so it is
+// A trail of embers behind something that moves (`ol.fx.effect`, openlands/docs/specs/particles.md "File"): by the metre, so it is
 // as dense at any speed. It ends with what it follows; the last embers live on. Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "ember_trail", value: (
+  define(kind: "ol.fx.effect", id: "ember_trail", value: (
     max_distance_m: 60.0,
     emitters: [(
       spawn: PerMetre(16.0), // so many a metre of its way. Rate(20.0): so many a second

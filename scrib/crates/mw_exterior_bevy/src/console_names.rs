@@ -1,4 +1,4 @@
-//! The dev console's names from files (`sf.console.alias`; openlands `docs/specs/console.md` "Names from files"): the loaded
+//! The dev console's names from files (`ol.console.alias`; openlands `docs/specs/console.md` "Names from files"): the loaded
 //! profile's once every command is registered, and again when a record file is saved while the game runs (dev builds).
 
 use std::sync::Arc;

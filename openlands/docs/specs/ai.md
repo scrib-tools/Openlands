@@ -80,8 +80,8 @@ pub struct Method { pub task: TaskId, pub priority: u16, pub pre: Vec<Predicate>
 pub fn decide(ws: &WorldState, stack: &[Directive], lib: &Library, rng: u64, trace: Option<&mut TraceEntry>) -> Decision; // pure
 ```
 
-- **Records** (mod-patchable): `sf.ai.method`, `sf.ai.consideration` (input, curve, weight), `sf.ai.drive`,
-  `sf.ai.archetype` (parameters + method overrides, like package templates), `sf.ai.schedule`, `sf.ai.fact_kind`.
+- **Records** (mod-patchable): `ol.ai.method`, `ol.ai.consideration` (input, curve, weight), `ol.ai.drive`,
+  `ol.ai.archetype` (parameters + method overrides, like package templates), `ol.ai.schedule`, `ol.ai.fact_kind`.
   Predicates, inputs and operators come from a registered vocabulary; unknown names fail at load with a report.
 - **World state** is typed slots, not strings: names resolve to indices once at load. Plans record which keys they
   read, so a change marks them dirty.
@@ -93,7 +93,7 @@ pub fn decide(ws: &WorldState, stack: &[Directive], lib: &Library, rng: u64, tra
 - Sources, lowest to highest by default: record defaults (an NPC's packages), **schedules**, memory-driven goals
   (vendetta), scripts, quests. The adapter's `StackPolicy` decides insertion, cancelling and repeat (Morrowind: the
   OpenMW `aisequence.cpp` rules). Completion (`done`) is the signal scripts poll (`GetAIPackageDone`).
-- **Schedules** (`sf.ai.schedule`, AI11): own spec [ai-schedules.md](ai-schedules.md). Windows of day-of-week +
+- **Schedules** (`ol.ai.schedule`, AI11): own spec [ai-schedules.md](ai-schedules.md). Windows of day-of-week +
   minute of the calendar day, each a place + act; seam `ScheduleRules` (modern = records, classic = `NoSchedules`; the
   adapter's quest-safety validator vetoes actors); one idempotent `reconcile` pushes a `GoTo` + `StayNear` pair with
   `Limit::Until(end)` at window edges, on seed and on tier change; tier 0 takes edges as events, so a wait equals
@@ -129,7 +129,7 @@ Highest first: rows 1-4 are drives, row 5 the stack, rows 6-7 run inside the ser
 | 7 | **Idle**: nothing scores above 0 (`DriveReason::Idle`), or the record default | |
 | - | **Overlays**: look-at, Glance, `BarkCue` (AI30; line picked and gated by [dialogue-rules.md](dialogue-rules.md) "Barks"), greeting | own channels |
 
-- **Scores decide; ranks are defaults.** Weights are IAUS levels in the shipped `sf.ai.drive` records (score, 0-10,
+- **Scores decide; ranks are defaults.** Weights are IAUS levels in the shipped `ol.ai.drive` records (score, 0-10,
   Guess after Dave Mark's 1/2/3/5): a faint Notice (product < floor / weight) never beats content. Momentum and
   `commit_ticks` stop flip-flop.
 - **Pre-emption.** By a drive: `serving_for` sets `Serving::Suspended`, `Limit::For` stops counting (`Until` does not),
@@ -270,7 +270,7 @@ from schedules (porter, MA11), quests, scripts: `MoveTo(from)` → `Pick` → `M
 placement and result (`Delivered | Missing | Refused`) equal tier 2's (exact test). Prop gone: `Missing`. No spot within
 `ai.errand.spot_radius_m`: nearest valid floor. Recipient away past `ai.errand.give_wait_s`: `Refused`, placed at `to`.
 **Held prop under pre-emption:** row 1 (a fight) interrupts the carry use and the use's own `on_interrupt` decides
-(data, `sf.interact.use`: the shipped carry uses drop at the feet, no spot search; a strapped-on one keeps); rows 2-4
+(data, `ol.interact.use`: the shipped carry uses drop at the feet, no spot search; a strapped-on one keeps); rows 2-4
 keep it (AI31 corrected the earlier "two-hand or drag" rule: an NPC holds only for a use, and the use carries the
 policy). The stage returns to `Fetch` on a dropped prop (owner kept). Never stowed.
 
@@ -417,11 +417,11 @@ them (AI0g). The framework knows only fields and record ids, never a stat or a r
 Owner 2026-11-25 (DECISIONS; gta6.md GX2): ordinary NPCs answer by temperament and role (guards and fighters always
 stand up, merchants rarely, scholars never), Modern; Classic keeps Morrowind's Fight/Flee. The framework names no role.
 
-- **Records** (`ol_ai::temperament`, in `DEFAULT_CONCERNS`): `sf.ai.temperament` = a name and a **remap**, rung to rung,
+- **Records** (`ol_ai::temperament`, in `DEFAULT_CONCERNS`): `ol.ai.temperament` = a name and a **remap**, rung to rung,
   applied after the concern table ([world-reactions.md](world-reactions.md) "Pipeline" 5): the shipped five are
   `confront` (keeps the table), `fight` (Bark -> Confront: walks up instead of calling out), `test` (Glance -> Bark),
   `freeze` (Bark, Investigate, Confront -> Glance: stays put and watches), `flee` (Confront -> Flee). Guess remaps.
-- **Who has which**: `sf.ai.temperament_of`, an opaque host key per row (the game: `npc:<record>` over
+- **Who has which**: `ol.ai.temperament_of`, an opaque host key per row (the game: `npc:<record>` over
   `class:<class>`); the host picks once per actor ([`Temperaments::pick`], keys in priority order) and answers
   `RelationOf::temperament`, so every tier (tier 0 included) reads the same pick. No pick = the table's rung.
 - **Later readers**: morale (AI37) and the combat drive (AI15: a `fight` NPC's Confront on a threat becomes a fight)
@@ -514,7 +514,7 @@ unless noted; `hearing_mul` and the other `PerceptionProfile` / `PerceptionState
 ## Memory, gossip and reputation (owner decision 7, lane decision 8)
 
 Fact store, Nemesis-style relations and vendettas, bounded gossip, reputation per settlement and faction, and
-`ConsequenceRules`: [ai-memory.md](ai-memory.md) (AI13, AI43, AI44, AI25). Saved in `sf/aimemory` (see "Saves").
+`ConsequenceRules`: [ai-memory.md](ai-memory.md) (AI13, AI43, AI44, AI25). Saved in `ol/aimemory` (see "Saves").
 
 ## Smart objects (`ol_interaction`)
 
@@ -643,15 +643,15 @@ facts, tiers, paths, claims. 6: per-player awareness and memory. 7: stable ids. 
 
 ## Saves
 
-Sections (owner-keyed, versioned, save.md): `sf/ai` per actor (directive stack incl. schedule pushes, no schedule cursor: ai-schedules.md "Saves"; tier-0
-`LogicalState`, current activity and claim, drive and running directive id) and `sf/aimemory` (facts, relations: [ai-memory.md](ai-memory.md)). Not
+Sections (owner-keyed, versioned, save.md): `ol/ai` per actor (directive stack incl. schedule pushes, no schedule cursor: ai-schedules.md "Saves"; tier-0
+`LogicalState`, current activity and claim, drive and running directive id) and `ol/aimemory` (facts, relations: [ai-memory.md](ai-memory.md)). Not
 saved: plans, traces, awareness, path requests, `DirectiveDone` events (rebuilt on load; promotion resolve places
 actors). Belongs to the one state registry when it exists (vision §4.2.3).
 - **Section names are single-segment** (a family is the name before the first `/`, save.md "Registry"): hence
-  `sf/aimemory`, not `sf/ai/memory` (audit 2026-11-09).
+  `ol/aimemory`, not `ol/ai/memory` (audit 2026-11-09).
 - **As built (AI5, MA22b):** one world section keyed by `ActorKey` (not overlay blobs); v2 = each actor's optional `SavedStack` and optional tier-0 `SavedLogical` (state + due instant), v1 (stacks only) migrates with no states; clock and key caveats: [ai-as-built.md](ai-as-built.md) "AI5".
 
-## Scripting (Luau `@sf/ai`)
+## Scripting (Luau `@ol/ai`)
 
 API per system (vision §7): push/pop/query directives, `done(id)`, read awareness and facts, append facts, events
 (`directive_done`, `stimulus`, `offence`, `tier_changed` for debugging). No per-tick decision callbacks (scripting.md).

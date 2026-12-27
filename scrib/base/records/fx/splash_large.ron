@@ -1,8 +1,8 @@
 // A body or a heavy thing falls into water: a crown of drops, a column in its middle, mist. As it is here for 80 J, up to 3 times as
 // large (`water_fx.ron`): a person from 1 m 1.7 times.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "splash_large", value: (
+  define(kind: "ol.fx.effect", id: "splash_large", value: (
     max_distance_m: 80.0,
     emitters: [
       // The crown.

@@ -220,8 +220,8 @@ fn picture_node(size: Option<(UVec2, f32)>) -> Node {
 pub(crate) fn spawn_level_up_screen(mut commands: Commands, colors: Res<ScreenColors>, roots: Query<Entity, Added<LevelUpScreen>>) {
     for root in &roots {
         let c = &mut commands;
-        let frame = kit::full_screen(c, root, "sf-level-up", "", &colors);
-        let note = c.spawn((kit::small_text("sf-level-up-note", "", &colors), ChildOf(frame.head))).insert(kit::reading_width()).id();
+        let frame = kit::full_screen(c, root, "ol-level-up", "", &colors);
+        let note = c.spawn((kit::small_text("ol-level-up-note", "", &colors), ChildOf(frame.head))).insert(kit::reading_width()).id();
         let column = Node {
             flex_direction: FlexDirection::Column,
             flex_grow: SHARES[0],
@@ -231,21 +231,21 @@ pub(crate) fn spawn_level_up_screen(mut commands: Commands, colors: Res<ScreenCo
             row_gap: text_px(GAP[2]),
             ..Node::default()
         };
-        let column = c.spawn((part("sf-level-up-entries"), column, ChildOf(frame.body))).id();
+        let column = c.spawn((part("ol-level-up-entries"), column, ChildOf(frame.body))).id();
         // As high as its rows while there is room, so Confirm stands under the last one; then it scrolls and Confirm stays.
-        let list = kit::list(c, column, "sf-level-up-rows", 0.0);
+        let list = kit::list(c, column, "ol-level-up-rows", 0.0);
         c.entity(list).entry::<Node>().and_modify(|mut node| node.flex_basis = Val::Auto);
-        let (confirm, confirm_label) = spawn_framed_button(c, Some(column), "sf-level-up-confirm", "", &colors);
+        let (confirm, confirm_label) = spawn_framed_button(c, Some(column), "ol-level-up-confirm", "", &colors);
         c.entity(confirm).insert(LevelUpPart::Confirm).entry::<Node>().and_modify(|mut node| {
             node.flex_shrink = 0.0;
             node.align_self = AlignSelf::Start;
             node.max_width = Val::Percent(100.0);
         });
-        let side = kit::list(c, frame.body, "sf-level-up-side", SHARES[1]);
+        let side = kit::list(c, frame.body, "ol-level-up-side", SHARES[1]);
         let image = ImageNode { image_mode: NodeImageMode::Stretch, ..ImageNode::default() };
-        let picture = c.spawn((part("sf-level-up-picture"), image, picture_node(None), Pickable::IGNORE, ChildOf(side))).id();
+        let picture = c.spawn((part("ol-level-up-picture"), image, picture_node(None), Pickable::IGNORE, ChildOf(side))).id();
         let detail = Node { flex_direction: FlexDirection::Column, flex_shrink: 0.0, ..Node::default() };
-        let detail = c.spawn((part("sf-level-up-detail"), detail, ChildOf(side))).id();
+        let detail = c.spawn((part("ol-level-up-detail"), detail, ChildOf(side))).id();
         c.entity(root).insert(LevelUpScreenParts {
             title: frame.title,
             note,
@@ -268,12 +268,12 @@ fn build_rows(c: &mut Commands, list: Entity, count: usize, colors: &ScreenColor
     c.entity(list).despawn_children();
     (0..count)
         .map(|i| {
-            let row = kit::row(c, list, "sf-level-up-row", "", "", colors);
+            let row = kit::row(c, list, "ol-level-up-row", "", "", colors);
             c.entity(row.button).insert(LevelUpPart::Row(i));
             // In the row's padding, right of the bar the focus draws at the edge.
             let (gap, side) = (text_px(GAP[0]), text_px(GAP[1]));
             let mark = Node { position_type: PositionType::Absolute, left: side, top: Val::Percent(50.0), margin: UiRect::top(text_px(-GAP[0] / 2.0)), width: gap, height: gap, ..Node::default() };
-            let mark = c.spawn((part("sf-level-up-mark"), mark, BackgroundColor(colors.text), Visibility::Hidden, Pickable::IGNORE, ChildOf(row.button))).id();
+            let mark = c.spawn((part("ol-level-up-mark"), mark, BackgroundColor(colors.text), Visibility::Hidden, Pickable::IGNORE, ChildOf(row.button))).id();
             RowParts { row, mark }
         })
         .collect()
@@ -304,13 +304,13 @@ pub(crate) fn sync_level_up_screen(
                 set_label(c, at.row.label, view.name.clone(), color);
                 set_label(c, at.row.value, view.value.clone(), colors.muted);
                 set_disabled(c, at.row.button, !view.pickable);
-                c.entity(at.row.button).insert(classes("sf-level-up-row", &[(role::ROW, true), ("selected", picked), ("disabled", !view.pickable)]));
+                c.entity(at.row.button).insert(classes("ol-level-up-row", &[(role::ROW, true), ("selected", picked), ("disabled", !view.pickable)]));
                 c.entity(at.mark).insert(if picked { Visibility::Inherited } else { Visibility::Hidden });
             }
             let live = screen.complete();
             set_label(c, parts.confirm_label, model.confirm_label.clone(), if live { colors.text } else { colors.unavailable });
             set_disabled(c, parts.confirm, !live);
-            c.entity(parts.confirm).insert(classes("sf-level-up-confirm", &[(role::FRAMED, true), ("disabled", !live)]));
+            c.entity(parts.confirm).insert(classes("ol-level-up-confirm", &[(role::FRAMED, true), ("disabled", !live)]));
             parts.seen = Some((model, screen.picked.clone()));
         }
         if screen.focus.and_then(|f| parts.entry(f)).is_none() {

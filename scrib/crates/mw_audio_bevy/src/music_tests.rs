@@ -26,7 +26,7 @@ use ol_vfs::{MemSource, Vfs};
 const FRAME_S: f32 = 1.0;
 
 fn mood(id: &str, value: &str) -> String {
-    format!("define(kind: \"sf.audio.music\", id: \"{id}\", value: ({value})),")
+    format!("define(kind: \"ol.audio.music\", id: \"{id}\", value: ({value})),")
 }
 
 /// The shipped file with `more` moods.

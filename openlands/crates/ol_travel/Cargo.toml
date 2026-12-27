@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Bevy-free generic travel for openlands: data-driven travel networks (stops, directed routes, operators), pure price and time rules, instant travel as a ride skipped at boarding, ride maths and the `sf/travel` save section"
+description = "Bevy-free generic travel for openlands: data-driven travel networks (stops, directed routes, operators), pure price and time rules, instant travel as a ride skipped at boarding, ride maths and the `ol/travel` save section"
 
 # travel.md "Data model". Bevy-free and in hakari `final-excludes`: builds cold in seconds.
 [lib]

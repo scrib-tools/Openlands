@@ -19,16 +19,16 @@ use ol_records::{RecordFormat, apply_record_file};
 use super::*;
 
 const LIBRARY: &str = r#"[
-  define(kind: "sf.ai.task", id: "be_guard", value: Compound),
-  define(kind: "sf.ai.task", id: "p_wander", value: Primitive(operator: "Wander")),
-  define(kind: "sf.ai.task", id: "p_wait", value: Primitive(operator: "Wait")),
-  define(kind: "sf.ai.method", id: "idle", value: (task: "be_guard", subtasks: [Task("p_wander"), Pause, Task("p_wait")])),
+  define(kind: "ol.ai.task", id: "be_guard", value: Compound),
+  define(kind: "ol.ai.task", id: "p_wander", value: Primitive(operator: "Wander")),
+  define(kind: "ol.ai.task", id: "p_wait", value: Primitive(operator: "Wait")),
+  define(kind: "ol.ai.method", id: "idle", value: (task: "be_guard", subtasks: [Task("p_wander"), Pause, Task("p_wait")])),
 ]"#;
 
 /// One method naming a task nobody defines.
 const BAD_LIBRARY: &str = r#"[
-  define(kind: "sf.ai.task", id: "p_wait", value: Primitive(operator: "Wait")),
-  define(kind: "sf.ai.method", id: "bad_method", value: (task: "no_such_task", subtasks: [Task("p_wait")])),
+  define(kind: "ol.ai.task", id: "p_wait", value: Primitive(operator: "Wait")),
+  define(kind: "ol.ai.method", id: "bad_method", value: (task: "no_such_task", subtasks: [Task("p_wait")])),
 ]"#;
 
 /// The `ai.stats` tier-0 line with nothing stored (`AI10c1`).
@@ -243,7 +243,7 @@ fn a_bad_method_record_is_logged_by_name_and_the_app_keeps_running() {
     assert_eq!(
         errors,
         [
-            "ERROR HTN library: sf.ai.method `bad_method`: unknown task `no_such_task`",
+            "ERROR HTN library: ol.ai.method `bad_method`: unknown task `no_such_task`",
             "ERROR HTN library: 1 error(s); NPCs plan with an empty library",
         ]
     );
@@ -336,10 +336,10 @@ fn ai_directives_prints_the_actors_stack_top_first() {
     assert!(lines.last().unwrap().1.contains("no actor selected"), "{lines:?}");
 }
 
-/// AI5: the `sf/ai` accessors. An empty store saves nothing (equal to a world without the
+/// AI5: the `ol/ai` accessors. An empty store saves nothing (equal to a world without the
 /// section); a load replaces the whole store, so an actor the save lacks loses its stale stack.
 #[test]
-fn the_sf_ai_accessors_snapshot_and_replace_the_whole_store() {
+fn the_ol_ai_accessors_snapshot_and_replace_the_whole_store() {
     use ol_ai::{DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, ModernPolicy, Serving};
     let mut app = app(LIBRARY);
     let world = app.world_mut();

@@ -8,7 +8,7 @@ use ol_records::{FileError, FileOutcome, RecordDb, RecordError, RecordFormat, So
 /// The framework's record, by its path in the VFS and in [`ol_base::FRAMEWORK`].
 pub const FACE_RECORDS: &str = "framework/records/human_faces.ron";
 
-/// `sf.human.face_fit`. Lengths in metres on the new head.
+/// `ol.human.face_fit`. Lengths in metres on the new head.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct FaceRule {
     /// Shapes and mixes that may change, patterns with `*`: independent standard normal numbers among people.
@@ -109,7 +109,7 @@ pub enum Place {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Mark {
-    /// A `sf.human.point`, a joint, or `group#place`: a vertex by its place in a group of the model.
+    /// A `ol.human.point`, a joint, or `group#place`: a vertex by its place in a group of the model.
     pub point: String,
     pub place: Place,
     /// Metres on the new head, one standard deviation.
@@ -135,7 +135,7 @@ impl Marks {
 /// # Errors
 /// The kind name is taken by another type.
 pub fn register_face_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
-    db.register_serde::<FaceRule>("sf.human.face_fit")
+    db.register_serde::<FaceRule>("ol.human.face_fit")
 }
 
 /// Applies the framework's [`FACE_RECORDS`] into `source`; the kind is registered before.

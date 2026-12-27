@@ -20,11 +20,11 @@ use crate::chargen_figure::{ChargenFigure, PersonJoints, framed};
 use crate::chargen_screen::{ChargenConfirmed, ChargenHost, OpenChargen};
 
 const PEOPLE: &str = r#"[
-  define(kind: "sf.human.slider", id: "reach", value: (page: "limbs", changes: {}, uses: [], range: (-2, 2))),
-  define(kind: "sf.human.slider", id: "brow", value: (page: "mask", changes: {}, uses: [], range: (-2, 2))),
-  define(kind: "sf.human.slider", id: "snout", value: (page: "mask", changes: {}, uses: [], range: (-2, 2))),
-  define(kind: "sf.human.preset", id: "heron", value: (weights: { "reach": 1, "snout": 1 })),
-  define(kind: "sf.human.preset", id: "badger", value: (weights: { "reach": -1, "brow": 1, "snout": -1 })),
+  define(kind: "ol.human.slider", id: "reach", value: (page: "limbs", changes: {}, uses: [], range: (-2, 2))),
+  define(kind: "ol.human.slider", id: "brow", value: (page: "mask", changes: {}, uses: [], range: (-2, 2))),
+  define(kind: "ol.human.slider", id: "snout", value: (page: "mask", changes: {}, uses: [], range: (-2, 2))),
+  define(kind: "ol.human.preset", id: "heron", value: (weights: { "reach": 1, "snout": 1 })),
+  define(kind: "ol.human.preset", id: "badger", value: (weights: { "reach": -1, "brow": 1, "snout": -1 })),
 ]"#;
 
 /// The creation with the made-up people and a step that offers them, or the shipped ones.

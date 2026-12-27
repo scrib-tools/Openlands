@@ -1,4 +1,4 @@
-# Interaction: what a use does, as data (`sf.interact.outcome`, IN49)
+# Interaction: what a use does, as data (`ol.interact.outcome`, IN49)
 
 Part of [interaction.md](interaction.md); extends [interaction-data.md](interaction-data.md) (IN48). IN48 lets a file add a
 verb to any object, but such a verb does nothing unless a script answers it. This spec gives a data verb its effect, so
@@ -25,7 +25,7 @@ confirm.)
 | Step | Finding | Verdict |
 |---|---|---|
 | Our pipeline | `ol_records` record files, the bindings' matching and `Vocabulary` validation (`ol_interaction/src/data.rs`, IN48), states with a time to live and their save blob (`states.rs`, IN17a, IN39d), the noise inbox (`noise.rs`, IN18b), the gates and refusal reasons (`ol_interaction_bevy/src/activate.rs`). | **Used**: an outcome is one more record kind over them; the matching is shared (`MatchIndex`), not copied. |
-| World rules (`sf.interact.rule`) | A cause's tags on a material and states give states, damage, noise (`rules.rs`). No verb, no user, no refusal, first match in record order. | Not used: a use needs a user, a refusal with a text and the bindings' "most specific wins". Both write the same state table. |
+| World rules (`ol.interact.rule`) | A cause's tags on a material and states give states, damage, noise (`rules.rs`). No verb, no user, no refusal, first match in record order. | Not used: a use needs a user, a refusal with a text and the bindings' "most specific wins". Both write the same state table. |
 | Ours | The record, its validation, the gate and the message to the host. | Built here. |
 
 ## Industry comparison
@@ -33,17 +33,17 @@ confirm.)
 | Engine | Their way (source opened 2026-12-22) | Ours |
 |---|---|---|
 | OpenMW | Lua handlers per object, then per record type; one returning false skips the rest and the standard action (`files/data/scripts/omw/activationhandlers.lua`, master). | Record before group, as there; scripts still go first and can suppress it all; but an outcome is data and **adds** to the engine's own action. |
-| Source | An output names a target, its input, a parameter, a delay and how often it fires (`game/server/entityoutput.h`, source-sdk-2013). | The same shape for links (`sf.interact.link`, IN34); "once" and cooldowns are states here, so they are saved and hide the verb. |
+| Source | An output names a target, its input, a parameter, a delay and how often it fires (`game/server/entityoutput.h`, source-sdk-2013). | The same shape for links (`ol.interact.link`, IN34); "once" and cooldowns are states here, so they are saved and hide the verb. |
 
 ## Model
 
-A record kind `sf.interact.outcome`, read by the shell's default step (after scripts and gates, on `UseApproved`):
+A record kind `ol.interact.outcome`, read by the shell's default step (after scripts and gates, on `UseApproved`):
 
 | Field | Meaning |
 |---|---|
 | `verb` | the verb it answers |
-| `match` | optional, as `sf.interact.bind` (`record`, `model`, `prefix`, `class`); none = every object whose def has the verb; an object without a def has no verbs, so no outcome |
-| `def` | instead of `match`: the objects an `sf.interact.def` layer applies to. The most specific wins: record > def > model > longest prefix > class > every |
+| `match` | optional, as `ol.interact.bind` (`record`, `model`, `prefix`, `class`); none = every object whose def has the verb; an object without a def has no verbs, so no outcome |
+| `def` | instead of `match`: the objects an `ol.interact.def` layer applies to. The most specific wins: record > def > model > longest prefix > class > every |
 | `needs` | list of `(tags, say)`: checked in the gate step over the object's state and user tags; the first that fails refuses the use with its reason `say`. `requires` on the verb still hides it instead |
 | `adds`, `removes` | object states: a name with a time to live or until removed. States already feed `requires`, so toggles, cooldowns and "is empty now" need no other word |
 | `say`, `sound`, `clip`, `effect` | text key, sound, a short gesture, particles: names the host resolves |
@@ -56,7 +56,7 @@ States and links are the framework's; everything else goes out as one message `O
 A name the host does not know is a logged data issue, never a crash. Every outcome must have something to notice: an
 outcome with none of `say`, `sound`, `clip`, `effect`, `adds`, `removes`, `opens` is a data issue.
 
-`sf.interact.link`: `from` and `to` objects by name (a level object's name, or a placement), and which verb runs on `to`
+`ol.interact.link`: `from` and `to` objects by name (a level object's name, or a placement), and which verb runs on `to`
 when `from` runs which verb. The target's verb passes the same gates as a script's `Activate` and never runs scripts again.
 A chain of links ends after a tunable number of steps.
 
@@ -139,7 +139,7 @@ A chain of links ends after a tunable number of steps.
 - Not built: characters who play, others who listen (its `noise` is made once, at the start), a camera or body pose of its own.
 
 **As built (IN34, core and shell, 2026-12-22).** Core `ol_interaction::link`, shell `ol_interaction_bevy::link`.
-- **Record**: `define(kind: "sf.interact.link", id: "mill_gate", value: (from: "level:mill/crank", to: ["level:mill/gate"],
+- **Record**: `define(kind: "ol.interact.link", id: "mill_gate", value: (from: "level:mill/crank", to: ["level:mill/gate"],
   runs: { "pull": "open", "push_back": "close" }))`. The lever is an ordinary object: its position is a state its own outcome
   sets (`adds: { "thrown": UntilRemoved }`; a button `Secs(1.0)`), so `SlotKind::Lever` stays unused.
   (decided by the agents, owner to confirm)
@@ -171,7 +171,7 @@ A chain of links ends after a tunable number of steps.
 
 **As built (motion, 2026-12-23).** A used object moves with its states. Core `ol_interaction::motion`, shell
 `ol_interaction_bevy::motion` (`physics`). (decided by the agents, owner to confirm)
-- **Data**: `motions` of an `sf.interact.def`, by name: `"tilt": Some((while: (all: ["thrown"]), turn: Some((axis: (1.0, 0.0, 0.0),
+- **Data**: `motions` of an `ol.interact.def`, by name: `"tilt": Some((while: (all: ["thrown"]), turn: Some((axis: (1.0, 0.0, 0.0),
   degrees: 40.0)), about: (0.0, 0.0, 0.0), in_s: Some(0.3)))`; also `move: Some((x, y, z))` and `swing: Some((axis, degrees, hz,
   fade_s))`. A field, not a record kind: bindings, layers and patches of the def apply as they are. One bad motion is one issue.
 - **At once** when the object enters the index or its saved state is put back, and after a data rebuild; a swing found so is still.

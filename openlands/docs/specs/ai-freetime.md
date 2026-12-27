@@ -246,10 +246,10 @@ The owner looks at all of it in **AI-4** (MA8: Balmora day, wait, storm).
   `first` / `change_from` (`AmbientChange`: shelter and night edges). It also holds the `AmbientRules` trait and
   `NoAmbientRules` (classic).
 - `DirectiveSource::Ambient` is appended last. `modern_rank` and `Ord` now follow the rank, not the declaration order.
-- The AI save moves to v4 (`legacy::v3` frozen, step 3 registered, golden `sf.ai.v4.json`). The v3 golden is now
+- The AI save moves to v4 (`legacy::v3` frozen, step 3 registered, golden `ol.ai.v4.json`). The v3 golden is now
   checked against the frozen types.
 - `ClaimTier::of(Ambient)` = `Schedule`.
-- Tests: `tests_ambient` (6) and `a_v3_sf_ai_loads_unchanged_through_the_step_and_v4_keeps_ambient`.
+- Tests: `tests_ambient` (6) and `a_v3_ol_ai_loads_unchanged_through_the_step_and_v4_keeps_ambient`.
 
 **As built AI27b (2026-11-29):**
 - `ol_ai/src/free_time.rs`: `FreeTime::pick` (the two gates; both may pass at once, a lamplighter at a stormy dusk, and

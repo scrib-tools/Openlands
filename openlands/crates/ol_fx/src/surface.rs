@@ -7,9 +7,9 @@ use ol_records::{RecordDb, RecordId};
 use crate::{DEFAULT, NOTHING};
 
 /// Record kind of a surface's looks; the record id is the surface's name.
-pub const SURFACE_KIND: &str = "sf.fx.surface";
+pub const SURFACE_KIND: &str = "ol.fx.surface";
 
-/// The effects of one surface (record [`SURFACE_KIND`]): ids of `sf.fx.effect` records. A field left out: the [`DEFAULT`] record's.
+/// The effects of one surface (record [`SURFACE_KIND`]): ids of `ol.fx.effect` records. A field left out: the [`DEFAULT`] record's.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SurfaceFx {

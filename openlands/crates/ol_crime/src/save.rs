@@ -1,10 +1,10 @@
-//! The `sf/crime` section's shape and version (`docs/specs/crime.md` "Saves", crime-locks.md
+//! The `ol/crime` section's shape and version (`docs/specs/crime.md` "Saves", crime-locks.md
 //! "Saves"). Slice `LW7`. The section constructor is `ol_save_bevy::sections::crime`; the host
 //! (`ol_crime_bevy`) fills and applies it.
 //!
 //! - `players`: per player (by [`PlayerKey`]: saves name players by profile), the stolen ledger,
 //!   the crime ledgers per jurisdiction, the open reports and a sentence being served. Bounty is a
-//!   stat (`sf.character`), witness ids are AI facts, heat is AI's directive: none is here. Who fights the player for the
+//!   stat (`ol.character`), witness ids are AI facts, heat is AI's directive: none is here. Who fights the player for the
 //!   law's sake is: AI saves the fight, and only this says that a pardon ends it.
 //! - `objects`: a sparse overlay of the objects play changed, each field `None` when it equals
 //!   the content base ([`ObjectLawSave::diff`]); reverting an object to its base removes it.
@@ -24,10 +24,10 @@ use crate::ownership::Ownership;
 use crate::report::Report;
 use crate::stolen::StolenLedger;
 
-/// The `sf/crime` section's current version. v2: [`PlayerLaw::fights`]; v1 is frozen in [`legacy::v1`].
+/// The `ol/crime` section's current version. v2: [`PlayerLaw::fights`]; v1 is frozen in [`legacy::v1`].
 pub const CRIME_VERSION: u32 = 2;
 
-/// The `sf/crime` section.
+/// The `ol/crime` section.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct CrimeSave {
     pub players: BTreeMap<PlayerKey, PlayerLaw>,
@@ -103,8 +103,8 @@ pub enum CrimeSaveError {
 impl std::fmt::Display for CrimeSaveError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Objects(o) => write!(f, "sf/crime objects not strictly ordered at {:032x}", o.0),
-            Self::Jurisdiction(p, j) => write!(f, "sf/crime player {:016x} lists jurisdiction {} twice", p.0, j.0),
+            Self::Objects(o) => write!(f, "ol/crime objects not strictly ordered at {:032x}", o.0),
+            Self::Jurisdiction(p, j) => write!(f, "ol/crime player {:016x} lists jurisdiction {} twice", p.0, j.0),
         }
     }
 }
@@ -141,7 +141,7 @@ impl CrimeSave {
 
 /// Frozen older shapes (save.md "Versioning and migration").
 pub mod legacy {
-    /// `sf/crime` v1: who fights for the law was not saved.
+    /// `ol/crime` v1: who fights for the law was not saved.
     pub mod v1 {
         use std::collections::BTreeMap;
 

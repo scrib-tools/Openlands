@@ -259,7 +259,7 @@ fn a_resting_map_shows_a_new_pin() {
     let mut screens = ui.world_mut().query::<&mut MapScreen>();
     let pins = screens.single(ui.world()).unwrap().pins.len();
     screens.single_mut(ui.app.world_mut()).unwrap().pins.push((ol_map::PinId(987_654), Vec2::ZERO));
-    let shown = |ui: &mut Ui| ui.world_mut().query::<&ol_ui_bevy::UiPart>().iter(ui.world()).filter(|p| p.0 == "sf-map-pin").count();
+    let shown = |ui: &mut Ui| ui.world_mut().query::<&ol_ui_bevy::UiPart>().iter(ui.world()).filter(|p| p.0 == "ol-map-pin").count();
     ui.frames(1);
     assert_eq!(shown(&mut ui), pins + 1);
 }

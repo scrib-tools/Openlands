@@ -1,5 +1,5 @@
 //! The settings bridge (`settings` feature): the framework's built-in volume settings
-//! (`sf.audio_<bus>_volume`, `sf.audio_<bus>_muted`, `ol_ui`'s audio page) become
+//! (`ol.audio_<bus>_volume`, `ol.audio_<bus>_muted`, `ol_ui`'s audio page) become
 //! [`AudioVolumes`] whenever the settings store changes. The store itself is saved to the player
 //! profile by `ol_ui_bevy`, so a slider moved in the options menu is heard within the frame and
 //! kept across launches. Behind a feature so the audio plugin builds and tests without the UI

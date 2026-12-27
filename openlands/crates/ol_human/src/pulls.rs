@@ -9,7 +9,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{Deltas, HumanModel, ModelError, Shape, ShapeKind};
 
-/// `sf.human.pull`; its id is the name of the shape.
+/// `ol.human.pull`; its id is the name of the shape.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Pull {

@@ -23,54 +23,54 @@ mw_records.workspace = true
 mw_vfs.workspace = true
 mw_weather.workspace = true
 semver.workspace = true
-# The `sf.ai.perception_profile` / `sf.ai.perception_state` record kinds (NPC sight, MA14).
+# The `ol.ai.perception_profile` / `ol.ai.perception_state` record kinds (NPC sight, MA14).
 ol_ai.workspace = true
-# The `sf.calendar` record kind (the builtin mod's Tamrielic calendar).
+# The `ol.calendar` record kind (the builtin mod's Tamrielic calendar).
 ol_calendar.workspace = true
-# The `sf.challenge.kind` / `.slot` record kinds (minigames as data, crime-locks.md "The pick seam"; Bevy-free).
+# The `ol.challenge.kind` / `.slot` record kinds (minigames as data, crime-locks.md "The pick seam"; Bevy-free).
 ol_crime.workspace = true
-# The `sf.surface.texture` record kind (what a texture is made of; Bevy-free, already in the graph through `mw_ai`).
+# The `ol.surface.texture` record kind (what a texture is made of; Bevy-free, already in the graph through `mw_ai`).
 ol_controller.workspace = true
-# The dev console's names from files (`sf.console.alias`).
+# The dev console's names from files (`ol.console.alias`).
 ol_console.workspace = true
-# The `sf.combat.projectile` record kind (how a bolt flies; Bevy-free).
+# The `ol.combat.projectile` record kind (how a bolt flies; Bevy-free).
 ol_combat.workspace = true
-# The `sf.effects.book_section` record kind (the magic window's groups; Bevy-free).
+# The `ol.effects.book_section` record kind (the magic window's groups; Bevy-free).
 ol_effects.workspace = true
 ol_emitters.workspace = true
-# The `sf.fx.effect` record kind (particle effects; Bevy-free).
+# The `ol.fx.effect` record kind (particle effects; Bevy-free).
 ol_audio.workspace = true
 ol_cloth.workspace = true
 ol_fx.workspace = true
-# The `sf.heat.source` record kind (heat haze; Bevy-free).
+# The `ol.heat.source` record kind (heat haze; Bevy-free).
 ol_heat.workspace = true
-# The sliders and ready people of the human (`sf.human.*`).
+# The sliders and ready people of the human (`ol.human.*`).
 ol_human.workspace = true
 # `ui.backdrop`; already in the graph through `ol_ui_inventory`.
 ol_ui.workspace = true
 ol_ui_inventory.workspace = true
-# The `sf.interact.def` / `.bind` / `.verb` record kinds (interactions as data, IN48; Bevy-free).
+# The `ol.interact.def` / `.bind` / `.verb` record kinds (interactions as data, IN48; Bevy-free).
 ol_interaction.workspace = true
 ol_mods.workspace = true
-# The world map record kinds (`sf.map.layer` ... `sf.map.style`, `mw.map.place_rule`).
+# The world map record kinds (`ol.map.layer` ... `ol.map.style`, `mw.map.place_rule`).
 ol_map.workspace = true
 ol_map_bake.workspace = true
 mw_interaction.workspace = true
 mw_world.workspace = true
-# `sf.nav.agent`; already in the graph through `ol_ai`.
+# `ol.nav.agent`; already in the graph through `ol_ai`.
 ol_nav.workspace = true
 ol_records.workspace = true
 # The `mw.brewing` kind (Bevy-free).
 mw_crafting.workspace = true
 ol_rpg.workspace = true
 ol_stats.workspace = true
-# The `sf.terrain.layer_shading` record kind (anti-tiling per terrain layer).
+# The `ol.terrain.layer_shading` record kind (anti-tiling per terrain layer).
 ol_terrain.workspace = true
-# The `sf.tunable` / `sf.tunable_preset` record kinds (the builtin mod's graphics presets).
+# The `ol.tunable` / `ol.tunable_preset` record kinds (the builtin mod's graphics presets).
 ol_tunables.workspace = true
 ol_water.workspace = true
 ol_vfs.workspace = true
-# The `sf.terrain.blend_rule` record kind (which statics blend into the ground); dummy places in tests.
+# The `ol.terrain.blend_rule` record kind (which statics blend into the ground); dummy places in tests.
 ol_world.workspace = true
 tes3 = { workspace = true, features = ["esp", "bsa"] }
 

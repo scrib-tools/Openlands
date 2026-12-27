@@ -67,7 +67,7 @@ fn part(app: &mut App, id: &str) -> Option<(Node, Entity)> {
 /// How many marks stand in the common column.
 fn in_the_column(app: &mut App) -> usize {
     let mut columns = app.world_mut().query::<(&UiPart, Option<&Children>)>();
-    columns.iter(app.world()).filter(|(part, _)| part.0 == "sf-hud-marks").map(|(_, marks)| marks.map_or(0, Children::len)).sum()
+    columns.iter(app.world()).filter(|(part, _)| part.0 == "ol-hud-marks").map(|(_, marks)| marks.map_or(0, Children::len)).sum()
 }
 
 #[test]

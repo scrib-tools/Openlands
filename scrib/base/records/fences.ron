@@ -1,4 +1,4 @@
-// Who buys stolen goods (`sf.crime.fence`; openlands crime.md "Fences and stolen goods in services").
+// Who buys stolen goods (`ol.crime.fence`; openlands crime.md "Fences and stolen goods in services").
 //
 // A SUGGESTION, OFF IN THE GAME: nothing here counts while `crime.fence.enabled` is off, and it is off by default. The
 // owner decided (Q5, 2026-11-26) that Morrowind has no fences unless a mod adds them.
@@ -9,11 +9,11 @@
 //   price  the part of the usual price paid for a stolen piece, 0 to 1. Default: the tunable `crime.fence.fresh_price_mult`.
 //
 // To add a fence, here or in a mod's own file under `records/`, write one more line. One person, at 70 %:
-//   define(kind: "sf.crime.fence", id: "npc:<record id>", value: (price: Some(0.7))),
+//   define(kind: "ol.crime.fence", id: "npc:<record id>", value: (price: Some(0.7))),
 // and one member of a listed faction who will not:
-//   define(kind: "sf.crime.fence", id: "npc:<record id>", value: (buys: false)),
+//   define(kind: "ol.crime.fence", id: "npc:<record id>", value: (buys: false)),
 [
   // Its pawnbrokers, smith, publican and tool sellers trade (the NPC records' ANAM and AIDT services).
-  define(kind: "sf.crime.fence", id: "faction:thieves guild", value: ()),
-  define(kind: "sf.crime.fence", id: "faction:camonna tong", value: ()),
+  define(kind: "ol.crime.fence", id: "faction:thieves guild", value: ()),
+  define(kind: "ol.crime.fence", id: "faction:camonna tong", value: ()),
 ]

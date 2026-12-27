@@ -7,7 +7,7 @@
 // and adds a part under a new id by saying what it shows, something the game already has:
 //   define(kind: "ui.hud_part", id: "hud.tide", value: (label: "The tide", shows: Mark("tide"), place: (anchor: TopRight, offset: (0, 60)))),
 // `shows`: Mark(id) and Bar(id) take that mark or bar out of the common column, Text(a Fluent key or the text itself),
-// Image(a path in a mod's assets). A sheet reaches the part as `.sf-hud-part.hud-tide`. Without an anchor it stands top left.
+// Image(a path in a mod's assets). A sheet reaches the part as `.ol-hud-part.hud-tide`. Without an anchor it stands top left.
 // `label`: the name the player sees, a Fluent key or the text itself. `sample`: width and height in px while it shows nothing.
 [
   define(kind: "ui.hud_part", id: "hud.bars", value: (label: "hud-part-bars", sample: (230, 70))),

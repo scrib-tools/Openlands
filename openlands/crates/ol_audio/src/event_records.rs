@@ -7,7 +7,7 @@ use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordId};
 
 /// The record kind of an [`EventDef`].
-pub const EVENT_KIND: &str = "sf.audio.event";
+pub const EVENT_KIND: &str = "ol.audio.event";
 
 /// The cue that is silence: on one thing, or patched over what another mod said.
 const NONE: &str = "none"; // content: code (format word)
@@ -71,8 +71,8 @@ mod tests {
     }
 
     const ZORP: &str = r#"[
-        define(kind: "sf.audio.event", id: "zorp.opened", value: (cue: "clonk", on: { "Hatch": "whirr", "old_hatch": "creak", "curtain": "none" })),
-        define(kind: "sf.audio.event", id: "zorp.shut", value: (on: { "hatch": "clonk" })),
+        define(kind: "ol.audio.event", id: "zorp.opened", value: (cue: "clonk", on: { "Hatch": "whirr", "old_hatch": "creak", "curtain": "none" })),
+        define(kind: "ol.audio.event", id: "zorp.shut", value: (on: { "hatch": "clonk" })),
     ]"#;
 
     #[test]
@@ -89,7 +89,7 @@ mod tests {
 
     #[test]
     fn a_later_mod_adds_one_thing() {
-        let patch = r#"[patch(kind: "sf.audio.event", id: "zorp.opened", set: { "cue": "none", "on.lid": "pop" })]"#;
+        let patch = r#"[patch(kind: "ol.audio.event", id: "zorp.opened", set: { "cue": "none", "on.lid": "pop" })]"#;
         let s = sounds(&[ZORP, patch]);
         assert_eq!(s.cue("zorp.opened", &["lid"]).map(RecordId::as_str), Some("pop"));
         assert_eq!(s.cue("zorp.opened", &["box"]), None);

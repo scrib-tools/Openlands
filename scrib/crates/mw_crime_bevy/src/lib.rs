@@ -25,7 +25,7 @@
 //!   in the host's overlay, so taking it is a theft as from the container.
 //! - **Barter** ([`publish_vet`]): [`MwStolenVet`], a snapshot of the stolen ledgers and rules, goes
 //!   into `Rpg::stolen_vet` whenever a ledger, a rule or a fence changes; the trade path asks it at Accept, and at every
-//!   quote what a fence pays. Fences are `sf.crime.fence` records (reloaded in dev builds) while `crime.fence.enabled` is on.
+//!   quote what a fence pays. Fences are `ol.crime.fence` records (reloaded in dev builds) while `crime.fence.enabled` is on.
 //! - **Confiscation** ([`confiscate_vetoed`], LW-WIRE2): a deal the trade host vetoed with the
 //!   confiscation label (`mw_rpg_bevy`'s [`SaleVetoed`]) is re-checked against the current ledger
 //!   (the veto is pure); the victim's pieces move from the player to the merchant's store and

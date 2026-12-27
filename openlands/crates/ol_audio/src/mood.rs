@@ -8,7 +8,7 @@ use ol_records::{RecordDb, RecordId};
 use crate::MusicPlayer;
 
 /// Record kind of a mood; the record id is its name.
-pub const MUSIC_KIND: &str = "sf.audio.music";
+pub const MUSIC_KIND: &str = "ol.audio.music";
 
 /// When a mood applies.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

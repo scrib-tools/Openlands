@@ -1,6 +1,6 @@
 //! The curated API registry (scripting.md "Curated API and versioning") and the built-in modules
-//! the runtime itself needs: `@sf/core` (identity, log, storage, random, time), `@sf/events` and
-//! `@sf/timers`. L3 grows these into API v0.1; world, records, input, UI and the rest live with
+//! the runtime itself needs: `@ol/core` (identity, log, storage, random, time), `@ol/events` and
+//! `@ol/timers`. L3 grows these into API v0.1; world, records, input, UI and the rest live with
 //! the systems they expose and register through [`ApiModule`].
 
 use mlua::{Function, Lua, Table, Value, Variadic};
@@ -39,7 +39,7 @@ pub struct InstallCx<'a> {
 
 /// One `require`-able API module. Declared once with its Luau types.
 pub trait ApiModule: Send + Sync + 'static {
-    /// `"@sf/world"`, `"@mw/script"`: `@<alias>/<path>`.
+    /// `"@ol/world"`, `"@mw/script"`: `@<alias>/<path>`.
     fn name(&self) -> &'static str;
     /// The module's own version.
     fn version(&self) -> semver::Version;
@@ -87,12 +87,12 @@ pub(crate) fn random_fn(lua: &Lua) -> mlua::Result<Function> {
     })
 }
 
-/// `@sf/core`.
+/// `@ol/core`.
 pub struct CoreModule;
 
 impl ApiModule for CoreModule {
     fn name(&self) -> &'static str {
-        "@sf/core"
+        "@ol/core"
     }
     fn version(&self) -> semver::Version {
         semver::Version::new(0, 1, 0)
@@ -148,14 +148,14 @@ impl ApiModule for CoreModule {
     }
 }
 
-/// `@sf/events`: `on(name, fn)`, `emit(name, payload)`. Mod events are namespaced
+/// `@ol/events`: `on(name, fn)`, `emit(name, payload)`. Mod events are namespaced
 /// `<context>:<name>`; engine event names have no colon. Emitted events are delivered at the next
 /// `Update` slot, in load order (scripting.md "Execution model").
 pub struct EventsModule;
 
 impl ApiModule for EventsModule {
     fn name(&self) -> &'static str {
-        "@sf/events"
+        "@ol/events"
     }
     fn version(&self) -> semver::Version {
         semver::Version::new(0, 1, 0)
@@ -203,7 +203,7 @@ impl ApiModule for EventsModule {
     }
 }
 
-/// `@sf/timers`: `register(name, fn)` at context start, then `after(seconds, name, payload)`,
+/// `@ol/timers`: `register(name, fn)` at context start, then `after(seconds, name, payload)`,
 /// `every(seconds, name, payload)` returning an id, `cancel(id)`.
 pub struct TimersModule;
 
@@ -227,7 +227,7 @@ fn schedule(lua: &Lua, secs: f64, name: String, payload: &Value, every: bool) ->
 
 impl ApiModule for TimersModule {
     fn name(&self) -> &'static str {
-        "@sf/timers"
+        "@ol/timers"
     }
     fn version(&self) -> semver::Version {
         semver::Version::new(0, 1, 0)

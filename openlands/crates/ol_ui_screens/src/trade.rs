@@ -529,22 +529,22 @@ fn column(commands: &mut Commands, parent: Entity, name: &'static str, share: f3
 }
 
 fn spawn_pane(commands: &mut Commands, parent: Entity, pane: TradePane, labels: &ScreenLabels, colors: &ScreenColors) -> PaneParts {
-    let root = column(commands, parent, "sf-trade-pane", 1.0);
+    let root = column(commands, parent, "ol-trade-pane", 1.0);
     commands.entity(root).insert(TradePaneRoot(pane));
-    let head = heading(commands, root, "sf-trade-pane-head");
-    let title = commands.spawn((label("sf-trade-pane-title", "", colors), breaks_words(), ChildOf(head))).id();
-    let gold = commands.spawn((label("sf-trade-pane-gold", "", colors), ChildOf(head))).insert(Node { flex_shrink: 0.0, ..Node::default() }).id();
-    let empty = kit::group(commands, root, "sf-trade-empty", labels.inventory_empty.clone(), colors);
-    let list = kit::list(commands, root, "sf-trade-list", 1.0);
+    let head = heading(commands, root, "ol-trade-pane-head");
+    let title = commands.spawn((label("ol-trade-pane-title", "", colors), breaks_words(), ChildOf(head))).id();
+    let gold = commands.spawn((label("ol-trade-pane-gold", "", colors), ChildOf(head))).insert(Node { flex_shrink: 0.0, ..Node::default() }).id();
+    let empty = kit::group(commands, root, "ol-trade-empty", labels.inventory_empty.clone(), colors);
+    let list = kit::list(commands, root, "ol-trade-list", 1.0);
     PaneParts { root, title, gold, empty, list, rows: KeyedChildren::new(list), drawn: HashMap::new() }
 }
 
 fn spawn_side(commands: &mut Commands, parent: Entity, [name, list]: [&'static str; 2], title: &str, colors: &ScreenColors) -> BarSide {
     let node = Node { display: Display::None, flex_direction: FlexDirection::Column, flex_shrink: 0.0, margin: UiRect::top(text_px(GAP[2])), ..Node::default() };
     let root = commands.spawn((part(name), node, ChildOf(parent))).id();
-    let head = heading(commands, root, "sf-trade-side-head");
-    commands.spawn((kit::small_text("sf-trade-side-title", title, colors), ChildOf(head)));
-    let total = commands.spawn((kit::small_text("sf-trade-side-total", "", colors), ChildOf(head))).id();
+    let head = heading(commands, root, "ol-trade-side-head");
+    commands.spawn((kit::small_text("ol-trade-side-title", title, colors), ChildOf(head)));
+    let total = commands.spawn((kit::small_text("ol-trade-side-total", "", colors), ChildOf(head))).id();
     let node = Node { flex_direction: FlexDirection::Column, flex_shrink: 0.0, ..Node::default() };
     let list = commands.spawn((part(list), node, ChildOf(root))).id();
     BarSide { root, total, list, lines: KeyedChildren::new(list), drawn: HashMap::new() }
@@ -553,12 +553,12 @@ fn spawn_side(commands: &mut Commands, parent: Entity, [name, list]: [&'static s
 /// The focused item's place: its picture, and its words in a list of their own.
 fn spawn_about(commands: &mut Commands, bar: Entity, colors: &ScreenColors) -> AboutParts {
     let node = Node { flex_grow: ABOUT, flex_shrink: 0.0, flex_basis: Val::Px(0.0), min_height: text_px(LEAST[0]), column_gap: text_px(GAP[2]), ..Node::default() };
-    let root = commands.spawn((part("sf-trade-about"), node, ChildOf(bar))).id();
-    let words = kit::list(commands, root, "sf-trade-about-words", 1.0);
+    let root = commands.spawn((part("ol-trade-about"), node, ChildOf(bar))).id();
+    let words = kit::list(commands, root, "ol-trade-about-words", 1.0);
     // Not the whole height: a square that high leaves the words no width in a small window.
     let node = Node { display: Display::None, height: Val::Percent(78.0), max_height: text_px(PICTURE), aspect_ratio: Some(1.0), flex_shrink: 0.0, ..Node::default() };
     let picture = commands
-        .spawn((part_as("sf-trade-picture", role::CELL), node, BackgroundColor(colors.cell), ImageNode::default(), Pickable::IGNORE, ChildOf(root)))
+        .spawn((part_as("ol-trade-picture", role::CELL), node, BackgroundColor(colors.cell), ImageNode::default(), Pickable::IGNORE, ChildOf(root)))
         .id();
     AboutParts { picture, words, seen: None }
 }
@@ -572,34 +572,34 @@ pub(crate) fn spawn_trade(
 ) {
     let colors = &*colors;
     for root in &roots {
-        let body = kit::full_screen(&mut commands, root, "sf-trade", service.trade_title.clone(), colors).body;
+        let body = kit::full_screen(&mut commands, root, "ol-trade", service.trade_title.clone(), colors).body;
         // Children in spawn order: provider pane, the middle, player pane.
         let provider = spawn_pane(&mut commands, body, TradePane::Provider, &labels, colors);
-        let bar = kit::list(&mut commands, body, "sf-trade-bar", 1.0);
+        let bar = kit::list(&mut commands, body, "ol-trade-bar", 1.0);
         commands.entity(bar).insert(TradeBarRoot);
         let about = spawn_about(&mut commands, bar, colors);
-        let deal = column(&mut commands, bar, "sf-trade-deal", 1.0 - ABOUT);
+        let deal = column(&mut commands, bar, "ol-trade-deal", 1.0 - ABOUT);
         commands.entity(deal).entry::<Node>().and_modify(|mut node| {
             node.flex_shrink = 0.0;
             node.min_height = text_px(LEAST[1]);
             // The column clips: a button's lowest line may fall on its edge.
             node.padding.bottom = text_px(GAP[0]);
         });
-        let listed = kit::list(&mut commands, deal, "sf-trade-lines", 1.0);
-        let nothing = kit::group(&mut commands, listed, "sf-trade-nothing", service.nothing_chosen.clone(), colors);
+        let listed = kit::list(&mut commands, deal, "ol-trade-lines", 1.0);
+        let nothing = kit::group(&mut commands, listed, "ol-trade-nothing", service.nothing_chosen.clone(), colors);
         let sides = [
-            (["sf-trade-buy", "sf-trade-buy-lines"], &service.buying),
-            (["sf-trade-sell", "sf-trade-sell-lines"], &service.selling),
+            (["ol-trade-buy", "ol-trade-buy-lines"], &service.buying),
+            (["ol-trade-sell", "ol-trade-sell-lines"], &service.selling),
         ]
         .map(|(names, title)| spawn_side(&mut commands, listed, names, title, colors));
 
         let node = Node { flex_direction: FlexDirection::Column, flex_shrink: 0.0, row_gap: text_px(GAP[1]), margin: UiRect::top(text_px(GAP[2])), ..Node::default() };
-        let foot = commands.spawn((part("sf-trade-foot"), node, ChildOf(deal))).id();
+        let foot = commands.spawn((part("ol-trade-foot"), node, ChildOf(deal))).id();
         let node = Node { column_gap: text_px(GAP[1]), align_items: AlignItems::Center, ..Node::default() };
-        let balance = commands.spawn((part("sf-trade-offer-row"), node, ChildOf(foot))).id();
-        let fewer = spawn_button(&mut commands, Some(balance), "sf-trade-offer-less", "-", colors).0;
-        let (offer, words) = spawn_button(&mut commands, Some(balance), "sf-trade-offer", "", colors);
-        let more = spawn_button(&mut commands, Some(balance), "sf-trade-offer-more", "+", colors).0;
+        let balance = commands.spawn((part("ol-trade-offer-row"), node, ChildOf(foot))).id();
+        let fewer = spawn_button(&mut commands, Some(balance), "ol-trade-offer-less", "-", colors).0;
+        let (offer, words) = spawn_button(&mut commands, Some(balance), "ol-trade-offer", "", colors);
+        let more = spawn_button(&mut commands, Some(balance), "ol-trade-offer-more", "+", colors).0;
         // The balance takes what the buttons leave, so they stay in place whatever it says.
         commands.entity(offer).entry::<Node>().and_modify(|mut node| {
             node.flex_grow = 1.0;
@@ -609,15 +609,15 @@ pub(crate) fn spawn_trade(
             node.justify_content = JustifyContent::Center;
         });
         commands.entity(words).insert(Pickable::IGNORE);
-        let gold_left = fact(&mut commands, foot, "sf-trade-gold-left", service.gold_left.clone(), colors);
+        let gold_left = fact(&mut commands, foot, "ol-trade-gold-left", service.gold_left.clone(), colors);
         // Its room is there without words, so nothing moves when it speaks.
         let node = Node { flex_shrink: 0.0, min_height: text_px(GAP[2] + GAP[0]), padding: UiRect::horizontal(text_px(GAP[1] * 2.0)), ..Node::default() };
-        let room = commands.spawn((part("sf-trade-note-room"), node, ChildOf(foot))).id();
-        let said = commands.spawn((label("sf-trade-note", "", colors), breaks_words(), ChildOf(room))).id();
+        let room = commands.spawn((part("ol-trade-note-room"), node, ChildOf(foot))).id();
+        let said = commands.spawn((label("ol-trade-note", "", colors), breaks_words(), ChildOf(room))).id();
         let node = Node { justify_content: JustifyContent::SpaceBetween, column_gap: text_px(GAP[1]), ..Node::default() };
-        let acts = commands.spawn((part("sf-trade-buttons"), node, ChildOf(foot))).id();
-        let reset = spawn_framed_button(&mut commands, Some(acts), "sf-trade-offer-reset", service.reset_offer.clone(), colors).0;
-        let accept = spawn_framed_button(&mut commands, Some(acts), "sf-trade-accept", service.accept.clone(), colors).0;
+        let acts = commands.spawn((part("ol-trade-buttons"), node, ChildOf(foot))).id();
+        let reset = spawn_framed_button(&mut commands, Some(acts), "ol-trade-offer-reset", service.reset_offer.clone(), colors).0;
+        let accept = spawn_framed_button(&mut commands, Some(acts), "ol-trade-accept", service.accept.clone(), colors).0;
         // At the right also while Reset is hidden.
         commands.entity(accept).entry::<Node>().and_modify(|mut node| node.margin = UiRect::left(Val::Auto));
         for (button, kind) in [
@@ -667,8 +667,8 @@ pub(crate) fn spawn_trade(
 /// A line of the foot, which is no list: `text` at the left, a value at the right.
 fn fact(commands: &mut Commands, parent: Entity, name: &'static str, text: String, colors: &ScreenColors) -> Row {
     let line = heading(commands, parent, name);
-    let words = commands.spawn((label("sf-trade-fact", text, colors), breaks_words(), ChildOf(line))).id();
-    let value = commands.spawn((label("sf-trade-fact-value", "", colors), ChildOf(line))).insert(Node { flex_shrink: 0.0, ..Node::default() }).id();
+    let words = commands.spawn((label("ol-trade-fact", text, colors), breaks_words(), ChildOf(line))).id();
+    let value = commands.spawn((label("ol-trade-fact-value", "", colors), ChildOf(line))).insert(Node { flex_shrink: 0.0, ..Node::default() }).id();
     Row { button: line, label: words, value }
 }
 
@@ -800,7 +800,7 @@ pub(crate) fn sync_trade(
             let (list, drawn) = (p.list, &mut p.drawn);
             p.rows.sync(&mut commands, rows.iter().map(|r| r.stack), |commands, stack| {
                 let picture = info(*stack).map(ListPicture::of);
-                let made = Drawn::spawn(commands, list, "sf-trade-row", picture.as_ref(), &mut painter, colors);
+                let made = Drawn::spawn(commands, list, "ol-trade-row", picture.as_ref(), &mut painter, colors);
                 let button = made.row.button;
                 commands.entity(button).insert(TradeRowPart { pane, stack: *stack });
                 drawn.insert(*stack, made);
@@ -820,7 +820,7 @@ pub(crate) fn sync_trade(
                     held: held == Some(Held::Stack { pane, stack: row.stack }),
                     picture: Some(ListPicture::of(info)),
                 };
-                drawn.write(&mut commands, "sf-trade-row", now, &mut painter, colors);
+                drawn.write(&mut commands, "ol-trade-row", now, &mut painter, colors);
             }
             shown(p.empty, rows.is_empty());
         }
@@ -854,7 +854,7 @@ pub(crate) fn sync_trade(
             let (list, drawn) = (side.list, &mut side.drawn);
             side.lines.sync(&mut commands, lines.iter().map(|l| l.line), |commands, key| {
                 let picture = lines.iter().find(|l| l.line == *key).and_then(info).map(ListPicture::of);
-                let made = Drawn::spawn(commands, list, "sf-trade-line", picture.as_ref(), &mut painter, colors);
+                let made = Drawn::spawn(commands, list, "ol-trade-line", picture.as_ref(), &mut painter, colors);
                 let button = made.row.button;
                 commands.entity(button).insert(TradeLinePart(*key));
                 drawn.insert(*key, made);
@@ -871,7 +871,7 @@ pub(crate) fn sync_trade(
                     held: held == Some(Held::Line(line.line)),
                     picture: info(line).map(ListPicture::of),
                 };
-                drawn.write(&mut commands, "sf-trade-line", now, &mut painter, colors);
+                drawn.write(&mut commands, "ol-trade-line", now, &mut painter, colors);
             }
             set_label(&mut commands, side.total, total.to_string(), colors.muted);
             shown(side.root, !lines.is_empty());
@@ -890,7 +890,7 @@ pub(crate) fn sync_trade(
             let left = if deal.player_after < 0 { String::new() } else { deal.player_after.to_string() };
             set_label(&mut commands, parts.gold_left.value, left, colors.text);
             let accept_off = deal.problem.is_some() || deal_key.1;
-            for (button, name, off) in [(parts.stepper[2], "sf-trade-offer-reset", !deal.haggled), (parts.accept, "sf-trade-accept", accept_off)] {
+            for (button, name, off) in [(parts.stepper[2], "ol-trade-offer-reset", !deal.haggled), (parts.accept, "ol-trade-accept", accept_off)] {
                 set_disabled(&mut commands, button, off);
                 commands.entity(button).insert(classes(name, &[(role::FRAMED, true), ("disabled", off)]));
                 let color = if off { colors.unavailable } else { colors.text };

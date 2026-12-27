@@ -35,7 +35,7 @@ what arrives together. No crate was searched for: the gate is one future and a q
 
 ## Design
 
-- The loaders of `.ktx2` and `.sfmesh` await `ArrivalGate::admit(bytes)` before they return: a held asset is simply still loading.
+- The loaders of `.ktx2` and `.olmesh` await `ArrivalGate::admit(bytes)` before they return: a held asset is simply still loading.
 - First come, first served. A load dropped while it waits leaves the line. No budget: nothing waits.
 - `stream.arrivals.paced` (off), `stream.arrivals.mib_per_frame` (8, a guess). No budget behind a held reveal or in a burst.
 - Gauges `stream/arrivals/bytes`, `waiting`, `waiting_bytes`.

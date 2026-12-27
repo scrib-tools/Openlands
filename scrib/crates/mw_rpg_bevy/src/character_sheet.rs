@@ -1,5 +1,5 @@
 //! The character window's host (ui-adapter.md U-P7): the player's sheet as `ol_ui_screens::sheet_screen` rows. Which
-//! stats, in which sections: `sf.stats.section` records (`records/character_sheet.ron`); names: the stat table's GMSTs; what a stat
+//! stats, in which sections: `ol.stats.section` records (`records/character_sheet.ron`); names: the stat table's GMSTs; what a stat
 //! does: Fluent `stat-<key>-about`, a skill's words and its governing attribute: the content's `Skill` record. The level's row tells
 //! what the next level would give; while the menu may offer one, choosing it asks for the level-up as the pause menu does.
 //! Opened by the pause menu ([`CharacterOpen`]); the `character` action, which has no default input, opens and closes it

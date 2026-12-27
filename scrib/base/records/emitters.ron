@@ -1,4 +1,4 @@
-// Emitter classes (`sf.render.emitter_class`, openlands/docs/specs/emitters.md): how bright the surfaces that are
+// Emitter classes (`ol.render.emitter_class`, openlands/docs/specs/emitters.md): how bright the surfaces that are
 // light sources read on screen with `render.emitters` on `classes`. On screen a class's texture reads
 // `min_on_screen + nits × exposure` (exposure = 1 / (1.2 × 2^EV100)): the nits are physical and follow the eye, the
 // floor keeps a light visible by day. `tint` (linear RGB, default white) multiplies a class's light by its hue. Each class gets
@@ -12,7 +12,7 @@
 // chosen so `classes` equals `classic` at the interior exposure EV 7 (0.25 + 115.2 / 153.6 = 1): the floor keeps
 // lamps lit by day, night reads as before; the owner tunes them in the emitter scene.
 [
-  define(kind: "sf.render.emitter_class", id: "glow", value: (
+  define(kind: "ol.render.emitter_class", id: "glow", value: (
     nits: 115.2,
     min_on_screen: 0.25,
     max_nits: 10000.0,
@@ -20,7 +20,7 @@
   )),
   // Flames (emitters.md E2): their texture × colour glows at `min_on_screen + nits × exposure`, unlit and past the
   // particles' "fully lit" cap. Same guesses: at EV 7 a flame reads its plain texture, the lit path's saturated value.
-  define(kind: "sf.render.emitter_class", id: "flame", value: (
+  define(kind: "ol.render.emitter_class", id: "flame", value: (
     nits: 115.2,
     min_on_screen: 0.25,
     max_nits: 10000.0,
@@ -30,7 +30,7 @@
   // light is taken away, the texture reads `floor + nits x exposure` whatever the NIF's emissive strength). A Guess: it reads
   // 1.0 at the interior EV 7 like the other classes (0.75 + 38.4 / 153.6) and 0.75 of its texture by day; the owner tunes it in
   // scene `ghostfence-far`. No `sources`: only the texture pattern claims it, near and in the far copies.
-  define(kind: "sf.render.emitter_class", id: "forcefield", value: (
+  define(kind: "ol.render.emitter_class", id: "forcefield", value: (
     nits: 38.4,
     min_on_screen: 0.75,
     max_nits: 10000.0,

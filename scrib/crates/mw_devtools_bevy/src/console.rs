@@ -373,7 +373,7 @@ fn center_on_cell(world: &mut World, cell: &str) -> Result<String, String> {
     Ok(text)
 }
 
-/// The names for commands in `db` (`sf.console.alias` records: `scrib/base/records/console_aliases.ron`, any mod's), for
+/// The names for commands in `db` (`ol.console.alias` records: `scrib/base/records/console_aliases.ron`, any mod's), for
 /// [`ol_console_bevy::set_console_aliases`].
 pub fn console_names(db: &ol_records::RecordDb) -> Vec<(String, String)> {
     use ol_console_bevy::ol_console::AliasRecord;

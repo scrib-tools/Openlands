@@ -320,9 +320,9 @@ fn a_lead_in_use_is_found_by_its_slot_verb_and_bounds_turn_with_the_seat() {
     use ol_interaction::data::{Vocabulary, register_kinds};
     use ol_records::{RecordDb, RecordFormat, apply_record_file};
     let ron = r#"[
-        define(kind: "sf.interact.prop_class", id: "chair", value: (keypoints: { "back_top": "top" })),
-        define(kind: "sf.interact.use", id: "chair.carry", value: (hands: both, grips: { "left": (at: "back_top"), "right": (at: "back_top") }, clips: "c")),
-        define(kind: "sf.interact.use", id: "chair.pull_out", value: (hands: both, grips: { "left": (at: "back_top"), "right": (at: "back_top") }, then: "slot:sit", clips: "p")),
+        define(kind: "ol.interact.prop_class", id: "chair", value: (keypoints: { "back_top": "top" })),
+        define(kind: "ol.interact.use", id: "chair.carry", value: (hands: both, grips: { "left": (at: "back_top"), "right": (at: "back_top") }, clips: "c")),
+        define(kind: "ol.interact.use", id: "chair.pull_out", value: (hands: both, grips: { "left": (at: "back_top"), "right": (at: "back_top") }, then: "slot:sit", clips: "p")),
     ]"#;
     let mut db = RecordDb::new();
     register_kinds(&mut db).unwrap();
@@ -343,7 +343,7 @@ fn a_lead_in_use_is_found_by_its_slot_verb_and_bounds_turn_with_the_seat() {
 fn chair_mass(app: &mut App, mass: f32) {
     use ol_interaction::data::{Vocabulary, register_kinds};
     use ol_records::{RecordDb, RecordFormat, apply_record_file};
-    let ron = format!(r#"[ define(kind: "sf.interact.prop_class", id: "chair", value: (keypoints: {{ "seat": "top" }}, mass_kg: {mass:?})) ]"#);
+    let ron = format!(r#"[ define(kind: "ol.interact.prop_class", id: "chair", value: (keypoints: {{ "seat": "top" }}, mass_kg: {mass:?})) ]"#);
     let mut db = RecordDb::new();
     register_kinds(&mut db).unwrap();
     let src = db.add_source("t", &[]);

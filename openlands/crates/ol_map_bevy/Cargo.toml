@@ -1,6 +1,6 @@
 [package]
 name = "ol_map_bevy"
-description = "Bevy shell for ol_map (map.md MAP1b): the map messages, the fixed-tick system that applies commands and stamps explorers, the `map.*` tunables, the `sf/map` save provider and DiscoverySource for travel"
+description = "Bevy shell for ol_map (map.md MAP1b): the map messages, the fixed-tick system that applies commands and stamps explorers, the `map.*` tunables, the `ol/map` save provider and DiscoverySource for travel"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,7 +18,7 @@ log.workspace = true
 ol_ids.workspace = true
 ol_map.workspace = true
 ol_records.workspace = true
-# `SaveSection`, `sections::key` (the `sf/map` provider).
+# `SaveSection`, `sections::key` (the `ol/map` provider).
 ol_save_bevy.workspace = true
 ol_tunables.workspace = true
 ol_tunables_bevy.workspace = true

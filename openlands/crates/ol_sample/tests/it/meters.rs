@@ -165,7 +165,7 @@ fn a_used_one_stays_used_in_the_world_and_in_a_save() {
 fn one_more_that_burns_away_is_a_file() {
     let torch = r#"[
         define(kind: "sample.item", id: "test/torch", value: (name: "Torch", interact: "sample/item", shape: Box(size: (0.1, 0.4, 0.1)), hold: (0.4, 0.8, 0.3))),
-        define(kind: "sf.effects.item", id: "test/torch", value: (
+        define(kind: "ol.effects.item", id: "test/torch", value: (
             meters: { "pitch": (title: "Pitch", max: 4.0, warn_below: 2.5, at_zero: UseUp, gives: { "light": (0.5, 1.0) }) },
             changes: { "burns": (on: Every(0.5), meter: "pitch", by: -1.0) },
         )),
@@ -200,7 +200,7 @@ fn a_mistake_stops_the_start_by_name() {
     ] {
         let mut content = Content::load("start").expect("the sample's files load");
         let source = content.records.add_source("test", &[]);
-        let patch = format!(r#"[patch(kind: "sf.effects.item", id: "sample/blade", set: {{{set}}})]"#);
+        let patch = format!(r#"[patch(kind: "ol.effects.item", id: "sample/blade", set: {{{set}}})]"#);
         apply_record_file(&mut content.records, source, &patch, RecordFormat::Ron).expect("the records parse");
         let told = SamplePlugin::new(content).err().expect("it is refused");
         assert!(told.contains(says), "{told}");

@@ -30,8 +30,8 @@ pub enum DirectiveKind { /* ... */
     Escort { who: ActorKey, to: Location },   // unchanged: the escort leads, `who` follows
 }
 pub enum SlotPref { Any, Left, Right, Rear }
-pub struct FollowRules {                       // record `sf.ai.follow_rules`, mod-patchable
-    pub formation: FormationId,                // record `sf.ai.formation`
+pub struct FollowRules {                       // record `ol.ai.follow_rules`, mod-patchable
+    pub formation: FormationId,                // record `ol.ai.formation`
     pub engage: Engage,                        // default combat stance
     pub downed_not_killed: bool,               // default true: sets `Fighter.always_recover` while following
     pub obeys_stealth: bool,                   // default true
@@ -178,7 +178,7 @@ pub struct CompanionCommand { pub from: PlayerKey, pub follower: Option<ActorKey
 
 ## Saves
 
-In `sf/ai` (ai.md "Saves"): the directive with `FollowParams` (mode, wait or hold spot, engage, hidden, focus). Not
+In `ol/ai` (ai.md "Saves"): the directive with `FollowParams` (mode, wait or hold spot, engage, hidden, focus). Not
 saved: slots, `Trail`, yield, timers, `FollowerView`. On load, followers in mode `Follow` within
 `travel.follow.radius_m` of their leader are placed on the navmesh behind it by the promotion resolve.
 
@@ -218,7 +218,7 @@ Slots: `trail_step_m` (m, 0.25-2, 0.5), `heading_min_speed` (m/s, 0.1-2, 0.5), `
 `stance_delay_s` (s, 0-2, 0.4), `glimpse_noise_m` (m, 0-15, 4). Remarks: `remark_cooldown_s` (s, 10-600, 120),
 `party_remark_s` (s, 5-120, 30).
 
-Data, not tunables: formation offsets (`sf.ai.formation`), `FollowRules` per companion. The per-leader cap is an
+Data, not tunables: formation offsets (`ol.ai.formation`), `FollowRules` per companion. The per-leader cap is an
 adapter rule (`FollowerRules::max_followers`: Modern 4, Classic none).
 
 ## Tests (exact, headless; `ol_ai` unless marked)

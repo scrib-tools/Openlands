@@ -1,6 +1,6 @@
-//! Turns Google's `gnm_body.npz` into the framework's `.sfhuman` and prints a page about it (`docs/specs/parametric-human.md`, "The converter"):
+//! Turns Google's `gnm_body.npz` into the framework's `.olhuman` and prints a page about it (`docs/specs/parametric-human.md`, "The converter"):
 //!
-//! `cargo run -p ol_human --release --features convert --bin human_convert -- target/human/gnm_body.npz target/human/gnm_body.sfhuman`
+//! `cargo run -p ol_human --release --features convert --bin human_convert -- target/human/gnm_body.npz target/human/gnm_body.olhuman`
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -30,12 +30,12 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "--sha256" => wanted = Some(args.next().ok_or("--sha256 needs the 64 letters")?),
-            a if a.starts_with('-') => return Err(format!("{a} is unknown. Use: human_convert [gnm_body.npz] [gnm_body.sfhuman] [--sha256 <64 letters>]").into()),
+            a if a.starts_with('-') => return Err(format!("{a} is unknown. Use: human_convert [gnm_body.npz] [gnm_body.olhuman] [--sha256 <64 letters>]").into()),
             _ => paths.push(PathBuf::from(arg)),
         }
     }
     let input = paths.first().cloned().unwrap_or_else(|| "target/human/gnm_body.npz".into());
-    let output = paths.get(1).cloned().unwrap_or_else(|| input.with_extension("sfhuman"));
+    let output = paths.get(1).cloned().unwrap_or_else(|| input.with_extension("olhuman"));
     let bytes = read(&input)?;
 
     let hash = sha256(&bytes);

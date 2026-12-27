@@ -1,6 +1,6 @@
 [package]
 name = "ol_model_bevy"
-description = "Bevy glue for ol_model: the .sfmesh asset loader, skinned-model spawning and the baked:// asset source"
+description = "Bevy glue for ol_model: the .olmesh asset loader, skinned-model spawning and the baked:// asset source"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

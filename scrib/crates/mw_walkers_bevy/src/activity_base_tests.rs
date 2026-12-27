@@ -11,20 +11,20 @@ use super::*;
 /// A base on the body's own feet, and activities on it: `t.toast` 0.7 m before a mug found around the actor, `t.sip` from
 /// where the mug's pick-up reaches it, `t.far` where the body is (the mug stays out of reach), `t.idle` with nothing at all.
 const LOITER: &str = r#"[
-    define(kind: "sf.interact.clip_family", id: "loiter", value: (base: (at: spot))),
-    define(kind: "sf.interact.activity", id: "t.toast", value: (
+    define(kind: "ol.interact.clip_family", id: "loiter", value: (base: (at: spot))),
+    define(kind: "ol.interact.activity", id: "t.toast", value: (
         bases: ["loiter"], spot: (before: "mug", off_m: 0.7), roles: {"mug": prop(any: ["tankard"], within_m: 5.0)},
         start: {"mug": {"sips": 1.0}}, goal: ["prop.mug.sips <= 0"], moves: [(use: "drink", role: "mug")],
     )),
-    define(kind: "sf.interact.activity", id: "t.sip", value: (
+    define(kind: "ol.interact.activity", id: "t.sip", value: (
         bases: ["loiter"], spot: (before: "mug"), roles: {"mug": prop(any: ["tankard"], within_m: 5.0)},
         start: {"mug": {"sips": 1.0}}, goal: ["prop.mug.sips <= 0"], moves: [(use: "drink", role: "mug")],
     )),
-    define(kind: "sf.interact.activity", id: "t.far", value: (
+    define(kind: "ol.interact.activity", id: "t.far", value: (
         bases: ["loiter"], roles: {"mug": prop(any: ["tankard"], within_m: 5.0)},
         start: {"mug": {"sips": 1.0}}, goal: ["prop.mug.sips <= 0"], moves: [(use: "drink", role: "mug")],
     )),
-    define(kind: "sf.interact.activity", id: "t.idle", value: (bases: ["loiter"], moves: [(rest: (60.0, 60.0))])),
+    define(kind: "ol.interact.activity", id: "t.idle", value: (bases: ["loiter"], moves: [(rest: (60.0, 60.0))])),
 ]"#;
 
 fn feet(app: &App, npc: Entity) -> Vec3 {
@@ -107,12 +107,12 @@ fn a_base_at_a_spot_needs_nothing_around_it() {
 /// A kind of slot no body has a clip for (`blend` s in and out), the mug within reach of it.
 fn roost(blend: f32) -> String {
     format!(
-        r#"[define(kind: "sf.interact.clip_family", id: "roost", value: (base: (at: slot, blend_s: {blend:.1}, parts: (loop: [(clip: "{{slot}}")])))),
-        define(kind: "sf.interact.activity", id: "t.roost", value: (
+        r#"[define(kind: "ol.interact.clip_family", id: "roost", value: (base: (at: slot, blend_s: {blend:.1}, parts: (loop: [(clip: "{{slot}}")])))),
+        define(kind: "ol.interact.activity", id: "t.roost", value: (
             bases: ["roost"], roles: {{"ledge": slot(all: ["roost"]), "mug": prop(any: ["tankard"], near: "ledge", within_m: 1.5)}},
             start: {{"mug": {{"sips": 1.0}}}}, goal: ["prop.mug.sips <= 0"], moves: [(use: "drink", role: "mug")],
         )),
-        define(kind: "sf.interact.activity", id: "t.perch", value: (
+        define(kind: "ol.interact.activity", id: "t.perch", value: (
             bases: ["roost", "seat"], roles: {{"ledge": slot(all: ["roost"])}}, moves: [(rest: (60.0, 60.0))],
         ))]"#
     )
@@ -213,8 +213,8 @@ fn a_slot_with_clips_comes_before_a_stand_in() {
 #[test]
 fn a_spot_base_with_clips_is_a_stand_in() {
     const SQUAT: &str = r#"[
-        define(kind: "sf.interact.clip_family", id: "squat", value: (base: (at: spot, parts: (loop: [(clip: "squat.hold")])))),
-        define(kind: "sf.interact.activity", id: "t.squat", value: (bases: ["squat"], moves: [(rest: (60.0, 60.0))])),
+        define(kind: "ol.interact.clip_family", id: "squat", value: (base: (at: spot, parts: (loop: [(clip: "squat.hold")])))),
+        define(kind: "ol.interact.activity", id: "t.squat", value: (bases: ["squat"], moves: [(rest: (60.0, 60.0))])),
     ]"#;
     for on in [true, false] {
         let (mut app, _) = room(SQUAT);

@@ -47,7 +47,7 @@ pub struct SpeedStep {
     /// From this speed of the limb on, m/s; at it the effect is as large as its file says.
     #[serde(deserialize_with = "above_0")]
     pub from_mps: f32,
-    /// The id of a `sf.fx.effect` record, or [`NOTHING`].
+    /// The id of a `ol.fx.effect` record, or [`NOTHING`].
     pub effect: RecordId,
 }
 

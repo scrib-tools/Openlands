@@ -5,7 +5,7 @@
 //!   The screen ("saveload", Menu layer, pauses) goes on top of the menu that opened it; its Back
 //!   pops it off the screen stack, so that menu (pause or main) is the top again.
 //! - **Listing**: one [`SaveEntryView`] per save of the world's folder (`newest_first`, meta-only
-//!   reads; a backup beside its save is no row): id = file name, order = its place there, title = the place (`sf/meta` `location_label`),
+//!   reads; a backup beside its save is no row): id = file name, order = its place there, title = the place (`ol/meta` `location_label`),
 //!   subtitle = in-game date (before it the character's name, when the list holds several characters), facts = character,
 //!   in-game date, level, time played and the date saved, reason label for quick and auto saves, `damaged` when the meta read failed. A fresh run (no world yet) lists every
 //!   world's saves in Load mode (ids `<world folder>/<file>`), as quickload
@@ -13,7 +13,7 @@
 //! - **Pictures** ([`crate::pictures`]): a row's thumbnail comes a little later; until then, and for a save without one, the
 //!   screen keeps no room for one.
 //! - **Damage** ([`crate::checks`]): a save damaged past its meta is marked a little later too.
-//! - **Names**: `sf/meta` has no save-name field, so a save's title is its place; the generated
+//! - **Names**: `ol/meta` has no save-name field, so a save's title is its place; the generated
 //!   name (`SaveLoadModel::new_name`, typed names wait for router text entry) is `OpenMW`'s default,
 //!   "Day 24 - 16 Last Seed 7 p.m.", and shows in the subtitle of every save as its in-game date.
 //! - **Choices**: New → a manual save in the slot folder; Overwrite → that file
@@ -33,7 +33,7 @@
 //! info fields and their order (`onSlotSelected`: level, in-game date and hour with a.m./p.m.,
 //! time played, file date `%Y.%m.%d`) and `formatTimeplayed`. A save's place is `mPlayerCellName` =
 //! `World::getCellName` (`apps/openmw/mwstate/statemanagerimp.cpp` `saveGame`). The date is the content's calendar
-//! (`ol_calendar::CalendarView`, from the `sf.calendar` record `main`: Morrowind's is `mw_mods`
+//! (`ol_calendar::CalendarView`, from the `ol.calendar` record `main`: Morrowind's is `mw_mods`
 //! `records/calendar.ron`, day 0 = 16 Last Seed); without one, the framework's default view.
 
 use std::collections::BTreeMap;
@@ -499,7 +499,7 @@ fn host(
                 crate::notice(toasts.as_deref_mut(), &tr(l, "saves-cant-save", &[]));
             }
             SaveLoadChoice::New(name) => {
-                info!("saves: new save ({name}; titled by its place, sf/meta has no name)");
+                info!("saves: new save ({name}; titled by its place, ol/meta has no name)");
                 saves.write(SaveRequest::slot(SaveReason::Manual));
             }
             SaveLoadChoice::Overwrite(id) => {
@@ -759,8 +759,8 @@ mod tests {
         };
         let loaded = SaveMeta { location_label: "Zz Cave".into(), ..SaveMeta::default() };
         let told = |passed: &[PassedOver]| fell_back(Some(&l), None, passed, &loaded).unwrap();
-        let (nine, nine_bak) = (passed("9-manual.sfsave", 9), passed("9-manual.sfsave.bak", 9));
-        let (eight, seven) = (passed("8-manual.sfsave", 8), passed("7-manual.sfsave.bak", 7));
+        let (nine, nine_bak) = (passed("9-manual.olsave", 9), passed("9-manual.olsave.bak", 9));
+        let (eight, seven) = (passed("8-manual.olsave", 8), passed("7-manual.olsave.bak", 7));
         let one = told(std::slice::from_ref(&nine));
         assert!(one.contains("save (Zz Hall 9 (") && one.contains("Loaded Zz Cave (") && !one.contains("more"), "{one}");
         assert_eq!(told(&[nine.clone(), nine_bak.clone()]), one, "a save and its backup are one");
@@ -804,7 +804,7 @@ mod tests {
             rows.into_iter().map(|r| (r.id.rsplit('/').next().unwrap().to_owned(), r.reason_label)).collect::<Vec<_>>()
         };
         let row = |file: &str, label: &str| (file.to_owned(), label.to_owned());
-        let expected = [row("000001-quick.sfsave", ""), row("000003-quick.sfsave", "saves-reason-quick"), row("000002-manual.sfsave", "")];
+        let expected = [row("000001-quick.olsave", ""), row("000003-quick.olsave", "saves-reason-quick"), row("000002-manual.olsave", "")];
         app.world_mut().resource_mut::<SaveSession>().world_id = 7;
         assert_eq!(rows(&mut app, SaveLoadMode::Save), expected);
         app.insert_resource(DeferLoads);
@@ -812,7 +812,7 @@ mod tests {
         // An older playthrough comes after it.
         write(8, 1, manual, 1, manual, 900);
         let all = rows(&mut app, SaveLoadMode::Load);
-        assert_eq!((all.len(), &all[..3], all[3].0.as_str()), (4, &expected[..], "000001-manual.sfsave"));
+        assert_eq!((all.len(), &all[..3], all[3].0.as_str()), (4, &expected[..], "000001-manual.olsave"));
     }
 
     /// A quicksave's row was written over by hand; that save deleted in the list, the quicksave stands there again and

@@ -54,8 +54,8 @@ Opened 2026-12-25, by commit:
 - Up and down walk the rows; left and right change the row the focus is on (on a button: the step, as everywhere). The other step keys (tab left, tab right) always change the step. A mouse drags, or presses an arrow.
 - The middle shows the person. A slider that is dragged shows each figure that got finished; none blinks (`ol_human_bevy`).
 
-**Data.** A step kind `shape` in `sf.chargen.flow`, with `shape: (front: [...], pages: [(id, title)], mixes: [...])`: the sliders in front, the parts in their order with their Fluent titles, the parts
-a second person moves. Sliders and people are the records `sf.human.slider` and `.preset`; their names are Fluent ids made from the record's id by the host. One more person, slider or part: a line in a file.
+**Data.** A step kind `shape` in `ol.chargen.flow`, with `shape: (front: [...], pages: [(id, title)], mixes: [...])`: the sliders in front, the parts in their order with their Fluent titles, the parts
+a second person moves. Sliders and people are the records `ol.human.slider` and `.preset`; their names are Fluent ids made from the record's id by the host. One more person, slider or part: a line in a file.
 
 **Who holds what.** `ol_human::measures::Shaping` (no Bevy, no words): first person, second, how much, moved sliders, and the `HumanShape` they come to, every slider within its range. `ol_ui_screens`: a step body of rows
 (choice, slider, button) that knows nothing of humans. The host (`mw_rpg_bevy`) joins the two and draws the figure as a `Human`. What is saved is the shape alone (`PlayerIdentity::shape`): opened again,

@@ -193,7 +193,7 @@ unknown fields (settle convention). Co-op: an offline product, the same file on 
 **Boundaries.** For every enclosed area, `worldgen-landuse` lays the culture's wall, hedge or fence kit along its
 ring with `settle`'s filler (whole pieces, a gate piece where a way, headland or road meets the ring), skips edges
 shared with a road ribbon or an anchor band, and writes `landuse/placements.json` (format 1, `instances` only, one
-group key per parish). `worldgen-town` turns it into a native mod, one `sf.placement_group` per parish.
+group key per parish). `worldgen-town` turns it into a native mod, one `ol.placement_group` per parish.
 
 **Scrib consumers (generic reader `ol_worldgen::landuse`, names no game).**
 - `LandUse::read(dir)`; `kind_at(x, y)` (bucket grid, pure point query); `ways()` as `roads::Segment`s of class

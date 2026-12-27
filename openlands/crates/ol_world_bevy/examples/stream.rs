@@ -587,7 +587,7 @@ fn main() {
     let mut app = App::new();
     app.register_asset_source(
         BAKED_SOURCE,
-        baked_source(world.store.clone(), BakedManifest::new(world.manifest.clone()), BTreeMap::from([(MeshCookStep::ID.to_owned(), "sfmesh".to_owned())])),
+        baked_source(world.store.clone(), BakedManifest::new(world.manifest.clone()), BTreeMap::from([(MeshCookStep::ID.to_owned(), "olmesh".to_owned())])),
     );
     let benchmark = args.scenario.is_some();
     app.add_plugins(

@@ -371,7 +371,7 @@ impl ImpostorAtlas {
     }
 }
 
-const ATLAS_MAGIC: [u8; 8] = *b"SFIMPO1\0";
+const ATLAS_MAGIC: [u8; 8] = *b"OLIMPO1\0";
 
 #[cfg(test)]
 mod tests {

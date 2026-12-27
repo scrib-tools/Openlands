@@ -30,7 +30,7 @@ use ol_records::{RecordDb, RecordError, RecordId};
 pub use view::{CalendarError, CalendarView, Date, DateTime};
 
 /// Record kind of the calendar ([`Calendar`]).
-pub const CALENDAR_KIND: &str = "sf.calendar";
+pub const CALENDAR_KIND: &str = "ol.calendar";
 /// Record id of the calendar the clock uses.
 pub const CALENDAR_ID: &str = "main";
 

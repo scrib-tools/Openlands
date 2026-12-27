@@ -62,18 +62,18 @@ One file per save, built in memory off-thread and written in one go. Little-endi
 
 | Part | Content |
 |---|---|
-| Preamble (fixed 64 bytes) | magic `SFSV`, container version (u16), file kind (`World` / `Character`), TOC offset and length, blake3 of the TOC, total file length |
+| Preamble (fixed 64 bytes) | magic `OLSV`, container version (u16), file kind (`World` / `Character`), TOC offset and length, blake3 of the TOC, total file length |
 | TOC (postcard) | one entry per section: key `(owner, name)`, schema version (u32), codec (`Raw`, `Lz4`), offset, stored length, raw length, blake3 of the stored bytes, flags (`Optional`, `Dormant`) |
-| Sections | in TOC order; `sf/meta` first and `Raw`, so a save list reads preamble + TOC + meta (a few KiB) |
+| Sections | in TOC order; `ol/meta` first and `Raw`, so a save list reads preamble + TOC + meta (a few KiB) |
 
-- **Owner** is `sf` (framework), the adapter's name (`mw`), or a mod id. Names are owner-local
-  (`sf/overlay`, `mw/globals`, `better_lanterns/script`). Owners map to mods, which drives dormancy.
+- **Owner** is `ol` (framework), the adapter's name (`mw`), or a mod id. Names are owner-local
+  (`ol/overlay`, `mw/globals`, `better_lanterns/script`). Owners map to mods, which drives dormancy.
 - Truncation is caught by the total length; bit rot by the hashes; a wrong file by the magic.
 - Limits on decode (untrusted input: shared saves, guest files): TOC ≤ 1 MiB, ≤ 4 096 sections, raw section
   ≤ 256 MiB, decompression into a buffer of the declared raw length only. Decoding never panics.
 - The codec byte lets `Zstd` be added later without a container change.
 
-### `sf/meta` (always present, never compressed)
+### `ol/meta` (always present, never compressed)
 
 World id (u128, random at new game), save id (u128), parent save id, sequence number in the world,
 save reason (`Manual`, `Quick`, `Auto`, `Exit`, `GuestLeft`), wall-clock time (display only), game time,
@@ -90,23 +90,23 @@ stable ids (`PlacementId`, spawn ids, `RecordId`, `PlayerKey`, mod ids) and posi
 
 | Section | Owner crate | Content |
 |---|---|---|
-| `sf/meta` | `ol_save` | above |
-| `sf/thumbnail` | `ol_save_bevy` | small picture (16:9 RGB PNG, `image`); `Optional`; never loaded into the world ("Pictures") |
-| `sf/clock` | `ol_sky` | `SkyClock` days and time scale, sim tick |
-| `sf/weather` | `ol_weather`, `ol_wind`, `ol_surface` | `WeatherState { seed, overrides }`, `WindState`, `SurfaceSave` (v2, surface weather W1; v1 migrates with none) |
-| `sf/records` | `ol_records` | the **runtime record overlay**: records created in play (spells, potions, enchantments: Bethesda's "created objects") under a `save:` id namespace, and runtime patches to existing records as (kind, id, field path, `Value`), the same ops mods use |
-| `sf/overlay` | `ol_world` | `PlacementOverlay`: removed, moved, spawned and hidden placements, per-system state blobs, spawn counter |
-| `sf/rpg` | `ol_rpg` | `WorldRpg`: quests, journal, known topics |
-| `sf/ai` | `ol_ai` (registered by `sections::ai`) | `AiSave`: per actor, the directive stack (v1; schedule, tier-0 and activity state join by version steps, ai.md "Saves") |
-| `sf/quests` | `ol_rpg::tracked` (registered by `sections::quests`) | `PlayerQuests` by `PlayerKey`: the quest each player follows, or that they stopped (v1; none written when nobody chose, an older save loads with none) |
-| `sf/services` | `ol_rpg::service` (registered by `sections::services`) | `WorldServices`: merchant purses by stable actor key (v1; none written when empty, an older save loads with none; trade sessions never saved, services.md "Saves") |
-| `sf/party` | `ol_save_bevy` (`ol_net` later) | player keys and names, party leader, co-op settings (friendly fire) |
-| `sf/character/<player key>` | per character | `CharacterSave` (below), one section per player who ever played here |
+| `ol/meta` | `ol_save` | above |
+| `ol/thumbnail` | `ol_save_bevy` | small picture (16:9 RGB PNG, `image`); `Optional`; never loaded into the world ("Pictures") |
+| `ol/clock` | `ol_sky` | `SkyClock` days and time scale, sim tick |
+| `ol/weather` | `ol_weather`, `ol_wind`, `ol_surface` | `WeatherState { seed, overrides }`, `WindState`, `SurfaceSave` (v2, surface weather W1; v1 migrates with none) |
+| `ol/records` | `ol_records` | the **runtime record overlay**: records created in play (spells, potions, enchantments: Bethesda's "created objects") under a `save:` id namespace, and runtime patches to existing records as (kind, id, field path, `Value`), the same ops mods use |
+| `ol/overlay` | `ol_world` | `PlacementOverlay`: removed, moved, spawned and hidden placements, per-system state blobs, spawn counter |
+| `ol/rpg` | `ol_rpg` | `WorldRpg`: quests, journal, known topics |
+| `ol/ai` | `ol_ai` (registered by `sections::ai`) | `AiSave`: per actor, the directive stack (v1; schedule, tier-0 and activity state join by version steps, ai.md "Saves") |
+| `ol/quests` | `ol_rpg::tracked` (registered by `sections::quests`) | `PlayerQuests` by `PlayerKey`: the quest each player follows, or that they stopped (v1; none written when nobody chose, an older save loads with none) |
+| `ol/services` | `ol_rpg::service` (registered by `sections::services`) | `WorldServices`: merchant purses by stable actor key (v1; none written when empty, an older save loads with none; trade sessions never saved, services.md "Saves") |
+| `ol/party` | `ol_save_bevy` (`ol_net` later) | player keys and names, party leader, co-op settings (friendly fire) |
+| `ol/character/<player key>` | per character | `CharacterSave` (below), one section per player who ever played here |
 | `<adapter>/<name>` | adapter | adapter state (Scrib: MWScript globals and locals, its NPC rule state) |
 | `<mod id>/script` | `ol_script` | that mod's `ContextSnapshot` (storage, entity-script states, timers, RNG) |
 
 **Overlay blobs.** Per-placement state blobs (`physics` v1, `stats` v1: a touched actor's sheet, stats.md;
-container contents; AI state is `sf/ai`, never blobs, ai-as-built.md "AI5") are already keyed by owning system. The overlay codec gains a **blob version table**
+container contents; AI state is `ol/ai`, never blobs, ai-as-built.md "AI5") are already keyed by owning system. The overlay codec gains a **blob version table**
 (system → schema version) so each system migrates its own blobs (overlay format v2, `ol_world`).
 
 ### Dead actors
@@ -149,7 +149,7 @@ the function each system already runs when a placement leaves R0 (physics.md "De
 4. **Write** off-thread ("Corruption safety"); gameplay continues; a second request queues.
 5. **Done** event with size per owner (UI, `ol_diag`).
 
-Equal state gives equal bytes (ordered maps, no time outside `sf/meta`), so round trips compare bytes.
+Equal state gives equal bytes (ordered maps, no time outside `ol/meta`), so round trips compare bytes.
 
 ### Save on quit
 
@@ -174,7 +174,7 @@ while a load runs, or in a dev run for a test level. The player sets the interva
 Load is a **full replace**, never a merge into the running world:
 
 1. Read the file and verify the preamble, TOC and every hash (off-thread).
-2. Decode `sf/meta`; compare with the current profile ("Mod-list changes"); report or prompt.
+2. Decode `ol/meta`; compare with the current profile ("Mod-list changes"); report or prompt.
 3. Migrate each section to its current version and decode (off-thread).
 4. On the main thread, behind a fade: despawn gameplay entities, reset resources, apply in order:
    records → overlay → clock and weather → rpg → party and characters → adapter → scripts (restore, then
@@ -197,7 +197,7 @@ Load is a **full replace**, never a merge into the running world:
   (units, meanings) still need a bump; reviewers check.
 - **Golden saves**: synthetic saves of every released section version stay in the repository and must
   load and migrate to their expected values.
-- **Field-path patches survive struct changes**: `sf/records` patches address fields by path, so a
+- **Field-path patches survive struct changes**: `ol/records` patches address fields by path, so a
   patch to a field that no longer exists is dropped with a report rather than breaking the section.
 - **Mods**: a mod's script state migrates in its own `core.on_load(info)` with `old_version`
   (scripting.md). Mods own no other binary sections today; if they gain some, the same version rules apply.
@@ -271,9 +271,9 @@ data for a plugin that is no longer in the list.
 
 ## Slots and files
 
-- `<user data>/saves/single/<world id>/<n>-<reason>.sfsave`, `<user data>/saves/coop/<world id>/...`
+- `<user data>/saves/single/<world id>/<n>-<reason>.olsave`, `<user data>/saves/coop/<world id>/...`
   (net.md: co-op apart). A folder per world groups a playthrough (OpenMW's per-character folders).
-- `<user data>/characters/<world id>/<player key>.sfchar`: guest character files, with one `.bak`.
+- `<user data>/characters/<world id>/<player key>.olchar`: guest character files, with one `.bak`.
 
 ## Size and time budgets
 
@@ -292,10 +292,10 @@ deformation), revisit per-region files or SQLite (Minecraft's per-chunk regions)
 
 Single-player is a host with one player: same file, same sections.
 
-- **Host world save**: every section above, with one `sf/character/<key>` per player who ever joined: the
+- **Host world save**: every section above, with one `ol/character/<key>` per player who ever joined: the
   last known state of every guest (net.md). Only the host writes it.
-- **Guest character file** (`.sfchar`, kind `Character`): `sf/meta` (world id, player key, the world save
-  id and sequence it came from, play time) and `sf/character` holding **the same bytes** (version, hash)
+- **Guest character file** (`.olchar`, kind `Character`): `ol/meta` (world id, player key, the world save
+  id and sequence it came from, play time) and `ol/character` holding **the same bytes** (version, hash)
   as the host's section. The host sends them over the reliable channel after every host save and when the
   guest leaves; the guest checks the hash and writes atomically.
 - **Join**: the handshake carries the guest's player key and, if any, its file's (world id, sequence,
@@ -332,7 +332,7 @@ All on synthetic data.
 - **Mods**: each diff case; a missing mod's script state, blobs, spawns and stacks survive saves and
   reattach on return; `clean` drops exactly them.
 - **Canonical round trip** (headless Bevy, `ol_level`): pick up, move props, kill an NPC, advance a
-  quest, run timers → save → load → save: identical sections apart from `sf/meta`.
+  quest, run timers → save → load → save: identical sections apart from `ol/meta`.
 - **Leave, come back** (`scrib/crates/mw_exterior_bevy/src/come_back_tests.rs`): play changes every registered section, the
   exit save, a fresh run's Continue, a second save with equal sections. A section whose data `play` leaves as in an untouched
   game fails it by name, so a new one gets its data there.
@@ -379,7 +379,7 @@ and missing mods (dormant data kept until cleaned). Table: [archive](archive/sav
 Full log and measurements: [archive](archive/save-history.md#as-built-s1-s2).
 
 - **Container**: the preamble's hash also covers the TOC; section offsets count from the TOC's end
-  (`read_meta` reads the head only); sections tile contiguously in key order (`sf/meta` first, raw); LZ4
+  (`read_meta` reads the head only); sections tile contiguously in key order (`ol/meta` first, raw); LZ4
   only from 128 B and when smaller, a declared ratio past 255:1 refused before allocating; decoding is
   strict (trailing bytes refused), so an unbumped shape change fails by name. Read-back opens the temp
   file as a `SaveFile` and checks every section hash before the rename (cross-review C9). The `.bak` is a
@@ -404,14 +404,14 @@ Full log and measurements: [archive](archive/save-history.md#as-built-s1-s2).
   autosave waits behind a closed gate; `SaveConfig::background = false` runs inline.
 - **Section types and versions live in `ol_save_bevy::sections`**, not the owner crates (owners stay
   save-agnostic; shape goldens fail here); the game wires resources with `read`/`write` closures.
-  `sf/overlay` = `{ overlay bytes, blob_versions }` (the table is in the section; migrating old blobs waits
-  for `ol_world` blob iteration, overlay v2; the flush is the game's `get` returning a copy). `sf/records`:
+  `ol/overlay` = `{ overlay bytes, blob_versions }` (the table is in the section; migrating old blobs waits
+  for `ol_world` blob iteration, overlay v2; the flush is the game's `get` returning a copy). `ol/records`:
   `RecordOverlay` (created records under `save:`, field-path patches, `apply` reports skips, values as
   `SavedValue`, a frozen `ol_records::Value`) lives here until `ol_records` has a runtime overlay.
   `<mod>/script`: an unrun saved context stays dormant; a running context the save lacks keeps its state.
-- Not built: `PlayerKey` stays in `ol_rpg`; `sf/party` (S4). `sf/thumbnail`: "Pictures".
+- Not built: `PlayerKey` stays in `ol_rpg`; `ol/party` (S4). `ol/thumbnail`: "Pictures".
 - **Drift guard**: `serde-reflection` shape goldens `tests/shapes/<owner>.<family>.v<version>.json`;
-  golden saves `tests/golden/s2.sfsave` (character v1, loads through migration) and `character-v2.sfsave` (re-saves to the same raw bytes); bless `OL_SAVE_BLESS=1`.
+  golden saves `tests/golden/s2.olsave` (character v1, loads through migration) and `character-v2.olsave` (re-saves to the same raw bytes); bless `OL_SAVE_BLESS=1`.
   Fuzz is in-test and deterministic (every truncation, every bit flip, 20k mutations), not `cargo fuzz`.
 - **Budgets** (`cargo test -p ol_save_bevy --release budgets -- --nocapture`, synthetic 100-hour world):
   met (2.55 MiB, encode + write ~30 ms, load ~35 ms) except the main-thread snapshot, 3.5-5.6 ms warm and
@@ -439,14 +439,14 @@ Full log and measurements: [archive](archive/save-history.md#as-built-s1-s2).
 - **Two-phase apply (C3):** the character player-key check is a `check_keyed` (before any reset), so built-in
   applies are infallible. A fallible `family` `set` that still fails returns `LoadError::Apply`
   (`partly_loaded()`: the game returns to the main menu) and closes the gate with `LOAD_FAILED` until a load succeeds.
-- **Identity (C2, framework half):** before decoding, a save whose `sf/meta` content id differs from `SaveIdentity`'s
+- **Identity (C2, framework half):** before decoding, a save whose `ol/meta` content id differs from `SaveIdentity`'s
   (both non-empty) is refused (`LoadError::Content`); a load-order difference only logs (missing mods warn). The diff
   dialog stays S3.
 - **Overlay blob versions (C7):** blobs older than `BlobVersions` are refused like newer ones: one table can't label
   a mix of unmigrated and rewritten blobs, so a `declare()` bump must ship with its migration (overlay v2).
 - **Pending autosave (C8):** an Auto save `can_save` refuses reports `Refused` once, then is re-asked every
   `AUTOSAVE_RETRY` (1 s play time) until a save succeeds or a load is requested.
-- **`sf/character` v2:** `ActionState` gained `forced`/`lock` and `ModeState` `moveset` (combat C1a) without a bump,
+- **`ol/character` v2:** `ActionState` gained `forced`/`lock` and `ModeState` `moveset` (combat C1a) without a bump,
   so S2 saves failed to decode; v1 is frozen in `sections::character::legacy::v1` with a typed step (new fields
   `None`), guarded by `legacy_shapes_match_their_goldens`.
 
@@ -455,7 +455,7 @@ Full log and measurements: [archive](archive/save-history.md#as-built-s1-s2).
 - Game side `mw_saves_bevy::menu` lists the world folder (`SlotDir::list`) into `ol_ui_screens` `SaveLoadModel` (a
   fresh run's Load lists every world) and maps its choices to `SaveRequest` (`Slot` Manual / `Path`) and `LoadRequest`;
   delete removes the file and its `.bak`, unless that is another save (`ol_save::delete`, 2026-12-22); a closed `SaveGate` refuses with a notice. Fields and the default name port
-  OpenMW `savegamedialog.cpp`. No name field in `sf/meta` (v2 + a v1 decoder + request plumbing): a save is titled
+  OpenMW `savegamedialog.cpp`. No name field in `ol/meta` (v2 + a v1 decoder + request plumbing): a save is titled
   by `location_label`, which the game now fills (`SaveDisplay`). Test: `mw_exterior_bevy` pause_menu tests.
 - **Place title (2026-12-22)**: `location_label` is the player's cell as OpenMW's `mPlayerCellName` names it
   (`World::getCellName`, `apps/openmw/mwworld/worldimp.cpp` at 4e718b50): the interior or named exterior cell, else the

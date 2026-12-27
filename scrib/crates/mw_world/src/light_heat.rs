@@ -12,7 +12,7 @@ pub const KIND: &str = "mw.light.heat";
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LightHeat {
-    /// The id of a `sf.heat.source` record that is a plume.
+    /// The id of a `ol.heat.source` record that is a plume.
     pub source: RecordId,
     /// Times that record's metres, and times the scale the light is placed at.
     #[serde(default = "as_it_is", deserialize_with = "above_0")]

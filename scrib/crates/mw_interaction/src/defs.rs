@@ -6,7 +6,7 @@
 //! object's frame, metres, Y up; a slot frame is the user's **root on the floor** (y = 0; `band`
 //! carries the surface height and picks the clip band) and its +Z is the way the user faces; an
 //! entrance's approach point is on the floor where the enter clip starts. Pose families and verbs
-//! are data: the measuring tells [`Shape`]s apart, and the `measured` map of the `sf.interact.clip_family` records
+//! are data: the measuring tells [`Shape`]s apart, and the `measured` map of the `ol.interact.clip_family` records
 //! (`scrib/base/records/interaction.ron`, keyed by the shape's name as written here: `Chair`, `BedEdge`) gives
 //! each its clip family (`seat.chair`), whose kind (`seat`) is the slot's pose family; a shape no record names gets no
 //! slot. Verbs `sit` / `lie` / `lean` ([`crate::activation::verb`]). The clip families are the

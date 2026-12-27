@@ -27,7 +27,7 @@ systems), the Morrowind adapter `mw_interaction` (defs from records and meshes) 
   a placement with a def enters R0 and `Remove` when it leaves. The shell keeps `InteractionIndex`, a
   `PointIndex<Entity>` (`ol_interaction_bevy/src/lib.rs:218`; core `ol_interaction/src/index.rs:122`, grid
   buckets); `find_slots` (`index.rs:233`) returns slots in radius by `advert x falloff`, ties by `SlotRef`.
-- **Defs from data (IN48).** Mod record files (`sf.interact.def` / `.bind` / `.verb`) overlay the code defs:
+- **Defs from data (IN48).** Mod record files (`ol.interact.def` / `.bind` / `.verb`) overlay the code defs:
   `ol_interaction::data` compiles and overlays, the shell's `InteractionData` (`ol_interaction_bevy/src/data.rs`)
   resolves per record (cached) or per placement (`resolve_fresh`). The game's furniture, door and light hooks pick
   through it (`mw_interaction_bevy/src/data.rs:68`; furniture `index.rs:143`: the breakables table still wins on
@@ -37,12 +37,12 @@ systems), the Morrowind adapter `mw_interaction` (defs from records and meshes) 
   `Insert` when the old slot keys are a prefix of the new, else `Remove { SlotDisabled }` + `Insert` + the saved
   rest (`data.rs:139`). The host rebuilds at load and on `LiveRecords` change (`mw_exterior_bevy/src/exterior.rs`).
   The vocabulary is the pack's (`mw_interaction/src/data.rs`: offered rows' verbs and prompts, code tags, materials,
-  families) plus `sf.interact.verb` records (builtin `scrib/base/records/interaction.ron`: `search`, `pickpocket`,
+  families) plus `ol.interact.verb` records (builtin `scrib/base/records/interaction.ron`: `search`, `pickpocket`,
   `browse`, `pass`); prompt words come from `input.rs` `verb_label` (a data label, else the row's prompt).
   Example mod: `mw_mods/data/examples/interact_example.ron` (not loaded). Over the real install (`tests_reach.rs`,
   IN48e/f): the example validates with zero issues, and a temp mod file gives a Tradehouse static "Read" through a
   dev rebuild, deleted -> gone.
-- **What a use does, from data (IN49a).** An `sf.interact.outcome` record (`ol_interaction/src/outcome.rs`) answers a verb on
+- **What a use does, from data (IN49a).** An `ol.interact.outcome` record (`ol_interaction/src/outcome.rs`) answers a verb on
   the objects it matches: `needs` refuse the use in the gates (text key: `InteractionData::reason_text`), else its states
   go through `InteractionObjectStates` and the tag mirror (so `requires` and the save blob see them), its noise through
   `NoiseInbox`, and one `OutcomeRequested` hands the names (text, sound, clip, items, stats, screen) to the host. A verb's
@@ -54,13 +54,13 @@ systems), the Morrowind adapter `mw_interaction` (defs from records and meshes) 
 - **Ladders (IN43).** A `Ladder` slot's use claims it and puts the body on its chain (`ol_interaction_bevy/src/ladder.rs`, core `ol_interaction/src/ladder.rs`): the stick
   along the view climbs, a push past an end steps off, a jump or a hit lets go. The body is `Carried` (`ol_action_bevy/src/lib.rs`); a save stands it at `Carried::rest`. The player's
   refusals: `mw_interaction_bevy/src/ladder.rs`. The body climbs by the metres (`mw_player_bevy/src/ladder_climb.rs`, clip family from the slot's `clips`), the weapon goes away (`combat.rs` `PutAway`), a dead climber lets go (`LetGoOfLadder`). No hands on rungs, no characters yet. Shown in `touch-lab`. Spec: `interaction-ladders.md`.
-- **Levers, buttons, switches (IN34).** An `sf.interact.link` record (`ol_interaction/src/link.rs`: `from`, `to`, `runs: { "pull": "open" }`) runs a verb on other
+- **Levers, buttons, switches (IN34).** An `ol.interact.link` record (`ol_interaction/src/link.rs`: `from`, `to`, `runs: { "pull": "open" }`) runs a verb on other
   objects when a use of its source counted (`ol_interaction_bevy/src/link.rs`, after the outcomes): a `ScriptActivate` by the same actor, so the target's gates run and its scripts
   do not; a verb the target does not offer now is silent. The lever's position is a state of its own outcome. Names are the host's (`LinkNames`). Loops and chains over
   `interact.link.max_steps` end with one report; an absent target owes each link's last verb (`PendingLinks`); a loaded one without a def or the verb is reported once and owes nothing.
   The game (`mw_interaction_bevy/src/links.rs`) keeps those in the overlay (owner `link`) and names references `ref:<content file>#<index>` (one no loaded cell has is reported, not named); a level names its objects `level:<level>/<name>` (`mw_exterior_bevy/src/level/link_names.rs`).
   A level object whose def has a door slot swings: kinematic body in `DoorBodies` and a `DoorPivot` from `ol_level_bevy::place`, its rest saved by `door::save_rest`, restored in `object_states.rs`. Shown in `touch-lab`: lever and gate, button and bell, a stuck lever.
-- **A used object moves.** `motions` of an `sf.interact.def` (`ol_interaction/src/motion.rs`: `while` tags, `move`, `turn`, `swing`) pose
+- **A used object moves.** `motions` of an `ol.interact.def` (`ol_interaction/src/motion.rs`: `while` tags, `move`, `turn`, `swing`) pose
   what is drawn, then its body (`ol_interaction_bevy/src/motion.rs`, `Movers` filled by the host): level objects (`ol_level_bevy/src/place.rs`) and
   streamed statics, activators and containers (`mw_interaction_bevy/src/index.rs` `by_motions`: visuals under a `MotionPivot`,
   `Mover::streamed` while in R0; posed from the saved states outside it). Baked meshes leave them out (`mw_bake/src/far.rs`
@@ -100,11 +100,11 @@ systems), the Morrowind adapter `mw_interaction` (defs from records and meshes) 
   `PropDamage` per blow and object plus `BlowLanded`. It goes through the registered objects once per blow, for those near it. An arrow or a throw is one `Flight` blow along its way
   (`prop_blows.rs` `flights`: kind `arrow`, the shot's own damage; it breaks a light pot and flies on). End to end: `mw_rpg_bevy/src/prop_attack_tests.rs`. In the touch lab (IN-BREAK): `mw_exterior_bevy/src/level/touch_lab_tests/breaks.rs`; only a level's `placed` records break, its greybox objects are no placements.
 - **What a blow looks and sounds like (C14).** Two readers of `BlowLanded`, each the record named by the object's material tag, else `default`:
-  `mw_player_bevy/src/surface_fx.rs` (`sf.fx.surface`, `fx.hits.enabled`) and `mw_audio_bevy/src/impacts.rs` `blows` (`sf.audio.impact` as a hit of
+  `mw_player_bevy/src/surface_fx.rs` (`ol.fx.surface`, `fx.hits.enabled`) and `mw_audio_bevy/src/impacts.rs` `blows` (`ol.audio.impact` as a hit of
   `audio.impact.blow_ns`, `audio.impact.enabled`, off by default). The same whether it breaks or stands. A fixed crate is a wall to the swing too: a
   `SwingMetWorld` on the body of an object struck in the last 30 ticks shows nothing. One more material: a record in each file.
 - **Whose the loot is (C14).** `breakable.rs` tells every spilled piece (`CameOut`; not what a player put in, by item as `PutIn` knows it) and what stays
-  of a broken stack; `mw_crime_bevy` `pass_on` gives each the container's ownership as its own `ObjectLaw` (`ObjectLaws::pass_on`), saved in `sf/crime`,
+  of a broken stack; `mw_crime_bevy` `pass_on` gives each the container's ownership as its own `ObjectLaw` (`ObjectLaws::pass_on`), saved in `ol/crime`,
   so taking it is a theft. `LooseItem::owned` still has no reader.
 - **Breaking out.** `mw_rpg_bevy/src/breakable.rs` (IN38b2) on each removing `Destroyed` after `Release`:
   `remove_broken` -> `ActivePlacements::remove_live` (`mw_scripts_bevy/src/lib.rs`: hooks, overlay removal, the
@@ -187,7 +187,7 @@ systems), the Morrowind adapter `mw_interaction` (defs from records and meshes) 
   test scene or with `mw.dev.letter_keys` on (`mw_game_core/src/dev_keys.rs`).
 - **Held prop (IN35)**: a grab links the item to the body (`mw_interaction_bevy/src/held.rs` `link`:
   `ol_interaction_bevy::HeldProp { prop, class, gates }`, the class from the data layers' bindings on the pivot's
-  `ItemBase`). The class's `<class>.carry` use names a `sf.interact.carry_class` (speed, sprint, roll; base mod
+  `ItemBase`). The class's `<class>.carry` use names a `ol.interact.carry_class` (speed, sprint, roll; base mod
   `one_hand`/`pole`/`two_hand`) that `carry_commands` applies in both views. Third person + a carried prop with a carry
   use: the use runs; the shared host (`ol_people_bevy/src/held_host.rs`; the player body's `HeldDrawn` from
   `mw_player_bevy/src/held.rs`) feeds bones and the clip clock, plays the use clip on the upper (or full) montage slot, and after Evaluate puts the prop on the hand bone (`HeldAttach` → `Carrier::set_attached`: the
@@ -251,7 +251,7 @@ systems), the Morrowind adapter `mw_interaction` (defs from records and meshes) 
   (log `leaves the piece out`), the next NPC still sits on it.
   **Names and offers** (2026-12-07): the defs' clip families are the contract and the bake names its slots after them
   (`seat.bed_edge.b52.*`, `counter.bar.*`, `lean.wall.*`); a fallback family serves its own kind only
-  (`SeatClipSets::with_fallbacks`: tables lean with `counter.bar`), set per kind by `sf.interact.clip_fallback` records
+  (`SeatClipSets::with_fallbacks`: tables lean with `counter.bar`), set per kind by `ol.interact.clip_fallback` records
   (builtin mod `interaction.ron`); a data slot may name a new family of a known kind, and one naming none sits with its
   kind's fallback. The player loads every family the loaded defs name (`mw_player_bevy::pose_clip_families`,
   `is_pose_clip`) and warns once about baked pose clips of no known family (`pose_clips_to_load`). `offered_verbs` drops a pose slot the host cannot play (`SeatClipSets::playable`),
@@ -396,8 +396,8 @@ systems), the Morrowind adapter `mw_interaction` (defs from records and meshes) 
   `kept_count` with the blow's seed (`fragile_losses`). Defs (IN37c2, `mw_interaction_bevy/src/bash.rs`): `bash` in the code default (before data layers) of every non-organic door and container in R0: swing `door_def`, travel doors' `bash_def` (`DoorHook` non-swing branch, `TravelDoors`), census and breakable containers' defs, else `bash_def`; switch `mw.rules.interaction.bash` read at index time; sitting off keeps a container's `open` + `bash`. Offered only while `locked` (crime LW6 sets it; not built).
 
 - **Object use (OU0-OU3, 2026-12-03)**: an object is held *for a use*; grips, finger poses, keypoints, `keep` rules and
-  bindings are records (`ol_interaction/src/object_use.rs`: kinds `sf.interact.prop_class`, `sf.interact.use`
-  (`<class>.<use>`), `sf.anim.hand_pose`, `sf.anim.hand_frame`; keypoints as bounds expressions such as
+  bindings are records (`ol_interaction/src/object_use.rs`: kinds `ol.interact.prop_class`, `ol.interact.use`
+  (`<class>.<use>`), `ol.anim.hand_pose`, `ol.anim.hand_frame`; keypoints as bounds expressions such as
   `"top&min_z+0.03z"`). `ObjectUseData` (`ol_interaction_bevy/src/object_use.rs`) is rebuilt with the interaction
   data by `mw_interaction_bevy::data::rebuild` (load + dev reload); a def layer's `prop_class` names an object's class
   (`InteractionData::prop_class`). Runtime (`ObjectUseSystems::Step`, Update): `StartUse` -> `ActiveUse`; the use
@@ -457,7 +457,7 @@ systems), the Morrowind adapter `mw_interaction` (defs from records and meshes) 
 
 ### Activities (chains of uses as data)
 
-- **Record.** `sf.interact.activity` (`ol_interaction/src/activity.rs`): roles (a slot by tags, a prop by class near it) and steps (`in`,
+- **Record.** `ol.interact.activity` (`ol_interaction/src/activity.rs`): roles (a slot by tags, a prop by class near it) and steps (`in`,
   `take`, `put_back`, `use`, `wait`, `repeat`). Built with the object uses into `ObjectUseData::activities()`
   (`ol_interaction_bevy/src/object_use.rs:60`), reloaded and its issues logged with them. Shipped: `tavern.drink_and_sit`
   (`scrib/base/records/activities.ron`).

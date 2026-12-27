@@ -494,29 +494,29 @@ impl ComposeScreenParts {
 pub(crate) fn spawn_compose_screen(mut commands: Commands, colors: Res<ScreenColors>, roots: Query<Entity, Added<ComposeScreen>>) {
     for root in &roots {
         let c = &mut commands;
-        let screen = kit::full_screen(c, root, "sf-compose", "", &colors);
-        let columns = ["sf-compose-options", "sf-compose-entries"];
+        let screen = kit::full_screen(c, root, "ol-compose", "", &colors);
+        let columns = ["ol-compose-options", "ol-compose-entries"];
         let [left, middle] = std::array::from_fn(|i| kit::list(c, screen.body, columns[i], SHARES[i]));
-        let (right, end) = column_with_end(c, screen.body, ["sf-compose-right", "sf-compose-made"], SHARES[2]);
+        let (right, end) = column_with_end(c, screen.body, ["ol-compose-right", "ol-compose-made"], SHARES[2]);
         let holder = |c: &mut Commands, name, parent| c.spawn((part(name), Section, Node { flex_shrink: 0.0, ..column(0.0) }, ChildOf(parent))).id();
         // In an empty list's place.
         let nothing = |c: &mut Commands, parent| {
             let place = Node { flex_shrink: 0.0, margin: UiRect::left(text_px(GAP[1])), ..kit::reading_width() };
-            c.spawn((label("sf-compose-none", "", &colors), crate::widgets::breaks_words(), ChildOf(parent))).insert(place).id()
+            c.spawn((label("ol-compose-none", "", &colors), crate::widgets::breaks_words(), ChildOf(parent))).insert(place).id()
         };
-        let left_title = kit::group(c, left, "sf-compose-title", "", &colors);
+        let left_title = kit::group(c, left, "ol-compose-title", "", &colors);
         let no_options = nothing(c, left);
-        let options = holder(c, "sf-compose-list", left);
-        let entries_title = kit::group(c, middle, "sf-compose-title", "", &colors);
+        let options = holder(c, "ol-compose-list", left);
+        let entries_title = kit::group(c, middle, "ol-compose-title", "", &colors);
         let no_entries = nothing(c, middle);
-        let lines = holder(c, "sf-compose-list", middle);
-        let name_label = kit::group(c, right, "sf-compose-title", "", &colors);
+        let lines = holder(c, "ol-compose-list", middle);
+        let name_label = kit::group(c, right, "ol-compose-title", "", &colors);
         // In a line of its own: the field grows along its parent.
-        let named = c.spawn((part("sf-compose-named"), Node { flex_shrink: 0.0, ..Node::default() }, ChildOf(right))).id();
-        let name = text_field(c, named, "sf-compose-input", NAME_MAX, &colors);
+        let named = c.spawn((part("ol-compose-named"), Node { flex_shrink: 0.0, ..Node::default() }, ChildOf(right))).id();
+        let name = text_field(c, named, "ol-compose-input", NAME_MAX, &colors);
         c.entity(name).insert(ComposePart::Name);
-        let totals = holder(c, "sf-compose-totals", right);
-        let (make, note) = make_line(c, end, ["sf-compose-makes", "sf-compose-make", "sf-compose-note"], &colors);
+        let totals = holder(c, "ol-compose-totals", right);
+        let (make, note) = make_line(c, end, ["ol-compose-makes", "ol-compose-make", "ol-compose-note"], &colors);
         c.entity(make).insert(ComposePart::Make);
         c.entity(root).insert(ComposeScreenParts {
             screen,
@@ -550,7 +550,7 @@ fn slider_of(value: &ComposeValue) -> Option<(StatBar, (SliderRange, SliderStep,
 
 /// A value's line: its name and the value in words, a choice's between its two buttons; under a number a slider between them.
 fn spawn_row(c: &mut Commands, parent: Entity, row: &ComposeRow, colors: &ScreenColors) -> RowParts {
-    let made = kit::row(c, parent, "sf-compose-row", "", "", colors);
+    let made = kit::row(c, parent, "ol-compose-row", "", "", colors);
     let side = GAP[1] * 2.0;
     c.entity(made.button).insert(ComposePart::Value(row.key)).entry::<Node>().and_modify(move |mut node| {
         // Set in, as it belongs to the entry above.
@@ -560,7 +560,7 @@ fn spawn_row(c: &mut Commands, parent: Entity, row: &ComposeRow, colors: &Screen
         node.column_gap = text_px(GAP[1]);
     });
     let step = |c: &mut Commands, parent, sign: &str, part| {
-        let entity = c.spawn((framed_button("sf-compose-step", sign, colors), part, ChildOf(parent))).id();
+        let entity = c.spawn((framed_button("ol-compose-step", sign, colors), part, ChildOf(parent))).id();
         c.entity(entity).entry::<Node>().and_modify(|mut node| node.flex_shrink = 0.0);
         entity
     };
@@ -568,15 +568,15 @@ fn spawn_row(c: &mut Commands, parent: Entity, row: &ComposeRow, colors: &Screen
     let Some((bar, state)) = slider_of(&row.value) else {
         // The name at its own width: with no room beside it the steps and the words go under it together.
         c.entity(made.label).entry::<Node>().and_modify(|mut node| node.flex_basis = Val::Auto);
-        let controls = c.spawn((part("sf-compose-controls"), Node { flex_shrink: 0.0, column_gap: text_px(GAP[1]), margin: UiRect::left(Val::Auto), ..line() }, ChildOf(made.button))).id();
+        let controls = c.spawn((part("ol-compose-controls"), Node { flex_shrink: 0.0, column_gap: text_px(GAP[1]), margin: UiRect::left(Val::Auto), ..line() }, ChildOf(made.button))).id();
         let less = step(c, controls, "<", less);
         c.entity(made.value).insert((Node { min_width: text_px(CHOICE_WIDTH), flex_shrink: 0.0, ..Node::default() }, TextLayout::justify(Justify::Center), ChildOf(controls)));
         let more = step(c, controls, ">", more);
         return RowParts { button: made.button, less, text: made.value, more, slider: None };
     };
-    let controls = c.spawn((part("sf-compose-controls"), Node { width: Val::Percent(100.0), column_gap: text_px(GAP[1]), ..line() }, ChildOf(made.button))).id();
+    let controls = c.spawn((part("ol-compose-controls"), Node { width: Val::Percent(100.0), column_gap: text_px(GAP[1]), ..line() }, ChildOf(made.button))).id();
     let less = step(c, controls, "-", less);
-    let slider = spawn_slider(c, controls, ["sf-compose-slider", "sf-compose-thumb"], bar, state, colors);
+    let slider = spawn_slider(c, controls, ["ol-compose-slider", "ol-compose-thumb"], bar, state, colors);
     c.entity(slider.0).insert(ComposeSlider(row.key)).entry::<Node>().and_modify(|mut node| {
         (node.width, node.flex_grow, node.flex_basis, node.min_width) = (Val::Auto, 1.0, Val::Px(0.0), Val::Px(0.0));
     });
@@ -675,14 +675,14 @@ fn write_left(commands: &mut Commands, model: &ComposeScreenModel, parts: &mut C
     let list = parts.left.parent();
     parts.left.sync(commands, keys, |commands, line| {
         let part = match line {
-            LeftLine::Group(title) => return kit::group(commands, list, "sf-compose-group", title.clone(), colors),
+            LeftLine::Group(title) => return kit::group(commands, list, "ol-compose-group", title.clone(), colors),
             LeftLine::Part(part) => *part,
         };
         if part == ComposePart::Cancel {
             let node = Node { align_self: AlignSelf::FlexStart, max_width: Val::Percent(100.0), margin: UiRect::top(text_px(GAP[1])), padding: UiRect::axes(Val::Px(8.0), Val::Px(4.0)), ..Node::default() };
-            return commands.spawn((framed_button("sf-compose-cancel", "", colors), part)).insert(node).id();
+            return commands.spawn((framed_button("ol-compose-cancel", "", colors), part)).insert(node).id();
         }
-        let row = kit::row(commands, list, "sf-compose-option", "", "", colors).button;
+        let row = kit::row(commands, list, "ol-compose-option", "", "", colors).button;
         commands.entity(row).insert(part);
         row
     });
@@ -692,7 +692,7 @@ fn write_left(commands: &mut Commands, model: &ComposeScreenModel, parts: &mut C
         let color = if refused { colors.muted } else if option.marked { colors.better } else { colors.text };
         relabel(commands, entity, option.name.clone(), color);
         // The plate, so the colour is not the only sign of one that is in already.
-        commands.entity(entity).insert(classes("sf-compose-option", &[(role::ROW, true), ("selected", option.marked), ("marked", option.marked), ("refused", refused)]));
+        commands.entity(entity).insert(classes("ol-compose-option", &[(role::ROW, true), ("selected", option.marked), ("marked", option.marked), ("refused", refused)]));
     }
     if let Some((entity, q)) = parts.left.get(&LeftLine::Part(ComposePart::Cancel)).zip(asked) {
         relabel(commands, entity, q.cancel_label.clone(), colors.text);
@@ -719,7 +719,7 @@ fn write_lines(commands: &mut Commands, model: &ComposeScreenModel, parts: &mut 
     let (rows, done, remove) = (&mut parts.rows, &mut parts.done, &mut parts.remove);
     parts.lines.sync(commands, keys, |commands, line_| match *line_ {
         Line::Entry(n) => {
-            let row = kit::row(commands, list, "sf-compose-entry", "", "", colors).button;
+            let row = kit::row(commands, list, "ol-compose-entry", "", "", colors).button;
             commands.entity(row).insert(ComposePart::Entry(n));
             row
         }
@@ -731,16 +731,16 @@ fn write_lines(commands: &mut Commands, model: &ComposeScreenModel, parts: &mut 
         }
         Line::Buttons => {
             let node = Node { padding: UiRect { left: text_px(GAP[1] * 2.0 + GAP[2]), ..UiRect::axes(text_px(GAP[1] * 2.0), text_px(GAP[1])) }, flex_wrap: FlexWrap::Wrap, flex_shrink: 0.0, ..line() };
-            let buttons = commands.spawn((part("sf-compose-buttons"), node)).id();
-            *done = Some(commands.spawn((framed_button("sf-compose-done", "", colors), ComposePart::Done, ChildOf(buttons))).id());
-            *remove = Some(commands.spawn((framed_button("sf-compose-remove", "", colors), ComposePart::Remove, ChildOf(buttons))).id());
+            let buttons = commands.spawn((part("ol-compose-buttons"), node)).id();
+            *done = Some(commands.spawn((framed_button("ol-compose-done", "", colors), ComposePart::Done, ChildOf(buttons))).id());
+            *remove = Some(commands.spawn((framed_button("ol-compose-remove", "", colors), ComposePart::Remove, ChildOf(buttons))).id());
             buttons
         }
     });
     for (n, entry) in model.entries.iter().enumerate() {
         let Some(entity) = parts.lines.get(&Line::Entry(n)) else { continue };
         relabel(commands, entity, entry.clone(), colors.text);
-        commands.entity(entity).insert(classes("sf-compose-entry", &[(role::ROW, true), ("selected", model.open == Some(n)), ("open", model.open == Some(n))]));
+        commands.entity(entity).insert(classes("ol-compose-entry", &[(role::ROW, true), ("selected", model.open == Some(n)), ("open", model.open == Some(n))]));
     }
     for row in &model.rows {
         let Some(made) = parts.rows.get(&row.key) else { continue };

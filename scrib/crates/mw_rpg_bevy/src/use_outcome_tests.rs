@@ -25,37 +25,37 @@ const AT: [f32; 3] = [260.0, 1.0, 5.0];
 
 /// A basin fills a bottle, is drunk from, dries for a while when emptied, and wants an item nobody has.
 const BASE: &str = r#"[
-    define(kind: "sf.interact.verb", id: "fill", value: (label: "Fill", priority: 2)),
-    define(kind: "sf.interact.verb", id: "drink", value: (label: "Drink")),
-    define(kind: "sf.interact.verb", id: "bless", value: (label: "Bless")),
-    define(kind: "sf.interact.verb", id: "guarded", value: (label: "Guarded")),
-    define(kind: "sf.interact.verb", id: "odd", value: (label: "Odd")),
-    define(kind: "sf.interact.verb", id: "browse", value: (label: "Browse")),
-    define(kind: "sf.interact.verb", id: "peer", value: (label: "Peer")),
-    define(kind: "sf.interact.verb", id: "hum", value: (label: "Hum")),
-    define(kind: "sf.interact.verb", id: "hush", value: (label: "Hush")),
-    define(kind: "sf.interact.outcome", id: "hum", value: (verb: "hum", adds: { "humming": UntilRemoved }, sound: "splash", held: ())),
-    define(kind: "sf.interact.outcome", id: "hush", value: (verb: "hush", removes: ["humming"])),
-    define(kind: "sf.interact.outcome", id: "browse", value: (verb: "browse", opens: "made_up_screen")),
-    define(kind: "sf.interact.outcome", id: "peer", value: (verb: "peer", opens: "no_such_screen")),
-    define(kind: "sf.interact.def", id: "basins", value: (verbs: {
+    define(kind: "ol.interact.verb", id: "fill", value: (label: "Fill", priority: 2)),
+    define(kind: "ol.interact.verb", id: "drink", value: (label: "Drink")),
+    define(kind: "ol.interact.verb", id: "bless", value: (label: "Bless")),
+    define(kind: "ol.interact.verb", id: "guarded", value: (label: "Guarded")),
+    define(kind: "ol.interact.verb", id: "odd", value: (label: "Odd")),
+    define(kind: "ol.interact.verb", id: "browse", value: (label: "Browse")),
+    define(kind: "ol.interact.verb", id: "peer", value: (label: "Peer")),
+    define(kind: "ol.interact.verb", id: "hum", value: (label: "Hum")),
+    define(kind: "ol.interact.verb", id: "hush", value: (label: "Hush")),
+    define(kind: "ol.interact.outcome", id: "hum", value: (verb: "hum", adds: { "humming": UntilRemoved }, sound: "splash", held: ())),
+    define(kind: "ol.interact.outcome", id: "hush", value: (verb: "hush", removes: ["humming"])),
+    define(kind: "ol.interact.outcome", id: "browse", value: (verb: "browse", opens: "made_up_screen")),
+    define(kind: "ol.interact.outcome", id: "peer", value: (verb: "peer", opens: "no_such_screen")),
+    define(kind: "ol.interact.def", id: "basins", value: (verbs: {
         "fill": (), "drink": (), "bless": (), "guarded": (), "odd": (), "browse": (), "peer": (), "hum": (), "hush": (),
     })),
-    define(kind: "sf.interact.bind", id: "basins", value: (match: (prefix: "basin_"), def: "basins")),
-    define(kind: "sf.interact.outcome", id: "fill", value: (
+    define(kind: "ol.interact.bind", id: "basins", value: (match: (prefix: "basin_"), def: "basins")),
+    define(kind: "ol.interact.outcome", id: "fill", value: (
         verb: "fill", takes: { "misc_test_bottle": 1 }, gives: { "p_test_restore_health": 2 },
         adds: { "rippling": Secs(5.0) }, say: "touch-filled", sound: "splash",
     )),
-    define(kind: "sf.interact.outcome", id: "drink", value: (
+    define(kind: "ol.interact.outcome", id: "drink", value: (
         verb: "drink", stats: { "fatigue": 15.0, "strength": 3.0, "no_such_pool": 1.0 }, clip: "sip", effect: "ripples", say: "touch-drank",
     )),
-    define(kind: "sf.interact.outcome", id: "bless", value: (
+    define(kind: "ol.interact.outcome", id: "bless", value: (
         verb: "bless", takes: { "no_such_thing": 1 }, adds: { "blessed": UntilRemoved }, say: "touch-filled",
     )),
-    define(kind: "sf.interact.outcome", id: "guarded", value: (
+    define(kind: "ol.interact.outcome", id: "guarded", value: (
         verb: "guarded", needs: [(tags: (all: ["rippling"]), say: "touch-still")], takes: { "misc_test_bottle": 1 }, say: "touch-drank",
     )),
-    define(kind: "sf.interact.outcome", id: "odd", value: (
+    define(kind: "ol.interact.outcome", id: "odd", value: (
         verb: "odd", gives: { "no_such_thing": 1 }, sound: "no_such_cue", say: "touch-drank",
     )),
 ]"#;

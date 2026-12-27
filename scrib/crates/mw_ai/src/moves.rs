@@ -1,4 +1,4 @@
-//! The `sf.ai.moves_of` keys of a Morrowind record, in priority order: which moves it may make on a
+//! The `ol.ai.moves_of` keys of a Morrowind record, in priority order: which moves it may make on a
 //! navmesh link (`records/moves.ron`, read by `mw_walkers_bevy::moves`).
 
 fn clean(s: &str) -> String {

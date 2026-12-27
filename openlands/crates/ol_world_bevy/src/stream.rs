@@ -31,7 +31,7 @@ use ol_coords::{WorldPos, WorldTransform};
 use ol_diag_bevy::DiagCounters;
 use ol_diag_bevy::ol_diag::{Counters, unit};
 use ol_model::LodScreen;
-use ol_model_bevy::{CookedModelAsset, SfMeshLoaderSettings, baked_path};
+use ol_model_bevy::{CookedModelAsset, OlMeshLoaderSettings, baked_path};
 use ol_vfs::VfsPath;
 use ol_world::{
     Anchor, AnchorId, AnchorRole, CellDirectory, DoorLink, IndexPage, IndexReader, IndexedPlacement, Level,
@@ -148,7 +148,7 @@ impl Default for StreamingConfig {
             lod: LodScreen::default(),
             placements_per_item: 16,
             mesh_step: "mesh.cook".into(),
-            mesh_ext: "sfmesh".into(),
+            mesh_ext: "olmesh".into(),
             page_cache_bytes: PageCache::DEFAULT_CAP,
             origin_shift_guard_s: 0.05,
             max_loading_meshes: 64,
@@ -181,7 +181,7 @@ impl StreamingConfig {
 /// lights"). The renderer that needs a ray-traced scene (a ray-traced path,
 /// probe GI) sets it at startup; models loaded for a worldspace
 /// [`RayTracedWorldspaces`] covers are loaded with
-/// `SfMeshLoaderSettings::ray_tracing_lod`, and their parts spawn with
+/// `OlMeshLoaderSettings::ray_tracing_lod`, and their parts spawn with
 /// `RayTracingMesh` (the traced level) or `NoRayTracing` (the others).
 /// Those worldspaces also skip precombines: their per-model meshes are
 /// what the ray tracer gets.
@@ -1953,7 +1953,7 @@ impl Runtime {
                 None => asset_server.load(path),
                 lod @ Some(_) => asset_server
                     .load_builder()
-                    .with_settings(move |s: &mut SfMeshLoaderSettings| s.ray_tracing_lod = lod)
+                    .with_settings(move |s: &mut OlMeshLoaderSettings| s.ray_tracing_lod = lod)
                     .load(path),
             });
             in_flight += 1;

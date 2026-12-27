@@ -195,7 +195,7 @@ impl fmt::Display for Skip {
 /// The `texture.delight` product of a texture skipped at decode time: a constant per reason, so
 /// the index recognises it by digest without reading products.
 fn skip_marker(skip: Skip) -> Vec<u8> {
-    format!("sf.delight.skip:{skip}").into_bytes()
+    format!("ol.delight.skip:{skip}").into_bytes()
 }
 
 const STEP_SKIPS: [Skip; 3] = [Skip::Small, Skip::Unaligned, Skip::Undecodable];

@@ -25,7 +25,7 @@ use crate::surface_table::TriangleSurfaces;
 
 /// Version of the cooked collision format (`collision.cook` products).
 pub const COLLISION_FORMAT: u32 = 1;
-const MAGIC: [u8; 4] = *b"SFCL";
+const MAGIC: [u8; 4] = *b"OLCL";
 
 /// Cooked collision geometry of one model, in model space: a welded
 /// triangle soup with a surface per triangle.

@@ -1,6 +1,6 @@
 //! Whose bubbles the engine draws under water (`ol_water_fx_bevy::BelowPlugin`; openlands `docs/specs/water-below-life.md`): every
 //! frame, after the poses, the drawn mouth, hands and feet of everybody near the eye who is in the water ([`InWater`]). The rules are
-//! the field `below` of the record `sf.fx.water` (`base/records/water_fx.ron`, a saved file from the next frame on). Presentation only.
+//! the field `below` of the record `ol.fx.water` (`base/records/water_fx.ron`, a saved file from the next frame on). Presentation only.
 //!
 //! Who needs air ([`Drowns`]: the player and people, no animal) breathes out bubbles, faster the less they have left ([`Breath`]).
 //! Without `fx.enabled` and `fx.below.enabled` (off in the game) nobody is looked at.

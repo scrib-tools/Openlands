@@ -99,7 +99,7 @@ formula), no ambushes, exploration-only reveal; operators are replaced here too 
 |---|---|---|---|---|
 | MAP0 | New spec `map.md`: layers, `MapReveal`, pins, pyramid, compass/guidance, profiles | docs | TV0 | **done 2026-11-26** (map.md 27.2 KB; ui-adapter "Map (MAP5)") |
 | MAP1 | `MapReveal` core: bitset per layer, reveal radius/region, discovery events, save | `ol_map` | MAP0 | exact; round trip |
-| MAP1b | `ol_map_bevy` plugin: reveal from the player's position, discovery events, save section `sf/map` | `ol_map_bevy` | MAP1 | headless: reveal + save round trip |
+| MAP1b | `ol_map_bevy` plugin: reveal from the player's position, discovery events, save section `ol/map` | `ol_map_bevy` | MAP1 | headless: reveal + save round trip |
 | MAP2a | Map bake framework steps: hillshade, tint, coast, roads, places into a BC7 KTX2 tile pyramid (`MapStyle` data) | `ol_map_bake` | MAP0 | exact synthetic heightfield; log bake ms, MiB |
 | MAP2b | Map bake game wiring (Morrowind inputs, cache by input hash) | `mw_bake` | MAP2a | log bake ms, MiB; owner MAP-1 |
 | MAP3a | Map view-model and pins (pan/zoom state, fog, places, pin add/remove, saved) | `ol_map` | MAP1 | exact view-model |

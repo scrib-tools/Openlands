@@ -1,4 +1,4 @@
-//! `sf/meta`: the always-present, never-compressed first section (save.md "`sf/meta`").
+//! `ol/meta`: the always-present, never-compressed first section (save.md "`ol/meta`").
 
 use std::fmt;
 
@@ -24,7 +24,7 @@ pub enum SaveReason {
 impl SaveReason {
     pub const ALL: [Self; 5] = [Self::Manual, Self::Quick, Self::Auto, Self::Exit, Self::GuestLeft];
 
-    /// The file-name token (`000042-quick.sfsave`).
+    /// The file-name token (`000042-quick.olsave`).
     pub fn token(self) -> &'static str {
         match self {
             Self::Manual => "manual",
@@ -55,7 +55,7 @@ pub struct ModRef {
     pub manifest_hash: [u8; 32],
 }
 
-/// A player of the world (`sf/party` carries the full state).
+/// A player of the world (`ol/party` carries the full state).
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PartyMember {
     /// The persistent profile key (`PlayerKey`).
@@ -78,7 +78,7 @@ pub struct SaveMeta {
     pub reason: SaveReason,
     /// Wall clock at saving, Unix seconds (display only).
     pub wall_clock: i64,
-    /// Game time in the clock's days (display only; `sf/clock` is the state).
+    /// Game time in the clock's days (display only; `ol/clock` is the state).
     pub game_days: f64,
     /// Accumulated play time, milliseconds.
     pub play_time_ms: u64,
@@ -134,12 +134,12 @@ impl Default for SaveMeta {
     }
 }
 
-/// Why `sf/meta` can't be read.
+/// Why `ol/meta` can't be read.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]
 pub enum MetaError {
-    #[error("sf/meta version {found} is newer than this build's {META_VERSION}")]
+    #[error("ol/meta version {found} is newer than this build's {META_VERSION}")]
     TooNew { found: u32 },
-    #[error("sf/meta: {0}")]
+    #[error("ol/meta: {0}")]
     Decode(#[from] DecodeError),
 }
 

@@ -32,7 +32,7 @@ ol_coords.workspace = true
 ol_ids = { workspace = true, features = ["bevy"] }
 # `Blow`: every fighter's swings and shots, which hunt animals.
 ol_interaction_bevy.workspace = true
-# `sf/wildlife`: who is missing from the herds.
+# `ol/wildlife`: who is missing from the herds.
 ol_save_bevy.workspace = true
 # A test level's land and water under its animals (`level.rs`).
 ol_level.workspace = true

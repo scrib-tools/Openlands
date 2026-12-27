@@ -82,9 +82,9 @@ the slider is a damage scale each way, which is exactly the two fields. Other fi
 ## Settings (options screen)
 
 Data only, no screen code: `ui.setting` records on a "Gameplay" page (menus.md §4 "Settings v2"; `ol_ui_screens::options` builds
-rows from them): `sf.combat_difficulty` (choice over the table's ids, default `normal`), `sf.combat_assist_slow_windups`,
-`sf.combat_assist_wide_parry`, `sf.combat_assist_wide_dodge` (`visible_if` C26 built: left out until then),
-`sf.combat_assist_early_buffer` (toggles, default off). A bridge in `ol_combat_bevy` (like `ol_audio_bevy::settings`)
+rows from them): `ol.combat_difficulty` (choice over the table's ids, default `normal`), `ol.combat_assist_slow_windups`,
+`ol.combat_assist_wide_parry`, `ol.combat_assist_wide_dodge` (`visible_if` C26 built: left out until then),
+`ol.combat_assist_early_buffer` (toggles, default off). A bridge in `ol_combat_bevy` (like `ol_audio_bevy::settings`)
 turns store changes into the `CombatDifficulty` resource and the player's `Assists` the same frame.
 
 ## Interfaces
@@ -179,9 +179,9 @@ without a hit row (a bow's draw) keeps its speed. Still without effect: `wide_pa
 
 ## As built (C28c, 2026-12-01)
 
-- `ol_combat_bevy::settings`: `records(table)` = `ui.setting` TOML on page `gameplay` (`sf.combat_difficulty`, a choice over
-  the table's ids, default its default; `sf.combat_assist_{slow_windups,wide_parry,early_buffer}`, off; wide dodge waits for
-  C26), source `sf` so values sit in `[settings.sf]`. `CombatSettingsPlugin` (added by `mw_player_bevy::combat`) extends the
+- `ol_combat_bevy::settings`: `records(table)` = `ui.setting` TOML on page `gameplay` (`ol.combat_difficulty`, a choice over
+  the table's ids, default its default; `ol.combat_assist_{slow_windups,wide_parry,early_buffer}`, off; wide dodge waits for
+  C26), source `ol` so values sit in `[settings.ol]`. `CombatSettingsPlugin` (added by `mw_player_bevy::combat`) extends the
   registry and `SettingsStore::add_settings` in `cleanup`; `difficulty_from_settings` (PostUpdate, on a store or table change
   or a new player) sets `CombatData.difficulty`, each `PlayerControls` entity's `CombatAssists` and its
   `CharacterParams.accept_early_ticks`. `CombatDifficulty { table, assist }` holds the table and the tunables' defaults (no

@@ -9,7 +9,7 @@ license.workspace = true
 doctest = false
 
 [features]
-# BRP methods `sf.tunables/list|get|set|reset` (registered into Bevy Remote's `RemoteMethods` in
+# BRP methods `ol.tunables/list|get|set|reset` (registered into Bevy Remote's `RemoteMethods` in
 # `Plugin::finish`, so the app's own `RemotePlugin` keeps its methods). The JSON handlers themselves
 # are always built and tested; this only adds the bevy_remote glue.
 remote = ["dep:bevy_remote"]
@@ -25,7 +25,7 @@ bevy_log.workspace = true
 bevy_remote = { workspace = true, optional = true }
 # The BRP handlers' JSON (pure functions, tested without bevy_remote).
 serde_json.workspace = true
-# `sf.tunable` / `sf.tunable_preset` records read from a loaded record store (presets).
+# `ol.tunable` / `ol.tunable_preset` records read from a loaded record store (presets).
 ol_records.workspace = true
 ol_tunables.workspace = true
 # `--tunables <file.toml>`.

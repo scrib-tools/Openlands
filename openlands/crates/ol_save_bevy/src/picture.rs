@@ -1,4 +1,4 @@
-//! A save's picture (save.md "Pictures"): the optional section `sf/thumbnail`, a small 16:9 PNG for the save list.
+//! A save's picture (save.md "Pictures"): the optional section `ol/thumbnail`, a small 16:9 PNG for the save list.
 //!
 //! The picture comes from outside, a frame or more after the save took its snapshot. [`SavePictures`] is the seam:
 //!
@@ -51,9 +51,9 @@ const MAX_SIDE: u32 = 1024; // tunables: const (format limit, WIDTH's upper end)
 const MAX_BYTES: u64 = 4 << 20; // tunables: const (format limit, a MAX_SIDE picture's raw size and more)
 const MAX_ALLOC: u64 = 16 << 20; // tunables: const (format limit, decoding a MAX_SIDE picture; a chunk that inflates past it is refused)
 
-/// `sf/thumbnail`.
+/// `ol/thumbnail`.
 pub fn picture_key() -> SectionKey {
-    SectionKey::new("sf", "thumbnail").expect("valid key")
+    SectionKey::new("ol", "thumbnail").expect("valid key")
 }
 
 /// An sRGB picture, 4 bytes a pixel (RGBA), rows from the top. A save ignores alpha.

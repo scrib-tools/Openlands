@@ -1,6 +1,6 @@
-//! API v0.1 (L3) headless: `@sf/world` (spawn/despawn queue, nearby, handle methods, entity
+//! API v0.1 (L3) headless: `@ol/world` (spawn/despawn queue, nearby, handle methods, entity
 //! scripts in the activation pipeline), `on_load` world access, the example mod
-//! `examples/mods/api_tour`, and the golden `sf.d.luau`.
+//! `examples/mods/api_tour`, and the golden `ol.d.luau`.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -45,9 +45,9 @@ fn example_mod(id: &str) -> HashMap<String, String> {
 }
 
 const PEEK: &str = r#"
-local interfaces = require("@sf/interfaces")
-local core = require("@sf/core")
-local events = require("@sf/events")
+local interfaces = require("@ol/interfaces")
+local core = require("@ol/core")
+local events = require("@ol/events")
 events.on("update", function()
     local tour = interfaces.get("api_tour", "tour")
     core.storage().tour_spawned = tour and tour.spawned()
@@ -178,8 +178,8 @@ fn example_mod_api_tour_runs_headless() {
 #[allow(clippy::float_cmp, reason = "exact values passed through")]
 fn world_api_spawn_ids_nearby_order_and_errors() {
     let main = r#"
-local world = require("@sf/world")
-local core = require("@sf/core")
+local world = require("@ol/world")
+local core = require("@ol/core")
 -- Top level runs with the slot closed: world reads fail here.
 core.storage().top_level = pcall(world.position, world.player())
 "#;
@@ -187,12 +187,12 @@ core.storage().top_level = pcall(world.position, world.player())
     assert_eq!(value(&app, "m", "top_level"), Some(StateValue::Bool(false)));
     frame(&mut app);
     // Outside a slot (eval runs between frames) world calls fail.
-    assert_eq!(eval(&mut app, "m", r#"return not pcall(require("@sf/world").spawn, "x", { x = 0, y = 0, z = 0 })"#), Some(true));
+    assert_eq!(eval(&mut app, "m", r#"return not pcall(require("@ol/world").spawn, "x", { x = 0, y = 0, z = 0 })"#), Some(true));
     // Inside one they work. Nearby: distance order, then id; spawn ids differ per call.
     let code = r#"
-local world = require("@sf/world")
-local events = require("@sf/events")
-local s = require("@sf/core").storage()
+local world = require("@ol/world")
+local events = require("@ol/events")
+local s = require("@ol/core").storage()
 local near = world.nearby({ x = 3.4, y = 0, z = 0 }, 1)
 s.near = near[1]:record() .. "," .. near[2]:record()
 local a = world.spawn("barrel", world.player())
@@ -222,7 +222,7 @@ s.despawn_player = pcall(world.despawn, world.player())
 /// `OL_BLESS=1 cargo test -p ol_script_bevy golden`.
 #[test]
 fn golden_type_definitions() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/api/sf.d.luau");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/api/ol.d.luau");
     let generated = Scripts::default().runtime.type_definitions();
     if std::env::var_os("OL_BLESS").is_some() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();

@@ -101,7 +101,7 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 
 ### SV-1: Quicksave / quickload, save, quit, load (`cargo dev view "Seyda Neen, Census and Excise Office"`) (confirmed with follow-up)
 - In player mode take a loose bottle (the ring barrel is outside the office, IV-2), step into the middle of the room, Tab to first
-  person, F5: toast "Quicksaved" (log `saved ...\saves\single\<world>\000001-quick.sfsave`).
+  person, F5: toast "Quicksaved" (log `saved ...\saves\single\<world>\000001-quick.olsave`).
 - Walk elsewhere, take another item, F9: fade, you stand where you saved facing the same way, first person, toast
   "Loaded"; I lists the ring; the barrel gives nothing more; the first bottle stays gone.
 - Go outside (door), F9: fade back into the office at the saved spot (cross-worldspace load).
@@ -130,7 +130,7 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 
 ### SV-6: A damaged save never dead-ends (release start: `scrib` with no arguments) (awaiting owner)
 Built: Continue, quickload and the death screen go past a save that does not load and name it; the Load screen offers
-another. Prepare: copy the saves folder; make two manual saves; cut the newer `.sfsave` short in an editor.
+another. Prepare: copy the saves folder; make two manual saves; cut the newer `.olsave` short in an editor.
 Do: Continue; then Main menu, Load, choose the damaged one. Asks: does a line name the damaged save and the one loaded? Does
 Load ask before loading another? Is the wording plain? Reached headless: `continue_goes_past_a_damaged_save_and_never_dead_ends`.
 
@@ -150,7 +150,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Select that row, confirm, Yes: overwritten (a `.bak` next to it). F5 once: a "Quicksave" row.
 - Back: the pause menu. Load: the same saves, newest first; pick one: fade, the menus close, you stand at the save.
 - Load screen, a save selected, Delete (or Context1), Yes: the row goes away.
-- Known: no typed names (generated, not stored: sf/meta has no name field), no thumbnails, UTC dates.
+- Known: no typed names (generated, not stored: ol/meta has no name field), no thumbnails, UTC dates.
 - Owner 2026-10-30: save, overwrite and load work; thumbnails missing (known gap, now wanted). Status: confirmed with follow-up.
 
 ### KM-1 (was IN-1): Keymap controls, rebind, gamepad, sneak hold vs toggle (`cargo dev view "Seyda Neen"`, 10:00)
@@ -285,7 +285,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Mouse: hover focuses, click stages, drag a row onto the bar or the other pane, drag a line back; nothing sticks.
 - Accept (enough gold): the window closes back to the dialogue; the items and gold moved (I after Goodbye). Barter again: new stock.
 - Cancel or Esc: back to the dialogue, nothing moved. Goodbye with the window open is not reachable (it has the input).
-- Known gaps: English fallback labels, not the GMST strings; no "deal done" message; no Morrowind theme rules for `sf-trade-*`.
+- Known gaps: English fallback labels, not the GMST strings; no "deal done" message; no Morrowind theme rules for `ol-trade-*`.
 - Status: awaiting owner.
 
 ### PUI-SV4: Training list over the dialogue (`cargo dev view "Balmora, Fighters Guild"`)
@@ -294,7 +294,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
 - Rows she can't teach stay greyed with the reason (her skill not above yours; yours at its governing attribute); rows above your gold greyed "Too expensive".
 - A or click a live row: "are you sure?" (2 hours pass), yes: gold drops by the price, "bought" line, the row shows the skill +1 within a tick; the list stays open.
 - After: the sky and the hour moved 2 h (HUD/console clock), the skill +1 in the list (there is no stats screen yet); Back returns to the dialogue; Goodbye from there closes all.
-- Known gaps: no fade or progress bar (time jumps); the "are you sure?" and toasts use English fallbacks; no Morrowind theme rules for `sf-service-*`.
+- Known gaps: no fade or progress bar (time jumps); the "are you sure?" and toasts use English fallbacks; no Morrowind theme rules for `ol-service-*`.
 - Status: awaiting owner.
 
 ### PUI-SV5: Spell list over the dialogue (`cargo dev view "Balmora, Guild of Mages"`)
@@ -322,7 +322,7 @@ Load ask before loading another? Is the wording plain? Reached headless: `contin
   the world stops (NPCs, sky clock, physics). Esc or Resume closes it and the world continues.
 - Options: Audio page (Master/Music/Sfx/Voice/Ambience/UI volume and mute); left/right change a value and you hear it
   at once; holding an arrow repeats. "Key bindings" opens the F10 screen on top; Esc returns to options. Leave the
-  menus, quit, restart: the volumes are kept (`profiles/<name>.toml`, `[settings.sf]`).
+  menus, quit, restart: the volumes are kept (`profiles/<name>.toml`, `[settings.ol]`).
 - Quit asks Yes/No (No is focused); Yes exits. Not in free camera or while the console is open.
 - Known: frames are flat CSS (no 8-piece textures); screen titles and On/Off are English defaults.
 - Owner 2026-10-30: Esc pauses everything; the mixer works but its UI is bad: volume should drag with the mouse
@@ -681,7 +681,7 @@ Insert: section Feel, one slider per time. Reduced motion: Options, Interface. R
 - Questions (those two): (1) Does the scrollbar widen to both sides? (2) Do the two keys beside the categories match your keyboard, and is that clear?
 
 ### INV-W4: white frame, slot marker, click on a slot, backgrounds, idle, the "All" entry (`cargo dev scene level-inventory`, 12:00, default flags)
-Built: one full-screen dim on the screen's root that stays still while the pages slide (BG-312); the two pages always one width apart; the stage leaves with its page, also by key and pad; `sf-wear-mark` on the slot row (theme tokens `--quiet-mark-color`, `--quiet-mark-width`, border sides = bar, box or underline); a click on a slot only selects, right click or X (pad left stick click) takes off what it wears; `inv.backdrop` rows (place, dark, dusk) chosen from the kit's Stage / Background.
+Built: one full-screen dim on the screen's root that stays still while the pages slide (BG-312); the two pages always one width apart; the stage leaves with its page, also by key and pad; `ol-wear-mark` on the slot row (theme tokens `--quiet-mark-color`, `--quiet-mark-width`, border sides = bar, box or underline); a click on a slot only selects, right click or X (pad left stick click) takes off what it wears; `inv.backdrop` rows (place, dark, dusk) chosen from the kit's Stage / Background.
 Also (slice C): the Character view opens on "All" (whole body, the marker on it, a grid of every wearable of bag and body under the slots, grouped by slot, worn first, the bag's scrollbar; click, Enter or pad A wears or takes off; X takes off the focused worn piece; R is not offered there; the shoulder buttons go up and down the entries; resting the mouse on a slot chooses it and it stays; All brings the whole body back).
 Look: I, then T and back several times (also with the keys); click Head, then an item; right click a worn slot; X; Kit, Stage, Background. Not seen by the builder.
 Questions: white flash gone both ways; row you are in clear; click on a slot and the quick take-off feel right; which background; the character looks alive, its gestures (empty hands, every 9-18 s; kit, Stage: Living idle on/off, Wait between gestures) neither too rare nor too many; does "All" feel right as the start of the Character view (grid size, the missing group names)?

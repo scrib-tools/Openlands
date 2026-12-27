@@ -79,7 +79,7 @@ fn a_concern_kinds_concept_comes_from_its_record() {
     let base = db.add_source("ol_ai", &[]);
     assert!(ol_ai::apply_default_concerns(&mut db, base).unwrap().errors.is_empty());
     let m = db.add_source("a mod", &[]);
-    let text = r#"[ patch(kind: "sf.ai.concern_kind", id: "crowding", set: { "say": "bark.personal_space" }) ]"#;
+    let text = r#"[ patch(kind: "ol.ai.concern_kind", id: "crowding", set: { "say": "bark.personal_space" }) ]"#;
     assert!(ol_records::apply_record_file(&mut db, m, text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
     let feeds = ConcernFeeds::from_db(&db).0;
     let cue = barks::notice_cue(&noticed(&feeds, 3, true, "crowding", Rung::Bark), &feeds, DialogueTick(0)).unwrap();

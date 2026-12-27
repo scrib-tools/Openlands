@@ -713,7 +713,7 @@ const CARRY_WITHHELD: [ol_action::ActionClass; 3] =
 /// classes never reach the chooser. From the tick command, so a remote player carries the same way.
 ///
 /// **Carry gates** (IN35, interaction-carry.md "Mass and class gates"): while it holds a
-/// [`HeldProp`], the prop's carry class (`sf.interact.carry_class` through its `<class>.carry` use)
+/// [`HeldProp`], the prop's carry class (`ol.interact.carry_class` through its `<class>.carry` use)
 /// gates its moves in both views: no sprint (the held free-run class is dropped) and no roll (the
 /// dodge class is dropped) when the class forbids them, so those moves never start; and every mode
 /// profile's speed is scaled by `speed_mul` ([`GatedProfiles`] keeps the unscaled ones and puts them

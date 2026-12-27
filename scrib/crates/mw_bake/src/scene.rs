@@ -207,7 +207,7 @@ pub(crate) fn runtime_alpha(m: &Material, textures: &AlphaClasses) -> AlphaMode 
     // the `"additive"` extra for the kind; the arm stays, so the order cannot drift.
     match m.alpha {
         AlphaMode::Opaque => AlphaMode::Opaque,
-        // `SfAlpha::Mask(_) if blended => AlphaMode::Blend`: `--off leafmask` only.
+        // `OlAlpha::Mask(_) if blended => AlphaMode::Blend`: `--off leafmask` only.
         AlphaMode::Mask(cutoff) => AlphaMode::Mask(cutoff),
         AlphaMode::Blend if additive => AlphaMode::Blend,
         AlphaMode::Blend if candidate => AlphaMode::Mask(mw_nif::CUTOUT_CUTOFF),
@@ -375,7 +375,7 @@ pub fn bake_scene(baker: &mut Baker, db: &RecordDb, worldspaces: &[WorldspaceId]
 }
 
 /// Bakes the geometry of every chain the baked `scene.cells` tables of `worldspaces` name
-/// (`scene.chains`: one `.sfmesh` per chain, one LOD level per chain level; scene-runtime-plan.md
+/// (`scene.chains`: one `.olmesh` per chain, one LOD level per chain level; scene-runtime-plan.md
 /// §3.3). Chains dedup across cells, and one whose cooked model did not change is a cache hit.
 ///
 /// Run it right after [`bake_scene`] on the same baker: the subjects come from the cells'

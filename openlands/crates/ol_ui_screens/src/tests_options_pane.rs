@@ -56,7 +56,7 @@ fn options_pane_shows_the_focused_row_and_follows_the_focus() {
     let parts = options_parts(&ui, root);
     let master = ol_ui::audio_volume_key("master");
     assert_eq!(ui.focus(), parts.row(&master));
-    assert!(ui.class_of(parts.pane().root).contains("sf-options-pane"));
+    assert!(ui.class_of(parts.pane().root).contains("ol-options-pane"));
     let label = ui
         .world()
         .get::<OptionsScreen>(root)
@@ -361,14 +361,14 @@ fn a_long_page_of_options_shows_that_there_is_more() {
     // The mark outlives every change of page, there and back.
     for _ in 0..2 {
         show_options_page(&mut ui, root, "gameplay");
-        assert_eq!(mark_of(&mut ui, root, "sf-options-rows"), None, "a short page fits");
+        assert_eq!(mark_of(&mut ui, root, "ol-options-rows"), None, "a short page fits");
         show_options_page(&mut ui, root, "display");
-        let (top, height) = mark_of(&mut ui, root, "sf-options-rows").expect("a long page goes on");
+        let (top, height) = mark_of(&mut ui, root, "ol-options-rows").expect("a long page goes on");
         assert!(top == 0.0 && height < 60.0, "{top} {height}");
     }
-    let list = with_class(&ui, root, "sf-options-rows")[0];
+    let list = with_class(&ui, root, "ol-options-rows")[0];
     ui.world_mut().get_mut::<ScrollPosition>(list).unwrap().y = 200.0;
-    assert!(mark_of(&mut ui, root, "sf-options-rows").unwrap().0 > 1.0, "it goes along");
+    assert!(mark_of(&mut ui, root, "ol-options-rows").unwrap().0 > 1.0, "it goes along");
 }
 
 #[test]
@@ -381,6 +381,6 @@ fn a_long_list_of_keys_shows_that_there_is_more() {
         }
     }
     let root = ui.open("keybinds", KeybindsScreen::new(None));
-    let (top, height) = mark_of(&mut ui, root, "sf-keybinds-rows").expect("the list goes on");
+    let (top, height) = mark_of(&mut ui, root, "ol-keybinds-rows").expect("the list goes on");
     assert!(top == 0.0 && height < 60.0, "{top} {height}");
 }

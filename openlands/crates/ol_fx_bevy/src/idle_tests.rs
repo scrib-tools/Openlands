@@ -33,7 +33,7 @@ fn app() -> App {
     let mut db = RecordDb::new();
     ol_fx::register_kinds(&mut db).unwrap();
     let source = db.add_source("test", &[]);
-    let puff = r#"[define(kind: "sf.fx.effect", id: "puff", value: (emitters: [(spawn: Burst(3), life_s: (0.1, 0.2), size_m: [(0.0, 0.1)], color: [(0.0, (1.0, 1.0, 1.0, 1.0))])]))]"#;
+    let puff = r#"[define(kind: "ol.fx.effect", id: "puff", value: (emitters: [(spawn: Burst(3), life_s: (0.1, 0.2), size_m: [(0.0, 0.1)], color: [(0.0, (1.0, 1.0, 1.0, 1.0))])]))]"#;
     assert!(apply_record_file(&mut db, source, puff, RecordFormat::Ron).unwrap().errors.is_empty());
     assert!(app.world_mut().resource_mut::<FxLibrary>().0.refill(&db).is_empty());
     ran(&mut app, 3);

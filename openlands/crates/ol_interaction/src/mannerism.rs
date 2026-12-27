@@ -1,6 +1,6 @@
 //! Mannerisms: the small everyday gestures of somebody who stands about (a shiver in the rain, a yawn late, hands held
-//! out to a fire; interaction-activities.md "Mannerisms"). The records (`sf.interact.mannerism`, and
-//! `sf.interact.landmark`: which objects are a fire), their validation, and the choice: which one fits the moment
+//! out to a fire; interaction-activities.md "Mannerisms"). The records (`ol.interact.mannerism`, and
+//! `ol.interact.landmark`: which objects are a fire), their validation, and the choice: which one fits the moment
 //! ([`When::fits`]) and which of those this person makes, and when ([`Person`]). Bevy-free: the host gathers the
 //! [`Facts`], has the body's performer and plays the clip.
 //!
@@ -17,9 +17,9 @@ use crate::data::{ClipSettle, DataIssue, Problem, last_source};
 use crate::performer::{Channel, Channels};
 
 /// Record kind of a mannerism ([`MannerismData`]).
-pub const MANNERISM_KIND: &str = "sf.interact.mannerism";
+pub const MANNERISM_KIND: &str = "ol.interact.mannerism";
 /// Record kind that says what an object is to people near it ([`LandmarkData`]); its id is the object's record id.
-pub const LANDMARK_KIND: &str = "sf.interact.landmark";
+pub const LANDMARK_KIND: &str = "ol.interact.landmark";
 
 /// Registers the kinds (called by [`crate::data::register_kinds`]).
 ///

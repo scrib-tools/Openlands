@@ -401,7 +401,7 @@ fn base_files_mount_and_a_mod_replaces_one() {
 fn a_new_file_in_the_base_folder_is_applied() {
     let dir = tempfile::tempdir().unwrap();
     let [framework, game] = [dir.path().join("framework"), dir.path().join("game")];
-    let record = |value: &str| format!("[define(kind: \"sf.tunable\", id: \"t.made_up\", value: (value: {value}, source: \"test\"))]");
+    let record = |value: &str| format!("[define(kind: \"ol.tunable\", id: \"t.made_up\", value: (value: {value}, source: \"test\"))]");
     fs::create_dir_all(framework.join("framework/records")).unwrap();
     fs::write(framework.join("framework/records/zz.ron"), record("1.0")).unwrap();
     fs::create_dir_all(game.join("records")).unwrap();
@@ -411,7 +411,7 @@ fn a_new_file_in_the_base_folder_is_applied() {
     adapter.base = Ok([framework, game.clone()]);
     let mods = Mods::open(adapter, UserDirs::new(dir.path().join("user")), DEFAULT_PROFILE).unwrap();
     let mut loaded = mods.load(&api());
-    let touched = |l: &LoadedProfile| l.records.value_of("sf.tunable", &RecordId::new("t.made_up")).unwrap().map(|v| format!("{v:?}"));
+    let touched = |l: &LoadedProfile| l.records.value_of("ol.tunable", &RecordId::new("t.made_up")).unwrap().map(|v| format!("{v:?}"));
     let before = (touched(&loaded).expect("the framework's record"), mods.fingerprint(&loaded));
 
     fs::write(game.join("records/aa_new.ron"), record("2.0")).unwrap();
@@ -435,8 +435,8 @@ fn a_mods_quest_steps_are_read_and_patched() {
     let user = UserDirs::new(dir.path().join("user"));
     let mut profile = default_profile(&install);
     for (id, ops) in [
-        ("kettles", r#"define(kind: "sf.quest.steps", id: "lost_kettle", value: (steps: [(from: 10, text: "Ask the miller.")]))"#),
-        ("more_kettles", r#"patch(kind: "sf.quest.steps", id: "lost_kettle", append: {"steps": [(from: 40, text: "Go to Oda.")]})"#),
+        ("kettles", r#"define(kind: "ol.quest.steps", id: "lost_kettle", value: (steps: [(from: 10, text: "Ask the miller.")]))"#),
+        ("more_kettles", r#"patch(kind: "ol.quest.steps", id: "lost_kettle", append: {"steps": [(from: 40, text: "Go to Oda.")]})"#),
     ] {
         let root = user.mods().join(id);
         fs::create_dir_all(root.join("assets/records")).unwrap();

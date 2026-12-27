@@ -458,13 +458,13 @@ pub struct StolenSale<'a> {
     pub merchant: ActorKey,
     /// The merchant's primary faction.
     pub faction: Option<RecordId>,
-    /// The `sf.crime.fence` rows that may speak of the merchant ([`fence_keys`]).
+    /// The `ol.crime.fence` rows that may speak of the merchant ([`fence_keys`]).
     pub fence_keys: Vec<RecordId>,
     /// What the player holds of an item before the deal.
     pub held: &'a dyn Fn(&RecordId) -> u32,
 }
 
-/// The ids of the `sf.crime.fence` rows that may speak of a merchant, the first with a row wins: `npc:<record id>` (a
+/// The ids of the `ol.crime.fence` rows that may speak of a merchant, the first with a row wins: `npc:<record id>` (a
 /// creature's record too), `class:<class id>`, `faction:<faction id>`.
 #[must_use]
 pub fn fence_keys(records: &RecordDb, base: &RecordId, faction: Option<&RecordId>) -> Vec<RecordId> {

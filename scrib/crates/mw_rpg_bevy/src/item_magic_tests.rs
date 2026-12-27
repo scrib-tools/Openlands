@@ -129,7 +129,7 @@ fn read(app: &mut App, screen: Entity, stack: StackId) -> String {
 
 /// What stands under the focused item's name.
 pub(crate) fn now(app: &mut App) -> String {
-    let line = app.world_mut().query::<(Entity, &UiPart)>().iter(app.world()).find(|(_, p)| p.0 == "sf-carry-line").expect("the Carry view").0;
+    let line = app.world_mut().query::<(Entity, &UiPart)>().iter(app.world()).find(|(_, p)| p.0 == "ol-carry-line").expect("the Carry view").0;
     shown(app, line)
 }
 

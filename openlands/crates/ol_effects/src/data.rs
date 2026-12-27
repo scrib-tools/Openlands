@@ -1,5 +1,5 @@
-//! Magic as text files (magic.md "Record formats"): the records `sf.effects.effect`, `sf.effects.word` and
-//! `sf.effects.spell`, and [`MagicTables`], what a load makes of them. A bad record is left out and named; the rest loads.
+//! Magic as text files (magic.md "Record formats"): the records `ol.effects.effect`, `ol.effects.word` and
+//! `ol.effects.spell`, and [`MagicTables`], what a load makes of them. A bad record is left out and named; the rest loads.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -18,11 +18,11 @@ use crate::words::{Words, compile};
 use crate::world::{REACTION_RECORD, ReactionData, STATE_RECORD, StateData, THING_RECORD, ThingData};
 
 /// The record kind of [`EffectData`].
-pub const EFFECT_RECORD: &str = "sf.effects.effect";
+pub const EFFECT_RECORD: &str = "ol.effects.effect";
 /// The record kind of [`WordData`].
-pub const WORD_RECORD: &str = "sf.effects.word";
+pub const WORD_RECORD: &str = "ol.effects.word";
 /// The record kind of [`SpellData`].
-pub const SPELL_RECORD: &str = "sf.effects.spell";
+pub const SPELL_RECORD: &str = "ol.effects.spell";
 
 fn one() -> f32 {
     1.0 // tunables: const (a record field's default: no change)

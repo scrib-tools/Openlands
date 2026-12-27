@@ -71,7 +71,7 @@ use tes3::esp::{
 };
 
 /// File extension of `mesh.cook` products in `baked://` asset paths.
-pub const SFMESH_EXT: &str = "sfmesh";
+pub const OLMESH_EXT: &str = "olmesh";
 
 /// The default cache root: `<local data dir>/scrib/bake`
 /// (`%LOCALAPPDATA%` on Windows, `~/.local/share` on Linux).

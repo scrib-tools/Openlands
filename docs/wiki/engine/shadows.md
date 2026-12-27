@@ -192,7 +192,7 @@ Vendored: #26149/#26161 slim per-face schedule (`vendor/README.md:11`), plus the
 
 ## Switches and counters
 
-Live tunables (`set <name> <value>` in the console, BRP `sf.tunables/set`, `--set name=value`; bound by
+Live tunables (`set <name> <value>` in the console, BRP `ol.tunables/set`, `--set name=value`; bound by
 `ol_sky_bevy/src/quality.rs` `ShadowQualityPlugin`, quality levels at the `Preset` layer from
 `mw_exterior_bevy/src/quality_presets.rs`): lamps `shadow.lamp.count`, `.map_size_px`, `.fade_m` (Scrib 35,45 at
 `Mod`), `.fade_time_s`, `.hysteresis`, `.contact`, `.contact_max` (8), `.day_gate` (+ `.receiver_m`, `.contrast`),

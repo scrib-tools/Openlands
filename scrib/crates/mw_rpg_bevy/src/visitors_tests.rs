@@ -34,11 +34,11 @@ use crate::rest::{RestEnded, RestOpen, RestPending, apply_pending_rest};
 use crate::visitors::{ComingToFight, ENABLED, WADE_M, WARN_FROM, WARN_HOURS, WaterOver};
 
 const WILD: &str = r#"[
-  define(kind: "sf.rpg.visitor", id: "wild", value: (chance: 100.0, when: ["world.inside = 0"], away: (6.0, 10.0), hostile: true)),
+  define(kind: "ol.rpg.visitor", id: "wild", value: (chance: 100.0, when: ["world.inside = 0"], away: (6.0, 10.0), hostile: true)),
 ]"#;
 const PEDLARS: &str = r#"[
-  define(kind: "sf.rpg.visitor", id: "a.pedlars", value: (who: Some("pedlars"), chance: 100.0, awake: true, when: ["world.region is moor"], away: (3.0, 5.0))),
-  define(kind: "sf.rpg.loot", id: "pedlars", value: (pick: All, entries: { "one": (item: "zorp", count: (2, 2)) })),
+  define(kind: "ol.rpg.visitor", id: "a.pedlars", value: (who: Some("pedlars"), chance: 100.0, awake: true, when: ["world.region is moor"], away: (3.0, 5.0))),
+  define(kind: "ol.rpg.loot", id: "pedlars", value: (pick: All, entries: { "one": (item: "zorp", count: (2, 2)) })),
 ]"#;
 
 fn app(files: &[&str], on: bool, ground: bool, interior: bool) -> App {
@@ -99,7 +99,7 @@ fn rest(app: &mut App, kind: RestKind) -> (u64, Vec<(PlacementId, String, f32)>)
     assert_eq!(u64::from(ended.plan.passed_hours()), passed);
     let overlay = app.world().resource::<WorldOverlay>().0.read().unwrap();
     // The ids the overlay gives what is spawned, in order.
-    let spawned = (0..8_u64).map(|n| PlacementId::from_key("sf.spawned", &n.to_le_bytes())).filter(|id| overlay.is_spawned(*id));
+    let spawned = (0..8_u64).map(|n| PlacementId::from_key("ol.spawned", &n.to_le_bytes())).filter(|id| overlay.is_spawned(*id));
     let there = spawned.filter_map(|id| {
         let (_, p) = overlay.placed(id)?;
         Some((id, p.base.id.to_string(), WorldPos::ORIGIN.delta(p.transform.pos).as_vec3().length()))
@@ -213,7 +213,7 @@ fn note(app: &mut App) -> String {
 /// The rest screen says that a place is unsafe: where its area makes a visit likely, not where it does not, and only of a foe.
 #[test]
 fn the_rest_screen_says_where_a_night_is_unsafe() {
-    const SAFE_MOOR: &str = r#"[patch(kind: "sf.rpg.visitor", id: "wild", set: { "areas.Moor": 1.0 })]"#;
+    const SAFE_MOOR: &str = r#"[patch(kind: "ol.rpg.visitor", id: "wild", set: { "areas.Moor": 1.0 })]"#;
     let on_ground = |files: &[&str], on, interior| {
         let mut app = app(files, on, true, interior);
         for mut body in app.world_mut().query::<&mut ActionBody>().iter_mut(app.world_mut()) {

@@ -7,7 +7,7 @@
 //!   `bethesda logo.bik` and `mw_logo.bik` when the ini names none ([`intro_videos`]). A file not
 //!   in the VFS is skipped silently (an install without them, a total conversion); one that fails
 //!   to read or decode ends with a `warn!` and the next plays.
-//! - **When**: the framework setting `sf.intro_videos` (`ol_ui::IntroVideos`): `first_launch`
+//! - **When**: the framework setting `ol.intro_videos` (`ol_ui::IntroVideos`): `first_launch`
 //!   (default) plays them until they have played once, `always` every start, `off` never. Dev runs
 //!   (`view`, `scene`) never play them.
 //! - **First launch** ([`IntroSeen`]): a marker file `<user dir>/intro_seen`, written when the
@@ -70,7 +70,7 @@ impl IntroSeen {
             if let Some(dir) = path.parent() {
                 std::fs::create_dir_all(dir)?;
             }
-            std::fs::write(path, "The intro videos have played once (sf.intro_videos = first_launch). Delete to see them again.\n")
+            std::fs::write(path, "The intro videos have played once (ol.intro_videos = first_launch). Delete to see them again.\n")
         };
         if let Err(e) = write() {
             warn!("intro: can't record the first launch in {}: {e}", path.display());
@@ -136,7 +136,7 @@ fn start_intro(
     match mode {
         ol_ui::IntroVideos::Off => return,
         ol_ui::IntroVideos::FirstLaunch if seen.is_seen() => {
-            info!("intro: already seen (sf.intro_videos = first_launch)");
+            info!("intro: already seen (ol.intro_videos = first_launch)");
             return;
         }
         _ => {}
@@ -274,7 +274,7 @@ mod tests {
         dir.join(SEEN_FILE)
     }
 
-    /// A release boot over a VFS of `files`; `mode`: `sf.intro_videos` (`None`: the default).
+    /// A release boot over a VFS of `files`; `mode`: `ol.intro_videos` (`None`: the default).
     fn intro_app(files: &[&str], mode: Option<&str>, seen: &std::path::Path) -> App {
         let source = files.iter().fold(ol_vfs::MemSource::new("test"), |s, path| s.with(path, b"BIKi".to_vec()));
         let vfs = std::sync::Arc::new(Vfs::builder().mount(source).build());

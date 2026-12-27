@@ -1047,7 +1047,7 @@ mod tests {
         app.update();
         app.update();
         let t = app.world().resource::<ol_tunables_bevy::Tunables>();
-        let var = t.var(t.id("sf.graphics_preset").expect("driver"));
+        let var = t.var(t.id("ol.graphics_preset").expect("driver"));
         assert_eq!((var.value().as_str(), var.set_by()), (Some("custom"), SetBy::Default));
         assert!(app.world().resource::<LiveAb>().note.is_none(), "no key note");
     }

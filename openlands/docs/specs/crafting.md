@@ -44,11 +44,11 @@ patches), `ol_effects::Tag` (dotted names), `ol_rpg` (`Inventory`, `StackId`, `A
 
 | Kind | Says | Fields |
 |---|---|---|
-| `sf.craft.traits` | what a thing is; the id is the item's | `{"food": 1, "temper.warm": 3}`: tag to strength, over 0 |
-| `sf.craft.way` | where things are thrown together | `label`, `places`, `least`, `twins` (the same thing twice), `accepts`, `quality` (no skill, master), `otherwise`, `taste` (the word for trying a piece there) |
-| `sf.craft.outcome` | what can come out | `ways`, `order`, `needs`, `total`, `without`, `item`, `is`, `amount`, `more` |
-| `sf.craft.power` | what a made thing can do | `label`, `on`, `from`, `combine`, `base`, `boost`, `clash`, `fixed`, `step`, `most` |
-| `sf.craft.page` | a page to find | `way`, `items` |
+| `ol.craft.traits` | what a thing is; the id is the item's | `{"food": 1, "temper.warm": 3}`: tag to strength, over 0 |
+| `ol.craft.way` | where things are thrown together | `label`, `places`, `least`, `twins` (the same thing twice), `accepts`, `quality` (no skill, master), `otherwise`, `taste` (the word for trying a piece there) |
+| `ol.craft.outcome` | what can come out | `ways`, `order`, `needs`, `total`, `without`, `item`, `is`, `amount`, `more` |
+| `ol.craft.power` | what a made thing can do | `label`, `on`, `from`, `combine`, `base`, `boost`, `clash`, `fixed`, `step`, `most` |
+| `ol.craft.page` | a page to find | `way`, `items` |
 
 One more kind of making is a file; one more thing, dish, power or page is one more record (test `a_fifth_kind_is_a_file`).
 
@@ -137,7 +137,7 @@ several at once is on, up to what the things allow; unused ones are kept until a
 The full design:
 
 Existing, built: `ol_save_bevy::sections::records::RecordOverlay` (`create(kind, stem, &T) -> save:<stem>.<n>`,
-`patch`, `apply`), saved as section `sf/records`, applied after all mods as one more source; skipped entries are
+`patch`, `apply`), saved as section `ol/records`, applied after all mods as one more source; skipped entries are
 reported and kept. Missing, in this spec:
 
 1. **A Bevy-free front.** `ol_crafting::Created` wraps `{ overlay: RecordOverlay, index: FingerprintIndex }`
@@ -161,7 +161,7 @@ reported and kept. Missing, in this spec:
    `CraftRules::map_created(kind, value) -> CreatedMapped` (source defs, item def); this is the adapter's
    existing record-to-def mapping run on one record, not a new path (effects-adapter "Records to SourceDef").
 5. **No garbage collection** in v1 (OpenMW never frees dynamic records). Budget: a record is ~300 B saved; 5,000
-   created records are 1.5 MB in the save. A later `sf/records` compaction can drop created records referenced by
+   created records are 1.5 MB in the save. A later `ol/records` compaction can drop created records referenced by
    no inventory, spell book or placement.
 6. **Ids.** `save:<stem>.<n>` from `RecordOverlay::next_id`; `stem` is the kind ("potion", "spell", "ench",
    "item"). Ids are stable (net rule 7) and cross the wire as `RecordId`; co-op clients receive created records

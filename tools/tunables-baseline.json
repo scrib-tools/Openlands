@@ -1234,8 +1234,8 @@
       "?": 0,
       "C": 1,
       "tunables": [
-        "src/loader.rs SfMeshLoaderSettings.compress",
-        "src/loader.rs SfMeshLoaderSettings.keep_cpu_copy",
+        "src/loader.rs OlMeshLoaderSettings.compress",
+        "src/loader.rs OlMeshLoaderSettings.keep_cpu_copy",
         "src/skinned.rs MAX_JOINTS"
       ]
     },

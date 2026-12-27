@@ -1,4 +1,4 @@
-//! The save list's pictures: each listed save's `sf/thumbnail` (`ol_save_bevy::read_picture`), read and decoded on the IO
+//! The save list's pictures: each listed save's `ol/thumbnail` (`ol_save_bevy::read_picture`), read and decoded on the IO
 //! pool, only that section of the file, once while the screen is open. The rows are there at once and get their picture
 //! when it comes; closing the screen frees them. Nothing is read with `save.thumbnail.on` off.
 
@@ -264,7 +264,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let (mut app, reads) = app(dir.path());
         let (with, without, bad) = (save(&mut app, None, Some(10)), save(&mut app, None, None), save(&mut app, None, Some(30)));
-        let thumb = SectionKey::new("sf", "thumbnail").unwrap();
+        let thumb = SectionKey::new("ol", "thumbnail").unwrap();
         let mut bytes = std::fs::read(&bad).unwrap();
         let file = SaveFile::open(bytes.clone()).unwrap();
         bytes[usize::try_from(file.preamble().area_start() + file.entry(&thumb).unwrap().offset).unwrap()] ^= 1;

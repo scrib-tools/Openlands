@@ -1,4 +1,4 @@
-//! The `sf.audio.cue` records into the game's cues, at the start and after a dev build's reload: a sound under more names, each with
+//! The `ol.audio.cue` records into the game's cues, at the start and after a dev build's reload: a sound under more names, each with
 //! its own range of pitch and volume (openlands `docs/specs/audio.md` "Cues").
 
 use bevy_app::{App, Update};

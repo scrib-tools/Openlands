@@ -53,7 +53,7 @@ measured by area. A point mixes its bones' changes by its weights; points at one
 **Parts of the body** (`base/framework/human/parts.ron`): the real model has no group for torso, arms or legs, so a part is the skin whose strongest joint is on the part's
 list, without the groups it leaves out. A group of that name in the model comes first. Any model with these joint names gets them (`HumanModel::add_parts`).
 
-**Garments are files.** `base/framework/human/wardrobe.ron`: a *shell* (named body parts, pushed out); one more needs a row. `<model>/<name>.sfgarment` beside the model's file: a mesh made for
+**Garments are files.** `base/framework/human/wardrobe.ron`: a *shell* (named body parts, pushed out); one more needs a row. `<model>/<name>.olgarment` beside the model's file: a mesh made for
 that model (`fit/file.rs`); one more needs a file. It knows the body it was made for and is refused on another. A mesh the game hands over comes first, then the file, then the row.
 
 **Pictures**: a garment names them by path (`paints`, and for each triangle which one), never holds them, so that a mod's picture takes the old one's place and the game's own compression and mips

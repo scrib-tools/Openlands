@@ -41,7 +41,7 @@ const WIDTH: f32 = 3.0; // tunables: const (layout, the bar at a focused row's e
 fn spawn(commands: &mut Commands, list: Entity, colors: &ScreenColors) {
     let node = Node { position_type: PositionType::Absolute, right: Val::Px(0.0), width: Val::Px(WIDTH), ..Node::default() };
     let still = IgnoreScroll(BVec2::TRUE);
-    commands.spawn((part("sf-scroll-mark"), ScrollMark, node, still, BackgroundColor(colors.muted), Pickable::IGNORE, ChildOf(list)));
+    commands.spawn((part("ol-scroll-mark"), ScrollMark, node, still, BackgroundColor(colors.muted), Pickable::IGNORE, ChildOf(list)));
 }
 
 /// Where the mark begins and how long it is, percent of the list; `None` while all of it is in sight.

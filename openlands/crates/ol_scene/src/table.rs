@@ -45,7 +45,7 @@
 //!
 //! | Section | Size | Content (byte offset) |
 //! |---|---|---|
-//! | header | 80 B | magic `SFSCENE\0` (0), version `u32` (8), instance count `u32` (12), chain count `u32` (16), level count `u32` (20), origin cell `i32 × 3` (24), land minimum `f32` (36), AABB min `f32 × 3` (40), AABB max `f32 × 3` (52), layer mask `u32` (64), model count `u32` (68), model bytes `u32` (72), chain layout version `u32` (76) |
+//! | header | 80 B | magic `OLSCENE\0` (0), version `u32` (8), instance count `u32` (12), chain count `u32` (16), level count `u32` (20), origin cell `i32 × 3` (24), land minimum `f32` (36), AABB min `f32 × 3` (40), AABB max `f32 × 3` (52), layer mask `u32` (64), model count `u32` (68), model bytes `u32` (72), chain layout version `u32` (76) |
 //! | instances | 80 B each | transform rows `f32 × 12` (0), sphere centre + radius `f32 × 4` (48), placement `u32` (64), chain index `u32` (68), material override `u32` (72), flags `u32` (76) |
 //! | chains | 32 B each | first level `u32` (0), level count `u32` (4), material class `u16` (8), model index `u16` (10), part `u32` (12), mesh key `u64` (16), material key `u64` (24) |
 //! | levels | 12 B each | first index `u32`, index count `u32`, error `f32` (metres, model space) |
@@ -70,7 +70,7 @@
 //! (no model section: a chain's geometry could not be found from the table) are not read. No
 //! table of either was ever baked — `bake_scene` is not called yet — so neither needs migrating.
 //!
-//! Like `ol_model`'s `.sfmesh` (`cooked.rs`, magic and a `u32` version), a reader takes only the
+//! Like `ol_model`'s `.olmesh` (`cooked.rs`, magic and a `u32` version), a reader takes only the
 //! versions it knows and rejects the rest with [`TableError::Version`]; a layout change bumps
 //! [`FORMAT_VERSION`]. Every read is bounds-checked: malformed input is an error, never a panic.
 //!
@@ -89,7 +89,7 @@ use crate::PlacementId;
 use crate::chain::LAYOUT_VERSION;
 use crate::material::MaterialClass;
 
-pub const MAGIC: [u8; 8] = *b"SFSCENE\0";
+pub const MAGIC: [u8; 8] = *b"OLSCENE\0";
 /// The only format version read and written.
 pub const FORMAT_VERSION: u32 = 3;
 /// Most levels one chain may have (a level index fits a `u8` work item field).

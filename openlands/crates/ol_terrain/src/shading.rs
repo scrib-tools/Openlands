@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use ol_records::{RecordDb, RecordError};
 
 /// Record kind of a layer's shading; the record id is the layer's record id.
-pub const KIND: &str = "sf.terrain.layer_shading";
+pub const KIND: &str = "ol.terrain.layer_shading";
 
 /// Registers [`KIND`] with `db`.
 pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
@@ -111,10 +111,10 @@ mod tests {
         register_kinds(&mut db).unwrap();
         let src = db.add_source("test", &[]);
         let text = r#"[
-            define(kind: "sf.terrain.layer_shading", id: "Made_Up_Gravel", value: (anti_tiling: none)),
-            define(kind: "sf.terrain.layer_shading", id: "made_up_moss", value: (anti_tiling: hex)),
-            define(kind: "sf.terrain.layer_shading", id: "made_up_sand", value: ()),
-            define(kind: "sf.terrain.layer_shading", id: "made_up_cobbles", value: (displacement_m: Some(0.06))),
+            define(kind: "ol.terrain.layer_shading", id: "Made_Up_Gravel", value: (anti_tiling: none)),
+            define(kind: "ol.terrain.layer_shading", id: "made_up_moss", value: (anti_tiling: hex)),
+            define(kind: "ol.terrain.layer_shading", id: "made_up_sand", value: ()),
+            define(kind: "ol.terrain.layer_shading", id: "made_up_cobbles", value: (displacement_m: Some(0.06))),
         ]"#;
         let out = apply_record_file(&mut db, src, text, RecordFormat::Ron).unwrap();
         assert!(out.errors.is_empty(), "{:?}", out.errors);
@@ -127,7 +127,7 @@ mod tests {
         assert_eq!(s.of("made_up_sand").anti_tiling, AntiTiling::Hex, "an empty record keeps the default");
         assert_eq!(s.of("never_listed").anti_tiling, AntiTiling::Hex, "no record: hex");
 
-        let bad = r#"[ define(kind: "sf.terrain.layer_shading", id: "x", value: (anti_tiling: hexagons)) ]"#;
+        let bad = r#"[ define(kind: "ol.terrain.layer_shading", id: "x", value: (anti_tiling: hexagons)) ]"#;
         let refused = apply_record_file(&mut db, src, bad, RecordFormat::Ron).map_or(true, |o| !o.errors.is_empty());
         assert!(refused, "an unknown kind of anti-tiling is refused");
     }

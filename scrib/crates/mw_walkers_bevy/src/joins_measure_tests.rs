@@ -332,8 +332,8 @@ fn a_mods_patch_changes_how_a_use_and_a_seat_join() {
     // Settled: longer than on time. Since LF-2 C2b the exit starts right after the base's settle-out (a stand-in whose
     // hands reach the seat), and the join measured 0.297 s against 0.25 s on time (above 0.30 s before; cause not traced).
     assert!(seated.join(".loop", ".exit") > pose + 0.02, "{}", seated.join(".loop", ".exit"));
-    let patch = r#"[patch(kind: "sf.interact.use", id: "tankard.pick_up", set: { "settle.leave": false }),
-        patch(kind: "sf.interact.clip_family", id: "seat", set: { "settle.exit": false })]"#;
+    let patch = r#"[patch(kind: "ol.interact.use", id: "tankard.pick_up", set: { "settle.leave": false }),
+        patch(kind: "ol.interact.clip_family", id: "seat", set: { "settle.exit": false })]"#;
     let (patched_standing, patched) = (round(Arc::clone(&asset), patch).0, round_of(SHIPPED, Arc::clone(&asset), patch).0);
     let got = (patched_standing.join("use.pick_up", "idle"), patched.join(".loop", ".exit"));
     assert!(near(got.0, blend) && near(got.1, pose), "{got:?}, not {blend} and {pose}");

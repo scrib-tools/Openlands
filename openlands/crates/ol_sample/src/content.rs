@@ -58,13 +58,13 @@ pub struct Content {
     pub world: Option<WorldFolder>,
     /// The game measures itself in this level and ends ([`Self::load_benchmark`]).
     pub benchmark: Option<Benchmark>,
-    /// `sf.tunable` records: name, record, the mod that wrote it.
+    /// `ol.tunable` records: name, record, the mod that wrote it.
     pub tunables: Vec<(String, TunableRecord, Owner)>,
     /// Key bindings: context, action, devices (the profile tables of `ol_ui::Keymap`).
     pub controls: BTreeMap<String, toml::Table>,
     /// What the moves are made from (`combat/`, `tactics/`, `animation/`).
     pub moves: MoveFiles,
-    /// Every record of the loaded mods; the kinds of usable object (`sf.interact.*`), the people and what they say, the jobs, the creatures and how the player fights are read from it.
+    /// Every record of the loaded mods; the kinds of usable object (`ol.interact.*`), the people and what they say, the jobs, the creatures and how the player fights are read from it.
     pub records: RecordDb,
     /// The kinds of item (`records/items.ron`).
     pub items: Items,

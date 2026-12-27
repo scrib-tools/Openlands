@@ -27,7 +27,7 @@ pub type GroundHeight = Arc<dyn Fn([f64; 2]) -> Option<f64> + Send + Sync>;
 /// What the trees of the [`CanopyForest`] shed; whoever inserts the forest says it.
 #[derive(Resource, Clone)]
 pub struct ForestSheds {
-    /// By [`Instance::species`]: a `sf.fx.shed` record; missing or `None`: that kind sheds nothing.
+    /// By [`Instance::species`]: a `ol.fx.shed` record; missing or `None`: that kind sheds nothing.
     pub kinds: Vec<Option<RecordId>>,
     pub ground: GroundHeight,
 }

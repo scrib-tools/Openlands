@@ -195,11 +195,11 @@ pub(crate) fn play(app: &mut App) {
     let feet = WorldPos::new(IVec3::new(2, 0, -1), Vec3::new(10.0, 4.0, 3.0));
     let w = app.world_mut();
 
-    // `sf/records`: a drink nobody's content holds.
+    // `ol/records`: a drink nobody's content holds.
     let drink = tes3::esp::Alchemy { name: "Miller's Rest".into(), ..default() };
     get_or_create(w, "ALCH", "potion", &drink).expect("the content takes a drink made in play");
 
-    // `mw/scripts`, `sf/rpg`: the start script wrote the journal, the chest counted; a topic learnt.
+    // `mw/scripts`, `ol/rpg`: the start script wrote the journal, the chest counted; a topic learnt.
     w.resource_scope(|w, mut scripts: Mut<GlobalScripts>| {
         let mut rpg = w.resource_mut::<Rpg>();
         scripts.set_region_centre(Some(RegionCell::Exterior(0, 0)));
@@ -209,7 +209,7 @@ pub(crate) fn play(app: &mut App) {
         assert_eq!(rpg.state.world.journal.for_quest(&id("mill_wheel")).count(), 1);
         assert_eq!(scripts.locals().iter().count(), 1, "the chest's script runs");
         rpg.state.world.topics.learn(id("grain prices"));
-        // `mw/rpg`, `mw/deaths`, `mw/put_in`, `mw/talked`, `sf/services`.
+        // `mw/rpg`, `mw/deaths`, `mw/put_in`, `mw/talked`, `ol/services`.
         let state = &mut rpg.state;
         state.npcs.modify(MILLER, 15);
         state.inventories.entry(MILLER).or_default().loadout.add(id(test_records::SHIRT_ITEM), 2, default()).unwrap();
@@ -220,7 +220,7 @@ pub(crate) fn play(app: &mut App) {
         state.deaths.unseen.insert(ActorKey(0xF00 << 64 | 2));
         state.talked.0.insert(MILLER);
         state.put_in.note(MILLER, id(test_records::MISC_ITEM));
-        assert!(rpg.track(ol_rpg::tracked::TrackCommand::Untrack), "`sf/quests`");
+        assert!(rpg.track(ol_rpg::tracked::TrackCommand::Untrack), "`ol/quests`");
         rpg.services.purses.insert(MILLER, Purse { gold: 137, last_restock: ol_rpg::GameTime { day: 2, minute: 615 } });
     });
 
@@ -235,7 +235,7 @@ pub(crate) fn play(app: &mut App) {
     scripts.restore_questions(vec![(None, ask("Pay the miller?"))], vec![(None, ask("Stay the night?"), 1)], kept.clone());
     assert_eq!(scripts.kept_questions(), kept);
 
-    // `sf/overlay`: one thing taken, one moved, one with a state of its own.
+    // `ol/overlay`: one thing taken, one moved, one with a state of its own.
     {
         let overlay = w.resource::<WorldOverlay>();
         let mut overlay = overlay.0.write().unwrap();
@@ -252,7 +252,7 @@ pub(crate) fn play(app: &mut App) {
         overlay.set_state(PlacementId(0xF00 << 64 | 0xB), mw_rpg_bevy::stats::STATS_BLOB, vec![1, 2, 3]);
     }
 
-    // `sf/clock`, `sf/weather`.
+    // `ol/clock`, `ol/weather`.
     w.resource_mut::<GameClock>().now = GameInstant(3 * 86_400_000 + 64_800_000);
     w.resource_mut::<SaveSession>().sim_tick = 4321;
     let mut weather = w.resource_mut::<WorldWeather>();
@@ -262,11 +262,11 @@ pub(crate) fn play(app: &mut App) {
     surface.state.t_h = 30.5;
     surface.state.cells.entry(valley().as_str().into()).or_default().insert(IVec2::new(1, 2), CellSurface { snow: 0.5, ash: 0.25 });
 
-    // `sf/map`: the mill found, the land about it uncovered.
+    // `ol/map`: the mill found, the land about it uncovered.
     w.resource_mut::<ol_map_bevy::MapMarks>().here = Some(ol_map_bevy::MapSpot { layer: valley_map(), at: MILL });
     w.resource_mut::<ol_map_bevy::MapExplorers>().set(PlayerId::HOST, valley_map(), MILL);
 
-    // `sf/ai`, `mw/ai_runs`, `mw/follow_ends`.
+    // `ol/ai`, `mw/ai_runs`, `mw/follow_ends`.
     let now = ol_ai::GameTime { day: 3, minute: 600 };
     let mut stack = DirectiveStack::new(MILLER, now);
     let walk = DirectiveSpec::new(DirectiveKind::GoTo(Location::new(valley(), feet)), DirectiveSource::Script);
@@ -275,20 +275,20 @@ pub(crate) fn play(app: &mut App) {
     w.resource_mut::<FollowEnds>().insert(MILLER, told, Location::new(valley(), feet));
     w.resource_mut::<AiRuns>().0.insert(MILLER, AiRun { done: false, last: Some(AiPackageKind::Travel) });
 
-    // `sf/wildlife`: two of a herd killed, at different hours.
+    // `ol/wildlife`: two of a herd killed, at different hours.
     let missing = &mut w.resource_mut::<ol_wildlife_bevy::WildlifeLosses>().0;
     for hour in [9, 17] {
         missing.lose(valley().as_str(), 12, 3 * 86_400_000 + hour * 3_600_000);
     }
 
-    // `sf/crime`: a stolen sack, a chest picked open.
+    // `ol/crime`: a stolen sack, a chest picked open.
     let stolen = Taken { item: id("mill_sack"), owner: OwnerKey::Actor(MILLER), count: 2, day: 3, at: feet, currency: false, victim_dead: false };
     assert!(w.get_resource_or_init::<ol_crime_bevy::StolenLedgers>().of_mut(PlayerId::HOST).record_taken(stolen));
     let lock = LockState { level: 40, locked: false, key: None, hp: 12, broken: true, impossible: false };
     let picked = ObjectLawSave { object: PlacementId(0xF00 << 64 | 0xC), lock: Some(lock), trap: Some(None), ownership: None };
     w.get_resource_or_init::<ol_crime_bevy::ObjectLaws>().restore(vec![picked]);
 
-    // `sf/character`, `sf/effects`: who, where, how, a skill used, a blow taken, a potion at work.
+    // `ol/character`, `ol/effects`: who, where, how, a skill used, a blow taken, a potion at work.
     w.insert_resource(PlayerIdentity { name: "Ansel".into(), race: id(test_records::RACE), female: true, class: id("miller"), birthsign: Some(id(test_records::SIGN)), ..PlayerIdentity::default() });
     w.resource_mut::<ActiveWorldspace>().0 = Some(valley());
     let (mut character, mut body) = w.query_filtered::<(&mut ActionCharacter, &mut ActionBody), With<PlayerBody>>().single_mut(w).unwrap();
@@ -389,7 +389,7 @@ fn every_saved_part_comes_back_after_leaving() {
     app.world_mut().write_message(LeaveRequest(LeaveTo::Desktop));
     frames(&mut app, 3);
     assert!(app.should_exit().is_some(), "left");
-    assert!(app.world().resource::<SaveSession>().last_path.as_ref().unwrap().to_string_lossy().ends_with("-exit.sfsave"));
+    assert!(app.world().resource::<SaveSession>().last_path.as_ref().unwrap().to_string_lossy().ends_with("-exit.olsave"));
     let left = parts(app.world());
     assert_eq!(without_data(&app, &left, &untouched), [""; 0], "parts `play` does not change: give them data");
     let hero: sections::CharacterSave = decode(&left[&sections::character_key(HOST_KEY)]).unwrap();

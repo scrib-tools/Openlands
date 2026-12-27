@@ -1,4 +1,4 @@
-//! Gives every dressed character the shape of its prints (openlands `foot-shapes.md`): the shapes (`sf.surface.print`) go to the
+//! Gives every dressed character the shape of its prints (openlands `foot-shapes.md`): the shapes (`ol.surface.print`) go to the
 //! prints' pictures, the rules (`mw.foot.print`, [`mw_actors::foot_prints`]) put a [`FootShape`] on the animator that
 //! [`crate::trails::foot_stamps`] reads. Again when it changes boots or body, and when a dev build's records are saved.
 

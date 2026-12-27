@@ -65,7 +65,7 @@ pub enum Unit {
     Kilogram,
 }
 
-/// `sf.human.measure`.
+/// `ol.human.measure`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Measure {
     /// Averaged: left and right count alike.
@@ -75,7 +75,7 @@ pub struct Measure {
     pub average: (f32, f32),
 }
 
-/// `sf.human.slider`.
+/// `ol.human.slider`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Slider {
     /// Where it stands: `body`, `face`, or a word of the game's own. Sliders of one page are limited together.
@@ -90,7 +90,7 @@ pub struct Slider {
     pub range: (f32, f32),
 }
 
-/// `sf.human.preset`: a person made ahead, weights by slider or shape.
+/// `ol.human.preset`: a person made ahead, weights by slider or shape.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Preset {
     pub weights: BTreeMap<String, f32>,
@@ -103,7 +103,7 @@ impl Preset {
     }
 }
 
-/// `sf.human.population`: how a model draws a person at random. The last record of the kind counts.
+/// `ol.human.population`: how a model draws a person at random. The last record of the kind counts.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Population {
     /// Shapes and mixes of the model whose weights are independent standard normal numbers among people; patterns with `*`.
@@ -150,11 +150,11 @@ impl Book {
 /// # Errors
 /// A kind name is taken by another type.
 pub fn register_kinds(db: &mut RecordDb) -> Result<(), RecordError> {
-    db.register_serde::<Point>("sf.human.point")?;
-    db.register_serde::<Measure>("sf.human.measure")?;
-    db.register_serde::<Slider>("sf.human.slider")?;
-    db.register_serde::<Preset>("sf.human.preset")?;
-    db.register_serde::<Population>("sf.human.population")
+    db.register_serde::<Point>("ol.human.point")?;
+    db.register_serde::<Measure>("ol.human.measure")?;
+    db.register_serde::<Slider>("ol.human.slider")?;
+    db.register_serde::<Preset>("ol.human.preset")?;
+    db.register_serde::<Population>("ol.human.population")
 }
 
 /// Applies the framework's [`HUMAN_RECORDS`] into `source`; the kinds are registered before.

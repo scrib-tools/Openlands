@@ -1,10 +1,10 @@
-//! `sf/ai` (ai.md "Build plan" AI5: "round trip; old saves load"), through the real section
+//! `ol/ai` (ai.md "Build plan" AI5: "round trip; old saves load"), through the real section
 //! codec: several actors' directive stacks save and load byte-identically and carry on
-//! identically; a save from before AI5 loads with no AI state; a newer `sf/ai` and a stack that
+//! identically; a save from before AI5 loads with no AI state; a newer `ol/ai` and a stack that
 //! breaks its invariants are refused, naming the section, before anything applies; a v1 section
 //! (`MA22b`) loads with its stacks and no tier-0 states; a v2 one (`AI14b`, before `UseNear`)
-//! loads unchanged. The shape goldens are `tests/shapes/sf.ai.v3.json` and the frozen
-//! `sf.ai.v1.json` and `sf.ai.v2.json` (`tests_formats.rs`).
+//! loads unchanged. The shape goldens are `tests/shapes/ol.ai.v3.json` and the frozen
+//! `ol.ai.v1.json` and `ol.ai.v2.json` (`tests_formats.rs`).
 
 use ol_ai::{
     ActorKey, AiSave, DirectiveId, DirectiveKind, DirectiveSource, DirectiveSpec, DirectiveStack, GameTime, Limit,
@@ -116,8 +116,8 @@ fn ai_stacks_round_trip_through_the_section_codec_and_carry_on_identically() {
 #[test]
 fn a_save_from_before_ai5_loads_with_no_ai_state() {
     let dir = tempfile::tempdir().unwrap();
-    // The released S2 golden (written before `sf/ai` existed).
-    let s2 = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/s2.sfsave");
+    // The released S2 golden (written before `ol/ai` existed).
+    let s2 = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/golden/s2.olsave");
     let f = SaveFile::open(std::fs::read(&s2).unwrap()).unwrap();
     assert!(f.entry(&sections::key(sections::AI)).is_none());
     let mut b = app(dir.path(), false);
@@ -127,13 +127,13 @@ fn a_save_from_before_ai5_loads_with_no_ai_state() {
     assert!(report.dormant.is_empty(), "{report:?}");
     // Full replace: the actors start from their record defaults (no saved stacks).
     assert_eq!(b.world().resource::<Ai>().0, AiSave::default());
-    // And a world without AI state writes no `sf/ai`.
+    // And a world without AI state writes no `ol/ai`.
     let again = save(&mut b, SaveRequest::quick());
     assert!(SaveFile::open(std::fs::read(&again.path).unwrap()).unwrap().entry(&sections::key(sections::AI)).is_none());
 }
 
 #[test]
-fn a_newer_or_broken_sf_ai_is_refused_before_anything_applies() {
+fn a_newer_or_broken_ol_ai_is_refused_before_anything_applies() {
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
     let base = save(&mut a, SaveRequest::quick());
@@ -145,7 +145,7 @@ fn a_newer_or_broken_sf_ai_is_refused_before_anything_applies() {
     let newer = with_extra(&base.path, &[(key.clone(), sections::AI_VERSION + 1, SectionFlags::NONE, vec![0])]);
     let err = load(&mut b, LoadRequest::path(&newer)).unwrap_err();
     assert_eq!(err, LoadError::Migrate(MigrateError::TooNew { key: key.clone(), version: sections::AI_VERSION + 1, current: sections::AI_VERSION }));
-    assert!(err.to_string().contains("sf/ai"), "{err}");
+    assert!(err.to_string().contains("ol/ai"), "{err}");
     assert_eq!(state(&b), before);
 
     // A stack whose entries the id sequence never issued (corrupt or forged).
@@ -160,10 +160,10 @@ fn a_newer_or_broken_sf_ai_is_refused_before_anything_applies() {
     assert_eq!(state(&b), before);
 }
 
-/// `MA22b`: a save written with `sf/ai` v1 (stacks only) migrates through the typed step and loads
+/// `MA22b`: a save written with `ol/ai` v1 (stacks only) migrates through the typed step and loads
 /// every stack exactly, with no tier-0 state; the re-save writes v2.
 #[test]
-fn a_v1_sf_ai_loads_its_stacks_through_the_step_with_no_tier_zero_states() {
+fn a_v1_ol_ai_loads_its_stacks_through_the_step_with_no_tier_zero_states() {
     use ol_ai::save::legacy::v1;
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
@@ -220,10 +220,10 @@ fn frozen(s: ol_ai::SavedStack) -> ol_ai::save::legacy::v2::SavedStack {
     v2::SavedStack { entries, next_id: s.next_id, clock: s.clock, serving: s.serving }
 }
 
-/// `AI14b`: a v2 `sf/ai` (before `UseNear`) loads every stack and tier-0 state as it was; the
+/// `AI14b`: a v2 `ol/ai` (before `UseNear`) loads every stack and tier-0 state as it was; the
 /// re-save writes v3.
 #[test]
-fn a_v2_sf_ai_loads_unchanged_through_the_step() {
+fn a_v2_ol_ai_loads_unchanged_through_the_step() {
     use ol_ai::save::legacy::v2;
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
@@ -280,10 +280,10 @@ fn frozen_v3(s: ol_ai::SavedStack) -> ol_ai::save::legacy::v3::SavedStack {
     v3::SavedStack { entries, next_id: s.next_id, clock: s.clock, serving: s.serving }
 }
 
-/// `AI27a`: a v3 `sf/ai` (before the `ambient` source) loads every stack as it was; the re-save
+/// `AI27a`: a v3 `ol/ai` (before the `ambient` source) loads every stack as it was; the re-save
 /// writes v4, and an `Ambient` directive pushed after the load survives a save and load.
 #[test]
-fn a_v3_sf_ai_loads_unchanged_through_the_step_and_v4_keeps_ambient() {
+fn a_v3_ol_ai_loads_unchanged_through_the_step_and_v4_keeps_ambient() {
     use ol_ai::save::legacy::v3;
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
@@ -363,10 +363,10 @@ fn frozen_v4(s: ol_ai::SavedStack) -> ol_ai::save::legacy::v4::SavedStack {
     v4::SavedStack { entries, next_id: s.next_id, clock: s.clock, serving: s.serving }
 }
 
-/// `AI20b`: a v4 `sf/ai` (before the `reaction` source and `Investigate`) loads every stack as it was; the
+/// `AI20b`: a v4 `ol/ai` (before the `reaction` source and `Investigate`) loads every stack as it was; the
 /// re-save writes v5, and a reaction investigation pushed after the load survives a save and load.
 #[test]
-fn a_v4_sf_ai_loads_unchanged_through_the_step_and_v5_keeps_an_investigation() {
+fn a_v4_ol_ai_loads_unchanged_through_the_step_and_v5_keeps_an_investigation() {
     use ol_ai::save::legacy::v4;
     let dir = tempfile::tempdir().unwrap();
     let (mut a, _) = new_game(dir.path());
@@ -397,10 +397,10 @@ fn a_v4_sf_ai_loads_unchanged_through_the_step_and_v5_keeps_an_investigation() {
     assert!(back[0].iter().any(|d| d.spec == look), "{:?}", back[0]);
 }
 
-/// `AI15a`: a v5 `sf/ai` (before hostilities) loads every stack as it was with no one hostile; the re-save writes
+/// `AI15a`: a v5 `ol/ai` (before hostilities) loads every stack as it was with no one hostile; the re-save writes
 /// v6, and hostilities set after the load (a hit player, an ally's call) survive a save and load exactly.
 #[test]
-fn a_v5_sf_ai_loads_unchanged_through_the_step_and_v6_keeps_hostilities() {
+fn a_v5_ol_ai_loads_unchanged_through_the_step_and_v6_keeps_hostilities() {
     use ol_ai::save::legacy::v5;
     use ol_ai::{CombatConfig, HostileReason, Hostilities, PerceptClock, PerceptTarget};
     let dir = tempfile::tempdir().unwrap();
@@ -435,10 +435,10 @@ fn a_v5_sf_ai_loads_unchanged_through_the_step_and_v6_keeps_hostilities() {
     assert_eq!(back.into_stacks().unwrap(), original);
 }
 
-/// LF-3: a v6 `sf/ai` (before `Do`) loads every stack as it was; the re-save writes v7, and a `Do` with what its actor is
+/// LF-3: a v6 `ol/ai` (before `Do`) loads every stack as it was; the re-save writes v7, and a `Do` with what its actor is
 /// at survives a save and load.
 #[test]
-fn a_v6_sf_ai_loads_unchanged_through_the_step_and_v7_keeps_what_an_actor_is_at() {
+fn a_v6_ol_ai_loads_unchanged_through_the_step_and_v7_keeps_what_an_actor_is_at() {
     use ol_ai::save::legacy::v6;
     use ol_ai::{DoNear, Doing};
     use ol_ids::GameInstant;

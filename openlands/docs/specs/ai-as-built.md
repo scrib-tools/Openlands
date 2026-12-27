@@ -12,7 +12,7 @@ Moved here to keep [ai.md](ai.md) inside its size budget. Newest slice first; th
 ## AI30: barks from notices (2026-12-01)
 
 `ol_ai_bevy::barks` (`AiBarkSystems`, after discovery) turns each `AiNoticed` into at most one `ol_rpg::barks::BarkCue`:
-a Bark act says the kind's `sf.ai.concern_kind` `say` (new optional field; shipped trespass and loitering
+a Bark act says the kind's `ol.ai.concern_kind` `say` (new optional field; shipped trespass and loitering
 `bark.intruder`), else `bark.notice`, at `Reaction`; a Flee rung says `bark.flee` at `Alarm`; both carry the kind as
 `event.reason`; glances, heavy rungs and tier-0 actors say nothing; tick = `DialogueTick` when the rpg host runs.
 Greetings stay the walkers' Hello ask (MA4c2/DQ-25b); combat start (`ATTACK`) and combat flight go through `barks::cue`
@@ -65,12 +65,12 @@ until AI22/AI24/AI37); a heavy rung on a concern another actor claimed glances. 
 (appended; modern rank 3, above Ambient, below Memory) `DirectiveKind::Investigate(Location)` (appended; tier 0 walks
 there and waits) for `ai.notice.investigate_min` 10 game minutes, origin = concern kind. `ol_ai_bevy::AiNoticeConfig`
 bound by `AiConcernPlugin`. Save: `AI_VERSION` 4 → 5, v4's source and kind frozen in `legacy::v4` (v3 and v2 now
-step through it), step 4 registered in `ol_save_bevy::sections::ai`, shape golden `sf.ai.v5.json`. No host system calls
+step through it), step 4 registered in `ol_save_bevy::sections::ai`, shape golden `ol.ai.v5.json`. No host system calls
 it yet (AI21 discovery); the game's builtin mod ships no drive records until its host runs the arbiter.
 
 ## AI20a: concern rules as data (2026-12-01)
 
-`ol_ai::concern_rules`: record `sf.ai.concern_rule`, key in the id `<kind>.<relation>.<known|unknown|any>` (one row
+`ol_ai::concern_rules`: record `ol.ai.concern_rule`, key in the id `<kind>.<relation>.<known|unknown|any>` (one row
 per key, a mod overrides by id; the kind may hold dots, split from the right), value `(rung: Confront)`. `Rung` is the
 ladder, `Ord` cheapest first; `ConcernRelation` owner (the spec's "self") / kin / employer / faction / stranger / guard,
 answered by the host's `RelationOf` hook. Lookup: exact knowledge row, else `any`, else `Ignore`; `rung_for` takes the
@@ -79,7 +79,7 @@ loads beside the feeds (`load_concern_feeds`). Nothing reads it yet (AI20b Notic
 
 ## AI19c: the concern board fed by world changes (2026-12-01)
 
-Records `sf.ai.concern_kind` (name, `merge_by_room`) and `sf.ai.concern_feed` (id = `change.*` kind: `raise` +
+Records `ol.ai.concern_kind` (name, `merge_by_room`) and `ol.ai.concern_feed` (id = `change.*` kind: `raise` +
 severity + ttl, or `resolve`; gates `owned_only`, `witnessed_only`); framework rows `openlands/base/framework/records/ol_ai_concerns.ron`
 (Guess), shipped by the game's builtin mod so mods patch them; `ConcernFeeds` gives kind ids in name order, bad rows
 refused alone. `ol_ai_bevy::AiConcernPlugin<G>`: `AiConcernInbox` of `WorldChange`s → resolve / raise per row, the
@@ -250,7 +250,7 @@ Non-finite inputs add nothing; NaN light is dark (`is_dark`). `apply_darkness` s
 `ControllerSystems::Drive`): begin_tick → resolve_profiles → queue_sight (stagger, XZ grid cell = lose range, gain,
 cache or ray request; merged deferred requests sum their gain) → cast_rays (`ProbeLos`: one batched probe; game =
 `ol_physics_bevy::Physics`, characters never block) → apply_sight (`ActorKey` order) + meter update. Records
-`sf.ai.perception_profile` / `sf.ai.perception_state` (`register_perception_kinds`, `load_perception_states`). Choices:
+`ol.ai.perception_profile` / `ol.ai.perception_state` (`register_perception_kinds`, `load_perception_states`). Choices:
 "already seen" (switches to `lose_m`) = contact within two check periods; visibility placeholder
 `VISIBILITY_UNMODELLED = 1.0` until AI8d; `max_rays_per_tick` bound to Floor 24 (no `sim.cpu_tier` groups yet).
 Measured 0.037 ms/tick for 48 observers × 4 static targets, fake LOS, 60 Hz (cache absorbs most rays). Not covered:
@@ -369,8 +369,8 @@ eviction drops lowest level, then oldest gain, then highest target, after settli
 
 ## AI7: drives, utility arbitration (2026-11-17)
 
-`ol_ai::drive` (Bevy-free, no new deps). Records `sf.ai.consideration` (`ConsiderationDef { input, range: (at0,
-at1), curve }`) and `sf.ai.drive` (`DriveDef { considerations, weight, momentum, commit_ticks, floor?, directive }`),
+`ol_ai::drive` (Bevy-free, no new deps). Records `ol.ai.consideration` (`ConsiderationDef { input, range: (at0,
+at1), curve }`) and `ol.ai.drive` (`DriveDef { considerations, weight, momentum, commit_ticks, floor?, directive }`),
 registered by `register_drive_kinds`; every tunable is a required record field (units and ranges in the type docs),
 none has a code default. `Inputs` is the adapter's input vocabulary (`InputId`, case-folded, registration order);
 `Drives::build(db, inputs)` resolves names once and collects every unknown input, unknown consideration, bad value
@@ -398,31 +398,31 @@ Design, and why (Dave Mark's IAUS, GDC 2013/2015; Game AI Pro 3 ch. 13, Lewis; G
 - **Commit yields to a dead drive:** a committed drive whose own raw score drops to 0 (threat gone) releases at once.
 - **Saved by name:** `ArbiterState { running, since }` is serde, but a `DriveId` is a load-time index, so its save
   form is `SavedArbiter { drive: RecordId, since }` (`to_saved` / `resolve`; a drive whose mod is gone resolves to
-  none). Not in `sf/ai` yet: that is a v2 step (freeze `ActorSave` in `legacy::v1`, bless `sf.ai.v2.json`).
+  none). Not in `ol/ai` yet: that is a v2 step (freeze `ActorSave` in `legacy::v1`, bless `ol.ai.v2.json`).
 - Not built: the Bevy system that fills inputs, arbitrates on the AI tick and calls `DirectiveStack::serve`; the
   adapter considerations (Hello, Fight, Flee, Alarm in `mw_ai`); a drive's HTN root task; scratch reuse for the
   `scores` `Vec` (AIM measures first); drive names in `ai.trace` (`TraceNames` has no drive hook yet).
 
-## AI5: the `sf/ai` save section (2026-11-09)
+## AI5: the `ol/ai` save section (2026-11-09)
 
-`ol_ai::save`: `AI_SECTION` = `sf/ai`, `AI_VERSION` 1, `AiSave { actors: BTreeMap<ActorKey, ActorSave> }`,
+`ol_ai::save`: `AI_SECTION` = `ol/ai`, `AI_VERSION` 1, `AiSave { actors: BTreeMap<ActorKey, ActorSave> }`,
 `ActorSave { directives: SavedStack }`, `legacy` (empty: v1 is the first). `SavedStack` (in `directive.rs`) is the
 stack minus its actor (the map keys it): entries with served minutes, `next_id`, clock, serving mode;
 `DirectiveStack::{to_saved, from_saved, next_id}`. `DirectiveStack` keeps `Serialize` (dumps) but lost
 `Deserialize`: the only way in is `from_saved`, which checks the invariants (`StackError`: an entry id the
 sequence never issued, a duplicate id, serving an unissued id). `ol_save_bevy::sections::ai(get, set)`: order 350
 (after overlay, clock, RPG; before the adapter), `check` refuses a broken stack naming the actor before anything
-applies; shape golden `tests/shapes/sf.ai.v1.json`. `ol_ai_bevy`: `AiDirectives` is now a **resource** keyed by
+applies; shape golden `tests/shapes/ol.ai.v1.json`. `ol_ai_bevy`: `AiDirectives` is now a **resource** keyed by
 `ActorKey` (was a component on the `AiActor` entity), `ai_save` / `ai_load` are the section's accessors (`None`
 when empty, so a world without AI writes no section; load replaces the whole store). Wired into the game by
 MA22a (2026-11-27): `mw_saves_bevy::register` adds `sections::ai(ai_save, ai_load)`, so script and record
 directive stacks ride every save; a save without the section clears the store (`AiSave::default`).
-MA22b (2026-11-27): `sf/ai` **v2**: `ActorSave { directives: Option<SavedStack>, logical: Option<SavedLogical> }`,
+MA22b (2026-11-27): `ol/ai` **v2**: `ActorSave { directives: Option<SavedStack>, logical: Option<SavedLogical> }`,
 `SavedLogical { state: LogicalState, due }` (the store's due instant as is: a woken state stays due at once, so a load
 steps the same actors in the same order); `ai_save` merges `AiDirectives` + `AiLogical::to_saved`, `ai_load` replaces
-both (`AiLogical::restore`); v1 frozen in `ol_ai::save::legacy::v1`, typed step = no states; goldens `sf.ai.v2.json` +
-frozen `sf.ai.v1.json`. Tests: `ol_ai` `tests_save.rs` (3), `ol_save_bevy` `tests_ai.rs` (3) + the shape
-golden, `ol_ai_bevy` accessor test; the four released save goldens now load with `sf/ai` wired. MA22b: `ol_ai` +2 (v2 round
+both (`AiLogical::restore`); v1 frozen in `ol_ai::save::legacy::v1`, typed step = no states; goldens `ol.ai.v2.json` +
+frozen `ol.ai.v1.json`. Tests: `ol_ai` `tests_save.rs` (3), `ol_save_bevy` `tests_ai.rs` (3) + the shape
+golden, `ol_ai_bevy` accessor test; the four released save goldens now load with `ol/ai` wired. MA22b: `ol_ai` +2 (v2 round
 trip with states, v1 migrate), `ol_save_bevy` +1 (v1 section through the step), `ol_ai_bevy` +1 (store save/load then
 3000 ticks: same ends, same instants, same order).
 
@@ -434,7 +434,7 @@ transient, games save a high-level AI state and re-run the tree):
   never unloads with its cell: one store keyed by stable id, no second copy for streaming to disagree with.
   Blobs would be frozen copies tier 0 can't advance, the stacks of actors with no entity after a load
   (`reload_resident` respawns cells after the apply) would need a holding place anyway, and the overlay's
-  one-version-per-owner table refuses older blobs until overlay v2 (C7), while `sf/ai` will step versions often
+  one-version-per-owner table refuses older blobs until overlay v2 (C7), while `ol/ai` will step versions often
   (AI10, AI11, AI13, AI14). Actors of a missing mod stay in the store and the section (save.md "Mod-list changes").
 - **Saved = what can't be re-derived** (Bethesda's runtime package overrides and package data as change-form
   deltas; `OpenMW` each package's parameters and remaining duration): the stack with its id sequence, so
@@ -446,7 +446,7 @@ transient, games save a high-level AI state and re-run the tree):
   rebuilt (as stats' `changed_since_init`); it must not have issued ids beyond the record's, or `done(id)` breaks.
 - **Clock:** nothing converts `SkyClock` to `GameTime` yet (the dialogue host passes `GameTime::default()`). Stacks
   ignore readings older than their clock, so a load that put the host clock behind a stack would freeze its
-  timers. `sf/clock` and `sf/ai` are snapshotted at the same tick boundary, so this holds if the AI tick's `now`
+  timers. `ol/clock` and `ol/ai` are snapshotted at the same tick boundary, so this holds if the AI tick's `now`
   is derived from the saved clock and rounded down; which clock wins is the open owner question (three clocks).
   **Owned elsewhere (2026-11-09):** clock consolidation is ROADMAP 1.17, assigned to the mechanics lane; the spec
   lands at [clock.md](clock.md). The AI lane writes no clock conversion: AI4/AI5 directive timers stay blocked on
@@ -497,7 +497,7 @@ New thin Bevy crate `ol_ai_bevy` (bevy_app/bevy_ecs + `ol_console_bevy`; feature
 colour, transform and the console overlay). `AiPlugin { timings }` inserts `AiTraces` (the `TraceStore`, tier-2
 admission), `AiLibrary` (library + last `LoadReport`), `AiSelected`; `AiActor(ActorKey)` marks an entity the AI
 runs. `load_library(world, db, keys, operators)` logs one `error` line per bad record (target `ol_ai`,
-`HTN library: sf.ai.method `x`: unknown task `y``, then a count line) and keeps an empty library. Console:
+`HTN library: ol.ai.method `x`: unknown task `y``, then a count line) and keeps an empty library. Console:
 `ai.select [hex|off]` (no id: the console's click selection, `debug`), `ai.trace [n] [hex]` (names through the
 library, indices for unknown ids), `ai.tiers` (labelled provisional: last traced step per actor until AI9),
 `ai.stats`; `ai.gizmos` (`debug`): ring at the selected actor's feet coloured by the last plan outcome and
@@ -519,7 +519,7 @@ Deviations, and why:
 `ol_ai::{state, htn}`. `StateKeys` (code-declared, case-folded; same name + kind shares a key, a kind clash
 is an error) types every key as `BitKey`/`IntKey`/`RefKey`; `WorldState` is three flat std arrays (no
 `SmallVec`/bitset crate: the planner clones the state once per search and undoes effects through a journal).
-Records `sf.ai.task` (`Compound` | `Primitive { operator, pre, effects }`) and `sf.ai.method`
+Records `ol.ai.task` (`Compound` | `Primitive { operator, pre, effects }`) and `ol.ai.method`
 (`{ task, priority, pre, subtasks: [Task(..) | Pause] }`) resolve once in `Library::build` against `StateKeys`
 and `Operators`; every unknown task, key, operator, kind mismatch or method on a primitive is collected into one
 `LoadReport`. Methods sort by priority, ties by record id (load-order independent); a method's rank is its MTR
@@ -565,7 +565,7 @@ Moved from `ai.md` "Build plan"; the roadmap `docs/roadmaps/ai.md` holds the liv
 | **AI2** HTN core | records, typed state, decomposition, partial plans, rejections traced | exact decompositions |
 | **AI3** overlay | `ol_ai_bevy` gizmos, `ai.select`/`ai.tiers`, BRP | headless smoke; log line |
 | **AI4** directives | stack, `StackPolicy`, completion events | exact orders, policy double |
-| **AI5** saves | `sf/ai` section | round trip; old saves load |
+| **AI5** saves | `ol/ai` section | round trip; old saves load |
 | **AI6** move executors (**built 2026-11-18**) | `MoveTo`, `Wait`, `Face` over `ol_nav` (then MA3 drops `PathWalkScaffold`) | headless goals reached, no stuck |
 | **AI7** drives (**built 2026-11-17**) | arbiter, considerations, curves, momentum | exact scores and switch ticks |
 | **AI8** perception | sight, hearing, stimuli, per-player awareness, batched LOS | exact on synthetic scenes |
@@ -573,11 +573,11 @@ Moved from `ai.md` "Build plan"; the roadmap `docs/roadmaps/ai.md` holds the liv
 | **AI10** tier 0 | logical state, promotion resolve, `fast_forward` | tier invariance; no in-view promotion |
 | **AI11** schedules | records, `ScheduleRules`, quest-safety validator | exact pushes at window edges |
 | **AI12** doors | `Traverse` (open, cross, close behind), fade-only "unseen" rule (supersedes seamless SI14; seamless branch on the `ol_portal` core, SI2) | follower through both door modes (seamless on the core double) |
-| **AI13** memory | fact store, relations, decay, `MemoryRules`, bounded vendetta encounters, `sf/aimemory` | exact decay, eviction, round trip; vendetta pauses when its target is offline |
+| **AI13** memory | fact store, relations, decay, `MemoryRules`, bounded vendetta encounters, `ol/aimemory` | exact decay, eviction, round trip; vendetta pauses when its target is offline |
 | **AI14** smart objects | `UseSlot` + fragments (after the `ol_interaction` spec) | claim conflicts deterministic |
 | **AI15** combat | C6 operators, attack tokens, reactions | scripted duel, tokens respected |
 | **AI16** net | replicated AI state via `ol_net` (after N2) | loopback sees activity, barks |
-| **AI17** Luau | `@sf/ai` (when Lua is unparked) | push/done round trip |
+| **AI17** Luau | `@ol/ai` (when Lua is unparked) | push/done round trip |
 | **AI18** advisor seam | `Advisor`, protocol schema, null advisor, deadline | late answer ignored; saved |
 | AI19-AI25, AIM2 | world reactions: concerns, notice drive, discovery by tier, investigate/report, suspicion, tidy, consequences ([world-reactions.md](world-reactions.md)) | there |
 | **AIM** measurement | Floor and High cap sweeps ("Tiers and budget"), AI + mover + animation ms together | owner runs; provisional rows filled |

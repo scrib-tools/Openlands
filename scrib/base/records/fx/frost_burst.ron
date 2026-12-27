@@ -1,7 +1,7 @@
 // A frost spell strikes: splinters that fall and a cold mist. As large as the spell's area; this file is one metre.
-// (`sf.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
+// (`ol.fx.effect`; every word is explained in spark_burst.ron.) Every value is a Guess until the owner looked.
 [
-  define(kind: "sf.fx.effect", id: "frost_burst", value: (
+  define(kind: "ol.fx.effect", id: "frost_burst", value: (
     max_distance_m: 100.0,
     emitters: [
       (

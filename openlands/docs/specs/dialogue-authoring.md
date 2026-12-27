@@ -20,7 +20,7 @@ decisions 8-10. Research: `openlands/docs/research/dialogue-authoring-2026-11-26
 
 - **Author:** writes `dialogue/<scene>.yarn` in a mod (Yarn's editors work on the subset); headers say where a node
   plays (greeting, topic, named concept) and when (`when:`); runs the tagger before translation; ships
-  `strings/<locale>/<mod id>.csv`. Tools may write `sf.dialogue.scene` RON records directly.
+  `strings/<locale>/<mod id>.csv`. Tools may write `ol.dialogue.scene` RON records directly.
 - **Player:** branching conversations whose variants follow world state and do not repeat, on the same presenters as
   Morrowind dialogue (subtitles, voice, timed choices), in their language, journal included. Co-op: one player
   drives, others hear the lines.
@@ -139,7 +139,7 @@ impl DialogueScene { pub fn validate(&self, facts: &FactTable) -> Vec<SceneError
 - Yarn variables: `$name` binds to a fact key. Default `memory.world.<scene>.<name>` (read/write); a mod's
   `dialogue/bindings.ron` maps `$name` to any fact (`$gold` -> `player.gold`), read-only unless it is `memory.*`.
   `<<declare $x = 0>>` gives the type and the value read on `Missing`.
-- Records: `sf.dialogue.scene` (RON, `ol_records` / `ol_mods`, mod-patchable by id). Imports produce the same type.
+- Records: `ol.dialogue.scene` (RON, `ol_records` / `ol_mods`, mod-patchable by id). Imports produce the same type.
 
 ### Selection mapping (no second mechanism)
 
@@ -182,7 +182,7 @@ impl SceneCursor {
   `RpgCommand::SceneWrite { writes, ctx, tick }` on the `RuleFired` memory path; `SceneCommand(..)`, turned into
   `RpgCommand`s by the adapter's `SceneHost` as `RunResult` is. Within a `step`, pending writes overlay `Facts`.
 - Randomness: `splitmix64(tick ^ speaker_key ^ hash(statement))`, pure (dialogue-rules "Selection" 4).
-- **Saved:** the cursor (in the session) + `DialogueMemory` (`sf/dialogue`, unchanged); no VM or value stack. A
+- **Saved:** the cursor (in the session) + `DialogueMemory` (`ol/dialogue`, unchanged); no VM or value stack. A
   cursor whose `hash` differs restarts its top node (logged); a missing scene ends (`NodeDone`).
 
 ### Line IDs (DQ-36b tagger, DQ-37a checks)
@@ -267,7 +267,7 @@ voice and journal `source` stay authored. Default none (setting `dialogue.line_p
 
 - Host only: rules, runner, random, writes; clients send `advance/choose/goodbye`, receive outputs (decision 9).
   Presentation never feeds facts. Saved: the cursor in the session (if the save gate allows a mid-conversation save)
-  and `DialogueMemory` (`sf/dialogue` v1, unchanged); scenes and tables are mod data.
+  and `DialogueMemory` (`ol/dialogue` v1, unchanged); scenes and tables are mod data.
 - `openlands/` never names Morrowind; DIAL/INFO stays on its compiled-rule path; scenes serve new content and
   other games and coexist with INFO topics in one session.
 - `ol_rpg` (Bevy-free) adds `scene`, `lines`; deps `sha2` 0.10 (in `Cargo.lock`), `csv` 1.x (or `csv-core` if `cargo

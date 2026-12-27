@@ -1,9 +1,9 @@
 //! Presets as data in a Bevy app (spec "Presets are bundles of tunables", slice T5b; the core is
 //! [`ol_tunables::presets`]).
 //!
-//! - [`PresetsPlugin`] registers the drivers (`sf.graphics_preset`, `sg.*`) and runs
+//! - [`PresetsPlugin`] registers the drivers (`ol.graphics_preset`, `sg.*`) and runs
 //!   [`drive_presets`] between [`TunableSystems::Apply`] and [`TunableSystems::Bind`]: a driver set
-//!   above the `Preset` layer (console `set sg.shadows low`, BRP `sf.tunables/set`, `--set`, a key) is
+//!   above the `Preset` layer (console `set sg.shadows low`, BRP `ol.tunables/set`, `--set`, a key) is
 //!   a level request: its level is written at the `Preset` layer, the request's layer is cleared, and
 //!   every driver then shows the level its members match (or `custom`). Bindings run after it, so a
 //!   switch reaches the bound resources the same frame. Each request goes out as [`PresetApplied`]
@@ -88,7 +88,7 @@ fn writer<T: Send + Sync + 'static>(db: &RecordDb, id: &ol_records::RecordId) ->
     source.map_or_else(Owner::default, |s| Owner { name: db.source(s).name.clone(), order: Some(s.0) })
 }
 
-/// `sf.tunable` records (`db` must have the kind registered), in load order of their last
+/// `ol.tunable` records (`db` must have the kind registered), in load order of their last
 /// writer: `(tunable name, record, mod)` for [`ol_tunables::presets::apply_mod_values`].
 pub fn mod_values(db: &RecordDb) -> Vec<(String, TunableRecord, Owner)> {
     let mut out: Vec<(String, TunableRecord, Owner)> = db
@@ -135,7 +135,7 @@ pub fn reload_presets(tunables: &mut Tunables, presets: &mut Presets, next: Pres
     presets.0 = next;
 }
 
-/// `sf.tunable_preset` records, in load order of their last writer: `(record, mod)` for
+/// `ol.tunable_preset` records, in load order of their last writer: `(record, mod)` for
 /// [`ol_tunables::presets::MergedPresets::merge`].
 pub fn preset_records(db: &RecordDb) -> Vec<(PresetRecord, Owner)> {
     let mut out: Vec<(PresetRecord, Owner)> =
@@ -165,7 +165,7 @@ pub fn levels_markdown(book: &PresetBook) -> String {
     out
 }
 
-/// Registers the two record kinds (`sf.tunable`, `sf.tunable_preset`) in `db`.
+/// Registers the two record kinds (`ol.tunable`, `ol.tunable_preset`) in `db`.
 pub fn register_kinds(db: &mut RecordDb) -> Result<(), ol_records::RecordError> {
     db.register_serde::<TunableRecord>(ol_tunables::presets::TUNABLE_KIND)?;
     db.register_serde::<PresetRecord>(ol_tunables::presets::PRESET_KIND)

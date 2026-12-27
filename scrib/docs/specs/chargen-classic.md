@@ -127,8 +127,8 @@ default is the owner's, after the sitting on the 25th; until then a dev run open
 | Word | What |
 |---|---|
 | `ChargenWalk` | the stage machine as pure state: `open`, `done`, `back`, `reopen(window)`, `label` (Ok / Next), returning Open(window), Close or Finished. `chained: true` starts with every stage reached (New Game), `false` as a script does it. Ported from cc |
-| `questionnaire` (record `sf.chargen.questionnaire`) | questions from a host provider or in the file, a word per answer, shuffled or not, `result`: rows of conditions on tallies, first fit. The table of section 1 is rows in our file |
-| `build` (record `sf.chargen.form`) | fields: `text`, `one_of(source)`, `distinct(source, count)`; fields in the same `set` swap instead of repeating. A result is a map field to values, handed to the host |
+| `questionnaire` (record `ol.chargen.questionnaire`) | questions from a host provider or in the file, a word per answer, shuffled or not, `result`: rows of conditions on tallies, first fit. The table of section 1 is rows in our file |
+| `build` (record `ol.chargen.form`) | fields: `text`, `one_of(source)`, `distinct(source, count)`; fields in the same `set` swap instead of repeating. A result is a map field to values, handed to the host |
 
 Picks stay one `ChargenChoices`; Back keeps them. A made thing's pick is a reserved id and its form values lie beside it in the draft.
 
@@ -145,7 +145,7 @@ slice 2 over the ship, the game paused. "Full screen or in the world" is the own
 - **Questions** from the ini (`MorrowindIni::get`, `mw_install/src/ini.rs:57`; passed in by the app as `main_menu.rs:299` does for movies).
   No ini or a missing question: that way is not offered, one warning. (decided by the agents: OpenMW would show empty boxes)
 - **The made class is a `CLAS` record made in play**: `created::get_or_create(world, "CLAS", "class", &class)` (`mw_rpg_bevy/src/created.rs:108`), saved
-  in `sf/records`, which loads before everything else. `PlayerIdentity.class` holds its id. So **no new save version**. Readers then work
+  in `ol/records`, which loads before everything else. `PlayerIdentity.class` holds its id. So **no new save version**. Readers then work
   unchanged: dialogue name (`mw_rpg/src/filter.rs:81`), sheet (`character_sheet.rs:139`); skill gain reads the major/minor counters in the
   stat sheet (`class_ops`, `init.rs:189`).
   - **Gap 1:** `MwStats.db` (`stats.rs:65`) is its own `Arc` and `created::show` does not replace it, so `validate` and `player_ops` would not find

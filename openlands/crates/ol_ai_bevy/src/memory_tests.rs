@@ -28,7 +28,7 @@ fn yard() -> App {
     let mut db = RecordDb::new();
     FactKinds::register(&mut db).unwrap();
     let source = db.add_source("test", &[]);
-    let text = r#"[define(kind: "sf.ai.fact_kind", id: "broke_pot", value: (shareable: true, max_hops: 3, salience: 0.8, half_life_days: 10.0))]"#;
+    let text = r#"[define(kind: "ol.ai.fact_kind", id: "broke_pot", value: (shareable: true, max_hops: 3, salience: 0.8, half_life_days: 10.0))]"#;
     assert!(apply_record_file(&mut db, source, text, RecordFormat::Ron).unwrap().errors.is_empty());
     app.insert_resource(AiMemory::from_db(&db));
     app.insert_resource(AiMemorySettings { enabled: true, swap_period_s: PERIOD, ..Default::default() });
