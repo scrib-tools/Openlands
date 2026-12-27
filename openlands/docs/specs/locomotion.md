@@ -108,7 +108,7 @@ body at its interpolated root) both use it; a host drops the samples while a scr
   toward the intent, add last frame's root-motion delta for `Drive` states, move
   horizontally, then probe down from step-up height. The character lands
   on the highest walkable hit within step-down, with height smoothed
-  (half-life 0.08 s) when stepping up. Unwalkable hits block, sliding along
+  (half-life 0.08 s) but for the slope the ground before and the ground now share. Unwalkable hits block, sliding along
   the contact. There is no actor-to-actor collision (an action body, the
   player's or a fighter's, is stopped by the others: `ol_action_bevy::OtherBodies`), but a cheap separation
   (radius push) between nearby characters, after ORCA avoidance has steered

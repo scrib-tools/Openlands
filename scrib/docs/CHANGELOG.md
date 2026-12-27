@@ -2,6 +2,7 @@
 
 One line per finished session, newest first (moved verbatim from the ROADMAP "Recent" section 2026-10-25). Not read at session start. Older history: `archive/`.
 
+- 2026-12-27 Walking over joints and small bumps no longer shakes the view or the drawn body: height changes under 2 cm are smoothed as steps are, slopes still followed exactly (BG-529, the flagstone floor of `level-hlaalu-house`). Headless; not seen in the game.
 - 2026-12-27 First person: arms, chest and legs are one body set behind the eye, empty hands move as in third person, a hand on a wall stays on it and no shoulder shows (`camera.fp.own_body`, off in the game; scene `level-first-person`, check FP-8, BG-644). Not seen.
 - 2026-12-27 Test scene `level-hlaalu-house`: the remade Hlaalu house, to walk into without loading, beside Morrowind's own (REMAKE-1: house passed, the light inside not). The house itself is a local mod, not in the repo.
 - 2026-12-27 Openlands is the engine (`ol_*`, before: superfargoth, `sf_*`), Scrib the Morrowind layer and the game (before: bevyrrowind). Record ids, settings, save sections, CSS classes, the script API (`@ol/...`) and file extensions (`.olsave`, `.olmesh`, ...) say `ol` too. Saves, settings and bakes of before do not load.
