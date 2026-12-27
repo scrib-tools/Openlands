@@ -535,7 +535,7 @@ fn synthetic_bc7_levels(width: u32, height: u32, count: u32) -> Vec<Vec<u8>> {
 }
 
 /// Goldens taken from `write_ktx2_bc7` and `bc7_ktx2` before the container was generalised to every
-/// block format (textures.md T1): the de-light products must not change.
+/// block format (textures.md T1): the de-light products must not change. (2026-12-27: `KTXwriter` says `ol_texture` now, nothing else.)
 #[test]
 fn bc7_container_is_byte_identical_to_the_golden() {
     let cases = [
@@ -558,14 +558,14 @@ fn bc7_container_is_byte_identical_to_the_golden() {
     assert_eq!(
         hashes,
         [
-            (3104, 0x2097_a90a_ca49_a28b),
-            (81040, 0x28dd_807b_17e0_f132),
-            (60192, 0x021b_d06b_ba18_24f4),
-            (208, 0xa571_85de_e7b3_bc3f),
+            (3104, 0x9ccb_c1de_71af_1395),
+            (81040, 0x2a5b_3bd4_5b98_b388),
+            (60192, 0xc677_8294_95b1_c146),
+            (208, 0x4525_8935_e2ee_2e11),
         ]
     );
     assert_eq!(
         (encoded.len(), fnv1a(&encoded)),
-        (3104, 0xb4d0_4dd4_8a25_6c9f)
+        (3104, 0x789e_8204_7482_7999)
     );
 }

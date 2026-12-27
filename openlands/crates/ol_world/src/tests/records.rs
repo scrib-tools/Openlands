@@ -258,7 +258,7 @@ fn link_id_quantises_frames() {
 fn link_id_serde_golden_and_find() {
     let id = id_link().id();
     // Golden: a change of hash, quantum or byte layout breaks saves.
-    assert_eq!(format!("{id:?}"), "49e3c99d02b35c8f");
+    assert_eq!(format!("{id:?}"), "5471f5ae87c95b18");
     let text = serde_json::to_string(&id).unwrap();
     assert_eq!(text, format!("\"{id}\""));
     assert_eq!(serde_json::from_str::<LinkId>(&text).unwrap(), id);

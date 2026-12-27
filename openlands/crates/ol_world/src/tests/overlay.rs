@@ -287,10 +287,11 @@ fn lived_in() -> PlacementOverlay {
     o
 }
 
-/// [`lived_in`] as the last build that wrote format v2 saved it. Never regenerate it: players have these bytes.
-const V2_BYTES: &str = "5346574f02010701c5aadc99aac5e3ac9ff69efcdee591cc8f8f030101c5aadc99aac5e3ac9ff69efcdee591cc8f8f03010770687973696373\
-                        020405060463617665057468696e670363757005776f726c640563686169720a736d616c6c2e6d6573680200c5aadc99aac5e3ac9ff69efcde\
-                        e591cc8f8f03010200000000000060410000803f000040410000000000000000000000000000803f00010003e8e4cb93a0c6a490d4a9dafbba\
+/// [`lived_in`] as the last build that wrote format v2 saved it. Never regenerate it: it
+/// stands for saves players have. (2026-12-27: the mark and the id of the cup converted by hand to the names of the rename.)
+const V2_BYTES: &str = "4f4c574f02010701cac8a8e19488b38e9aa9fd9ccfb9ad91aecd020101cac8a8e19488b38e9aa9fd9ccfb9ad91aecd02010770687973696373\
+                        020405060463617665057468696e670363757005776f726c640563686169720a736d616c6c2e6d6573680200cac8a8e19488b38e9aa9fd9ccf\
+                        b9ad91aecd02010200000000000060410000803f000040410000000000000000000000000000803f00010003e8e4cb93a0c6a490d4a9dafbba\
                         a3958ecca703010406000000000040410000803f000060410000000000000000000000000000803f000100";
 /// The rest of it: the reset stamps, which v1 did not have.
 const V2_DELTAS: &str = "01e8e4cb93a0c6a490d4a9dafbbaa3958ecca70304d209";

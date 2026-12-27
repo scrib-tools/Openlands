@@ -469,7 +469,9 @@ fn builder_merges_clamps_splits_and_joins_doors() {
     assert_eq!((stats.doors_joined, stats.doors_isolated), (1, 1));
     assert!(g.edges.iter().all(|e| e.length_m <= crate::MAX_EDGE_M));
     assert_eq!(stats.split_long, 1);
-    assert_eq!(g.edges.iter().filter(|e| g.nodes[e.a as usize].pos.delta(p(5000.0, 1000.0)).length() < 5001.0).count(), 3);
+    // Both ends: which one is `a` hangs on the ids, and (100, 0) is within the 5001 m as well.
+    let on_long = |n: u32| g.nodes[n as usize].pos.delta(p(5000.0, 1000.0)).length() < 5001.0;
+    assert_eq!(g.edges.iter().filter(|e| on_long(e.a) && on_long(e.b)).count(), 3);
 
     // The door joins (40, 0) by a 20 m connector; the road is split there.
     let join = RouteNodeId::at(&ws(), p(40.0, 0.0));
@@ -524,8 +526,8 @@ fn golden_ids_and_shuffled_input_bytes() {
     assert_eq!(rev.build(&RouteBuildRules::default()).0.encode().unwrap(), bytes);
 }
 
-const GOLDEN_NODE: &str = "aa2974fcb8f728e6";
-const GOLDEN_DOOR: &str = "6a81f80dafab55dd";
+const GOLDEN_NODE: &str = "9c851f18b0311250";
+const GOLDEN_DOOR: &str = "131d332f166a31e7";
 
 #[test]
 fn postcard_and_json_round_trips() {
