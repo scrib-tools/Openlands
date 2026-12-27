@@ -318,7 +318,7 @@ fn while_it_runs_a_part_can_be_left_and_taken_back_until_its_work_begins() {
     let (progress, both) = (Progress::default(), ["cut".to_owned(), "sew".to_owned()]);
     assert!(progress.wants("cut") && !progress.leave(&both) && progress.wants("sew"), "one began, so neither is left");
     let progress = Progress::default();
-    assert!(progress.leave(&both) && !progress.wants("cut"));
+    assert!(progress.leave(&both) && progress.is_left("sew") && !progress.wants("cut"));
     progress.take_back(&both);
     assert_eq!((progress.wants("sew"), progress.passed_by()), (true, vec!["cut".to_owned()]), "too late for the first");
 }

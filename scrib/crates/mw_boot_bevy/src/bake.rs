@@ -152,7 +152,7 @@ pub fn run(
     let ext = [world::exterior()];
     let unsolid: Arc<std::sync::Mutex<Vec<String>>> = Arc::default();
     // The world's running waters on the baked ground and what stands on it (water-adapter.md): solved once, kept beside the store
-    // for the game.
+    // for the game. `None`: broken off, by a stop or because the player left the water for later; what was kept before stays.
     let solve_waters = |world: Arc<mw_bake::nav::NavWorld>, ground: &ol_bake::Manifest| {
         let (started, mut said) = (Instant::now(), Vec::new());
         let mut baker = baker.clone();
@@ -166,19 +166,20 @@ pub fn run(
             })
         };
         let terrain = |ws: &str| ol_terrain::bake::BakedTerrain::new(store.clone(), ground, ol_world::WorldspaceId::new(ws));
-        ol_water::network::world::solve_ahead(&db, store.root(), terrain, solids, |id, a| {
+        let given_up = {
+            let progress = progress.clone();
+            move || progress.stopped() || progress.is_left("water")
+        };
+        let whole = ol_water::network::world::solve_ahead(&db, store.root(), terrain, solids, given_up, |id, a| {
             let line = a.network.as_ref().map_err(|e| format!("{e:?}")).map(|n| {
                 format!(
                     "{} cells, {}, at rest: {}, {:.2} m3/s in, {:.2?} out, {} falls, left out {:?} ({:.1?} so far)",
                     n.cells().count(), if a.loaded { "kept" } else { "solved" }, n.rest.settled, n.rest.inflow, n.rest.outflow, n.falls().len(), n.dropped, started.elapsed()
                 )
             });
-            if let Err(e) = &line {
-                progress.failed("water", format!("{id}: {e}"));
-            }
             said.push((id.to_owned(), Water { line, trouble: a.trouble.as_ref().map(|t| format!("water {id}: {t}")) }));
         });
-        said
+        whole.then_some(said)
     };
     // Chains side by side (bake.md "Execution"), each after those it names, on its own handle of the one baker; listed in the
     // order one after another takes. What a chain hands on lies in a cell of its own; nothing is printed before all ended. A stop
@@ -197,13 +198,16 @@ pub fn run(
                 });
             }),
             // The waters are solved beside everything else, over the start point too: one long chain of steps that few threads can share.
+            // Ahead of their turn, which comes behind the map: until then the player may leave them, and the solve breaks off.
             Chain::new("solids", &["land"], || {
                 let made = Arc::new(mw_bake::nav::nav_world_of(&baker, &db, land.get().expect("the land ended").placed()));
                 mw_bake::nav::MwNavSource::new(made.clone()).register(&mut baker.clone());
                 let _ = nav_world.set(made.clone());
-                let ground = baker.manifest();
-                let (solve, tell) = (&solve_waters, &tell);
-                *waters.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(beside.spawn(move || tell.unless_left("water", || solve(made, &ground))));
+                if progress.is_left("water") {
+                    return;
+                }
+                let (ground, solve) = (baker.manifest(), &solve_waters);
+                *waters.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(beside.spawn(move || solve(made, &ground)));
             }),
             // Navmeshes (nav.md "Bake"): after the terrain, which the tiles read (and the collision cook above).
             Chain::new("nav", &["solids"], || {
@@ -350,7 +354,7 @@ pub fn run(
         let _may_start = mw_bake::early::may_start(&baker, &profile, &[ol_rockgen::bake::LIBRARY_STEP], begun, nav.to_come().as_deref())?;
         // What the map and the waters read: neither the far field nor the rocks, which the end adds.
         let mut manifest = baker.manifest();
-        let (far, rocks, tiles) = (OnceLock::new(), OnceLock::new(), OnceLock::new());
+        let (far, rocks, tiles, wet) = (OnceLock::new(), OnceLock::new(), OnceLock::new(), OnceLock::new());
         phase("distance", 0, false)?;
         let mut later = vec![
             // Far field (far-field.md): L1-L3 proxies and impostors over the exterior. It drops the shared decoded models at its
@@ -383,10 +387,22 @@ pub fn run(
                 if progress.stopped() {
                     return;
                 }
-                // Solved since the ground was there (`solids`).
-                let solved = waters.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take().map(std::thread::ScopedJoinHandle::join);
-                let told = solved.map(|done| done.unwrap_or_else(|panic| std::panic::resume_unwind(panic)));
-                for (id, told) in told.flatten().into_iter().flatten() {
+                // Under way since the ground was there (`solids`), or left then and taken back since.
+                let mut ahead = waters.lock().unwrap_or_else(std::sync::PoisonError::into_inner).take();
+                let mut ended = || ahead.take().and_then(|solve| solve.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic)));
+                let told = tell.unless_left("water", || {
+                    let told = ended().or_else(|| solve_waters(nav_world.get().expect("the solids ended").clone(), &manifest));
+                    for (id, water) in told.iter().flatten() {
+                        if let Err(e) = &water.line {
+                            progress.failed("water", format!("{id}: {e}"));
+                        }
+                    }
+                    told
+                });
+                // Left when it was solved already: its water is on disk, and so its list is the one that holds.
+                let Some(told) = told.unwrap_or_else(&mut ended) else { return };
+                let _ = wet.set(());
+                for (id, told) in told {
                     finishing.left.passing.extend(told.trouble);
                     match told.line {
                         Ok(line) => println!("water {id}: {line}"),
@@ -429,8 +445,11 @@ pub fn run(
         let unsolid = std::mem::take(&mut *unsolid.lock().unwrap_or_else(std::sync::PoisonError::into_inner));
         finishing.left.passing.extend(unsolid.into_iter().filter(|e| !refused.iter().any(|k| e.starts_with(k))));
         finishing.left.lasting.extend(textures.warnings.iter().map(|w| format!("texture profile: {w}")));
-        // The tiles of solids the solves asked for: the game lays the same ones on its ground.
+        // The tiles of solids the solves asked for: the game lays the same ones on its ground. Not those of a solve that broke off.
         manifest.merge(&baker.manifest());
+        if wet.get().is_none() {
+            manifest.products.retain(|key, _| !mw_bake::early::steps_of("water").contains(&key.step.as_str()));
+        }
         let save = Instant::now();
         inputs.save()?;
         if left_out.is_empty() {
