@@ -266,9 +266,6 @@ de-lit, cold 34 s wall (395 CPU-s), warm 0.5 s.
   ended. A retry after a disk fault forgets only what its own call met. `ol_bake::run_chains` runs a list of named chains,
   each after those it names, at most `bake.chains_at_once` at once (4; 1 = one after another in the order of the list, the
   A/B arm; not in the stamp). The game's bake uses it: `mw_boot_bevy/src/bake.rs` `run` has the list and why each waits.
-- **Turns** (2026-12-28; decided by the agents, owner to confirm). The pool's queue is first come, first served, so a call
-  with 110,801 tiles held back every other chain. A call from outside the pool now keeps two jobs a thread in the queue; each
-  makes products for 50 ms, then queues again (`ol_bake/src/turns.rs`). A call from a pool thread works as before.
 - **Memory of overlaps** (by reading, 16 threads). `terrain.layers` holds its layers while its threads take other work, so
   what runs beside it adds up: about 2.3 GiB (142 layers), and `texture.cook` holds the source, its RGBA8, a mip level as
   four floats a texel, the chain and the blocks: some 32 bytes a texel, 130 MiB at 2048², 530 MiB at 4096², on 16 threads

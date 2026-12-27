@@ -33,7 +33,6 @@ mod memo;
 mod pin;
 mod sample;
 mod store;
-mod turns;
 
 pub use chains::{CHAINS_AT_ONCE, Chain, ChainTime, ChainTimes, TUNABLES, run_chains};
 pub use decoded::{DecodeStats, Decoded, ProductSource};
@@ -618,17 +617,12 @@ impl Baker {
         let graph = self.discover(roots);
         // Listed before the first one starts: a node freed by a running one is started there, never here a second time.
         let ready: Vec<usize> = (0..graph.keys.len()).filter(|&i| graph.pending[i].load(Ordering::Acquire) == 0).collect();
-        if rayon::current_thread_index().is_none() {
-            turns::Turns::new(ready).run(|i| self.finish_node(&graph, i));
-        } else {
-            // On a pool thread, which must not wait for others: what it spawns is its own to run.
-            rayon::in_place_scope(|s| {
-                for i in ready {
-                    let graph = &graph;
-                    s.spawn(move |s| self.run_node(graph, i, s));
-                }
-            });
-        }
+        rayon::in_place_scope(|s| {
+            for i in ready {
+                let graph = &graph;
+                s.spawn(move |s| self.run_node(graph, i, s));
+            }
+        });
         for (i, key) in graph.keys.iter().enumerate() {
             if graph.slots[i].done.get().is_none() {
                 // Errors are reported through the slot.
@@ -702,18 +696,15 @@ impl Baker {
         Graph { keys, slots, preps, pending, dependents }
     }
 
-    /// Resolves graph node `i` (its planned dependencies are finished) and returns every dependent whose last dependency
-    /// this was.
-    fn finish_node(&self, graph: &Graph, i: usize) -> Vec<usize> {
+    /// Resolves graph node `i` (its planned dependencies are finished), then
+    /// starts every dependent whose last dependency this was.
+    fn run_node<'s>(&'s self, graph: &'s Graph, i: usize, s: &rayon::Scope<'s>) {
         let prep = graph.preps[i].lock().unwrap_or_else(PoisonError::into_inner).take();
         let _ = self.complete(&graph.keys[i], &graph.slots[i], &[], prep);
-        graph.dependents[i].iter().copied().filter(|&d| graph.pending[d].fetch_sub(1, Ordering::AcqRel) == 1).collect()
-    }
-
-    /// [`Self::finish_node`], then the same for those it returned.
-    fn run_node<'s>(&'s self, graph: &'s Graph, i: usize, s: &rayon::Scope<'s>) {
-        for d in self.finish_node(graph, i) {
-            s.spawn(move |s| self.run_node(graph, d, s));
+        for &d in &graph.dependents[i] {
+            if graph.pending[d].fetch_sub(1, Ordering::AcqRel) == 1 {
+                s.spawn(move |s| self.run_node(graph, d, s));
+            }
         }
     }
 

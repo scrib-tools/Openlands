@@ -69,7 +69,7 @@ dynamic read still match. `Store` (`store.rs:56`): `objects/ab/cdef..`, `traces.
 (`memo.rs`) caches file hashes by stat. `Baker::pin` (`pin.rs`) runs a step later over a finished bake's products, into another store. `VfsInputs` (`mw_bake/src/inputs.rs`) gives file and record fingerprints.
 A file read to hash it (`Inputs::hash_file`) is handed to the step of the same build, so a cold bake reads it once and the
 product is made of the bytes its hash is of (`handover.rs`: 256 MiB at most, dropped with the build). A few bytes behind a
-large raw product: `RunCx::product_tail`.
+large raw product: `RunCx::product_tail`; the store remembers the ends of those it wrote (`store.rs` `End`), as opening a new file waits for the virus scanner.
 Decoded products are shared by digest with a byte limit (`decoded.rs` `Decoded`, one per type in `Baker::shared`; a hit records the same
 input as a miss). `ol_model::steps::read_cooked` reads cooked models that way (256 MiB; far field, static scene, demand); `mw_bake`
 drops them after the far field and after the demand (`Baker::drop_shared`). A node decodes a submesh once (`ol_lod/src/submeshes.rs`).
@@ -88,7 +88,7 @@ policies, nodes: a product that several threads want at once is made by each of 
 actors with interactables and lamps | scripts; after the land solids then nav, index and ground (the coarser rest, `mw_bake::world::Land`);
 items and textures after the ground; scene with demand after index and textures; catalog after textures and actors; all end before the
 point below; behind it far | rocks, map. The waters are solved on a thread of their own from `solids` on, beside all of it, and are
-told after the map. Models run alone (the summary counts them). The chains share the pool in turns of 50 ms (`ol_bake/src/turns.rs`).
+told after the map. Models run alone (the summary counts them). The chains share the pool, first come, first served.
 `bake --set bake.chains_at_once=1`: one after another, the same products; the line `side by side, ...` near the end has each chain's
 seconds and start. A chain prints nothing: it returns what to say.
 

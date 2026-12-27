@@ -106,44 +106,6 @@ fn chains_side_by_side_make_and_say_what_they_do_one_after_another() {
     }
 }
 
-/// A chain with a few products gets its turn while one with very many still works.
-#[test]
-fn a_short_chain_does_not_wait_for_all_of_a_long_one() {
-    const LONG: usize = 1500;
-    struct Slow(&'static str, Arc<AtomicUsize>);
-    impl Step for Slow {
-        fn id(&self) -> &'static str {
-            self.0
-        }
-        fn version(&self) -> u32 {
-            1
-        }
-        fn plan(&self, _: &str, _: &mut PlanCx) -> Result<(), BakeError> {
-            Ok(())
-        }
-        fn run(&self, subject: &str, _: &mut RunCx<'_>) -> Result<Vec<u8>, BakeError> {
-            thread::sleep(Duration::from_millis(2));
-            self.1.fetch_add(1, Ordering::Relaxed);
-            Ok(subject.into())
-        }
-    }
-    let dir = tempfile::tempdir().unwrap();
-    let mut baker = Baker::new(Store::open(dir.path()).unwrap(), Arc::new(NoInputs));
-    let (long, short) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
-    baker.register(Slow("long", long.clone())).register(Slow("short", short.clone()));
-    let products = |step: &str, n: usize| -> Vec<ProductKey> { (0..n).map(|i| ProductKey::new(step, format!("{step}{i}"))).collect() };
-    thread::scope(|s| {
-        s.spawn(|| baker.bake(&products("long", LONG)));
-        while long.load(Ordering::Relaxed) == 0 {
-            thread::yield_now();
-        }
-        assert_eq!(baker.bake(&products("short", 3)).failures().count(), 0);
-        let made = long.load(Ordering::Relaxed);
-        assert!(made < LONG / 2, "{made} of {LONG} came first");
-    });
-    assert_eq!((long.load(Ordering::Relaxed), short.load(Ordering::Relaxed)), (LONG, 3));
-}
-
 #[test]
 fn a_chain_that_panics_surfaces_after_the_others_ended() {
     let dir = tempfile::tempdir().unwrap();
