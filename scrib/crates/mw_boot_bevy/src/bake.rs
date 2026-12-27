@@ -198,7 +198,7 @@ pub fn run(
             }),
             // The waters are solved beside everything else, over the start point too: one long chain of steps that few threads can share.
             Chain::new("solids", &["land"], || {
-                let made = Arc::new(mw_bake::nav::nav_world(&baker, &db, &paths));
+                let made = Arc::new(mw_bake::nav::nav_world_of(&baker, &db, land.get().expect("the land ended").placed()));
                 mw_bake::nav::MwNavSource::new(made.clone()).register(&mut baker.clone());
                 let _ = nav_world.set(made.clone());
                 let ground = baker.manifest();

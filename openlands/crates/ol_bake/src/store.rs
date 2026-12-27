@@ -32,7 +32,7 @@ use std::io::{self, Read, Seek, SeekFrom, Write};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, OnceLock, PoisonError, RwLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError, RwLock};
 use std::time::{Duration, Instant, SystemTime};
 
 use rayon::prelude::*;
@@ -68,7 +68,22 @@ struct Shared {
     /// `Err` holds why the log couldn't be loaded: traces then all miss.
     traces: OnceLock<Result<RwLock<TraceLog>, String>>,
     objects: OnceLock<RwLock<HashSet<Digest>>>,
+    /// The ends of the large raw objects written through this store ([`Store::tail`]): opening a file just written waits for
+    /// the virus scanner to read all of it.
+    ends: Mutex<HashMap<Digest, Arc<End>>>,
 }
+
+/// An object's length and its last [`END_KEPT`] bytes.
+#[derive(Debug)]
+struct End {
+    len: u64,
+    bytes: Vec<u8>,
+}
+
+/// A cooked texture's trailer is about 100 bytes; what asks for more opens the file.
+const END_KEPT: usize = 512; // tunables: const (the capacity of a cache, no part of any result)
+/// A smaller object is not worth an entry: reading it whole is as fast.
+const END_KEPT_FROM: usize = 16 * 1024; // tunables: const (as above)
 
 impl fmt::Debug for Store {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -84,6 +99,8 @@ pub struct ObjectTail(Tail);
 enum Tail {
     /// Where the object's bytes start in the file, and how many there are.
     Raw { file: File, start: u64, len: u64 },
+    /// The end alone, and the file for what lies before it.
+    Kept { end: Arc<End>, path: PathBuf },
     Whole(Vec<u8>),
 }
 
@@ -93,6 +110,7 @@ impl ObjectTail {
     pub fn object_len(&self) -> u64 {
         match &self.0 {
             Tail::Raw { len, .. } => *len,
+            Tail::Kept { end, .. } => end.len,
             Tail::Whole(bytes) => bytes.len() as u64,
         }
     }
@@ -107,6 +125,15 @@ impl ObjectTail {
         match &mut self.0 {
             Tail::Raw { file, start, .. } => {
                 file.seek(SeekFrom::Start(*start + from))?;
+                let mut out = vec![0; size];
+                file.read_exact(&mut out)?;
+                Ok(out)
+            }
+            Tail::Kept { end, .. } if size <= end.bytes.len() => Ok(end.bytes[end.bytes.len() - size..].to_vec()),
+            Tail::Kept { path, .. } => {
+                let mut file = File::open(path)?;
+                // Behind the tag.
+                file.seek(SeekFrom::Start(1 + from))?;
                 let mut out = vec![0; size];
                 file.read_exact(&mut out)?;
                 Ok(out)
@@ -169,6 +196,10 @@ impl Store {
         // Another thread or process stored the same object first: theirs is identical by construction. Of nothing else in the store
         // is that true, so nothing else goes on over a failed write.
         write_atomic(&path, &encoded).or_else(|e| if path.is_file() { Ok(()) } else { Err(e) })?;
+        if !compress && bytes.len() >= END_KEPT_FROM {
+            let end = End { len: bytes.len() as u64, bytes: bytes[bytes.len() - END_KEPT..].to_vec() };
+            self.shared.ends.lock().unwrap_or_else(PoisonError::into_inner).insert(digest, Arc::new(end));
+        }
         self.objects().write().unwrap_or_else(PoisonError::into_inner).insert(digest);
         Ok(digest)
     }
@@ -238,6 +269,9 @@ impl Store {
 
     /// Opens an object to read its end only; an LZ4 one is read whole ([`Store::open_raw`]).
     pub fn tail(&self, d: &Digest) -> io::Result<ObjectTail> {
+        if let Some(end) = self.shared.ends.lock().unwrap_or_else(PoisonError::into_inner).get(d) {
+            return Ok(ObjectTail(Tail::Kept { end: end.clone(), path: self.object_path(d) }));
+        }
         Ok(match self.open_raw(d)? {
             Some((file, start, len)) => ObjectTail(Tail::Raw { file, start, len }),
             None => ObjectTail(Tail::Whole(self.get(d)?)),
@@ -706,10 +740,16 @@ const TRANSIENT_MAX_SLEEP: Duration = Duration::from_millis(100);
 pub(crate) fn write_atomic(path: &Path, bytes: &[u8]) -> io::Result<()> {
     static COUNTER: AtomicU64 = AtomicU64::new(0);
     let dir = path.parent().expect("store paths have a parent");
-    fs::create_dir_all(dir)?;
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
     let file_name = path.file_name().expect("store paths have a file name").to_string_lossy();
     let tmp = dir.join(format!("{file_name}.{}-{n}.tmp", std::process::id()));
-    retry_transient(|| fs::write(&tmp, bytes))?;
+    match retry_transient(|| fs::write(&tmp, bytes)) {
+        // Asked for only here: a store has a few hundred folders and hundreds of thousands of files.
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            fs::create_dir_all(dir)?;
+            retry_transient(|| fs::write(&tmp, bytes))?;
+        }
+        done => done?,
+    }
     retry_transient(|| fs::rename(&tmp, path)).inspect_err(|_| _ = fs::remove_file(&tmp))
 }

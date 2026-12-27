@@ -184,8 +184,11 @@ pub fn terrain_config() -> TerrainBakeConfig {
     }
 }
 
+/// Model-space bounds (least, greatest corner) by model path.
+pub type ModelBounds = HashMap<String, ([f32; 3], [f32; 3])>;
+
 /// Model-space bounds of every model `model.info` resolved this session.
-pub fn model_bounds(baker: &Baker, models: &[String]) -> HashMap<String, ([f32; 3], [f32; 3])> {
+pub fn model_bounds(baker: &Baker, models: &[String]) -> ModelBounds {
     use rayon::prelude::*;
     // Thousands of small store reads: parallel, or this is I/O-latency bound.
     models
@@ -253,6 +256,7 @@ pub fn bake_exterior(
 /// than this ground (the navmesh, the running waters).
 pub struct Land {
     source: Arc<MwWorldSource>,
+    model_bounds: ModelBounds,
     terrain: Arc<TerrainBake>,
     bounds: Duration,
     source_build: Duration,
@@ -293,7 +297,12 @@ impl Land {
         finest.retain(|k| k.step == ol_terrain::bake::TILE_STEP);
         // What fails here fails again in `bake_ground`, which tells it.
         baker.bake(&finest);
-        Self { source, terrain, bounds: bounded, source_build, tiles: t.elapsed() }
+        Self { source, model_bounds: bounds, terrain, bounds: bounded, source_build, tiles: t.elapsed() }
+    }
+
+    /// The placements and the models' bounds they were grounded with: the navmesh stands on the same ([`crate::nav::nav_world_of`]).
+    pub fn placed(&self) -> (&MwWorldSource, &ModelBounds) {
+        (&self.source, &self.model_bounds)
     }
 
     /// Registers the world steps and bakes the index of the exterior, then of every interior.
