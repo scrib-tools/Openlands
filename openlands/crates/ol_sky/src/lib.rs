@@ -32,6 +32,7 @@ pub mod cascade_hold;
 mod celestial;
 mod clock;
 mod curve;
+pub mod enclosure;
 pub mod exposure;
 pub mod face_light;
 pub mod fill;
@@ -56,6 +57,7 @@ pub use atmosphere::{AtmosphereModel, Falloff, MediumScales, MediumTerm, Phase, 
 pub use celestial::{Celestial, Orbit, SkyPosition};
 pub use clock::{Calendar, SkyClock};
 pub use curve::KeyCurve;
+pub use enclosure::{EnclosureSettings, SkyShare};
 pub use exposure::{ExposureMode, ExposurePlace, ExposureSettings};
 pub use fill::{CloudAmbient, TwilightHold};
 pub use night::{

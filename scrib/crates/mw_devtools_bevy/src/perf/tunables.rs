@@ -89,6 +89,7 @@ pub const CATALOG: &[(&str, &[&dyn AnyDef])] = &[
     ("ol_precip_bevy", ol_weather_bevy::ol_precip_bevy::TUNABLES),
     ("ol_weather_bevy", ol_weather_bevy::TUNABLES),
     ("ol_weathermap_bevy", ol_weathermap_bevy::TUNABLES),
+    ("ol_sky::enclosure", ol_sky_bevy::ol_sky::enclosure::TUNABLES),
     ("ol_sky::exposure", ol_sky_bevy::ol_sky::exposure::TUNABLES),
     ("ol_sky::face_light", ol_sky_bevy::ol_sky::face_light::TUNABLES),
     ("ol_sky::fill", ol_sky_bevy::ol_sky::fill::TUNABLES),

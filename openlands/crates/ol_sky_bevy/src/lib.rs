@@ -123,7 +123,7 @@ pub use shadow_budget::{
 pub use upscale::{ActiveUpscaling, DlssModel, FsrSharpness, TemporalHistory, UpscalerChoice, UpscalingSetting, UpscalingSupport};
 pub use env_refresh::EnvMapRefresh;
 pub use background::ExposedBackground;
-pub use exposure::{AutoExposureSupport, CameraExposureConfig, CameraPlace, ExposureCut, ExposureReadout};
+pub use exposure::{AutoExposureSupport, CameraEnclosureConfig, CameraExposureConfig, CameraPlace, CameraSkyShare, ExposureCut, ExposureReadout};
 pub use quality::{ShadowQualityPlugin, SunShadowQuality, ViewPrepassBase, ViewQuality, ViewQualityCamera, ViewQualityParam};
 pub use shadow_atlas::{LampShadowAtlas, LampShadowAtlasReports, LampShadowAtlasStats};
 pub use sun_glare::{SunGlare, SunGlareSettings, SunGlow};

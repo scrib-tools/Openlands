@@ -12,6 +12,7 @@ pub mod ai_schedules;
 mod catalog_warm;
 mod console_names;
 mod crash_report;
+mod enclosure;
 pub mod exposure;
 pub mod exterior;
 mod water_over;

@@ -928,6 +928,8 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     }
     // Rain on the screen, `water.lens.rain.enabled` off until the owner passed it.
     crate::lens_rain::add(&mut app);
+    // The eye opens further inside a house on the street, `exposure.enclosed.enabled` off until the owner passed it.
+    crate::enclosure::add(&mut app);
     // WA-10: after the weather's apply, so the frame's first valid wind reaches the sea that frame.
     app.add_systems(Update, sea_wind.after(WeatherSystems::Apply));
     // MA21: the worldspace graph over the door links (pathgrid approach points, load-time locks).

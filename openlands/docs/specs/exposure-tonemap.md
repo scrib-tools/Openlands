@@ -88,7 +88,7 @@ In `auto`: metered scene EV -> departure from what the place expects -> speeds -
 - **Cuts** (door, teleport, fast travel, load, mode change): `AutoExposure::reset`. Walking through a cave mouth is not a cut.
 - **Determinism:** presentation only. Gameplay, including AI light detection, never reads the adapted value.
 
-### Inside a place under the open sky (BG-676, designed 2026-12-27, not built)
+### Inside a place under the open sky (BG-676, built 2026-12-27, off in the game, awaiting EX-7)
 
 A house entered on foot, without a loading door, is part of the street's place, so the eye keeps the street's rule: it expects a sunlit
 street and follows only part of what is darker, which holds Overcast 1.4 stops under Clear. Read in the running game (`level-hlaalu-house`,
@@ -98,10 +98,10 @@ over the reading alone does both: the best one that keeps Overcast gives the roo
 **Method.** `enclosed`, 0 to 1: how little of the sky the camera sees, from a few rays over the upper half sphere, some each frame, eased so a doorway
 does not jump. It raises the dark shares: `share = mix(share, exposure.enclosed.dark, enclosed)`, near and far alike. The place's reference and
 expected reading stay, so the step through the door is no cut, and the view back out of the door closes the eye again by the meter itself.
-An awning or an alley sees part of the sky and gets part of it. The host tells the camera (`CameraEnclosure`); a camera without it is in the open.
+An awning or an alley sees part of the sky and gets part of it. The host tells the camera (`CameraSkyShare`); a camera without it is in the open.
 
-**Path.** `exposure.enclosed.{enabled, dark, open_sky, full_sky}` in `ol_sky::exposure`; the component and its use in `ol_sky_bevy::exposure`; the rays in
-the game's host, against the static collision as the lens rain's roof check does. Off gives today's picture to the bit.
+**Path.** `exposure.enclosed.{enabled, dark, closed_sky, open_sky, ease_s}` and the look round (16 ways, 2 a frame, all after a cut) in `ol_sky::enclosure`;
+`CameraSkyShare` and its use in `ol_sky_bevy::exposure`; the rays in the game's host (`mw_exterior_bevy/src/enclosure.rs`), against the static collision as the lens rain's roof check does. Off gives today's picture to the bit.
 
 **Industry comparison** (read 2026-12-27).
 

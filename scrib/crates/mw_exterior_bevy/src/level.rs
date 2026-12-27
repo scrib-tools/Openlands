@@ -76,6 +76,8 @@ mod fall_leaves_tests;
 mod moss_tests;
 #[cfg(test)]
 mod screen_rain_tests;
+#[cfg(test)]
+mod enclosure_tests;
 mod season;
 pub mod shadow_lab;
 pub mod talk_lab;

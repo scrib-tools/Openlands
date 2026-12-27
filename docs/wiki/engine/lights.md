@@ -40,6 +40,8 @@ get shadow maps (see [shadows](shadows.md)). Night readability comes from an amb
   sun's schedule outdoors, `exposure.indoor.*` indoors, or `exposure.fixed_ev100` with `exposure.mode` fixed. In `auto`, the default, the eye
   adapts around that value; benchmark and `--screenshot` runs use `schedule` unless their own `--set` says otherwise
   (`mw_exterior_bevy/src/exposure.rs`). `mw_doors_bevy` only states the place (`camera_place`). Viewers keep a fixed `Exposure` of their own.
+  Inside a house entered without a loading door the place is still `Sky`: `CameraSkyShare` (rays by `mw_exterior_bevy/src/enclosure.rs`, only while on) says how
+  much sky the camera sees, and `exposure.enclosed.*` (`ol_sky/src/enclosure.rs`, off in the game) lets the eye follow more of the dark there.
   A colour meant for one exposure is drawn as luminance times `view.exposure`: rain, snow and ash (`ol_precip_bevy` `nits`, at the schedule's
   EV100); a room's clear colour is `ExposedBackground` (`ol_sky_bevy/src/background.rs`), never `Camera::clear_color`. Far light sprites (only for lights with a model, `FarLight::visible_source`)
   don't follow yet. Live values: console `exposure`, and the F1 sheet. What the game's places usually meter over the reference

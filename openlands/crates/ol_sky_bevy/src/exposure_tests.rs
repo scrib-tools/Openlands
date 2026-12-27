@@ -238,3 +238,34 @@ fn the_settings_follow_their_tunables() {
     let n = night(&mut app);
     assert!((n.expected_ev100 - n.reference_ev100 + 3.0).abs() < 1e-5, "{n:?}");
 }
+
+/// Inside a house on the street: the switch, the sky the host saw and the share all reach the meter's settings; no cut.
+#[test]
+fn the_eye_opens_further_inside() {
+    let (mut app, camera) = lab(true);
+    let dark = |app: &App| app.world().get::<AutoExposure>(camera).expect("auto exposure").anchor.as_ref().expect("anchored").dark;
+    let open = dark(&app);
+    app.world_mut().entity_mut(camera).insert(CameraSkyShare(0.0));
+    app.update();
+    assert_eq!(dark(&app), open, "off: as in the open");
+    set(&mut app, "exposure.enclosed.enabled", "true");
+    app.update();
+    took_reset(&mut app, camera);
+    app.update();
+    assert_eq!(dark(&app), [0.85, 0.85]);
+    assert!(!took_reset(&mut app, camera) && readout(&app, camera).inside == 1.0, "a doorway is no cut");
+    set(&mut app, "exposure.enclosed.dark", "0.6");
+    app.update();
+    assert_eq!(dark(&app), [0.6, open[1]], "never less than in the open");
+    app.world_mut().entity_mut(camera).insert(CameraSkyShare(0.3));
+    set(&mut app, "exposure.enclosed.open_sky", "0.2");
+    app.update();
+    assert_eq!(dark(&app), open, "enough sky: outside");
+    set(&mut app, "exposure.enclosed.closed_sky", "0.5");
+    set(&mut app, "exposure.enclosed.open_sky", "0.9");
+    app.update();
+    assert_eq!(dark(&app)[0], 0.6, "0.3 is inside now");
+    app.world_mut().entity_mut(camera).insert(CameraPlace::Indoors(ExposurePlace::default()));
+    app.update();
+    assert_eq!(dark(&app), open, "a place with its own light keeps its own eye");
+}

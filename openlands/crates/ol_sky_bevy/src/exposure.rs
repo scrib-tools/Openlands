@@ -18,6 +18,7 @@ use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_post_process::auto_exposure::{AutoExposure, AutoExposureAnchor, AutoExposurePlugin, AutoExposureState};
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
+use ol_sky::enclosure::{self, EnclosureSettings};
 use ol_sky::exposure::{self, Anchor, ExposureMode, ExposurePlace, ExposureSettings, meter_weight};
 use ol_sky::{ExposureRange, RenderPath};
 use ol_tunables_bevy::TunablesAppExt;
@@ -41,6 +42,15 @@ pub enum CameraPlace {
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct CameraExposureConfig(pub ExposureSettings);
 
+/// How much of the sky a camera under it sees, 0 (a room) to 1 (open ground): the host looks ([`ol_sky::SkyShare`]) while
+/// [`CameraEnclosureConfig`] is on. Without one the camera is in the open.
+#[derive(Component, Clone, Copy, Debug, PartialEq)]
+pub struct CameraSkyShare(pub f32);
+
+/// How the eye opens inside a place under the open sky, from its tunables.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct CameraEnclosureConfig(pub EnclosureSettings);
+
 /// Ask for a cut: the next frame's adaptation starts at what it meters. Cleared after use.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ExposureCut(pub bool);
@@ -62,6 +72,8 @@ pub struct ExposureReadout {
     pub metered_ev100: Option<f32>,
     /// The exposure on screen.
     pub camera_ev100: f32,
+    /// How much the camera counts as inside a place under the sky, 0 to 1 ([`EnclosureSettings::inside`]).
+    pub inside: f32,
     /// Frames that asked for a reset since the start.
     pub cuts: u32,
 }
@@ -81,8 +93,9 @@ impl ExposureReadout {
         let (Some(metered), Some(departure)) = (self.metered_ev100, self.departure()) else {
             return format!("exposure: {} ({place}): camera EV100 {:.2}, reference {:.2}, no reading", self.mode.name(), self.camera_ev100, self.anchor.reference_ev100);
         };
+        let inside = if self.inside > 0.0 { format!(", inside {:.2}", self.inside) } else { String::new() };
         format!(
-            "exposure: {} ({place}): metered EV100 {metered:.2}, expected {:.2}, departure {departure:+.2}, reference {:.2}, camera {:.2}",
+            "exposure: {} ({place}): metered EV100 {metered:.2}, expected {:.2}, departure {departure:+.2}, reference {:.2}, camera {:.2}{inside}",
             self.mode.name(),
             self.anchor.expected_ev100,
             self.anchor.reference_ev100,
@@ -93,6 +106,7 @@ impl ExposureReadout {
 
 pub(crate) fn build(app: &mut App) {
     type Config = CameraExposureConfig;
+    type Inside = CameraEnclosureConfig;
     app.init_resource::<CameraExposureConfig>().init_resource::<ExposureCut>().init_resource::<AutoExposureSupport>();
     let _b = app.add_tunable(&exposure::MODE).bind_resource(|c: &mut Config, v| c.0.mode = ExposureMode::parse(v).unwrap_or_default());
     let _b = app.add_tunable(&exposure::FIXED).bind_resource(|c: &mut Config, v| c.0.fixed_ev100 = v);
@@ -115,6 +129,13 @@ pub(crate) fn build(app: &mut App) {
     let _b = app.add_tunable(&exposure::INDOOR).bind_resource(|c: &mut Config, v| c.0.indoor_ev100 = v);
     let _b = app.add_tunable(&exposure::INDOOR_EXPECTED).bind_resource(|c: &mut Config, v| c.0.indoor_expected = v);
     let _b = app.add_tunable(&exposure::COMPENSATION).bind_resource(|c: &mut Config, v| c.0.compensation_stops = v);
+    app.init_resource::<CameraEnclosureConfig>();
+    let _b = app.add_tunable(&enclosure::ENABLED).bind_resource(|c: &mut Inside, v| c.0.enabled = v);
+    let _b = app.add_tunable(&enclosure::DARK).bind_resource(|c: &mut Inside, v| c.0.dark = v);
+    let _b = app.add_tunable(&enclosure::CLOSED_SKY).bind_resource(|c: &mut Inside, v| c.0.closed_sky = v);
+    let _b = app.add_tunable(&enclosure::OPEN_SKY).bind_resource(|c: &mut Inside, v| c.0.open_sky = v);
+    let _b = app.add_tunable(&enclosure::EASE_S).bind_resource(|c: &mut Inside, v| c.0.ease_s = v);
+    app.add_feature_switch(&enclosure::SWITCH);
     app.add_systems(Update, drive.after(crate::evaluate_sky).in_set(SkySystems::Apply));
 }
 
@@ -163,6 +184,7 @@ type CameraItem = (
     Entity,
     Option<&'static SkyCamera>,
     Option<&'static CameraPlace>,
+    Option<&'static CameraSkyShare>,
     &'static mut Exposure,
     &'static mut ExposureReadout,
     Option<&'static mut AutoExposure>,
@@ -175,6 +197,7 @@ type Driven = (With<Camera3d>, Or<(With<SkyCamera>, With<CameraPlace>)>);
 /// What decides the mode and the cuts.
 type Inputs<'w> = (
     Res<'w, CameraExposureConfig>,
+    Res<'w, CameraEnclosureConfig>,
     Res<'w, SkyConfig>,
     Res<'w, CurrentSky>,
     Res<'w, ActiveRenderPath>,
@@ -185,7 +208,7 @@ type Inputs<'w> = (
 /// Writes every driven camera's exposure (module docs).
 #[expect(clippy::float_cmp, reason = "exact: the mask's own input")]
 fn drive(
-    (config, sky_config, sky, path, support, fade): Inputs,
+    (config, enclosure, sky_config, sky, path, support, fade): Inputs,
     mut request: ResMut<ExposureCut>,
     mut cameras: Query<CameraItem, Driven>,
     images: Option<ResMut<Assets<Image>>>,
@@ -202,7 +225,7 @@ fn drive(
     {
         *mask = Some((s.centre, images.add(metering_mask(s.centre))));
     }
-    for (entity, sky_camera, place, mut exposure, mut readout, auto, state) in &mut cameras {
+    for (entity, sky_camera, place, sky_share, mut exposure, mut readout, auto, state) in &mut cameras {
         if place.is_none() && sky_camera.is_some_and(|c| !c.exposure) {
             continue;
         }
@@ -218,13 +241,14 @@ fn drive(
         let last = *readout;
         let jumped = (anchor.reference_ev100 - last.anchor.reference_ev100).abs() >= s.cut_stops;
         let cut = black || asked || jumped || place != last.place;
-        let mut now = ExposureReadout { mode, place, anchor, metered_ev100: None, camera_ev100: wanted, cuts: last.cuts + u32::from(cut) };
+        let inside = if place == CameraPlace::Sky { sky_share.map_or(0.0, |s| enclosure.0.inside(s.0)) } else { 0.0 };
+        let mut now = ExposureReadout { mode, place, anchor, metered_ev100: None, camera_ev100: wanted, inside, cuts: last.cuts + u32::from(cut) };
         if mode == ExposureMode::Auto {
             let handle = mask.as_ref().map(|(_, h)| h.clone()).unwrap_or_default();
             // Ray Reconstruction isn't told a pre-exposure: there the image is corrected at tonemapping.
             let mut own = *s;
             if place == CameraPlace::Sky {
-                own.adaptation = own.adaptation.dark_share(sky.0.deck.eye_dark);
+                own.adaptation = enclosure.0.eye(own.adaptation.dark_share(sky.0.deck.eye_dark), inside);
             }
             let mut settings = auto_exposure(&own, anchor, *range, handle, path.0 == RenderPath::Raster);
             settings.reset = cut;

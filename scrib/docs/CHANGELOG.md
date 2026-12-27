@@ -2,6 +2,7 @@
 
 One line per finished session, newest first (moved verbatim from the ROADMAP "Recent" section 2026-10-25). Not read at session start. Older history: `archive/`.
 
+- 2026-12-27 In a house entered from the street without a loading door the eye can open further, by how little sky the camera sees; overcast streets stay as they are (`exposure.enclosed.enabled`, off in the game; scene `level-hlaalu-house`, check EX-7, BG-676). Not seen.
 - 2026-12-27 See-through surfaces can take the sky's light of their own place instead of what is seen through them (`gi.sky.volume.enabled`, off in the game; BG-678, BG-281), and the two folding screens are a stretched kind of cloth, `panel` (`cloth.enabled`, off); scene `level-see-through`, GI-through-1.
 - 2026-12-27 Walking over joints and small bumps no longer shakes the view or the drawn body: height changes under 2 cm are smoothed as steps are, slopes still followed exactly (BG-529, the flagstone floor of `level-hlaalu-house`). Headless; not seen in the game.
 - 2026-12-27 The shade by day can take the lit ground's colour in place of the sky's blue, and sunlight thrown back from ground and walls (`gi.bounce.enabled`, `gi.bounce.sun`, off in the game; scene `level-shade-colour`, check GI-shade-1, BG-675). Not seen.
