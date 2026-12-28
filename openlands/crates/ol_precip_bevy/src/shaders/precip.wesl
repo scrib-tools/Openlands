@@ -69,8 +69,15 @@ fn occluded(p: vec3<f32>) -> bool {
     if any(uv < vec2<f32>(0.0)) || any(uv >= vec2<f32>(1.0)) || c.z <= 0.0 || c.z > 1.0 {
         return false;
     }
-    let dims = vec2<f32>(textureDimensions(occ_map));
-    let top = textureLoad(occ_map, vec2<i32>(uv * dims), 0);
+    // The highest of the four texels round the drop: one alone may have looked through a seam between two pieces of a
+    // house, or past the edge of a steep wall, and let a line of drops into the room.
+    let size = vec2<i32>(textureDimensions(occ_map));
+    let first = vec2<i32>(floor(uv * vec2<f32>(size) - 0.5));
+    var top = 0.0;
+    for (var i = 0; i < 4; i += 1) {
+        let texel = clamp(first + vec2<i32>(i & 1, i >> 1u), vec2<i32>(0), size - 1);
+        top = max(top, textureLoad(occ_map, texel, 0));
+    }
     // 0.3 m of slack so a drop at a surface's own height isn't cut.
     return top > c.z + 0.3 / occ_params.y;
 }

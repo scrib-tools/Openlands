@@ -5,6 +5,7 @@ use bevy::time::TimeUpdateStrategy;
 use mw_game_core::exterior::ExteriorCamera;
 use ol_precip_bevy::Precip;
 use ol_scenekit_bevy::{ActiveKit, KitToast, press};
+use ol_sky_bevy::ol_ids::GameInstant;
 use ol_sky_bevy::{GameClock, SkyConfig};
 use ol_tunables_bevy::{TunablesAppExt, TunablesPlugin};
 use ol_weather_bevy::ol_precip_bevy;
@@ -104,6 +105,32 @@ fn it_rains_from_drizzle_to_storm_and_the_switch_reaches_the_effects() {
 
     press(app.world_mut(), "landing", Some(KitValue::Bool(false))).unwrap();
     assert_eq!(run(&mut app).iter().filter(|r| matches!(r, FxRequest::Stop(_))).count(), 5);
+}
+
+/// Rain picked in the evening still falls when the hour is set back to the day (owner 2026-12-28: "no rain at all").
+#[test]
+fn the_pick_stays_when_the_hour_goes_back() {
+    let mut app = stand();
+    let falls = |app: &App| app.world().resource::<CurrentWeather>().frame.precip.iter().any(|p| p.intensity > 0.0);
+    let hour = |app: &mut App, back: f64| {
+        let mut clock = app.world_mut().resource_mut::<GameClock>();
+        clock.now = GameInstant(ol_sky_bevy::ol_ids::clock::hours_ms(clock.now.hours() + back));
+        run(app);
+    };
+    // Nobody picked: the scene's own weather is left alone.
+    hour(&mut app, 24.0);
+    assert!(!app.world().resource::<WeatherPick>().picked);
+    pick_weather(&mut app, "Rain");
+    assert!(falls(&app));
+    hour(&mut app, -8.0);
+    assert!(falls(&app), "8 hours before the pick");
+    // Another way to force a weather (the C key, the console) is not taken back.
+    force_everywhere(app.world_mut(), &preset("clear"), Some(0.0)).unwrap();
+    run(&mut app);
+    assert!(!falls(&app), "forced past the panel");
+    pick_weather(&mut app, "Clear");
+    hour(&mut app, -8.0);
+    assert!(!falls(&app), "the last pick holds, not the first");
 }
 
 /// CB-REACTS: what the panel lets fall is rain to what reacts, and stops with it.

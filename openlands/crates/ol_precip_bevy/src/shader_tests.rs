@@ -106,4 +106,6 @@ fn precipitation_shader_compiles_and_exposes_its_colour() {
     let src = include_str!("shaders/precip.wesl");
     assert_eq!(src.matches("precip.color.rgb").count(), 1);
     assert!(src.contains("vec4<f32>(in.light * view.exposure, alpha)"));
+    // A drop asks four texels of the roof map: one alone let rain in through seams.
+    assert!(src.contains("i < 4") && src.contains("top = max(top, textureLoad(occ_map, texel, 0))"));
 }

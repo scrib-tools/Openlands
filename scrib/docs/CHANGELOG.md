@@ -2,6 +2,7 @@
 
 One line per finished session, newest first (moved verbatim from the ROADMAP "Recent" section 2026-10-25). Not read at session start. Older history: `archive/`.
 
+- 2026-12-28 Rain no longer falls through the seams of a house: a drop asks four points of the roof map (BG-680). A weather picked on a level's panel stays when the hour is set back (BG-681)
 - 2026-12-27 Glass can colour what is behind it: a model whose blend factors multiply is drawn so, by its own colour and not by the light on it (`ol_model::AlphaMode::Multiply`, BG-679); no model of Morrowind's does, the remade Hlaalu house's windows do. Not seen.
 - 2026-12-27 In a house entered from the street without a loading door the eye can open further, by how little sky the camera sees; overcast streets stay as they are (`exposure.enclosed.enabled`, off in the game; scene `level-hlaalu-house`, check EX-7, BG-676). Not seen.
 - 2026-12-27 See-through surfaces can take the sky's light of their own place instead of what is seen through them (`gi.sky.volume.enabled`, off in the game; BG-678, BG-281), and the two folding screens are a stretched kind of cloth, `panel` (`cloth.enabled`, off); scene `level-see-through`, GI-through-1.

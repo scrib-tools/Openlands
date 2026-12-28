@@ -133,7 +133,8 @@ cover, fog, precipitation and wind, so changes glide. Volumetric clouds, fog and
   any preset name or record id (`mw_environment_bevy::weather::parse_weather`).
   A redraw counts only once its meshes were drawn (`ol_sky_bevy` sun_view.rs `SunViewReport`: Bevy skips meshes whose shadow pipeline is building).
   `weather.precip.enabled` off (live): what falls is not drawn and its map not redrawn, the weather goes on (`ol_precip_bevy` `PRECIP`).
-  Shelter (`ol_surface_bevy` shelter.rs, exposure.rs) and precip occlusion (`ol_precip_bevy` occlusion.rs) are top-down caster maps
+  Shelter (`ol_surface_bevy` shelter.rs, exposure.rs) and precip occlusion (`ol_precip_bevy` occlusion.rs) are top-down caster maps (a drop asks the highest of four
+  texels, `shaders/precip.wesl` `occluded`: one alone sees through seams, BG-680)
   around a world-texel-snapped centre; every caster draws its level at a fixed LOD distance (vendored `bevy_render`
   `RenderViewLodDistances`: 0 m near, 150 m far level), whatever the camera, and cover exposure eases toward each redraw (~2 s,
   world-anchored, kept across a big_space recentre). The captures are one-frame views of Bevy's shadow pass owned by a
