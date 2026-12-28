@@ -48,6 +48,9 @@ pub struct ArmsMotion {
     /// The same, where the eyes see torso and legs too (`camera.fp.own_body`): these besides.
     #[serde(default)]
     pub own_body_while: Vec<BodyWhile>,
+    /// The body's own arm swing brought before those eyes: the first that fits.
+    #[serde(default)]
+    pub own_strides: Vec<OwnStride>,
     /// Poses over the clips, in step with the feet: the first that fits.
     pub strides: Vec<StrideOver>,
     /// What the arms play while the body plays a clip in a slot.
@@ -279,7 +282,29 @@ pub struct StrideOver {
     pub together: bool,
 }
 
+/// Where the hands of the body's own swing go at one gait, for eyes that see torso and legs too. Metres.
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OwnStride {
+    pub gait: StrideGait,
+    /// The stances it is for; none: all.
+    #[serde(default)]
+    pub stances: Vec<String>,
+    /// How far the neck is behind the eye meanwhile.
+    pub behind: f32,
+    /// A hand at the front of its swing: out to its side, up, ahead of where the body has it.
+    pub front: (f32, f32, f32),
+    /// How far ahead of its shoulder a hand is where that begins, and where it is whole.
+    pub over: (f32, f32),
+}
+
 impl ArmsMotion {
+    /// What the body's swing is given at `gait` in `stance`.
+    #[must_use]
+    pub fn own_stride(&self, gait: StrideGait, stance: f32) -> Option<&OwnStride> {
+        self.own_strides.iter().find(|s| s.gait == gait && fits_stance(&s.stances, stance))
+    }
+
     /// Whether a move (its rule id) plays the arms' own clips.
     #[must_use]
     pub fn has_clips(&self, rule: &str) -> bool {
@@ -289,20 +314,26 @@ impl ArmsMotion {
     /// What lies over the clips at `gait` in `stance` (a value of the `stance` parameter).
     #[must_use]
     pub fn stride(&self, gait: StrideGait, stance: f32) -> Option<&StrideOver> {
-        let is = |name: &String| stance_value(name).is_some_and(|v| (v - stance).abs() < 0.5);
-        self.strides.iter().find(|s| s.gait == gait && (s.stances.is_empty() || s.stances.iter().any(is)))
+        self.strides.iter().find(|s| s.gait == gait && fits_stance(&s.stances, stance))
     }
 
     fn check(&self) -> Result<(), String> {
         self.moves.check()?;
         let reasons = self.body_while.iter().chain(&self.own_body_while).filter_map(|w| if let BodyWhile::Stance { stances, .. } = w { Some(stances) } else { None });
-        let stances = self.strides.iter().flat_map(|s| s.stances.iter().chain(&s.plays)).chain(reasons.flatten());
+        let stances = self.strides.iter().flat_map(|s| s.stances.iter().chain(&s.plays)).chain(self.own_strides.iter().flat_map(|s| &s.stances)).chain(reasons.flatten());
         if let Some(name) = stances.into_iter().find(|name| stance_value(name).is_none()) {
             return Err(format!("{FIRST_PERSON_PATH}: no stance {name}"));
         }
         let finite = self.strides.iter().all(|s| [s.raise, s.swing, s.apart].iter().all(|a| a.is_finite()));
+        if let Some(s) = self.own_strides.iter().find(|s| ![s.behind, s.front.0, s.front.1, s.front.2, s.over.0].iter().all(|v| v.is_finite()) || s.over.1.partial_cmp(&s.over.0) != Some(std::cmp::Ordering::Greater)) {
+            return Err(format!("{FIRST_PERSON_PATH}: own_strides {:?}: finite lengths, `over` going up", s.gait));
+        }
         if finite && !self.camera.is_empty() && !self.arms.is_empty() { Ok(()) } else { Err(format!("{FIRST_PERSON_PATH}: motion: a camera joint, arms and finite angles")) }
     }
+}
+
+fn fits_stance(stances: &[String], stance: f32) -> bool {
+    stances.is_empty() || stances.iter().any(|name| stance_value(name).is_some_and(|v| (v - stance).abs() < 0.5))
 }
 
 /// The `stance` parameter of a stance's name.
@@ -350,13 +381,18 @@ mod tests {
         let shipped = FirstPersonBody::parse(&text).unwrap().motion;
         assert!(shipped.has_clips("loco") && shipped.has_clips("air.fall") && shipped.has_clips("land.hard"));
         assert!(!shipped.has_clips("loco.swim") && !shipped.has_clips("juggle.three"), "unnamed: the body's pose");
-        let more = text.replacen("clips: [", "clips: [\"juggle.*\", ", 1).replacen("strides: [", "strides: [(gait: Sneak, stances: [\"spell\"], raise: 1, swing: 2, apart: 3),", 1);
+        let more = text.replacen("clips: [", "clips: [\"juggle.*\", ", 1).replacen("    strides: [", "    strides: [(gait: Sneak, stances: [\"spell\"], raise: 1, swing: 2, apart: 3),", 1);
         let more = FirstPersonBody::parse(&more).unwrap().motion;
         assert!(more.has_clips("juggle.three"));
         let spell = stance_value("spell").unwrap();
         assert!(shipped.stride(StrideGait::Sneak, spell).is_none());
         assert_eq!(more.stride(StrideGait::Sneak, spell).map(|s| (s.swing, s.apart)), Some((2.0, 3.0)));
         assert!(more.stride(StrideGait::Sneak, 0.0).is_none());
+        // One more of the body's own swing.
+        let own = text.replacen("own_strides: [", "own_strides: [(gait: Sneak, stances: [\"spell\"], behind: 0.2, front: (0, 0.1, 0.1), over: (0, 0.1)),", 1);
+        assert!(shipped.own_stride(StrideGait::Sneak, spell).is_none() && shipped.own_stride(StrideGait::Sprint, 0.0).is_some());
+        assert!(FirstPersonBody::parse(&own).unwrap().motion.own_stride(StrideGait::Sneak, spell).is_some());
+        assert!(FirstPersonBody::parse(&own.replacen("over: (0, 0.1)", "over: (0.1, 0)", 1)).is_err());
         assert!(FirstPersonBody::parse(&text.replacen("plays: Some(\"hh\")", "plays: Some(\"made up\")", 1)).is_err());
     }
 

@@ -11,7 +11,8 @@
 //!   while the weapon is out or changing (any [`Stance`] but `Sheathed`: the right hand holds or reaches for the sword);
 //!   torches and carried items join when they exist. Runs only grounded in plain locomotion (no
 //!   action move clip, no warp: [`brace_active`]). The hand also turns its palm flat on the face
-//!   (the target's rotation, from the rig's palm axes: [`mw_graphs::palm_axes`]).
+//!   (the target's rotation, from the rig's palm axes: [`mw_graphs::palm_axes`]), its elbow hangs low, the forearm turns with it and
+//!   its fingers lie straight: the hand pose [`WALL_POSE`] of the records, laid under a held prop's ([`PoseOverride::under`]).
 //!
 //! - **Held prop** (IN35, interaction-object-use.md "Runtime"): a running object use's hand targets
 //!   (`UseHands::ik`: the second hand on its grip, the carrying hand turned by `keep` rules), in the
@@ -37,14 +38,14 @@ use bevy_time::Fixed;
 use bevy_time::prelude::*;
 use bevy_transform::prelude::*;
 
-use ol_action::{BraceBody, LEFT, LedgeGrip, PalmFrame, RIGHT, Tick, WallBrace};
+use ol_action::{BRACE_TWIST, BraceBody, LEFT, LedgeGrip, PalmFrame, RIGHT, Tick, WallBrace};
 use ol_action_bevy::{ActionBody, ActionCharacter};
 use ol_anim::Skeleton;
-use ol_anim_bevy::Animator;
+use ol_anim_bevy::{Animator, JointOverride, PoseOverride};
 use ol_anim_graph::{IkTarget, Op};
 use ol_controller::CharacterFrame;
 use ol_controller_bevy::Mover;
-use ol_interaction_bevy::{ActiveUse, UseHands};
+use ol_interaction_bevy::{ActiveUse, ObjectUseData, ObjectUser, UseHands, hand_pose_rotations};
 use ol_physics_bevy::Physics;
 use ol_people_bevy::held_host::UseSpace;
 
@@ -58,6 +59,8 @@ use crate::use_gesture::UseGesture;
 
 /// The graph's left-hand IK target slot.
 pub const HAND_L: &str = mw_graphs::names::ik::HAND_L;
+/// The `ol.anim.hand_pose` record of a hand flat on a wall.
+pub const WALL_POSE: &str = "on_wall";
 /// The graph's right-hand IK target slot.
 pub const HAND_R: &str = mw_graphs::names::ik::HAND_R;
 /// The left-hand IK weight parameter (float, 0-1).
@@ -94,25 +97,60 @@ impl Palms {
     }
 }
 
+/// Local joint turns per hand.
+type HandJoints = [Vec<(u16, Quat)>; 2];
+
+/// The joints of [`WALL_POSE`] per hand on the rigs seen, by the rig's address as in [`Palms`], for one state of the records.
+#[derive(Default)]
+pub(crate) struct WallFingers {
+    of: Option<u64>,
+    rigs: HashMap<usize, (Weak<Skeleton>, HandJoints)>,
+}
+
+impl WallFingers {
+    fn on(&mut self, data: &ObjectUseData, family: &str, skeleton: &Arc<Skeleton>) -> &HandJoints {
+        if self.of.replace(data.generation()) != Some(data.generation()) {
+            self.rigs.clear();
+        }
+        let address = Arc::as_ptr(skeleton).addr();
+        if !self.rigs.contains_key(&address) {
+            self.rigs.retain(|_, (rig, _)| rig.strong_count() > 0);
+        }
+        &self.rigs.entry(address).or_insert_with(|| {
+            let joints = [LEFT, RIGHT].map(|side| {
+                hand_pose_rotations(data.table(), family, WALL_POSE, side, skeleton).unwrap_or_else(|e| {
+                    warn!("hand pose {WALL_POSE:?} is not laid on a hand at a wall ({e:?})");
+                    Vec::new()
+                })
+            });
+            (Arc::downgrade(skeleton), joints)
+        }).1
+    }
+}
+
 /// Feeds each body's grip or brace targets and weights to its animator (after [`crate::avatar::feed`]).
 #[allow(clippy::needless_pass_by_value, clippy::type_complexity, clippy::too_many_arguments)]
 pub(crate) fn feed(
+    mut commands: Commands,
     fixed: Res<Time<Fixed>>,
     time: Res<Time>,
     physics: Option<Res<Physics>>,
     mut players: Query<
-        (Entity, &ActionBody, &ActionCharacter, &Transform, &PlayerFeed, Option<&Stance>, Option<(&UseHands, &UseSpace)>, Has<ActiveUse>, Option<&mut UseGesture>, Option<&RidePose>),
+        (Entity, &ActionBody, &ActionCharacter, &Transform, &PlayerFeed, Option<&Stance>, Option<(&UseHands, &UseSpace)>, Has<ActiveUse>, Option<&mut UseGesture>, (Option<&RidePose>, Option<&ObjectUser>)),
         Or<(With<PlayerBody>, With<TrainingDummy>, With<crate::npc_fighters::NpcFighter>)>,
     >,
     mut animators: Query<(&mut Animator, Option<&Transform>)>,
     mut logged: Local<HashMap<Entity, Tick>>,
     mut braces: Local<HashMap<Entity, WallBrace>>,
-    mut palms: Local<Palms>,
+    (mut palms, mut wall_fingers): (Local<Palms>, Local<WallFingers>),
+    poses: Option<Res<ObjectUseData>>,
+    mut overrides: Query<&mut PoseOverride>,
 ) {
     let alpha = fixed.overstep_fraction().clamp(0.0, 1.0);
     braces.retain(|e, _| players.contains(*e));
     logged.retain(|e, _| players.contains(*e));
-    for (entity, body, character, transform, feed, stance, held, in_use, mut gesture, riding) in &mut players {
+    for (entity, body, character, transform, feed, stance, held, in_use, mut gesture, (riding, user)) in &mut players {
+        let feed_entity = feed.animator;
         let Some((mut animator, body_transform)) = feed.animator.and_then(|e| animators.get_mut(e).ok()) else { continue };
         let a = &mut *animator;
         let grip = character.state.warp.and_then(|w| w.grip);
@@ -145,6 +183,7 @@ pub(crate) fn feed(
             b.palms = palms.of(&a.asset.skeleton);
             braces.entry(entity).or_default().update(&drawn, physics, &b, time.delta_secs())
         });
+        let mut fingers: Vec<JointOverride> = Vec::new();
         for (i, slot, param) in [(LEFT, HAND_L, HAND_IK_L), (RIGHT, HAND_R, HAND_IK_R)] {
             let hold = holds[i].filter(|(_, w)| *w > 0.0).map(|(world, w)| ((drawn.to_local(world), None), w));
             // A held prop's hand target (character space of its sampled frame).
@@ -162,13 +201,33 @@ pub(crate) fn feed(
                 ((at, r.palm), w)
             });
             let reins = riding.and_then(|r| r.hand(i)).map(|(at, w)| ((at, None), w));
-            let feed = hold.or(used).or(gestured).or(reins).or(on_wall);
+            let elsewhere = hold.or(used).or(gestured).or(reins);
+            // Only a hand that is on the wall alone.
+            let wall = brace.map(|b| b[i]).filter(|_| elsewhere.is_none());
+            if let (Some((_, weight)), Some(data), Some(user)) = (on_wall.filter(|_| wall.is_some()), poses.as_deref(), user) {
+                fingers.extend(wall_fingers.on(data, &user.skeleton, &a.asset.skeleton)[i].iter().map(|&(joint, rotation)| JointOverride { joint, rotation, weight }));
+            }
+            let feed = elsewhere.or(on_wall);
             if let Some(k) = a.asset.graph.ik_target(slot)
                 && let Some(target) = a.drive.ik_targets.get_mut(k)
             {
-                *target = feed.map(|((local, rotation), _)| IkTarget { position: local * inv, rotation });
+                *target = feed.map(|((local, rotation), _)| IkTarget {
+                    position: local * inv,
+                    rotation,
+                    pole: wall.and_then(|h| h.elbow).map(|e| e * inv),
+                    twist: if wall.is_some() { BRACE_TWIST } else { 0.0 },
+                });
             }
             a.set_float(param, feed.map_or(0.0, |(_, w)| w));
+        }
+        if let Some(on) = feed_entity {
+            match overrides.get_mut(on) {
+                Ok(mut o) if o.under != fingers => o.under = fingers,
+                Err(_) if !fingers.is_empty() => {
+                    commands.entity(on).try_insert(PoseOverride { under: fingers, ..PoseOverride::default() });
+                }
+                _ => {}
+            }
         }
     }
 }

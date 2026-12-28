@@ -21,11 +21,14 @@
 //!   shoulders' spacing) at chest height ([`BRACE_CHEST`] of the shoulders' height), the elbows
 //!   bending as needed down to [`BRACE_TUCK`] (closer still, the hands slide down the face).
 //!   Close to the face the arm straightens
-//!   (up to [`BRACE_STRAIGHT`]) until its elbow, bent any way, clears the face by
-//!   [`BRACE_ELBOW_ROOM`] ("arms out of walls"); no such length: no brace. A wall farther than the bent arm gets
+//!   (up to [`BRACE_STRAIGHT`]) until its elbow clears the face by
+//!   [`BRACE_ELBOW_ROOM`] ("arms out of walls"); no such length: no brace.
+//!   A wall farther than the bent arm gets
 //!   the arm reaching straight at it, faded by the band. A ray into the face at the palm point
 //!   ([`BRACE_CONFIRM`]) snaps the wrist to the real surface; a miss (past the wall's end, a
 //!   doorway) drops the hand.
+//! - **Elbow.** Low and a little out ([`BRACE_ELBOW`]), never toward the face: the forearm comes up to the hand, so a palm
+//!   with its fingers up does not break the wrist. The forearm takes [`BRACE_TWIST`] of the hand's turn.
 //! - **Palm.** Given the hand's [`PalmFrame`] (the rig's palm axes, from the host), the hand
 //!   turns flat onto the face: palm normal into the wall, fingers up on a wall ahead and forward
 //!   (a little up, [`BRACE_FINGERS_UP`]) on a wall at the side, so a trailing hand's thumb
@@ -88,7 +91,11 @@ pub const BRACE_SPREAD: f32 = 0.68;
 pub const BRACE_CHEST: f32 = 0.92;
 /// Shortest shoulder-to-wrist distance of a head-on hand, fraction of the arm's length (elbows
 /// bent well, forearms toward the face).
-pub const BRACE_TUCK: f32 = 0.55;
+pub const BRACE_TUCK: f32 = 0.4;
+/// Where a braced elbow points: out to the hand's side, up, ahead (what of it goes into the face is left out).
+pub const BRACE_ELBOW: Vec3 = Vec3::new(0.45, -1.0, -0.3); // tunables: const (anatomy, a direction)
+/// Share of the hand's twist the forearm takes: half of it, as radius and ulna do.
+pub const BRACE_TWIST: f32 = 0.5; // tunables: const (anatomy)
 /// The confirm ray starts this far out of the face and reaches this far past it, m.
 pub const BRACE_CONFIRM: (f32, f32) = (0.2, 0.08);
 /// Faces whose normal has a larger vertical part are not walls.
@@ -177,6 +184,8 @@ pub struct HandBrace {
     /// The hand's rotation (character space) laying the palm on the face, when the body gave
     /// the hand a [`PalmFrame`].
     pub rotation: Option<Quat>,
+    /// The elbow (character space).
+    pub elbow: Option<Vec3>,
     /// IK weight, 0-1.
     pub weight: f32,
 }
@@ -201,7 +210,7 @@ impl WallBrace {
     pub fn update(&mut self, frame: &CharacterFrame, probe: &(impl GroundProbe + ?Sized), body: &BraceBody, dt: f32) -> [HandBrace; 2] {
         let dt = if dt.is_finite() { dt.max(0.0) } else { 0.0 };
         let solved = solve(frame, probe, body);
-        for ((h, s), palm) in self.hands.iter_mut().zip(solved).zip(body.palms) {
+        for (i, ((h, s), palm)) in self.hands.iter_mut().zip(solved).zip(body.palms).enumerate() {
             let goal = s.map_or(0.0, |s| s.goal);
             h.weight = if goal > h.weight { (h.weight + BRACE_RISE * dt).min(goal) } else { (h.weight - BRACE_FALL * dt).max(goal) };
             match s {
@@ -225,6 +234,8 @@ impl WallBrace {
             if h.weight <= 0.0 || !h.target.is_some_and(Vec3::is_finite) {
                 *h = HandBrace::default();
             } else {
+                let side = if i == LEFT { 1.0 } else { -1.0 };
+                h.elbow = h.target.map(|t| elbow(body.shoulders[i], t, body.arms[i], side, h.normal)).filter(|e| e.is_finite());
                 h.rotation = palm.and_then(|p| p.rotation(-h.normal, fingers_on(h.normal)));
             }
         }
@@ -375,7 +386,7 @@ fn place(body: &BraceBody, i: usize, side: f32, n: Vec3, dist: f32) -> Option<(V
         // The farther point along `dir` at `len` from the shoulder.
         let step = -along + (along * along - off.length_squared() - reach * reach + len * len).max(0.0).sqrt();
         let wrist = base + dir * step;
-        (elbow_room(shoulder, wrist, arm, n, dist) >= BRACE_ELBOW_ROOM).then_some(wrist)
+        (dist + (elbow(shoulder, wrist, arm, side, n) - shoulder).dot(n) >= BRACE_ELBOW_ROOM).then_some(wrist)
     })?;
     Some((wrist, wrist - n * BRACE_PALM_GAP, true))
 }
@@ -398,14 +409,14 @@ fn smooth(x: f32) -> f32 {
     x * x * (3.0 - 2.0 * x)
 }
 
-/// Least distance from the face to the elbow of a two-bone arm (`arm` long, bones taken equal)
-/// from `shoulder` to `wrist`, whatever its bend direction: the elbow circles the segment's
-/// midpoint, perpendicular to it. `n` is the face normal, `d` the shoulder's distance to it.
-fn elbow_room(shoulder: Vec3, wrist: Vec3, arm: f32, n: Vec3, d: f32) -> f32 {
+/// The elbow of a two-bone arm (`arm` long, bones taken equal) from `shoulder` to `wrist`, bent toward [`BRACE_ELBOW`] and never
+/// into the face with normal `n`. `side`: +1 the left arm, -1 the right.
+fn elbow(shoulder: Vec3, wrist: Vec3, arm: f32, side: f32, n: Vec3) -> Vec3 {
     let span = wrist - shoulder;
     let half = span.length() / 2.0;
     let radius = ((arm / 2.0).powi(2) - half * half).max(0.0).sqrt();
-    let cos = span.normalize_or_zero().dot(n);
-    let mid = d + span.dot(n) / 2.0;
-    mid - radius * (1.0 - cos * cos).max(0.0).sqrt()
+    let to = BRACE_ELBOW * Vec3::new(side, 1.0, 1.0);
+    let to = to - n * to.dot(n).min(0.0);
+    let along = span.normalize_or_zero();
+    shoulder + span / 2.0 + (to - along * to.dot(along)).normalize_or(Vec3::NEG_Y) * radius
 }

@@ -205,15 +205,19 @@ pub struct UpdateInputs<'a> {
 }
 
 /// An IK goal, character space: a point and optionally the effector's rotation.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct IkTarget {
     pub position: Vec3,
     pub rotation: Option<Quat>,
+    /// Where the middle joint (elbow, knee) points; `None`: as the pose has it.
+    pub pole: Option<Vec3>,
+    /// Share of the effector's twist against the bone above that this bone takes, 0 to 1, as a forearm does for its hand.
+    pub twist: f32,
 }
 
 impl From<Vec3> for IkTarget {
     fn from(position: Vec3) -> Self {
-        Self { position, rotation: None }
+        Self { position, ..Self::default() }
     }
 }
 

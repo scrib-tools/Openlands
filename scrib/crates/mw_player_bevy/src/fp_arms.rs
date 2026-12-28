@@ -21,7 +21,8 @@ use bevy_math::Vec3;
 use bevy_transform::prelude::Transform;
 use mw_combat::ol_tunables::Def;
 use mw_game_core::player::{PlayerAvatar, PlayerBody};
-use mw_graphs::first_person::{ArmsMotion, ArmsMoves, BodyWhile, StrideGait, stance_value};
+use bevy_time::Time;
+use mw_graphs::first_person::{ArmsMotion, ArmsMoves, BodyWhile, OwnStride, StrideGait, stance_value};
 use mw_graphs::names::{params as gp, slots};
 use ol_people_bevy::held_host::HeldHost;
 use ol_action_bevy::{ActionBody, ActionCharacter, ActionRules};
@@ -31,7 +32,7 @@ use ol_camera::ViewChoice;
 use ol_camera::eye::{ARMS, ARMS_AHEAD_M, ARMS_BLEND_S, ARMS_CATCH_UP, ARMS_CLOSE_FROM_DEG, ARMS_CLOSE_FULL_DEG, ARMS_RUN_SWING, ARMS_SPRINT_RAISE, ARMS_SPRINT_SWING, ARMS_UP_M, OWN_BODY, OWN_BODY_BEHIND_M, OWN_BODY_LEAST_M, OWN_EYE};
 use ol_camera_bevy::{CameraSystems, PlayerCamera};
 use ol_character::Hand;
-use ol_character_bevy::{ArmChain, ArmsBody, ArmsClips, ArmsPlay, ArmsReady, CharacterLayerSystems, CharacterSystems, HandPin, HeldProps, OnStage, OwnBody, StridePose, ViewArms, ViewReach, ViewArmsSystems, camera_layers};
+use ol_character_bevy::{ArmChain, ArmsBody, ArmsClips, ArmsPlay, ArmsReady, CharacterLayerSystems, CharacterSystems, HandPin, HeldProps, OnStage, OwnBody, StrideLift, StridePose, ViewArms, ViewReach, ViewArmsSystems, camera_layers};
 use ol_console_bevy::ol_tunables_bevy::Tunables;
 use ol_controller::Gait;
 use ol_interaction_bevy::ActiveUse;
@@ -92,7 +93,24 @@ fn pins(body: &Animator, busy: bool) -> Vec<HandPin> {
 
 /// Where the eyes see their own torso and legs. `on_head`: how far a move has the eye on the drawn head.
 pub(crate) fn own_body(joints: &BodyJoints, body: &Animator, on_head: f32, busy: bool, read: impl Fn(&Def<f32>) -> f32) -> OwnBody {
-    OwnBody { on: true, hidden: false, neck: joints.0.neck.clone(), behind: read(&OWN_BODY_BEHIND_M), least: read(&OWN_BODY_LEAST_M), share: 1.0 - on_head, pins: pins(body, busy) }
+    OwnBody { on: true, hidden: false, neck: joints.0.neck.clone(), behind: read(&OWN_BODY_BEHIND_M), least: read(&OWN_BODY_LEAST_M), share: 1.0 - on_head, pins: pins(body, busy), stride: None }
+}
+
+/// The body's swing brought before its eyes this frame: `now` comes in over `blend_s`, and what was there `before` goes the same way.
+pub(crate) fn own_stride(now: Option<&OwnStride>, before: Option<&StrideLift>, body: &Animator, blend_s: f32, dt: f32) -> Option<StrideLift> {
+    let step = if blend_s > 0.0 { dt / blend_s } else { 1.0 };
+    let was = before.map_or(0.0, |b| b.weight);
+    let Some(now) = now else { return before.filter(|_| was > step).map(|b| StrideLift { weight: was - step, ..b.clone() }) };
+    let arms = [(HAND_L, -1.0), (HAND_R, 1.0)].into_iter().filter_map(|(slot, side)| {
+        let &[a, b, c] = solved_arm(body, slot)? else { return None };
+        Some(([a, b, c].map(usize::from), side))
+    });
+    Some(StrideLift { arms: arms.collect(), behind: now.behind, by: now.front.into(), from: now.over.0, full: now.over.1, weight: (was + step).min(1.0) })
+}
+
+/// The file's entry for the body's own swing, while the arms take the body's pose and it moves.
+pub(crate) fn stride_of<'a>(motion: &'a ArmsMotion, body: &Animator, character: &ActionCharacter) -> Option<&'a OwnStride> {
+    motion.own_stride(gait(character), param(body, gp::STANCE)).filter(|_| param(body, gp::MOVING) > 0.0 && in_slot(body).is_none())
 }
 
 /// One pair of arms for the avatar the camera follows, none with the switch off. They stay
@@ -121,6 +139,7 @@ type Deciding<'a> = (&'a Transform, &'a PlayerFeed, &'a ActionBody, &'a ActionCh
 /// What the arms play this frame, from the file, the body's move and the camera's final eye.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)] // a system's parameters
 fn drive(
+    time: Res<Time>,
     file: Option<Res<BodyJoints>>,
     rules: Option<Res<ActionRules>>,
     tunables: Option<Res<Tunables>>,
@@ -144,7 +163,12 @@ fn drive(
         let on_head = camera.map_or(1.0, PlayerCamera::eye_on_head);
         // Against a wall the eye stays out of a body it rides; its own stands apart from it.
         let hidden = on_head >= 0.5 && pose.is_some_and(|p| p.in_body);
-        torso.set_if_neq(animator.filter(|_| whole).map_or_else(OwnBody::default, |a| OwnBody { hidden, ..own_body(&file, a, on_head, carrying || using, &read) }));
+        let next = animator.filter(|_| whole).map_or_else(OwnBody::default, |a| {
+            let now = stride_of(motion, a, character).filter(|_| !carrying && !using);
+            let stride = own_stride(now, torso.stride.as_ref(), a, read(&ARMS_BLEND_S), time.delta_secs());
+            OwnBody { hidden, stride, ..own_body(&file, a, on_head, carrying || using, &read) }
+        });
+        torso.set_if_neq(next);
         let mut next = clips.clone();
         next.arms_only = whole;
         next.eye = pose.map(|p| {

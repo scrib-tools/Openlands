@@ -108,7 +108,7 @@ fn hand_ik_lays_the_palm_on_a_wall() {
         let from = glam::Mat3::from_cols(f, palm, f.cross(palm));
         let to = glam::Mat3::from_cols(fingers, into, fingers.cross(into));
         let rotation = glam::Quat::from_mat3(&(to * from.transpose())).normalize();
-        s.set_ik(ik::HAND_L, Some(ol_anim_graph::IkTarget { position: target, rotation: Some(rotation) }));
+        s.set_ik(ik::HAND_L, Some(ol_anim_graph::IkTarget { position: target, rotation: Some(rotation), ..Default::default() }));
         s.set(p::HAND_IK_L, 1.0);
         s.run(0.2, DT);
         let (p_hand, r_hand) = (s.out.model.translation(hand), s.out.model.rotation(hand));

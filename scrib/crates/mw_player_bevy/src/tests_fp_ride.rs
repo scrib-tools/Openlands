@@ -26,6 +26,18 @@ pub(crate) fn floor(objects: &str) -> Level {
     .expect("the floor parses")
 }
 
+/// The shipped hand poses, as the game loads them.
+fn hand_poses(app: &mut App) {
+    use ol_interaction_bevy::ol_interaction::data::{Vocabulary, register_kinds};
+    use ol_records::RecordDb;
+    let mut db = RecordDb::new();
+    register_kinds(&mut db).expect("kinds");
+    let mw = db.add_source("mw", &[]);
+    ol_records::apply_record_file(&mut db, mw, &mw_base::GAME.text("records/object_use.ron"), ol_records::RecordFormat::Ron).expect("object_use.ron");
+    app.add_message::<ol_interaction_bevy::ObjectUseChanged>();
+    ol_interaction_bevy::rebuild_object_use_data(app.world_mut(), &db, &Vocabulary::default());
+}
+
 /// The player in first person on their drawn body.
 pub(crate) struct Ride {
     pub app: App,
@@ -81,6 +93,7 @@ impl Ride {
                 let mut physics = boxes(&walls.iter().map(|w| (w.0, w.1, Layer::STATIC)).collect::<Vec<_>>()).0;
                 physics.worlds.set_active(Some(ws));
                 app.insert_resource(physics);
+                hand_poses(app);
                 app.add_systems(PostUpdate, grip::feed.after(avatar::feed::<Statics>).in_set(ol_anim_bevy::AnimSystems::Probe));
             }
         });
@@ -94,7 +107,7 @@ impl Ride {
         let animator = app.world_mut().spawn((Animator::new(asset), AnimLod::forced(AnimTier::A0), Transform::default(), ChildOf(player))).id();
         let mut feed = PlayerFeed::default();
         feed.animator = Some(animator);
-        app.world_mut().entity_mut(player).insert((PlayerBody, feed, EyeAnchor::default(), EyeBody::default()));
+        app.world_mut().entity_mut(player).insert((PlayerBody, feed, EyeAnchor::default(), EyeBody::default(), ol_interaction_bevy::ObjectUser { skeleton: "humanoid".into(), right_handed: true, tags: std::iter::empty().collect() }));
         let cam = app.world_mut().spawn((PlayerCamera::new(player), Transform::default(), Projection::Perspective(PerspectiveProjection { fov: 75f32.to_radians(), aspect_ratio: 16.0 / 9.0, ..Default::default() }))).id();
         app.world_mut().get_mut::<PlayerCamera>(cam).expect("the camera").set_view(ViewChoice::FirstPerson);
         let mut ride = Self { app, player, cam, animator, frame: 0, at: 0.0, yaw: 0.0 };
@@ -581,6 +594,16 @@ struct Own {
     pinned: f32,
 }
 
+/// What the game writes for the own body this frame, a stride's lift whole at once.
+fn own_of(ride: &Ride, on_head: f32) -> ol_character_bevy::OwnBody {
+    let w = ride.app.world();
+    let a = w.get::<Animator>(ride.animator).expect("the body");
+    let joints = w.resource::<fp_eye::BodyJoints>();
+    let now = fp_arms::stride_of(&joints.0.motion, a, w.get::<ActionCharacter>(ride.player).expect("a character"));
+    let stride = fp_arms::own_stride(now, None, a, 0.0, 0.0);
+    ol_character_bevy::OwnBody { stride, ..fp_arms::own_body(joints, a, on_head, false, Def::default_value) }
+}
+
 /// The own body of this frame, set back as the game does it (`ol_character_bevy` `pose_arms`).
 fn own_body(ride: &Ride) -> Own {
     let w = ride.app.world();
@@ -593,7 +616,7 @@ fn own_body(ride: &Ride) -> Own {
     let pose = *w.get::<PlayerCamera>(ride.cam).and_then(PlayerCamera::pose).expect("a pose");
     let turn = w.get::<Transform>(ride.player).expect("the body").rotation;
     let on_head = w.get::<PlayerCamera>(ride.cam).expect("the camera").eye_on_head();
-    let body = fp_arms::own_body(w.resource::<fp_eye::BodyJoints>(), a, on_head, false, Def::default_value);
+    let body = own_of(ride, on_head);
     let eye = (turn.inverse() * seen.eye_at, turn.inverse() * pose.rotation);
     body.set_back(&mut drawn, skeleton, eye, &Transform::IDENTITY);
     let ahead = turn.inverse() * Vec3::new(seen.yaw.sin(), 0.0, seen.yaw.cos());
@@ -614,7 +637,8 @@ fn the_own_body_stays_behind_the_eye() {
     for (case, secs, asked) in ASKS {
         let Some(mut ride) = Ride::new(&floor(""), &set) else { return };
         ride.on_the_players_springs();
-        let (mut most, mut neck) = (f32::MIN, (f32::MAX, f32::MIN));
+        // Apart: with and without a stride's lift, which has the neck nearer.
+        let (mut most, mut neck) = (f32::MIN, [(f32::MAX, f32::MIN); 2]);
         ride.drive(
             secs,
             |ride, t, _| {
@@ -625,12 +649,13 @@ fn the_own_body_stays_behind_the_eye() {
             |ride| {
                 let own = own_body(ride);
                 most = most.max(own.shows);
-                neck = (neck.0.min(own.neck), neck.1.max(own.neck));
+                let neck = &mut neck[usize::from(own_of(ride, 0.0).stride.is_some())];
+                *neck = (neck.0.min(own.neck), neck.1.max(own.neck));
             },
         );
-        println!("{case:19} at most {:.1} cm into the picture, neck {:.1} to {:.1} cm ahead", most * 100.0, neck.0 * 100.0, neck.1 * 100.0);
+        println!("{case:19} at most {:.1} cm into the picture, neck {neck:.3?} m ahead", most * 100.0);
         assert!(most < 0.0, "{case}: {most}");
-        assert!(neck.1 - neck.0 < 1e-3, "{case}: the neck moves before the eye, {neck:?}");
+        assert!(neck.iter().all(|n| n.1 - n.0 < 1e-3), "{case}: the neck moves before the eye, {neck:?}");
     }
 }
 
@@ -683,4 +708,116 @@ fn a_bracing_hand_stays_on_the_wall_and_no_shoulder_shows() {
             assert!(last.pinned > 0.9 && last.off < 0.01, "{name}: the hand is on the wall, {last:?}");
         }
     }
+}
+
+/// Where the own body's hands are for its eyes, and how wrist and fingers stand (BG-685).
+#[test]
+fn the_own_hands_show_in_a_sprint_and_lie_on_a_wall_unbroken() {
+    for seen in own_hands() {
+        match seen.name {
+            // Each hand comes into the picture and leaves it again with the stride (owner: hands in a sprint only).
+            "open, sprinting" => assert!(seen.shown.iter().all(|s| (0.15..0.85).contains(s)), "{seen:?}"),
+            "open, running" => assert!(seen.shown.iter().all(|s| *s < 1e-6), "{seen:?}"),
+            "against a wall" => {
+                assert!(seen.wrist.iter().all(|w| *w < 85.0), "a wrist gives no more: {seen:?}");
+                assert!(seen.curl.iter().all(|c| *c < 3.0), "straight fingers: {seen:?}");
+            }
+            _ => {}
+        }
+    }
+}
+
+#[derive(Debug)]
+struct Hands {
+    name: &'static str,
+    /// Share of the frames each hand's joint is in the picture.
+    shown: [f32; 2],
+    /// Most the hand is bent against the forearm, and a finger joint from straight, degrees, at the end.
+    wrist: [f32; 2],
+    curl: [f32; 2],
+}
+
+#[test]
+#[ignore = "measurement: the own body's hands in a sprint and on walls, in the picture and against the wrist's and fingers' rest"]
+fn measure_the_own_hands() {
+    for seen in own_hands() {
+        println!("{seen:.2?}");
+    }
+}
+
+#[allow(clippy::many_single_char_names, clippy::similar_names, clippy::too_many_lines, clippy::format_push_string)] // a measurement
+fn own_hands() -> Vec<Hands> {
+    let mut out = Vec::new();
+    let set: Vec<(&str, f64)> = GAME.iter().copied().chain([("camera.fp.own_eye", 1.0)]).collect();
+    let alley: &[(Vec3, Vec3)] = &[(Vec3::new(0.8, 1.5, 0.0), Vec3::new(0.2, 1.5, 30.0)), (Vec3::new(-0.8, 1.5, 0.0), Vec3::new(0.2, 1.5, 30.0))];
+    let across: &[(Vec3, Vec3)] = &[(Vec3::new(0.0, 2.0, 4.2), Vec3::new(30.0, 2.0, 0.2))];
+    for (name, level, stick, sprint, yaw) in [
+        ("open, running", &[][..], Vec2::Y, false, 0.0f32),
+        ("open, sprinting", &[], Vec2::Y, true, 0.0),
+        ("alley, walking", alley, Vec2::Y * 0.4, false, 0.0),
+        ("alley, running", alley, Vec2::Y, false, 0.0),
+        ("against a wall", across, Vec2::Y, false, 0.0),
+        ("against a wall aslant", across, Vec2::Y, false, 45.0),
+    ] {
+        let Some(mut ride) = Ride::with_hands(&floor(&boxed(level)), &set, level) else { return out };
+        ride.on_the_players_springs();
+        ride.look(yaw.to_radians(), 0.0);
+        ride.go(stick, sprint, 2.5);
+        println!("== {name}");
+        let (mut worst, mut curled) = ([0.0f32; 2], [0.0f32; 2]);
+        let (mut seen, mut frames, mut highest) = ([0; 2], 0, [f32::MIN; 2]);
+        ride.drive(1.5, |_, _, _| (stick, sprint), |ride| {
+            let w = ride.app.world();
+            let s = ride.seen();
+            let a = w.get::<Animator>(ride.animator).expect("the body");
+            let sk = &a.asset.skeleton;
+            let real = a.output.model.mats.clone();
+            let mut drawn = real.clone();
+            let pose = *w.get::<PlayerCamera>(ride.cam).and_then(PlayerCamera::pose).expect("a pose");
+            let turn = w.get::<Transform>(ride.player).expect("the body").rotation;
+            let on_head = w.get::<PlayerCamera>(ride.cam).expect("the camera").eye_on_head();
+            let body = own_of(ride, on_head);
+            let eye = (turn.inverse() * s.eye_at, turn.inverse() * pose.rotation);
+            body.set_back(&mut drawn, sk, eye, &Transform::IDENTITY);
+            let j = |n: String| sk.find(&n).expect("a joint");
+            let rest = sk.rest_model();
+            let mut line = String::new();
+            for (i, side) in ["L", "R"].into_iter().enumerate() {
+                let (fore, hand) = (j(format!("Bip01 {side} Forearm")), j(format!("Bip01 {side} Hand")));
+                let v = eye.1.inverse() * (Vec3::from(drawn[hand].translation) - eye.0);
+                // In the picture: half its height is 1.
+                let up = v.y / (-v.z).max(0.01) * s.near.x / s.near.y;
+                let across = v.x / (-v.z).max(0.01) * s.near.x / s.near.z;
+                highest[i] = highest[i].max(if v.z < 0.0 { up } else { f32::MIN });
+                seen[i] += usize::from(v.z < 0.0 && up > -1.0 && across.abs() < 1.0);
+                // The hand's turn against the forearm, away from the rest's.
+                let bend = |m: &[Affine3A]| (m[fore].inverse() * m[hand]).to_scale_rotation_translation().1;
+                let wrist = bend(&rest).angle_between(bend(&drawn)).to_degrees();
+                let before = bend(&rest).angle_between(bend(&real)).to_degrees();
+                let along = |m: &[Affine3A], from: usize, to: usize| Vec3::from(m[to].translation - m[from].translation).normalize();
+                let f1 = j(format!("Bip01 {side} Finger1"));
+                let bent = along(&drawn, fore, hand).angle_between(along(&drawn, hand, f1)).to_degrees();
+                #[allow(clippy::cast_possible_truncation)]
+                let curl: Vec<i32> = ["Finger0", "Finger01", "Finger1", "Finger11", "Finger2", "Finger21"].iter().map(|n| {
+                    let k = j(format!("Bip01 {side} {n}"));
+                    let d = a.output.pose.get(k).rotation.angle_between(sk.rest()[k].rotation).to_degrees();
+                    d.round() as i32
+                }).collect();
+                #[allow(clippy::cast_precision_loss)]
+                let most = curl.iter().copied().max().unwrap_or(0) as f32;
+                (worst[i], curled[i]) = (bent, most);
+                let weight = body.pins.iter().find(|p| p.arm[2] == hand).map_or(0.0, |p| p.weight);
+                line += &format!("  {side} r {:5.1} u {:5.1} a {:5.1} cm pic {across:5.2} {up:5.2} w {weight:.2} wrist {wrist:3.0} ({before:3.0} real) hand/forearm {bent:3.0} fingers {curl:?}", v.x * 100.0, v.y * 100.0, -v.z * 100.0);
+            }
+            if frames % 24 == 0 {
+                println!("{line}");
+            }
+            frames += 1;
+        });
+        println!("in the picture: left {} right {} of {frames} frames, highest {highest:.2?} (-1: the lower edge)", seen[0], seen[1]);
+        #[allow(clippy::cast_precision_loss)]
+        let shown = seen.map(|n| n as f32 / frames as f32);
+        out.push(Hands { name, shown, wrist: worst, curl: curled });
+    }
+    out
 }

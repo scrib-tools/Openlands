@@ -340,7 +340,7 @@ fn bring(model: &mut [Affine3A], skeleton: &Skeleton, hand: usize, reach: &ViewR
     let target = c.lerp(held, share);
     // The elbow stays on its side, and goes down where the arm was straight.
     let pole = b - view * Vec3::Y * (b.distance(a) * share);
-    bend_to(model, skeleton, [shoulder, elbow, hand], target, pole, 0.99);
+    bend_to(model, skeleton, [shoulder, elbow, hand], target, pole, (0.99, false));
 }
 
 /// `to` taken by `weight` into `out` (both local): an arm's first joint and what is on no arm by its place in the model, the

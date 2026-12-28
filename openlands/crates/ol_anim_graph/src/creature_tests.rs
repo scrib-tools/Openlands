@@ -378,7 +378,7 @@ fn flyer_limbs_and_chains_reach_with_rotation() {
     let grip = Quat::from_rotation_x(-0.6);
     let slot = |n: &str| rig.graph.ik_target(n).unwrap();
     let mut targets = vec![None; rig.graph.ik_targets.len()];
-    targets[slot("perch")] = Some(IkTarget { position: Vec3::new(0.12, 0.6, 0.15), rotation: Some(grip) });
+    targets[slot("perch")] = Some(IkTarget { position: Vec3::new(0.12, 0.6, 0.15), rotation: Some(grip), ..Default::default() });
     targets[slot("tip")] = Some(IkTarget::from(Vec3::new(-0.7, 1.3, 0.2)));
     targets[slot("tail")] = Some(IkTarget::from(Vec3::new(0.2, 0.8, -0.8)));
     inst.update(&b, 1.0 / 60.0, 0, &UpdateInputs { ik_targets: &targets, ..UpdateInputs::default() }, &mut out);

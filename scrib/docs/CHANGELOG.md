@@ -2,6 +2,7 @@
 
 One line per finished session, newest first (moved verbatim from the ROADMAP "Recent" section 2026-10-25). Not read at session start. Older history: `archive/`.
 
+- 2026-12-28 First person with the own body: hands come into view in a sprint, by the body's own arm swing. A hand on a wall has straight fingers, a low elbow and a wrist that is not broken, in third person too (BG-685; check FP-8). Not seen.
 - 2026-12-28 Rain no longer falls through the seams of a house: a drop asks four points of the roof map (BG-680). A weather picked on a level's panel stays when the hour is set back (BG-681)
 - 2026-12-28 The first bake is shorter with the same products byte for byte: the walking tiles, the index and the rivers start with the finest ground, and the walking tiles keep their large buffers. The running water can still be left for later until the map is done. Cold bakes on 8 threads, dev build; the numbers are in `docs/ledger/build.md` 2026-12-28.
 - 2026-12-27 Glass can colour what is behind it: a model whose blend factors multiply is drawn so, by its own colour and not by the light on it (`ol_model::AlphaMode::Multiply`, BG-679); no model of Morrowind's does, the remade Hlaalu house's windows do. Not seen.

@@ -36,6 +36,12 @@
   define(kind: "ol.anim.hand_pose", id: "flat_palm", value: (skeletons: { "humanoid": (joints: {
     "Bip01 R Finger1": (0.0, 0.0, 0.0), "Bip01 R Finger2": (0.0, 0.0, 0.0),
   }) })),
+  // A hand on a wall (`grip.rs`): straight fingers, the thumb beside them.
+  define(kind: "ol.anim.hand_pose", id: "on_wall", value: (skeletons: { "humanoid": (joints: {
+    "Bip01 R Finger0": (0.0, 0.0, 0.0), "Bip01 R Finger01": (0.0, 0.0, 0.0),
+    "Bip01 R Finger1": (0.0, 0.0, 0.0), "Bip01 R Finger11": (0.0, 0.0, 0.0),
+    "Bip01 R Finger2": (0.0, 0.0, 0.0), "Bip01 R Finger21": (0.0, 0.0, 0.0),
+  }) })),
   define(kind: "ol.anim.hand_pose", id: "wrap_cyl", value: (skeletons: { "humanoid": (joints: {
     "Bip01 R Finger0": (0.0, 25.0, 0.0), "Bip01 R Finger01": (0.0, 30.0, 0.0),
     "Bip01 R Finger1": (0.0, 55.0, 0.0), "Bip01 R Finger11": (0.0, 60.0, 0.0),

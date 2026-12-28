@@ -374,6 +374,22 @@ fn pole_of(model: &ModelPose, leg: &Leg) -> Vec3 {
     limb_pole(model, &solved, axis)
 }
 
+/// `above`, the bone that ends in `end`, takes `share` of the twist of `end` about it since the rest pose; `end` stays as it is.
+fn share_twist(s: &Skeleton, local: &mut LocalPose, model: &mut ModelPose, above: usize, end: usize, share: f32) {
+    /// From here on, radians, the share shrinks to none at half a turn, where the twist changes sides.
+    const FULL_TO: f32 = 2.6; // tunables: const (keeps the turn continuous)
+    let Some(rest) = s.rest().get(end) else { return };
+    let along = rest.translation.normalize_or_zero();
+    if along == Vec3::ZERO {
+        return;
+    }
+    let (bone, held) = (model.rotation(above), model.rotation(end));
+    let twist = ol_anim::twist_angle((bone.inverse() * held * rest.rotation.inverse()).normalize(), along);
+    let left = ((std::f32::consts::PI - twist.abs()) / (std::f32::consts::PI - FULL_TO)).clamp(0.0, 1.0);
+    rotate_joint(s, local, model, &ROOT, above, Quat::from_axis_angle((bone * along).normalize(), share * twist * left));
+    rotate_joint(s, local, model, &ROOT, end, (held * model.rotation(end).inverse()).normalize());
+}
+
 /// Solves a limb to `target`, the effector ending at model rotation `rot`.
 pub(crate) fn solve_leg(skeleton: &Skeleton, local: &mut LocalPose, model: &mut ModelPose, leg: &Leg, target: Vec3, rot: Option<Quat>, weight: f32) -> f32 {
     let joints: Vec<usize> = leg.joints.iter().map(|&j| usize::from(j)).collect();
@@ -655,7 +671,12 @@ pub(crate) fn run_ops(cx: &mut ProceduralCx<'_>, states: &mut [OpState], local: 
                 }
                 let keep = model.rotation(usize::from(limb.effector()));
                 let rot = if *rotation { t.rotation.or(Some(keep)) } else { Some(keep) };
-                solve_leg(s, local, model, limb, t.position, rot, w);
+                let joints: Vec<usize> = limb.joints.iter().map(|&j| usize::from(j)).collect();
+                let goal = LimbGoal { position: t.position, rotation: rot, pole: t.pole.unwrap_or_else(|| pole_of(model, limb)), weight: w };
+                solve_limb(s, local, model, &ROOT, &joints, limb.solver, &goal);
+                if let (true, &[.., above, end]) = (t.twist > 0.0, limb.solved()) {
+                    share_twist(s, local, model, usize::from(above), usize::from(end), t.twist.min(1.0) * w);
+                }
             }
             (Op::FullBodyIk { body, effectors, pins, iterations }, OpState::Body(state)) => {
                 let (scratch, list) = &mut **state;

@@ -29,6 +29,9 @@ use crate::{CharacterBody, PartRole};
 /// How much of its length an arm is stretched to at most.
 const STRETCH: f32 = 0.99; // tunables: const (a straight arm has no bend plane)
 
+/// How straight a pinned arm gets before the neck comes nearer instead: a flat forearm would break the wrist of a hand on a wall.
+const BENT: f32 = 0.88; // tunables: const (anatomy: the wrist bends under 80 degrees)
+
 /// On [`ViewArms`]: whether the eyes see torso and legs too, and where. The host writes it.
 #[derive(Component, Clone, Debug, Default, PartialEq)]
 pub struct OwnBody {
@@ -44,6 +47,30 @@ pub struct OwnBody {
     pub share: f32,
     /// Hands that stay where the character has them.
     pub pins: Vec<HandPin>,
+    /// The arms' swing brought before the eye.
+    pub stride: Option<StrideLift>,
+}
+
+/// The character's own arm swing, seen by its eyes: at the front of its swing a hand comes up before them, behind it stays as it is.
+/// The arm bends for it, the hand goes with the forearm. A pinned hand is left alone.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StrideLift {
+    /// Upper arm, forearm and hand, and the side it is on (-1 left, 1 right).
+    pub arms: Vec<([usize; 3], f32)>,
+    /// How far behind the eye the neck is meanwhile, metres.
+    pub behind: f32,
+    /// Where a hand at the front goes from its place: out to its side, up, ahead, metres.
+    pub by: Vec3,
+    /// How far ahead of its shoulder a hand is where that starts and where it is whole, metres.
+    pub from: f32,
+    pub full: f32,
+    /// How far it is on, 0 to 1.
+    pub weight: f32,
+}
+
+fn smooth(t: f32) -> f32 {
+    let t = t.clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
 }
 
 /// A hand that stays in its place in the world.
@@ -63,13 +90,14 @@ impl OwnBody {
         let at = |m: &Affine3A| to_world.transform_point3(m.translation.into());
         let ahead = level(look);
         let lead = (at(neck) - eye).dot(ahead);
-        let mut by = -self.behind - lead;
+        let behind = self.stride.as_ref().map_or(self.behind, |s| self.behind + (s.behind - self.behind) * smooth(s.weight));
+        let mut by = -behind - lead;
         for pin in self.pins.iter().filter(|p| p.weight > 0.0) {
             let Some([a, b, c]) = joints(drawn, pin.arm) else { continue };
             let [a, b, c] = [a, b, c].map(|p| to_world.transform_point3(p));
-            by += (within((a, c), ahead, (a.distance(b) + b.distance(c)) * STRETCH, by) - by) * pin.weight.min(1.0);
+            by += (within((a, c), ahead, (a.distance(b) + b.distance(c)) * BENT, by) - by) * pin.weight.min(1.0);
         }
-        let moved = ahead * by.min((-self.least - lead).max(-self.behind - lead)) * self.share;
+        let moved = ahead * by.min((-self.least - lead).max(-behind - lead)) * self.share;
         let moved = to_world.inverse().transform_vector3(moved);
         let held: Vec<Option<Vec3>> = self.pins.iter().map(|p| Some(drawn.get(p.arm[2])?.translation.into())).collect();
         for m in drawn.iter_mut() {
@@ -77,10 +105,28 @@ impl OwnBody {
         }
         for (pin, held) in self.pins.iter().zip(held) {
             if let (Some(held), Some([_, b, c])) = (held.filter(|_| pin.weight > 0.0), joints(drawn, pin.arm)) {
-                bend_to(drawn, skeleton, pin.arm, c.lerp(held, pin.weight.min(1.0)), b, STRETCH);
+                bend_to(drawn, skeleton, pin.arm, c.lerp(held, pin.weight.min(1.0)), b, (STRETCH, false));
             }
         }
+        if let Some(stride) = &self.stride {
+            self.lift(stride, drawn, skeleton, ahead, &to_world);
+        }
         moved
+    }
+}
+
+impl OwnBody {
+    fn lift(&self, stride: &StrideLift, drawn: &mut [Affine3A], skeleton: &Skeleton, ahead: Vec3, to_world: &Affine3A) {
+        for &(arm, side) in &stride.arms {
+            let Some([a, b, c]) = joints(drawn, arm) else { continue };
+            let pinned = self.pins.iter().filter(|p| p.arm == arm).map(|p| p.weight).fold(0.0, f32::max);
+            let front = to_world.transform_vector3(c - a).dot(ahead);
+            let share = smooth((front - stride.from) / (stride.full - stride.from).max(1e-3)) * smooth(stride.weight) * (1.0 - pinned.min(1.0));
+            if share > 0.0 {
+                let by = ahead.cross(Vec3::Y) * stride.by.x * side + Vec3::Y * stride.by.y + ahead * stride.by.z;
+                bend_to(drawn, skeleton, arm, c + to_world.inverse().transform_vector3(by * share), b, (STRETCH, true));
+            }
+        }
     }
 }
 
@@ -106,8 +152,8 @@ fn joints(model: &[Affine3A], arm: [usize; 3]) -> Option<[Vec3; 3]> {
 }
 
 /// Bends the arm (upper arm, forearm, hand) of a pose in model space so that its hand is at `target`, turned as it was, the
-/// elbow toward `pole`. What hangs on it follows.
-pub(crate) fn bend_to(model: &mut [Affine3A], skeleton: &Skeleton, [shoulder, elbow, hand]: [usize; 3], target: Vec3, pole: Vec3, stretch: f32) {
+/// elbow toward `pole`. What hangs on it follows. `(stretch, along)`: how straight it gets, and whether the hand turns with the forearm.
+pub(crate) fn bend_to(model: &mut [Affine3A], skeleton: &Skeleton, [shoulder, elbow, hand]: [usize; 3], target: Vec3, pole: Vec3, (stretch, along): (f32, bool)) {
     let Some([a, b, c]) = joints(model, [shoulder, elbow, hand]) else { return };
     let (root, mid) = ol_anim::ik::two_bone(a, b, c, target, pole, stretch);
     let about = |p: Vec3, q: Quat| Affine3A::from_translation(p) * Affine3A::from_quat(q) * Affine3A::from_translation(-p);
@@ -116,7 +162,8 @@ pub(crate) fn bend_to(model: &mut [Affine3A], skeleton: &Skeleton, [shoulder, el
     let rest = Affine3A::from_translation(lower.transform_point3(c) - c);
     for (j, m) in model.iter_mut().enumerate() {
         match std::iter::successors(Some(j), |j| skeleton.parent(*j)).find(|j| [hand, elbow, shoulder].contains(j)) {
-            Some(j) if j == hand => *m = rest * *m,
+            Some(j) if j == hand && !along => *m = rest * *m,
+            Some(j) if j == hand => *m = lower * *m,
             Some(j) if j == elbow => *m = lower * *m,
             Some(_) => *m = upper * *m,
             None => {}
@@ -254,7 +301,7 @@ mod tests {
     }
 
     fn own() -> OwnBody {
-        OwnBody { on: true, hidden: false, neck: "neck".into(), behind: 0.25, least: 0.1, share: 1.0, pins: Vec::new() }
+        OwnBody { on: true, hidden: false, neck: "neck".into(), behind: 0.25, least: 0.1, share: 1.0, pins: Vec::new(), stride: None }
     }
 
     #[test]
@@ -272,6 +319,34 @@ mod tests {
         let mut model = rest.clone();
         OwnBody { share: 0.0, ..own() }.set_back(&mut model, &skeleton, (eye, ahead(0.0)), &Transform::IDENTITY);
         assert_eq!(model, rest);
+    }
+
+    /// Only at the front of its swing, never a pinned one, and the arm keeps its length.
+    #[test]
+    fn a_hand_at_the_front_of_its_swing_comes_up_before_the_eye() {
+        let (skeleton, rest) = figure();
+        let arm = ["upper", "lower", "hand"].map(|n| skeleton.find(n).expect("a joint"));
+        let eye = Vec3::Y * 1.7;
+        let by = Vec3::new(0.05, 0.1, 0.1);
+        let lift = |from: f32, weight: f32, pins: Vec<HandPin>| {
+            let mut model = rest.clone();
+            let stride = StrideLift { arms: vec![(arm, -1.0)], behind: 0.25, by, from, full: from + 0.1, weight };
+            OwnBody { stride: Some(stride), pins, ..own() }.set_back(&mut model, &skeleton, (eye, ahead(0.0)), &Transform::IDENTITY);
+            model
+        };
+        let mut plain = rest.clone();
+        own().set_back(&mut plain, &skeleton, (eye, ahead(0.0)), &Transform::IDENTITY);
+        // The hand is 0.29 m ahead of its shoulder. The model looks along +Z: its left is +X.
+        let up = lift(0.1, 1.0, Vec::new());
+        let moved = at(&up, &skeleton, "hand") - at(&plain, &skeleton, "hand");
+        assert!((moved - by).length() < 1e-3, "{moved}");
+        let fore = |m: &[Affine3A]| at(m, &skeleton, "lower").distance(at(m, &skeleton, "hand"));
+        assert!((fore(&up) - fore(&plain)).abs() < 1e-4);
+        for model in [lift(0.4, 1.0, Vec::new()), lift(0.1, 0.0, Vec::new())] {
+            assert!(at(&model, &skeleton, "hand").distance(at(&plain, &skeleton, "hand")) < 1e-5);
+        }
+        let pinned = lift(0.1, 1.0, vec![HandPin { arm, weight: 1.0 }]);
+        assert!(at(&pinned, &skeleton, "hand").distance(at(&rest, &skeleton, "hand")) < 0.4);
     }
 
     #[test]

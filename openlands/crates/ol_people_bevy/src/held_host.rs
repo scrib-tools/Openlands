@@ -626,7 +626,7 @@ pub fn place(
                 }
             }
             Err(_) if !host.overrides.is_empty() => {
-                commands.entity(drawn.animator).insert(PoseOverride { joints: host.overrides.clone() });
+                commands.entity(drawn.animator).insert(PoseOverride { joints: host.overrides.clone(), ..PoseOverride::default() });
             }
             Err(_) => {}
         }
@@ -754,7 +754,7 @@ pub fn walker_hands(
             if let Some(k) = a.asset.graph.ik_target(slot)
                 && let Some(t) = a.drive.ik_targets.get_mut(k)
             {
-                *t = target.map(|(position, rotation, _)| ol_anim_graph::IkTarget { position, rotation: Some(rotation) });
+                *t = target.map(|(position, rotation, _)| ol_anim_graph::IkTarget { position, rotation: Some(rotation), ..Default::default() });
             }
             // A clip that reaches bends the trunk itself: only what it leaves to reach bends it further.
             let left = led.map_or(1.0, |c| target.zip(arms[i]).map_or(0.0, |((p, ..), (_, arm))| (p.distance(c.now.translation) / (arm * (1.0 - share)).max(1e-3)).min(1.0)));

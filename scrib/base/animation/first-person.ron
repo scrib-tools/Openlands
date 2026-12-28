@@ -43,6 +43,12 @@
     body_while: [Param("hand_ik_l"), Param("hand_ik_r"), Slot("upper"), Slot("full"), Carrying, Using],
     // The same with torso and legs in view (`camera.fp.own_body`), besides: empty hands move as the body's own.
     own_body_while: [Stance(stances: ["none"]), Stance(stances: ["hh"], gaits: [Sprint])],
+    // The body's own arm swing for those eyes, the first that fits (`stances`: none listed is all): the body leans ahead of the eye, so its
+    // hands would stay out of view. `behind`: how far the neck is behind the eye meanwhile. `front`: where a hand at the front of its
+    // swing goes from its place (out to its side, up, ahead). `over`: how far ahead of its shoulder that begins and is whole. Metres.
+    own_strides: [
+      (gait: Sprint, stances: ["none", "hh"], behind: 0.12, front: (0.08, 0.3, 0.3), over: (-0.1, 0.2)),
+    ],
 
     // Over the clips while moving, in step with the feet; the first that fits. `stances`: none listed is all of them. `plays`:
     // the clips of another stance. Degrees: `raise` lifts the hands, `swing` takes them up and down, in turn or `together`, `apart`

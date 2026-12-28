@@ -26,15 +26,18 @@ pub struct JointOverride {
 /// cleared by the host when it lets go).
 #[derive(Component, Clone, Debug, Default, PartialEq)]
 pub struct PoseOverride {
+    /// Laid first, by another host than `joints`' (a hand on a wall under a prop's grip).
+    pub under: Vec<JointOverride>,
     pub joints: Vec<JointOverride>,
 }
 
 /// Blends each posed character's overrides into its local pose (before `write_bones`).
 pub(crate) fn apply_overrides(mut chars: Query<(&mut Animator, &PoseOverride)>) {
     for (mut animator, o) in &mut chars {
-        if o.joints.is_empty() || !animator.output.posed {
+        if (o.joints.is_empty() && o.under.is_empty()) || !animator.output.posed {
             continue;
         }
+        blend(&mut animator.output.pose, &o.under);
         blend(&mut animator.output.pose, &o.joints);
     }
 }

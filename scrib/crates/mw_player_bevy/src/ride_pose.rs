@@ -123,7 +123,7 @@ pub(crate) fn run(
         for (i, (slot, weight)) in FEET.into_iter().enumerate() {
             let at = pose.holds.map(|h| (h.feet[i] - pose.lift) * scale.recip());
             if let Some(target) = asset.graph.ik_target(slot).and_then(|k| a.drive.ik_targets.get_mut(k)) {
-                *target = at.map(|position| IkTarget { position, rotation: None });
+                *target = at.map(IkTarget::from);
             }
             a.set_float(weight, if at.is_some() { pose.share } else { 0.0 });
         }

@@ -422,6 +422,7 @@ fn pose_override_lays_joint_rotations_over_the_graph_pose() {
     let joint = bones(&mut app, who).last().map(|(j, _)| *j).expect("a rig");
     let target = Quat::from_rotation_x(1.0);
     app.world_mut().entity_mut(who).insert(crate::PoseOverride {
+        under: Vec::new(),
         joints: vec![crate::JointOverride { joint, rotation: target, weight: 1.0 }],
     });
     app.update();
@@ -487,6 +488,7 @@ fn a_twist_joint_turns_by_its_share_of_the_drawn_bone_and_not_before() {
     for (angle, want) in [(0.0_f32, 0.0_f32), (1.0, 0.5), (-0.8, -0.4)] {
         let rotation = Quat::from_axis_angle(own_axis, angle) * asset.skeleton.rest()[joint].rotation;
         app.world_mut().entity_mut(who).insert(crate::PoseOverride {
+            under: Vec::new(),
             joints: vec![crate::JointOverride { joint: u16::try_from(joint).unwrap(), rotation, weight: 1.0 }],
         });
         app.update();

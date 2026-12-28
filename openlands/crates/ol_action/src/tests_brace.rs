@@ -383,21 +383,11 @@ fn running_up_to_a_wall_never_puts_the_wrist_through_it() {
     assert!(brace.hands.iter().all(|h| h.weight > 0.95), "braced at the end");
 }
 
-/// Closest the elbow of a two-bone arm (equal bones of `arm / 2`) from `shoulder` to `wrist` can
-/// come to the plane through `face` with normal `n` (toward the character), whatever its pole:
-/// the elbow circles the segment's midpoint at radius `h`, perpendicular to the segment.
-fn elbow_clearance(shoulder: Vec3, wrist: Vec3, arm: f32, face: Vec3, n: Vec3) -> f32 {
-    let axis = (wrist - shoulder).normalize();
-    let half = shoulder.distance(wrist) / 2.0;
-    let h = ((arm / 2.0).powi(2) - half * half).max(0.0).sqrt();
-    let mid = (shoulder + wrist) / 2.0;
-    (mid - face).dot(n) - h * (1.0 - axis.dot(n).powi(2)).max(0.0).sqrt()
-}
-
 #[test]
-fn no_elbow_pole_puts_the_arm_through_the_face() {
+fn a_braced_elbow_hangs_low_off_the_face_and_the_wrist_is_not_broken() {
     for (probe, face, n, b) in [
         (wall_ahead(0.45), Vec3::Z * 0.45, Vec3::NEG_Z, body(Vec3::Z * 4.5, Vec3::ZERO)),
+        (wall_ahead(0.2), Vec3::Z * 0.2, Vec3::NEG_Z, body(Vec3::Z * 4.5, Vec3::ZERO)),
         (wall_ahead(0.32), Vec3::Z * 0.32, Vec3::NEG_Z, body(Vec3::Z * 4.5, Vec3::ZERO)),
         (wall_left(0.5), Vec3::X * 0.5, Vec3::NEG_X, body(Vec3::Z * 1.5, Vec3::Z * 1.5)),
         (wall_left(0.35), Vec3::X * 0.35, Vec3::NEG_X, body(Vec3::new(1.0, 0.0, 1.5), Vec3::Z * 1.5)),
@@ -405,8 +395,13 @@ fn no_elbow_pole_puts_the_arm_through_the_face() {
         let brace = run(&probe, &b, 60);
         for (i, h) in brace.hands.iter().enumerate() {
             if let Some(t) = h.target {
-                let c = elbow_clearance(b.shoulders[i], t, b.arms[i], face, n);
-                assert!(c > 0.0, "hand {i} at face {face}: elbow can reach {c} m past it");
+                let e = h.elbow.expect("an elbow");
+                assert!((e - face).dot(n) > 0.0, "hand {i} at face {face}: elbow {e}");
+                assert!((e.distance(t) - b.arms[i] / 2.0).abs() < 1e-3, "hand {i} at face {face}: a forearm of {}", e.distance(t));
+                // Pressed to a wall ahead: the forearm comes up to a hand whose fingers point up.
+                if n == Vec3::NEG_Z {
+                    assert!(e.y < t.y, "hand {i} at face {face}: elbow {e} over the wrist {t}");
+                }
             }
         }
     }

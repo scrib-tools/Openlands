@@ -93,7 +93,7 @@ pub use roles::{CharacterLayerSystems, PartRole, RoleLayer, RoleLayers, ShadowLa
 pub use ol_character::ViewRole;
 pub use ol_records::RecordId;
 pub use arms_clips::{ArmChain, ArmsClips, ArmsPlay, ArmsPoser, StridePose, ViewReach};
-pub use own_body::{HandPin, OwnBody, Torso};
+pub use own_body::{HandPin, OwnBody, StrideLift, Torso};
 pub use view_arms::{ArmsBody, ArmsProp, ArmsReady, ArmsTrail, ViewArms, ViewArmsSystems, camera_layers, carry_pose, match_joints};
 pub use view_model::{ViewCopyMaterial, ViewModel, ViewModelMaterial, ViewModelMaterials, ViewModelPlugin, ViewModelSettings, ViewModelUniform};
 
