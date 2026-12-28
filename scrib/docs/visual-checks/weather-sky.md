@@ -584,9 +584,9 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
 ### EX-7: The eye opens inside a house on the street (BG-676, 2026-12-27)
 - Scene: `scene level-hlaalu-house --profile hlaalu-house --cache "%LOCALAPPDATA%\scrib-hlaalu-house\bake"`, 11:00, clear. No keys: Insert opens the panel.
 - Do: stand in the street, go in by the left house's door, wait two seconds, turn "The eye opens further inside" on and off; move "How far it opens inside"; look back
-  out of the door; then walk out. Once with the weather on Rain.
+  out of the door; then walk out. Once with the weather on Thunderstorm, once at "Evening 19:00", letting the time run to 20:30.
 - Questions: does the room open to your eye as you go in, without a jump in the doorway? Is it bright enough, or too bright (slider value)? Does the street look as before
-  with the switch on? Known: the street seen from inside burns out (local exposure, later); the room's light is flat and bluish (BG-675).
+  with the switch on? In the storm, do you see the lamps' light in the room? From 19:00 to 20:30, does the room change gently enough? Known: the street seen from inside burns out (local exposure, later); the room's light is flat and bluish (BG-675).
 - Reachable: `the_deep_hall_is_inside_and_the_street_is_not`, `the_eye_opens_further_inside`. Status: awaiting owner.
 
 ### EX-6: Night reference, 03:30 (unchanged by X1-X3)

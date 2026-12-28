@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When do the lamps burn? (2026-12-28)</title>
+<style>
+  :root { color-scheme: light dark; --ink:#1b1d1f; --muted:#5f666c; --line:#d5d9dc; --bg:#f6f7f8; --card:#fff; --accent:#1f5f8b; --pick:#2f5d3a; --head:#e9edf0; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#e6e9eb; --muted:#9aa3aa; --line:#3a4147; --bg:#15181a; --card:#1e2225; --accent:#8cc0e6; --pick:#8fc79c; --head:#2a3035; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; overflow-wrap: break-word; }
+  main { max-width: 860px; margin: 0 auto; padding: 36px 20px 60px; }
+  h1 { font-size: 28px; line-height: 1.2; margin: 0 0 10px; } h2 { font-size: 20px; margin: 34px 0 10px; } h3 { font-size: 17px; margin: 0; }
+  p { margin: 0 0 12px; max-width: 70ch; } a { color: var(--accent); } .note { color: var(--muted); font-size: 14.5px; } .rec { color: var(--pick); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; } .card p { margin: 8px 0 0; font-size: 15.5px; } .card.pick { border: 2px solid var(--pick); }
+  .wide { overflow-x: auto; } table { border-collapse: collapse; width: 100%; background: var(--card); font-variant-numeric: tabular-nums; }
+  th, td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; } th { background: var(--head); } li { margin: 0 0 8px; max-width: 70ch; }
+</style>
+</head>
+<body>
+<main>
+<h1>When do the lamps burn?</h1>
+<p><b>Out of date (28 December): the owner rejected this diagnosis and decided. Lamps under the sky are out on a clear day, flames too, and on in bad weather.</b></p>
+<p>You saw two things in the Hlaalu house: the lamps only come on at night, and the room changes very abruptly in the evening. <b>Both have the same cause. The lamps burn all day, at the same strength. By day the eye stays set for the bright street, so you cannot see their light.</b></p>
+
+<h2>What was measured</h2>
+<p>Light on a wall 1 m from the lamp by the window, as it shows on screen. 1 is full white, under about 0.1 you hardly notice it, far over 1 it burns out.</p>
+<div class="wide"><table>
+<tr><th>In the room</th><th>Now</th><th>With "The eye opens further inside"</th><th>And with a night setting of its own</th></tr>
+<tr><td>11:00, thunderstorm</td><td>0.04</td><td>0.86</td><td>0.86</td></tr>
+<tr><td>11:00, clear</td><td>0.08</td><td>0.19</td><td>0.19</td></tr>
+<tr><td>19:00, clear</td><td>0.33</td><td>0.79</td><td>0.79</td></tr>
+<tr><td>19:30</td><td>0.64</td><td>1.5</td><td>1.5</td></tr>
+<tr><td>20:00</td><td>3.4</td><td>8.1</td><td>2.2</td></tr>
+<tr><td>20:30</td><td>12</td><td>12</td><td>2.2</td></tr>
+</table></div>
+<p class="note">What the camera reads in the room was measured in the game at each of these hours. The light on the wall is calculated from it. The last column is not built yet.</p>
+<ul>
+  <li><b>Storm:</b> the switch, which is already built and still off in the game, brings the lamps out.</li>
+  <li><b>Evening:</b> from 19:00 to 20:30 the lamps get about 40 times stronger on screen today, and about 16 times with the switch. So the switch cures only part of it.</li>
+  <li><b>The hour slider makes it look harsher than play does.</b> It jumps half an hour at a time and the eye follows at once. In play half an hour takes a minute.</li>
+  <li><b>The rest of the jump</b> comes from the night. In this house the eye opens as far as in the dark street, so the lamps burn out. In a house behind a loading door it stays 2.5 stops darker. With that setting here too, the lamps would get only about 3 times stronger over the evening. <b>The price:</b> corners away from the lamps get darker at night. We suggest a slider, set by your eye.</li>
+</ul>
+
+<h2>The options</h2>
+<div class="grid">
+  <div class="card pick"><h3>A. Always</h3>
+    <p>Every lamp burns day and night, in houses and in the street. You see its light when it is dim enough: in rooms, in storms, in the evening.</p>
+    <p><b>Cost:</b> almost nothing, most lamps do this now. <b>Risk:</b> street lamps burning at noon look wasteful.</p></div>
+  <div class="card"><h3>B. Houses always, streets when it is dark</h3>
+    <p>Rooms as in A. Street lamps come on in the evening and in rain and storms, one after another, and go out when it clears.</p>
+    <p><b>Cost:</b> a new rule, and Balmora's street lamps have to learn to go out and on. <b>Risk:</b> in a storm at noon a street lamp still lights little around it.</p></div>
+  <div class="card"><h3>C. Everything only when it is dark</h3>
+    <p>Lamps in rooms go out by day too, and come on in the evening and in bad weather.</p>
+    <p><b>Cost:</b> the most. <b>Risk:</b> rooms without windows would need an exception, and rooms by day lose their warm light.</p></div>
+</div>
+
+<h2>How others do it</h2>
+<ul>
+  <li><b>OpenMW:</b> lamps burn all day, unless their data says "off by default" (<a href="https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwclass/light.cpp">code</a>). Special windows change their look by night and weather (<a href="https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwworld/weather.cpp">code</a>).</li>
+  <li><b>Far Cry 5:</b> many lamps were turned off by day because nobody could see them. The team then changed the picture for dark interiors (<a href="https://www.advances.realtimerendering.com/s2018/The%20Challenges%20of%20Rendering%20an%20Open%20World%20in%20Far%20Cry%205%20(With%20Notes).pdf">talk</a>).</li>
+  <li><b>Real street lamps</b> switch on at 10 to 70 lux (<a href="https://www.lucyzodion.com/app/uploads/2025/06/HAWK_Data-Sheet_A4_V1c.pdf">data sheet</a>). Under the darkest storm clouds at midday there is still up to 200 lux, so a real one often stays off (<a href="https://en.wikipedia.org/wiki/Daylight">source</a>).</li>
+</ul>
+<p class="note">No source was found for the hours used in Red Dead Redemption 2, GTA V, The Witcher 3, Skyrim or Kingdom Come 2.</p>
+
+<h2>Question</h2>
+<p><b>A, B or C?</b> <span class="rec">We recommend A.</span> You were leaning that way ("or maybe all the time"), and it can become B later without losing anything.</p>
+</main>
+</body>
+</html>
