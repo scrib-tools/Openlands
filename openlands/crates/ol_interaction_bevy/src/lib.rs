@@ -144,6 +144,7 @@ pub mod home;
 pub mod impact;
 pub mod held;
 pub mod ladder;
+pub mod lamp_hours;
 pub mod light;
 pub mod mannerism;
 pub mod noise;
@@ -256,6 +257,7 @@ pub use forget::forget_world;
 pub use blow::{BLOW_LAYERS, Blow, BlowId, BlowLanded, BlowSystems, BlowWay};
 #[cfg(feature = "physics")]
 pub use impact::{CharacterStruck, ImpactCursor, ImpactSystems, StrikeSystems, Thrown, ThrownBy};
+pub use lamp_hours::{LampClock, LampSky, LampTurned};
 pub use light::{GameplayLight, GameplayLights, Light, LightChanged, LightRest, LightSystems, Lights, SetLight};
 pub use noise::{InteractionMaterials, InteractionNoise, NOISE_BREAK, NOISE_DOOR, NoiseInbox, NoiseSystems, source_key};
 #[cfg(feature = "physics")]
@@ -375,6 +377,44 @@ pub const LINK_MAX_STEPS: Def<u32> = def!(count "interact.link.max_steps" = 8)
     .net(Net::Gameplay)
     .lifetime(Lifetime::Live)
     .help("Links one use may pass on through (a lever that works a lever) before the chain is cut");
+// spec: openlands/docs/specs/lamp-hours.md
+pub const LAMP_HOURS_ENABLED: Def<bool> = def!(bool "interact.lamp_hours.enabled" = false)
+    .source(Source::Guess)
+    .scope(Scope::Dev)
+    .net(Net::Gameplay)
+    .lifetime(Lifetime::Live)
+    .help("Lamps under the sky are out, flame and glow too, while nobody needs them: they burn in the evening, at night and in bad weather. Off in the game until the owner passed it (LH-1)");
+pub const LAMP_HOURS_SPREAD_S: Def<f32> = def!(float "interact.lamp_hours.spread_s" = 6.0)
+    .range(0.0, 120.0)
+    .unit(Unit::Seconds)
+    .source(Source::Guess)
+    .scope(Scope::Dev)
+    .net(Net::Gameplay)
+    .lifetime(Lifetime::Live)
+    .help("The lamps of a street come on and go out one after another within this time");
+pub const LAMP_HOURS_WEATHER_ON: Def<f32> = def!(float "interact.lamp_hours.weather_on" = 0.5)
+    .range(0.0, 1.0)
+    .unit(Unit::Ratio)
+    .source(Source::Reference("Leave The Lights Off (OpenMW) counts a changing weather from its half"))
+    .scope(Scope::Dev)
+    .net(Net::Gameplay)
+    .lifetime(Lifetime::Live)
+    .help("How far bad weather has come when the lamps are lit by day");
+pub const LAMP_HOURS_WEATHER_OFF: Def<f32> = def!(float "interact.lamp_hours.weather_off" = 0.3)
+    .range(0.0, 1.0)
+    .unit(Unit::Ratio)
+    .source(Source::Guess)
+    .scope(Scope::Dev)
+    .net(Net::Gameplay)
+    .lifetime(Lifetime::Live)
+    .help("How little of the bad weather is left when they go out again");
+pub const LAMP_HOURS_TENDED_GRACE_H: Def<f32> = def!(float "interact.lamp_hours.tended_grace_h" = 2.0)
+    .range(0.0, 12.0)
+    .source(Source::Guess)
+    .scope(Scope::Dev)
+    .net(Net::Gameplay)
+    .lifetime(Lifetime::Live)
+    .help("Hours of the game: how long the lamps of a lamplighter's round wait for the lamplighter at dusk and dawn before they follow the hour by themselves");
 pub const MOTION_ENABLED: Def<bool> = def!(bool "interact.motion.enabled" = true)
     .source(Source::Guess)
     .scope(Scope::Dev)
@@ -774,6 +814,11 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &IMPACT_IMPULSE_MIN_NS,
     &IMPACT_DAMAGE_PER_NS,
     &IMPACT_HURTS_PEOPLE,
+    &LAMP_HOURS_ENABLED,
+    &LAMP_HOURS_SPREAD_S,
+    &LAMP_HOURS_WEATHER_ON,
+    &LAMP_HOURS_WEATHER_OFF,
+    &LAMP_HOURS_TENDED_GRACE_H,
     &MOTION_ENABLED,
     &MOTION_MOVE_S,
     &IMPACT_BODY_SPEED_MIN_MPS,
@@ -1054,6 +1099,7 @@ impl Plugin for InteractionPlugin {
                     // The three registers start only when something came, went, moved or is put at rest.
                     (door::register, light::register, destroy::register).chain().run_if(any_registered),
                     light::set_lights.run_if(on_message::<SetLight>),
+                    lamp_hours::keep.run_if(resource_exists::<LampSky>),
                 )
                     .chain()
                     .in_set(InteractionSystems::Apply),
@@ -1087,6 +1133,8 @@ impl Plugin for InteractionPlugin {
             .add_systems(Update, rest::rest_default.in_set(RestSystems).in_set(UseReaders))
             .init_resource::<Lights>()
             .init_resource::<GameplayLights>()
+            .init_resource::<LampClock>()
+            .add_message::<LampTurned>()
             .add_message::<LightChanged>()
             .add_message::<SetLight>()
             .add_message::<LightRest>()
@@ -1211,6 +1259,11 @@ fn bind_focus(app: &mut App) {
     bind!(app, LADDER_EXIT_S, |p, v| p.ladder_exit_s = v);
     bind!(app, LADDER_END_M, |p, v| p.ladder_end_m = v);
     bind!(app, LINK_MAX_STEPS, |p, v| p.link_max_steps = to_u8(v));
+    bind!(app, LAMP_HOURS_ENABLED, |p, v| p.lamp_hours.enabled = v);
+    bind!(app, LAMP_HOURS_SPREAD_S, |p, v| p.lamp_hours.spread_s = v);
+    bind!(app, LAMP_HOURS_WEATHER_ON, |p, v| p.lamp_hours.weather_on = v);
+    bind!(app, LAMP_HOURS_WEATHER_OFF, |p, v| p.lamp_hours.weather_off = v);
+    bind!(app, LAMP_HOURS_TENDED_GRACE_H, |p, v| p.lamp_hours.tended_grace_h = v);
     bind!(app, MOTION_ENABLED, |p, v| p.motion_enabled = v);
     bind!(app, MOTION_MOVE_S, |p, v| p.motion_move_s = v);
     bind!(app, FOCUS_LIST_WARN_ROWS, |p, v| p.focus_list_warn_rows = to_u8(v));

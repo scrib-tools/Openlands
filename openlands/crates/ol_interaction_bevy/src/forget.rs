@@ -34,7 +34,7 @@ pub fn forget_world(world: &mut World) {
     each!(fresh: InteractionIndex, InteractionDefs, InteractionFrames, InteractionClaims, ChangeOwners, PlayerFocus, SeatUses);
     // What it became.
     each!(fresh: InteractionObjectStates, InteractionStateTags, states::WrittenStates, InteractionFire, Doors, Lights, Destructibles);
-    each!(fresh: FireCandidates, FireCulprits, BurningObjects, fire::FireTick, DoorSweeps, GameplayLights);
+    each!(fresh: FireCandidates, FireCulprits, BurningObjects, fire::FireTick, DoorSweeps, GameplayLights, LampClock);
     // What was about to happen.
     each!(fresh: PendingUses, activate::ActivationSlots, BashPending, PendingBreaks, InteractionRuleQueue, ChangeInbox);
     each!(fresh: outcome::UsedBy, outcome::UsesTaken, link::LinkRuns, link::Waiting);

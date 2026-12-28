@@ -18,6 +18,9 @@
 //! - **Dark by day** (`AI27g`): `mw.rules.ai.lamps_dark_by_day` (`mw_walkers_bevy::lamp_round::LAMPS_DARK_BY_DAY`,
 //!   on: Modern) goes into the rules; switching it rebuilds `AiAmbient` ([`sync_dark_by_day`]), the next dawn
 //!   or dusk edge walks the round it asks for.
+//! - **The lamps' hours** (`openlands/docs/specs/lamp-hours.md`, [`tell_lamps`]): the hour, the night edges, how much the weather over the
+//!   player's place asks for lamps (the tag [`LAMPS_TAG`] of the weather records) and the lamps of the lamplighters' rounds go to
+//!   the interaction shell (`LampSky`).
 //! - **Each fixed tick** ([`read_ambient`], before `AiAmbientSystems::Edges`): the storm and rain
 //!   strengths are blend shares of the adapter's own presets ([`shares`]): the `PRECIP`-channel
 //!   weight of Ashstorm, Blight and Blizzard (storm) and of Rain and Thunderstorm (rain) in
@@ -49,6 +52,8 @@ use mw_rpg_bevy::dialogue::Rpg;
 use mw_weather::WeatherType;
 use ol_rpg::rules::Outside;
 use ol_ai::{AmbientInput, NightEdges};
+use ol_interaction_bevy::LampSky;
+use ol_interaction_bevy::ol_interaction::lamp_hours::LampWorld;
 use ol_ai_bevy::{AiAmbient, AiAmbientSettings, AiAmbientSystems};
 use ol_calendar::{Calendar, CalendarView};
 use ol_records::RecordDb;
@@ -61,6 +66,10 @@ use ol_weather_bevy::{CurrentWeather, WeatherRecords, WeatherSite, WorldWeather,
 pub const STORM: [WeatherType; 3] = [WeatherType::Ashstorm, WeatherType::Blight, WeatherType::Blizzard];
 /// The presets whose share is the rain strength.
 pub const RAIN: [WeatherType; 2] = [WeatherType::Rain, WeatherType::Thunderstorm];
+
+/// The weather tag that asks for lamps by day, with how much.
+// content: code (a word of the weather records)
+pub const LAMPS_TAG: &str = "mw_tag/lamps";
 
 /// The held torches' day cycle from the ini's day corners (`mw_weather::ambient::day_times`):
 /// sunrise at `Sunrise Time`, night at `Sunset Time` + `Sunset Duration`.
@@ -76,16 +85,21 @@ pub fn night_edges(cycle: DayCycle) -> NightEdges {
 }
 
 /// The book's indices of [`STORM`] and [`RAIN`] (a preset the book lacks is left out).
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct AmbientPresets {
     pub storm: Vec<PresetIx>,
     pub rain: Vec<PresetIx>,
+    /// The presets with [`LAMPS_TAG`] and how much of it.
+    pub lamps: Vec<(PresetIx, f32)>,
 }
 
 impl AmbientPresets {
     pub fn of(book: &WeatherBook) -> Self {
         let ix = |types: &[WeatherType]| types.iter().filter_map(|t| book.preset(&t.preset_id())).collect();
-        Self { storm: ix(&STORM), rain: ix(&RAIN) }
+        let tag = ol_records::RecordId::new(LAMPS_TAG);
+        let asks = |p: PresetIx| book.preset_record(p).tags.iter().find(|(t, _)| *t == tag).map(|(_, much)| (p, *much));
+        let lamps = book.preset_genera().iter().filter_map(|(id, _)| asks(book.preset(id)?)).collect();
+        Self { storm: ix(&STORM), rain: ix(&RAIN), lamps }
     }
 }
 
@@ -108,6 +122,12 @@ pub fn shares(book: &WeatherBook, state: &WeatherState, climates: &[(ClimateIx, 
     (storm.clamp(0.0, 1.0), rain.clamp(0.0, 1.0))
 }
 
+/// How much the weather asks for lamps, 0..1: as [`shares`], of the presets in `presets.lamps`.
+pub fn lamp_share(book: &WeatherBook, state: &WeatherState, climates: &[(ClimateIx, f32)], hours: f64, presets: &AmbientPresets) -> f32 {
+    let of = |p| presets.lamps.iter().find(|(l, _)| *l == p).map_or(0.0, |(_, much)| *much);
+    state.blend_at(book, climates, hours).into_iter().map(|(p, ch)| of(p) * ch[PRECIP]).sum::<f32>().clamp(0.0, 1.0)
+}
+
 /// The game hour of `t` on `cal` (0 up to its hours per day), as `NightEdges::is_night_at` reads it.
 pub fn hour_of(cal: &CalendarView, t: GameInstant) -> f32 {
     let day = cal.day_ms().max(1);
@@ -126,6 +146,8 @@ pub struct AmbientReader {
     pub climates: Vec<(ClimateIx, f32)>,
     /// The last shares read (storm, rain).
     pub last: (f32, f32),
+    /// How much the weather asks for lamps ([`lamp_share`]).
+    pub lamps: f32,
     /// The weather over the player's place, patches included (indoors: outside the door).
     pub weather: Option<PresetIx>,
 }
@@ -146,6 +168,7 @@ pub fn read_ambient(
     {
         reader.climates = site.climates.to_vec();
     }
+    let (mut lamps, mut over_there) = (0.0, reader.weather);
     let (storm, rain) = match (records.as_ref(), world.as_deref()) {
         (Some(records), Some(world)) => {
             if records.is_changed() || reader.presets == AmbientPresets::default() {
@@ -157,15 +180,29 @@ pub fn read_ambient(
             let site = over.as_deref().unwrap_or(&reader.climates);
             let weather = world.0.prevailing(&records.0, site, hours);
             let shares = shares(&records.0, &world.0, site, hours, &reader.presets);
-            reader.weather = weather;
+            over_there = weather;
+            lamps = lamp_share(&records.0, &world.0, site, hours, &reader.presets);
             shares
         }
         _ => (0.0, 0.0),
     };
     reader.last = (storm, rain);
+    (reader.lamps, reader.weather) = (lamps, over_there);
     let hour = hour_of(ambient.calendar(), clock.now);
     let cfg = settings.as_deref().map(|s| s.keys).unwrap_or_default();
     let _ = ambient.read(AmbientInput { storm, rain, hour }, &cfg, clock.now);
+}
+
+/// `FixedUpdate`, after [`read_ambient`]: what the lamps go by (module docs, "The lamps' hours").
+#[allow(clippy::needless_pass_by_value)]
+pub fn tell_lamps(reader: Res<AmbientReader>, clock: Res<GameClock>, ambient: Res<AiAmbient>, build: Option<Res<AmbientBuild>>, sky: Option<ResMut<LampSky>>) {
+    let Some(mut sky) = sky else { return };
+    let night = ambient.rules().night();
+    let world = LampWorld { hour: hour_of(ambient.calendar(), clock.now), dusk_h: night.dusk_h, dawn_h: night.dawn_h, weather: reader.lamps };
+    sky.world = world;
+    if let Some(build) = build.filter(DetectChanges::is_changed) {
+        sky.tended = Arc::new(build.tended());
+    }
 }
 
 /// `FixedUpdate`, after [`read_ambient`]: what it is like outside, for what people say (`world.weather`, `world.raining`,
@@ -208,6 +245,13 @@ pub struct AmbientBuild {
 }
 
 impl AmbientBuild {
+    /// The lamps lamplighters light and put out; none while they keep the lamps lit by day.
+    #[must_use]
+    pub fn tended(&self) -> std::collections::BTreeSet<ol_world::PlacementId> {
+        let rounds = self.rounds.iter().chain(&self.placed_rounds).filter(|_| self.dark_by_day);
+        rounds.flat_map(|(_, lamps)| lamps.iter().copied()).collect()
+    }
+
     /// The free-time rules: the held torches' night, the shelterers, every round.
     #[must_use]
     pub fn ambient(&self) -> AiAmbient {
@@ -350,10 +394,11 @@ pub fn add(app: &mut App, db: &RecordDb, vfs: Option<&Vfs>) {
         .insert_resource(AmbientShelters::new(index.public))
         .insert_resource(DarkByDaySwitch(switch))
         .init_resource::<AmbientReader>()
+        .init_resource::<LampSky>()
         .add_systems(
             FixedUpdate,
             (
-                (read_ambient, tell_the_talk).chain().before(AiAmbientSystems::Edges).run_if(resource_exists::<GameClock>),
+                (read_ambient, tell_lamps, tell_the_talk).chain().before(AiAmbientSystems::Edges).run_if(resource_exists::<GameClock>),
                 read_falling.before(HostSystems::Gesture).run_if(resource_exists::<Falling>),
             ),
         )

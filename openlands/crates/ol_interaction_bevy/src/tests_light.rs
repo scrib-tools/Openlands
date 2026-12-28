@@ -293,3 +293,40 @@ fn rest_sets_the_state_without_an_event_reinsert_keeps_it_and_a_move_follows() {
     app.update();
     assert!(changes(&app).is_empty());
 }
+
+/// `docs/specs/lamp-hours.md`: a lamp that keeps hours rests by day (state, tag, AI entry), told as [`LampTurned`] and as no
+/// [`LightChanged`]; one that keeps none is left alone, and a lamp put out at night is out the next one too.
+#[test]
+fn a_lamp_that_keeps_hours_rests_by_day_and_nobody_did_it() {
+    use bevy_ecs::message::Messages;
+    use ol_interaction::lamp_hours::LampWorld;
+
+    let mut app = app();
+    let day = |app: &mut App, hour: f32| {
+        let world = LampWorld { hour, dusk_h: 19.0, dawn_h: 6.0, weather: 0.0 };
+        app.insert_resource(LampSky { world, ..LampSky::default() });
+        app.world_mut().run_schedule(FixedUpdate);
+    };
+    let lit = |app: &App, p: PlacementId| {
+        let state = app.world().resource::<Lights>().get(p).expect("registered").state.lit;
+        let gameplay = app.world().resource::<GameplayLights>().get(p).expect("an AI entry").lit;
+        assert_eq!(state, gameplay);
+        state
+    };
+    app.world_mut().resource_mut::<InteractionSettings>().0.lamp_hours.enabled = true;
+    app.world_mut().resource_mut::<LampClock>().0.add(LAMP, true);
+    day(&mut app, 12.0);
+    assert!(!lit(&app, LAMP), "by day it rests");
+    day(&mut app, 22.0);
+    assert!(lit(&app, LAMP));
+    let turned: Vec<LampTurned> = app.world_mut().resource_mut::<Messages<LampTurned>>().drain().collect();
+    assert_eq!(turned, [LampTurned { placement: LAMP, lit: false }, LampTurned { placement: LAMP, lit: true }]);
+    app.update();
+    assert!(app.world().resource::<Changes>().0.is_empty(), "nobody lit or snuffed it");
+    app.world_mut().write_message(SetLight { placement: LAMP, lit: false, culprit: None, cause: None });
+    day(&mut app, 22.0);
+    day(&mut app, 12.0);
+    day(&mut app, 22.0);
+    assert!(!lit(&app, LAMP), "put out while it was needed: it stays out");
+    assert!(!lit(&app, CANDLE), "a light without hours is as it was");
+}

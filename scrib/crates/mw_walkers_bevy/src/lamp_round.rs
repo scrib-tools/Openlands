@@ -48,7 +48,7 @@ use ol_coords::WorldPos;
 use ol_ids::{ActorKey, GameInstant};
 use ol_interaction_bevy::ol_interaction::performer::{Channel, Channels};
 use ol_interaction_bevy::ol_interaction::{UserKey, VERB_RELIGHT, VERB_SNUFF};
-use ol_interaction_bevy::{ActivateCommand, InteractionSettings, InteractionUser, Lights};
+use ol_interaction_bevy::{ActivateCommand, InteractionSettings, InteractionUser, LampClock, Lights};
 use ol_nav::DEFAULT_EXTENT;
 use ol_nav_bevy::{NavCorridor, NavMeshes, NavQueries};
 use ol_script::Handle;
@@ -164,9 +164,13 @@ fn world_pos(p: Vec3) -> WorldPos {
     WorldPos::from_f64(p.as_dvec3())
 }
 
-/// The act at a round's lamp now (`ol_ai::lamp_act`; no free-time rules: light, as before `AI27g`).
+/// The act at a round's lamp now (`ol_ai::lamp_act`; no free-time rules: light, as before `AI27g`). In weather that asks for
+/// lamps by day (`lamp-hours.md`) nobody puts one out.
 #[must_use]
-pub fn act_now(ambient: Option<&AiAmbient>, now: GameInstant) -> LampAct {
+pub fn act_now(ambient: Option<&AiAmbient>, clock: Option<&LampClock>, now: GameInstant) -> LampAct {
+    if clock.is_some_and(|c| c.0.weather()) {
+        return LampAct::Light;
+    }
     ambient.map_or(LampAct::Light, |a| ol_ai::lamp_act(a.rules(), a.calendar(), now))
 }
 
@@ -239,7 +243,8 @@ enum Step {
 pub(crate) fn drive_lamp_uses(
     clock: Option<Res<GameClock>>,
     mut store: ResMut<AiDirectives>,
-    (lights, active, interact, exec): (Res<Lights>, Option<Res<ActiveWorldspace>>, Option<Res<InteractionSettings>>, Option<Res<AiExecSettings>>),
+    (lights, hours, active): (Res<Lights>, Option<Res<LampClock>>, Option<Res<ActiveWorldspace>>),
+    (interact, exec): (Option<Res<InteractionSettings>>, Option<Res<AiExecSettings>>),
     (meshes, settings, ambient): (Option<Res<NavMeshes>>, Option<Res<LampSettings>>, Option<Res<AiAmbient>>),
     mut queries: Option<ResMut<NavQueries>>,
     runs: Option<ResMut<AiRuns>>,
@@ -254,7 +259,7 @@ pub(crate) fn drive_lamp_uses(
 ) {
     let now = clock.map_or_else(GameTime::default, |c| GameTime::from(c.now));
     // Built for the first who has a lamp to do: on most ticks nobody has.
-    let round = LazyCell::new(|| (GameLamps::new(Some(&lights), active.as_deref()), act_now(ambient.as_deref(), now.instant())));
+    let round = LazyCell::new(|| (GameLamps::new(Some(&lights), active.as_deref()), act_now(ambient.as_deref(), hours.as_deref(), now.instant())));
     let arrive_m = exec.map_or(0.15, |e| e.config.arrive_dist_m);
     let hang_max_m = settings.map_or_else(|| LampSettings::default().hang_max_m, |s| s.hang_max_m);
     let priority = interact.as_deref().map(|s| priority_of(DirectiveSource::Ambient, s));

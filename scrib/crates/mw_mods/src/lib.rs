@@ -167,6 +167,7 @@ fn base_kinds() -> RecordDb {
     ol_ui_inventory::register_kinds(&mut db).expect("inventory kinds register once");
     ol_ui::backdrop::register_backdrop_kind(&mut db).expect("menu background kind registers once");
     mw_interaction::break_class::register_kinds(&mut db).expect("breakable kinds register once");
+    mw_interaction::lamp_hours::register_kinds(&mut db).expect("lamp kind registers once");
     ol_ui::register_hud_kinds(&mut db).expect("HUD kinds register once");
     ol_ui::talk_layout::register_talk_layout_kind(&mut db).expect("talk layout kind registers once");
     ol_ui::typing::register_type_keys_kind(&mut db).expect("type keys kind registers once");
@@ -796,6 +797,8 @@ impl ContentAdapter for MwAdapter {
         ol_controller::register_surface_kinds(db).expect("texture surface kind registers once");
         // What breaks, as what (`mw.break.class` / `.object` / `.whole`; any mod may add or patch them, interaction-adapter.md "Breakables").
         mw_interaction::break_class::register_kinds(db).expect("breakable kinds register once");
+        // Which lights are lamps that rest by day (`mw.light.hours`; any mod may add or patch them, lamp-hours.md).
+        mw_interaction::lamp_hours::register_kinds(db).expect("lamp kind registers once");
         ol_world::terrain_blend::register_kinds(db).expect("terrain blend kind registers once");
         // The world map: layers, places, kinds, `ol.map.style` and `mw.map.place_rule` (any mod may add them).
         register_map_kinds(db).expect("map kinds register once");

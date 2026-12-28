@@ -2,6 +2,14 @@
 // as a copy of its base Morrowind type (`mw_weather::EXTRA_PRESETS`); these patches, applied right
 // after in the same source, set what makes it different. A user mod patches them like any record.
 [
+  // Bad weather: lamps under the sky burn in it by day too (openlands/docs/specs/lamp-hours.md). The number is how much this weather asks for
+  // them, 0 to 1; one more weather is one more line. Drizzle has its own below.
+  patch(kind: "weather.preset", id: "mw_weather/rain", append: { "tags": [("mw_tag/lamps", 1.0)] }),
+  patch(kind: "weather.preset", id: "mw_weather/thunderstorm", append: { "tags": [("mw_tag/lamps", 1.0)] }),
+  patch(kind: "weather.preset", id: "mw_weather/ashstorm", append: { "tags": [("mw_tag/lamps", 1.0)] }),
+  patch(kind: "weather.preset", id: "mw_weather/blight", append: { "tags": [("mw_tag/lamps", 1.0)] }),
+  patch(kind: "weather.preset", id: "mw_weather/blizzard", append: { "tags": [("mw_tag/lamps", 1.0)] }),
+
   // Windy: a dry gale (base Cloudy: fair cumulus, Cloudy's light and fog). Showcases wind on grass,
   // trees and water with no rain.
   patch(kind: "weather.preset", id: "mw_weather/windy", set: {
@@ -28,6 +36,7 @@
     precipitation: [(kind: "mw_precip/rain", intensity: 0.25)],
     wind: (speed: (2.0, 4.0)),
     surface: (wet: 0.5, puddle: 0.3),
+    tags: [("mw_tag/lamps", 1.0)],
   )),
 
   // Rain fog (WE-23): `fog.precip_share` is the part of a weather's fog that is the rain's own. It surrounds the player

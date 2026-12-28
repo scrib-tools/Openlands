@@ -189,7 +189,7 @@ fn route(
     materials: Res<InteractionMaterials>,
     mut lights: ResMut<Lights>,
     mut tags: ResMut<InteractionStateTags>,
-    mut gameplay: ResMut<GameplayLights>,
+    (mut gameplay, mut clock): (ResMut<GameplayLights>, ResMut<crate::LampClock>),
     mut changes: ResMut<ChangeInbox>,
     mut noises: ResMut<NoiseInbox>,
     mut light_changed: MessageWriter<LightChanged>,
@@ -209,6 +209,7 @@ fn route(
         if let Some(lit) = lit {
             let set = light::set_lit(e.placement, lit, e.culprit, *tick, &mut lights, &mut tags, &mut gameplay);
             if let Some(changed) = set {
+                clock.0.touched(e.placement, lit);
                 light_changed.write(LightChanged(changed, cause));
             }
             continue;

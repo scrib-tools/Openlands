@@ -27,6 +27,11 @@
 //!   material; a lit anchor gets the originals back. Visuals that spawn later (the model's scene)
 //!   follow their anchor's state as they appear.
 //!
+//! - **Hours** ([`LampTable`], `openlands/docs/specs/lamp-hours.md`): a light the lamp records name, in a worldspace under the sky, keeps
+//!   hours: it joins `LampClock` with its anchor and leaves with it, and each `LampTurned` reaches its anchor ([`follow_hours`]). Under
+//!   the sky every light with a model has an anchor, a glow lamp too (it gets no verb), so that a saved record reaches it. What is
+//!   saved is how people left the lamp, never that it rests.
+//!
 //! Log: `interact: N lights indexed in <worldspace> cell (x, y, z)`.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -43,15 +48,17 @@ use bevy_math::Vec3;
 use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_transform::components::Transform;
 use mw_assets::ParticleMaterial;
+use mw_interaction::lamp_hours::LampKinds;
 use mw_interaction::{LIGHT_SLOT, LightFacts, light_def, light_interactable};
+use mw_world::worldspaces::CellEnvironment;
 use ol_interaction::{Frame, InteractableDef, InvalidReason, LIGHT_STATE_OWNER, LightState, VERB_RELIGHT};
-use ol_interaction_bevy::{IndexChange, InteractionData, LightChanged, LightRest};
+use ol_interaction_bevy::{IndexChange, InteractionData, LampClock, LampTurned, LightChanged, LightRest};
 use ol_records::{RecordDb, RecordId};
 use ol_tunables_bevy::{Id, Tunables};
-use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, ResetClass};
+use ol_world::{IndexedPlacement, Placement, PlacementClass, PlacementFlags, PlacementId, ResetClass, WorldspaceId};
 use ol_world_bevy::{ActivateCx, LoadedModel, OverlayReset, PlacementSpawner, PlacementSpawners, SpawnCx, WorldOverlay};
 use smallvec::{SmallVec, smallvec};
-use tes3::esp::{Light, LightFlags};
+use tes3::esp::{Cell, Light, LightFlags};
 
 use crate::data::{Change, Picked, change, keys_of, light_slots, pick_with};
 use crate::index::frame_of;
@@ -94,7 +101,66 @@ pub fn insert_records(app: &mut bevy_app::App, db: &RecordDb) {
     let table = LightFactsTable::build(db);
     let snuffable = table.0.values().filter(|f| light_def(f).is_some()).count();
     info!("interact: {} LIGH records, {snuffable} snuffable fire lights", table.0.len());
-    app.insert_resource(table);
+    app.insert_resource(table).insert_resource(LampTable::build(db));
+}
+
+/// Which lights keep hours, and where (module docs, "Hours"). Absent: none.
+#[derive(Resource, Clone, Debug, Default)]
+pub struct LampTable {
+    kinds: LampKinds,
+    /// The worldspaces without a sky.
+    closed: HashSet<WorldspaceId>,
+}
+
+impl LampTable {
+    #[must_use]
+    pub fn build(db: &RecordDb) -> Self {
+        let closed = |c: &Cell| c.is_interior() && !CellEnvironment::of(c).sky;
+        let closed = db.iter::<Cell>().filter(|(_, c)| closed(c)).map(|(_, c)| mw_world::ids::worldspace_of(c)).collect();
+        Self { kinds: LampKinds::of(db), closed }
+    }
+
+    #[must_use]
+    pub fn under_the_sky(&self, worldspace: &WorldspaceId) -> bool {
+        !self.closed.contains(worldspace)
+    }
+
+    #[must_use]
+    pub fn keeps_hours(&self, light: &RecordId) -> bool {
+        self.kinds.keeps_hours(light.as_str())
+    }
+}
+
+/// On the anchor of a light under the sky: its record.
+#[derive(Component, Clone, Debug, PartialEq, Eq)]
+pub struct UnderTheSky(RecordId);
+
+/// The records were loaded again: lamps that joined or left the kinds follow at once.
+pub fn rebuild_lamps(world: &mut World, db: &RecordDb) {
+    let table = LampTable::build(db);
+    if world.get_resource::<LampTable>().is_none_or(|t| t.kinds == table.kinds) {
+        return;
+    }
+    let mut anchors = world.query::<(&mut LightAnchor, &UnderTheSky)>();
+    let mut rests = Vec::new();
+    world.resource_scope(|world, mut clock: Mut<LampClock>| {
+        for (mut anchor, light) in anchors.iter_mut(world) {
+            let left = clock.0.left_lit(anchor.id);
+            let lit = match (left, table.keeps_hours(&light.0)) {
+                (None, true) => clock.0.add(anchor.id, anchor.lit),
+                (Some(left), false) => {
+                    clock.0.remove(anchor.id);
+                    left
+                }
+                _ => continue,
+            };
+            rests.push(LightRest { placement: anchor.id, lit });
+            anchor.lit = lit;
+        }
+    });
+    info!("interact: {} lights of the new lamp records follow", rests.len());
+    world.write_message_batch(rests);
+    world.insert_resource(table);
 }
 
 /// `mw.rules.interaction.snuff` (`mw_interaction::tunables::SNUFF`), read live.
@@ -224,10 +290,11 @@ pub(crate) fn hook_spawners(spawners: Option<ResMut<PlacementSpawners>>) {
 
 /// Drops an anchor's entry when it loses [`LightAnchor`] (its cell level despawned), unless a
 /// respawn already replaced it.
-pub(crate) fn forget_anchor(remove: On<Remove<LightAnchor>>, anchors: Query<&LightAnchor>, mut map: ResMut<LightAnchors>) {
+pub(crate) fn forget_anchor(remove: On<Remove<LightAnchor>>, anchors: Query<&LightAnchor>, mut map: ResMut<LightAnchors>, mut clock: ResMut<LampClock>) {
     let Ok(anchor) = anchors.get(remove.entity) else { return };
     if map.0.get(&anchor.id) == Some(&remove.entity) {
         map.0.remove(&anchor.id);
+        clock.0.remove(anchor.id);
     }
 }
 
@@ -237,17 +304,25 @@ pub struct LightHook(pub Arc<dyn PlacementSpawner>);
 impl PlacementSpawner for LightHook {
     fn spawn(&self, world: &mut World, cx: &SpawnCx<'_>, placement: &IndexedPlacement) -> u32 {
         let p = &placement.placement;
-        if def_facts(world, placement).is_none() {
+        let table = world.get_resource::<LampTable>().filter(|t| p.model.is_some() && t.under_the_sky(cx.worldspace));
+        let (under_the_sky, hours) = (table.is_some(), table.is_some_and(|t| t.keeps_hours(&p.base.id)));
+        if !under_the_sky && def_facts(world, placement).is_none() {
             return self.0.spawn(world, cx, placement);
         }
         let flame = match cx.model {
             Some(LoadedModel::Cooked(template)) => Vec3::from(template.aabb.center) * cx.local.scale,
             _ => Vec3::ZERO,
         };
-        let lit = saved_lit(world, p.id).unwrap_or(true);
+        let mut lit = saved_lit(world, p.id).unwrap_or(true);
+        if hours {
+            lit = world.get_resource_or_init::<LampClock>().0.add(p.id, lit);
+        }
         let anchor = world
             .spawn((Transform::IDENTITY, Visibility::Inherited, ChildOf(cx.parent), LightAnchor { id: p.id, lit, flame }))
             .id();
+        if under_the_sky {
+            world.entity_mut(anchor).insert(UnderTheSky(p.base.id.clone()));
+        }
         world.get_resource_or_init::<LightAnchors>().0.insert(p.id, anchor);
         let inner = SpawnCx { parent: anchor, ..*cx };
         1 + self.0.spawn(world, &inner, placement)
@@ -378,6 +453,7 @@ pub(crate) fn follow_changes(
     resident: Res<ResidentLights>,
     map: Res<LightAnchors>,
     mut anchors: Query<&mut LightAnchor>,
+    clock: Res<LampClock>,
     overlay: Option<Res<WorldOverlay>>,
     reset: Option<Res<OverlayReset>>,
 ) {
@@ -396,9 +472,21 @@ pub(crate) fn follow_changes(
     let Some(overlay) = overlay else { return };
     let mut overlay = overlay.0.write().unwrap_or_else(PoisonError::into_inner);
     for (id, lit) in flips {
+        // Put out while nobody needs it, a lamp only rests.
+        let lit = clock.0.left_lit(id).unwrap_or(lit);
         overlay.set_state(id, LIGHT_STATE_OWNER, vec![LightState { lit }.rest_byte()]);
         if let Some(reset) = &reset {
             reset.stamp(&mut overlay, id, ResetClass::State);
+        }
+    }
+}
+
+/// Each [`LampTurned`] into its anchor (module docs, "Hours").
+#[allow(clippy::needless_pass_by_value)] // system parameters
+pub(crate) fn follow_hours(mut turned: MessageReader<LampTurned>, map: Res<LightAnchors>, mut anchors: Query<&mut LightAnchor>) {
+    for t in turned.read() {
+        if let Some(mut anchor) = map.get(t.placement).and_then(|e| anchors.get_mut(e).ok()) {
+            anchor.lit = t.lit;
         }
     }
 }

@@ -43,6 +43,7 @@ pub mod data;
 pub mod debris;
 pub mod defs;
 pub mod furniture;
+pub mod lamp_hours;
 pub mod light;
 pub mod material;
 pub mod measure;

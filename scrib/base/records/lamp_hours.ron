@@ -1,0 +1,16 @@
+// The lamps that rest while nobody needs them (`mw.light.hours`, openlands/docs/specs/lamp-hours.md): under the sky they are out on a clear
+// day, flame and glow too, and burn in the evening, at night and in bad weather. Used while `interact.lamp_hours.enabled` is on. A dev build
+// takes a saved file at once.
+//
+// `lights`: patterns of light records' ids (`*` any letters, `?` one); `not`: the ones of them that are none. One more kind of lamp is one
+// more record. A light no record names burns as it always did: fire pits, log piles, camp fires, lava, mushrooms, the Ghostgate, the braziers
+// of ruins. A lamp in a closed interior cell keeps no hours, whatever its name.
+//
+// Which weathers are bad: the tag `mw_tag/lamps` of a weather (weather/extra-presets.ron).
+[
+  define(kind: "mw.light.hours", id: "lanterns", value: (lights: ["light_*lantern*", "chargen_lantern*"])),
+  define(kind: "mw.light.hours", id: "street_lamps", value: (lights: ["light_*streetl*", "light_h_pcfort*"])),
+  define(kind: "mw.light.hours", id: "lamps", value: (lights: ["light_*_lamp_*"])),
+  define(kind: "mw.light.hours", id: "candles", value: (lights: ["light_*candle*"])),
+  define(kind: "mw.light.hours", id: "torches", value: (lights: ["light_torch*", "torch*", "light_tikitorch*", "colony_torch*"])),
+]

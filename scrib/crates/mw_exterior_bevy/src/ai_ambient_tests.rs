@@ -329,3 +329,22 @@ fn a_shower_that_passes_over_is_rain_for_the_people() {
     assert_eq!((told(&app).weather, told(&app).raining), (clear, false));
     assert!(!keys(&app).rain, "{:?}", app.world().resource::<AmbientReader>().last);
 }
+
+/// The base mod's weathers that ask for lamps by day (`openlands/docs/specs/lamp-hours.md`): the bad ones, and no fair one.
+#[test]
+fn bad_weathers_ask_for_lamps_and_fair_ones_do_not() {
+    let mut db = mw_mods::base_record_db();
+    let source = MwWeather::build(&db, None).define_into(&mut db, &[]).unwrap();
+    let text = mw_base::GAME.text(mw_weather::EXTRA_PRESET_RECORDS);
+    let applied = ol_records::apply_record_file(&mut db, source, &text, ol_records::RecordFormat::Ron).unwrap();
+    assert!(applied.errors.is_empty(), "{:?}", applied.errors);
+    let book = WeatherBook::from_db(&db);
+    let lamps = AmbientPresets::of(&book).lamps;
+    let asks = |t: WeatherType| lamps.iter().any(|(p, much)| Some(*p) == book.preset(&t.preset_id()) && *much >= 1.0);
+    for t in [WeatherType::Rain, WeatherType::Thunderstorm, WeatherType::Ashstorm, WeatherType::Blight, WeatherType::Blizzard] {
+        assert!(asks(t), "{t:?}");
+    }
+    for t in [WeatherType::Clear, WeatherType::Cloudy, WeatherType::Overcast, WeatherType::Foggy, WeatherType::Snow] {
+        assert!(!asks(t), "{t:?}");
+    }
+}

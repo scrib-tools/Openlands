@@ -28,6 +28,8 @@
 //! [`InteractionStateTags`] and the placement's [`GameplayLights`] entry. Each use that changes the
 //! state writes one [`LightChanged`].
 //!
+//! **Hours** ([`crate::lamp_hours`]): a light that keeps hours may rest; then it registers unlit, whatever its rest says.
+//!
 //! **Space.** The index holds the resident objects of the active space (the host's ring around
 //! the player, unloaded on a space change), world metres; so [`GameplayLight`] carries no space,
 //! and the host copies every entry into its AI light inputs (spec "AI light, never from the GPU").
@@ -42,7 +44,7 @@ use ol_interaction::{
 };
 use ol_world::PlacementId;
 
-use crate::{IndexChange, InteractionStateTags, InteractionTick, InteractionUser, UseApproved};
+use crate::{IndexChange, InteractionStateTags, LampClock, InteractionTick, InteractionUser, UseApproved};
 
 /// One resident light-bearing object.
 #[derive(Clone, Debug)]
@@ -74,7 +76,7 @@ impl Light {
 
 /// The resident light-bearing objects, by placement.
 #[derive(Resource, Clone, Debug, Default)]
-pub struct Lights(BTreeMap<PlacementId, Light>);
+pub struct Lights(pub(crate) BTreeMap<PlacementId, Light>);
 
 impl Lights {
     #[must_use]
@@ -179,10 +181,12 @@ pub(crate) fn set_lights(
     mut lights: ResMut<Lights>,
     mut tags: ResMut<InteractionStateTags>,
     mut gameplay: ResMut<GameplayLights>,
+    mut clock: ResMut<LampClock>,
     mut out: MessageWriter<LightChanged>,
 ) {
     for a in asked.read() {
         if let Some(changed) = set_lit(a.placement, a.lit, a.culprit, tick.0, &mut lights, &mut tags, &mut gameplay) {
+            clock.0.touched(a.placement, a.lit);
             out.write(LightChanged(changed, a.cause));
         }
     }
@@ -201,7 +205,7 @@ fn light_slot(def: &InteractableDef) -> Option<(u8, &SlotDef, LightDef)> {
 }
 
 /// The tag and the AI entry follow the light's state.
-fn sync(placement: PlacementId, light: &Light, tags: &mut InteractionStateTags, gameplay: &mut GameplayLights) {
+pub(crate) fn sync(placement: PlacementId, light: &Light, tags: &mut InteractionStateTags, gameplay: &mut GameplayLights) {
     if light.state.lit {
         tags.insert(placement, LIT);
     } else {
@@ -248,6 +252,7 @@ pub(crate) fn register(
     mut lights: ResMut<Lights>,
     mut tags: ResMut<InteractionStateTags>,
     mut gameplay: ResMut<GameplayLights>,
+    clock: Res<LampClock>,
 ) {
     for change in changes.read() {
         match change {
@@ -257,6 +262,8 @@ pub(crate) fn register(
                     continue;
                 };
                 let state = lights.0.get(placement).map_or_else(|| LightState::initial(&light_def), |l| l.state);
+                // One that keeps hours may rest.
+                let state = clock.0.burns(*placement).map_or(state, |lit| LightState { lit });
                 let at = compose(object, &slot_def.local).translation;
                 let light = Light { def: Arc::clone(def), object: *object, slot, light: light_def, at, state };
                 sync(*placement, &light, &mut tags, &mut gameplay);
@@ -274,7 +281,7 @@ pub(crate) fn register(
     }
     for rest in rests.read() {
         let Some(light) = lights.0.get_mut(&rest.placement) else { continue };
-        light.state = LightState { lit: rest.lit };
+        light.state = LightState { lit: clock.0.burns(rest.placement).unwrap_or(rest.lit) };
         sync(rest.placement, light, &mut tags, &mut gameplay);
     }
 }
@@ -290,7 +297,7 @@ fn light_verb(verb: Option<TagId>, lit: bool) -> Option<TagId> {
 }
 
 /// Approved snuff / relight uses on registered lights into state changes (module docs).
-#[allow(clippy::needless_pass_by_value)]
+#[allow(clippy::needless_pass_by_value, clippy::too_many_arguments)]
 pub(crate) fn light_default(
     mut approved: MessageReader<UseApproved>,
     users: Query<&InteractionUser>,
@@ -298,6 +305,7 @@ pub(crate) fn light_default(
     mut lights: ResMut<Lights>,
     mut tags: ResMut<InteractionStateTags>,
     mut gameplay: ResMut<GameplayLights>,
+    mut clock: ResMut<LampClock>,
     mut out: MessageWriter<LightChanged>,
 ) {
     for a in approved.read() {
@@ -307,6 +315,7 @@ pub(crate) fn light_default(
         let culprit = users.iter().find(|u| u.actor == a.activation.actor).map(|u| u.user);
         let Ok(changed) = light.state.use_verb(verb, placement, light.at, culprit, tick.0) else { continue };
         sync(placement, light, &mut tags, &mut gameplay);
+        clock.0.touched(placement, changed.lit);
         out.write(LightChanged(changed, None));
     }
 }

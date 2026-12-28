@@ -57,6 +57,8 @@ get shadow maps (see [shadows](shadows.md)). Night readability comes from an amb
   directional lights; see [sky-atmosphere-weather](sky-atmosphere-weather.md).
 - **Light on a face.** `light.face.enabled`, off in the game: `FaceLight` on a camera brings one spot light without shadow onto the person talked to, by the camera's exposure,
   in dark places only (`ol_sky_bevy/src/face_light.rs`, `ol_sky/src/face_light.rs`; spec `talk-layout.md`).
+- **Hours.** `interact.lamp_hours.enabled`, off in the game: lamps under the sky are out while nobody needs them, light, flame and glow (`ol_interaction/src/lamp_hours.rs`, shell
+  `ol_interaction_bevy/src/lamp_hours.rs`; which lamps: `scrib/base/records/lamp_hours.ron`; which weathers: tag `mw_tag/lamps`; spec `lamp-hours.md`). A lamp out by hand stays out.
 - **Ray-traced path.** `PointLightProxy` turns point lights into emissive spheres for Solari
   (`ol_sky_bevy/src/proxy.rs`); GI reads a 64-light list (`ol_gi/src/lights.rs`).
 

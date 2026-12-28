@@ -59,6 +59,7 @@ pub mod impact;
 pub mod index;
 pub mod life;
 pub mod ladder;
+pub mod lamp_hours;
 pub mod light;
 pub mod mannerism;
 pub mod noise;
@@ -150,6 +151,8 @@ mod tests_impact;
 mod tests_life;
 #[cfg(test)]
 mod tests_ladder;
+#[cfg(test)]
+mod tests_lamp_hours;
 #[cfg(test)]
 mod tests_light;
 #[cfg(test)]

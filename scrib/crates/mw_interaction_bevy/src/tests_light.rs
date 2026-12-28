@@ -427,3 +427,60 @@ fn the_dark_copies_of_materials_that_are_gone_are_given_back() {
         world.resource_mut::<Assets<StandardMaterial>>().remove(material.id());
     }
 }
+
+/// `openlands/docs/specs/lamp-hours.md` over the base mod's own records: a glow street lamp and a candle by day under the sky are dark
+/// (light and glow), nothing of it is saved, and night lights them; a fire pit, and any lamp in a closed cell, burn on.
+#[test]
+fn lamps_under_the_sky_rest_by_day_and_fires_do_not() {
+    use crate::light::LampTable;
+    use ol_interaction::lamp_hours::LampWorld;
+    use ol_interaction_bevy::{InteractionSettings, LampClock, LampSky};
+
+    const STREET: PlacementId = PlacementId(62);
+    const PIT: PlacementId = PlacementId(63);
+    let mut db = ol_records::RecordDb::new();
+    mw_records::register_kinds(&mut db).unwrap();
+    mw_interaction::lamp_hours::register_kinds(&mut db).unwrap();
+    let src = db.add_source("base", &[]);
+    let text = mw_base::GAME.text("records/lamp_hours.ron");
+    assert!(ol_records::apply_record_file(&mut db, src, &text, ol_records::RecordFormat::Ron).unwrap().errors.is_empty());
+    let table = LampTable::build(&db);
+    let keeps = |id: &str| table.keeps_hours(&RecordId::new(id));
+    for id in ["light_de_streetlight_01_223", "light_com_lantern_02_128", "Light_De_Candle_07_64", "light_de_lamp_04", "light_torch_01", "light_mh_streetlamp_01", "light_de_paper_lantern_02"] {
+        assert!(keeps(id), "{id}");
+    }
+    for id in ["furn_de_firepit_f", "light_pitfire00", "light_fire", "light_logpile10", "bc mushroom 256", "ghostgate glow", "lava_light_700", "light_dae_brazier00"] {
+        assert!(!keeps(id), "{id}");
+    }
+
+    let mut app = light_app();
+    app.insert_resource(table);
+    app.world_mut().resource_mut::<InteractionSettings>().0.lamp_hours.enabled = true;
+    let material = app.world_mut().resource_mut::<Assets<StandardMaterial>>().add(emissive());
+    let hook = LightHook(Arc::new(Visuals(material)));
+    for (id, base) in [(CANDLE, BASE), (STREET, "light_de_streetlight_01_223"), (PIT, "furn_de_firepit_f")] {
+        let mut p = placement(id, base, DVec3::ZERO, Quat::IDENTITY);
+        p.placement.class = PlacementClass::Light;
+        p.placement.model = ol_vfs::VfsPath::new("l/lamp.nif").ok();
+        let _ = spawn(&mut app, &hook, &p);
+    }
+    let mut at = |hour: f32| {
+        let world = LampWorld { hour, dusk_h: 19.0, dawn_h: 6.0, weather: 0.0 };
+        app.insert_resource(LampSky { world, ..LampSky::default() });
+        app.world_mut().run_schedule(bevy_app::FixedUpdate);
+        app.update();
+        app.update();
+        let shown = [CANDLE, STREET, PIT].map(|id| {
+            let anchor = app.world().resource::<LightAnchors>().get(id).expect("an anchor");
+            let parts: Vec<Entity> = app.world().get::<Children>(anchor).expect("its parts").iter().collect();
+            let hidden = parts.iter().any(|e| app.world().get::<PointLight>(*e).is_some() && app.world().get::<Visibility>(*e) == Some(&Visibility::Hidden));
+            assert_eq!(hidden, parts.iter().any(|e| app.world().get::<LitMaterial>(*e).is_some()), "the glow goes with the light");
+            !hidden
+        });
+        assert_eq!(byte(&app), None, "nobody touched the candle");
+        shown
+    };
+    assert_eq!(at(12.0), [false, false, true]);
+    assert_eq!(at(22.0), [true, true, true]);
+    assert_eq!(app.world().resource::<LampClock>().0.burns(PIT), None);
+}

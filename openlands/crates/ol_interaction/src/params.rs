@@ -213,6 +213,8 @@ pub struct InteractParams {
     pub home_near_m: f32,
     /// Links one use may pass on through before the chain is cut, count (range 1-32).
     pub link_max_steps: u8,
+    /// Lamps rest while nobody needs them (`lamp-hours.md`).
+    pub lamp_hours: crate::lamp_hours::LampRules,
     /// Used objects move as their `motions` say.
     pub motion_enabled: bool,
     /// A motion whose record gives no time takes this long each way, s (range 0-5).
@@ -427,6 +429,8 @@ impl Default for InteractParams {
             home_near_m: 0.05,
             // tunables: const (bound from interact.link.max_steps in ol_interaction_bevy (IN34); Guess)
             link_max_steps: 8,
+            // tunables: const (bound from interact.lamp_hours.* in ol_interaction_bevy; lamp-hours.md "Tunables")
+            lamp_hours: crate::lamp_hours::LampRules { enabled: false, spread_s: 6.0, weather_on: 0.5, weather_off: 0.3, tended_grace_h: 2.0 },
             // tunables: const (bound from interact.motion.enabled in ol_interaction_bevy; on: only what a record says moves)
             motion_enabled: true,
             // tunables: const (bound from interact.motion.move_s in ol_interaction_bevy; Guess)

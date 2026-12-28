@@ -187,7 +187,7 @@ pub use index::{Extent, ResidentFurniture, SitSwitch};
 pub use ol_player_bevy::{ButtonEdges, InteractButtons, InteractLatch, InteractListOpen};
 pub use input::{PLAYER_USER, commit_rules, furniture_prompt, long_lists};
 pub use noise::InteractionNoiseKinds;
-pub use light::{LightAnchor, LightAnchors, LightFactsTable, LightHook, ResidentLights, SnuffSwitch};
+pub use light::{LampTable, LightAnchor, LightAnchors, LightFactsTable, LightHook, ResidentLights, SnuffSwitch};
 
 /// The world is left for good (the main menu, a new game): nothing unloads its objects one by one, so what the shell and
 /// this adapter keep of them is dropped at once ([`ol_interaction_bevy::forget_world`]).
@@ -283,7 +283,7 @@ pub fn add_with_defs(app: &mut App, defs: FurnitureDefs) {
         .add_observer(light::forget_anchor)
         .add_systems(PostStartup, light::hook_spawners)
         .add_systems(Update, light::sync_snuff.run_if(tunable_changed(snuff)))
-        .add_systems(Update, (light::follow_changes, light::apply_anchors).chain().after(LightSystems))
+        .add_systems(Update, (light::follow_hours, light::follow_changes, light::apply_anchors).chain().after(LightSystems))
         .init_resource::<ResidentFurniture>()
         .init_resource::<index::IndexLog>()
         .init_resource::<SwingDoors>()
