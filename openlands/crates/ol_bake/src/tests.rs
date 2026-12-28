@@ -383,6 +383,39 @@ fn identical_manifests_for_any_thread_count() {
 }
 
 #[test]
+fn a_sample_of_every_step_is_made_again_and_a_step_that_changed_shows() {
+    struct Drifts;
+    impl Step for Drifts {
+        fn id(&self) -> &'static str {
+            "drifts"
+        }
+        fn version(&self) -> u32 {
+            1
+        }
+        fn plan(&self, _: &str, _: &mut PlanCx) -> Result<(), BakeError> {
+            Ok(())
+        }
+        fn run(&self, subject: &str, _: &mut RunCx<'_>) -> Result<Vec<u8>, BakeError> {
+            static RUNS: AtomicUsize = AtomicUsize::new(0);
+            // Other bytes in every run of an odd subject.
+            let odd = subject.ends_with(['1', '3', '5', '7', '9']);
+            Ok(if odd { RUNS.fetch_add(1, Ordering::Relaxed).to_le_bytes().to_vec() } else { subject.into() })
+        }
+    }
+    let dir = tempfile::tempdir().unwrap();
+    let mut baker = Baker::new(Store::open(dir.path()).unwrap(), Arc::new(NoInputs));
+    baker.register(Drifts);
+    let keys: Vec<ProductKey> = (0..10).map(|i| ProductKey::new("drifts", i.to_string())).collect();
+    baker.bake(&keys);
+    let every = |n, only: &[String]| baker.verify_sample(n, only);
+    let all = every(1, &[]);
+    assert_eq!((all.len(), all[0].products, all[0].checked, all[0].differ.len(), all[0].is_good()), (1, 10, 10, 5, false));
+    let even = every(2, &["drifts".to_owned()]);
+    assert_eq!((even[0].checked, even[0].is_good()), (5, true));
+    assert!(every(1, &["other".to_owned()]).is_empty());
+}
+
+#[test]
 fn verify_reproduces_cached_outputs() {
     let f = Fixture::new();
     let b = f.baker();

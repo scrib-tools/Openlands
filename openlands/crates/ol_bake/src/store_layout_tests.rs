@@ -332,3 +332,26 @@ fn the_measured_write_is_the_stores() {
         assert_eq!(store.get(&Digest::of(bytes)).unwrap(), *bytes);
     }
 }
+
+/// The end of an object written through this store comes from memory, the same as from its file, also when more is asked for
+/// than is kept.
+#[test]
+fn a_kept_end_is_the_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = Store::open(dir.path()).unwrap();
+    let bytes: Vec<u8> = (0..40_000u32).map(|i| (i.wrapping_mul(2_654_435_761) >> 24) as u8).collect();
+    let digest = store.put(&bytes, false).unwrap();
+    let mut read_back = Store::open(dir.path()).unwrap().tail(&digest).unwrap();
+    let mut kept = store.tail(&digest).unwrap();
+    assert_eq!((kept.object_len(), read_back.object_len()), (40_000, 40_000));
+    for n in [0, 4, 500, 513, 40_000] {
+        let end = &bytes[bytes.len() - usize::try_from(n).unwrap()..];
+        assert_eq!(kept.last(n).unwrap(), end);
+        assert_eq!(read_back.last(n).unwrap(), end);
+    }
+    assert!(kept.last(40_001).is_err() && read_back.last(40_001).is_err());
+    // Without its file only the kept end is left.
+    let hex = digest.hex();
+    fs::remove_file(dir.path().join("objects").join(&hex[..2]).join(&hex[2..])).unwrap();
+    assert!(store.tail(&digest).unwrap().last(4).is_ok() && store.tail(&digest).unwrap().last(1000).is_err());
+}

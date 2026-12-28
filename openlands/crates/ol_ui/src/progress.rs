@@ -235,6 +235,13 @@ impl Progress {
         wanted
     }
 
+    /// Whether `id` is left for later as of now. For work done ahead of its turn, which breaks off then; it counts as begun with
+    /// [`Self::wants`] only.
+    #[must_use]
+    pub fn is_left(&self, id: &str) -> bool {
+        self.stages().left.contains(id)
+    }
+
     /// The work the worker went without ([`Self::wants`]).
     #[must_use]
     pub fn passed_by(&self) -> Vec<String> {

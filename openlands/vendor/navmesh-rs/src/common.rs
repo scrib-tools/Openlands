@@ -1,6 +1,8 @@
 //! Errors, limits, the workspace and the floating-point helpers shared by every module.
 
+use alloc::boxed::Box;
 use alloc::vec::Vec;
+use core::any::Any;
 use core::fmt;
 
 /// Why a call failed.
@@ -267,6 +269,7 @@ pub struct Usage {
 pub struct Workspace {
     limits: Limits,
     usage: Usage,
+    spare: Spare,
     /// Set only by the crate's own pipelines while every compact field they pass
     /// to a stage was built by this crate and not exposed to caller edits since.
     #[cfg(feature = "recast")]
@@ -277,7 +280,76 @@ pub struct Workspace {
     cancel: Option<CancelToken>,
 }
 
+/// openlands patch (own: buffers kept): the large buffers of ended stages, for the next stage or the next call. A process
+/// heap that takes one lock for every large block (Windows') lets threads that bake side by side wait for each other.
+/// Contents never pass on: a buffer is empty when it is taken.
+#[derive(Default)]
+struct Spare(Vec<Box<dyn Any + Send + Sync>>);
+
+/// Below this many bytes a buffer is not kept: small blocks come from the heap's own per-thread lists.
+const KEEP_FROM: usize = 8 << 10;
+/// Above this many, one that a huge tile needed once is given back to the heap.
+const KEEP_TO: usize = 4 << 20;
+const KEEP_MOST: usize = 48;
+
+impl Clone for Spare {
+    fn clone(&self) -> Self {
+        Self::default()
+    }
+}
+
+impl fmt::Debug for Spare {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} spare buffers", self.0.len())
+    }
+}
+
+impl Spare {
+    /// The smallest kept buffer with room for `n` elements, else (`any`) the largest.
+    fn take<T: Send + Sync + 'static>(&mut self, n: usize, any: bool) -> Option<Vec<T>> {
+        let mut best: Option<(usize, usize)> = None;
+        for (i, kept) in self.0.iter().enumerate() {
+            let Some(v) = kept.downcast_ref::<Vec<T>>() else {
+                continue;
+            };
+            let c = v.capacity();
+            let better = match best {
+                None => c >= n || any,
+                Some((_, b)) if b >= n => c >= n && c < b,
+                Some((_, b)) => c > b,
+            };
+            if better {
+                best = Some((i, c));
+            }
+        }
+        let kept = self.0.swap_remove(best?.0);
+        kept.downcast::<Vec<T>>().ok().map(|v| *v)
+    }
+}
+
 impl Workspace {
+    /// Keeps the buffer of an ended stage.
+    pub(crate) fn give<T: Send + Sync + 'static>(&mut self, mut v: Vec<T>) {
+        let bytes = v.capacity().saturating_mul(core::mem::size_of::<T>());
+        if (KEEP_FROM..=KEEP_TO).contains(&bytes) && self.spare.0.len() < KEEP_MOST {
+            v.clear();
+            self.spare.0.push(Box::new(v));
+        }
+    }
+
+    /// Back to the usage of `before`, a clone of this workspace; the kept buffers stay.
+    #[cfg(feature = "recast")]
+    pub(crate) fn restore(&mut self, mut before: Self) {
+        core::mem::swap(&mut before.spare, &mut self.spare);
+        *self = before;
+    }
+
+    /// An empty vector to push into, with whatever room a kept one has.
+    #[cfg(feature = "recast")]
+    pub(crate) fn scratch<T: Send + Sync + 'static>(&mut self) -> Vec<T> {
+        self.spare.take(usize::MAX, true).unwrap_or_default()
+    }
+
     /// A workspace without limits.
     pub fn new() -> Self {
         Self::default()
@@ -288,6 +360,7 @@ impl Workspace {
         Workspace {
             limits,
             usage: Usage::default(),
+            spare: Spare::default(),
             #[cfg(feature = "recast")]
             compact_trusted: false,
             #[cfg(feature = "recast")]
@@ -365,16 +438,27 @@ impl Workspace {
     }
 
     /// An empty vector with room for `n` elements.
-    pub(crate) fn vec_with_capacity<T>(&mut self, n: usize) -> Result<Vec<T>, Error> {
+    pub(crate) fn vec_with_capacity<T: Send + Sync + 'static>(
+        &mut self,
+        n: usize,
+    ) -> Result<Vec<T>, Error> {
         self.charge_bytes::<T>(n)?;
+        let mut room = n;
+        if n.saturating_mul(core::mem::size_of::<T>()) >= KEEP_FROM {
+            if let Some(v) = self.spare.take(n, false) {
+                return Ok(v);
+            }
+            // So that it also serves the next tile, which needs a little more.
+            room = n.checked_next_power_of_two().unwrap_or(n);
+        }
         let mut v = Vec::new();
-        v.try_reserve_exact(n)
+        v.try_reserve_exact(room)
             .map_err(|_| Error::AllocationFailed)?;
         Ok(v)
     }
 
     /// A vector of `n` copies of `value`.
-    pub(crate) fn vec<T: Clone>(&mut self, n: usize, value: T) -> Result<Vec<T>, Error> {
+    pub(crate) fn vec<T: Clone + Send + Sync + 'static>(&mut self, n: usize, value: T) -> Result<Vec<T>, Error> {
         let mut v = self.vec_with_capacity(n)?;
         v.resize(n, value);
         Ok(v)

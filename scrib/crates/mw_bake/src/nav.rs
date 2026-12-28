@@ -945,9 +945,15 @@ fn swim_height_scale(db: &RecordDb) -> f32 {
 /// The plan-time nav world from the records and this session's model and terrain products.
 pub fn nav_world(baker: &Baker, db: &RecordDb, models: &[String]) -> NavWorld {
     let bounds = crate::world::model_bounds(baker, models);
+    // Same options as `world::Land::bake`, so positions are grounded identically.
     let lookup = |m: &str| bounds.get(m).copied();
-    // Same options as `world::bake_exterior`, so positions are grounded identically.
     let source = MwWorldSource::build(db, &SourceOptions { model_bounds: Some(&lookup), ..SourceOptions::default() });
+    nav_world_of(baker, db, (&source, &bounds))
+}
+
+/// [`nav_world`] on the placements the ground was baked with ([`crate::world::Land::placed`]).
+pub fn nav_world_of(baker: &Baker, db: &RecordDb, (source, bounds): (&MwWorldSource, &crate::world::ModelBounds)) -> NavWorld {
+    let lookup = |m: &str| bounds.get(m).copied();
     let records = mw_world::WorldRecords::build(db);
     let ext = ids::exterior();
     let manifest = baker.manifest();

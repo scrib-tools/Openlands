@@ -191,7 +191,7 @@ pub fn other_tiles(products: &Manifest, bake: &Store, now: &[BuildConfig]) -> Ve
 }
 
 /// The worldspaces in `products` and what the bake says of each; a damaged one is left out, so nothing is built there.
-fn spaces(products: &Manifest, bake: &Store) -> Result<BTreeMap<WorldspaceId, SpaceFacts>, CannotBuild> {
+pub(super) fn spaces(products: &Manifest, bake: &Store) -> Result<BTreeMap<WorldspaceId, SpaceFacts>, CannotBuild> {
     let first = ProductKey::new(SPACE_STEP, "");
     let listed: Vec<_> = products.products.range(first..).take_while(|(k, _)| k.step == SPACE_STEP).collect();
     if listed.is_empty() {

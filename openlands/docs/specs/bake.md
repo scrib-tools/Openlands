@@ -153,7 +153,8 @@ and scripts are not in that number.
    says "requires a rebake (~N s)" and runs the incremental bake on the start screen.
    **Two parts** (2026-12-23; decided by the agents, owner to confirm): what a start needs is made and saved first, and the
    game may start; the far field, rock libraries, map and running water follow. They stand behind the point because the game
-   starts without them and no earlier step reads them. Until the next start after the end: large things up to 3 km are drawn
+   starts without them and no earlier step reads them. The running water is only waited for there: since 2026-12-28 its solve begins
+   with the finest ground and runs beside everything. While it runs, the first list names the old `water.solids` whole, as the old water is still the one on disk. Until the next start after the end: large things up to 3 km are drawn
    one by one (more cost a frame, `docs/ledger/statics.md` 2026-10-12), nothing stands beyond, the map shows places only, rivers are the files' own.
    Static scene, texture cook, demand and catalog stay before the point: without them the frame suffers everywhere. The
    navmesh stays too, or with `ai.nav.bake.start_first` (off until the owner's look) all of it but the tiles away from the
@@ -265,7 +266,8 @@ de-lit, cold 34 s wall (395 CPU-s), warm 0.5 s.
   2026-12-23), not for two wide chains or products that wait on the disk. A chain starts after those it reads from have
   ended. A retry after a disk fault forgets only what its own call met. `ol_bake::run_chains` runs a list of named chains,
   each after those it names, at most `bake.chains_at_once` at once (4; 1 = one after another in the order of the list, the
-  A/B arm; not in the stamp). The game's bake uses it: `mw_boot_bevy/src/bake.rs` `run` has the list and why each waits.
+  A/B arm; not in the stamp). The solve of the running waters is no chain and does not count: a thread and a pool of its own beside
+  the list, with 1 at once too. The game's bake uses it: `mw_boot_bevy/src/bake.rs` `run` has the list and why each waits.
 - **Memory of overlaps** (by reading, 16 threads). `terrain.layers` holds its layers while its threads take other work, so
   what runs beside it adds up: about 2.3 GiB (142 layers), and `texture.cook` holds the source, its RGBA8, a mip level as
   four floats a texel, the chain and the blocks: some 32 bytes a texel, 130 MiB at 2048², 530 MiB at 4096², on 16 threads

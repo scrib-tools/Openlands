@@ -66,6 +66,10 @@ a later part (below, "Later"). Related: bake.md "What bakes when", mods.md ("Mod
   `steps.rs` items check and settle, `ol_lod` `bake.rs` clusters). So only the models stop on the way. The two
   phases after them (`places`, `distance`) are chains side by side (`side_by_side`): once a stop is asked no chain begins, one of several steps
   gives up between two, and what runs ends. Behind the start point (`mw_bake::early`) the game can be started without the rest. While it stops, the player can leave.
+  The solve of the running waters asks where it reads new ground (`ol_water` `network/world.rs` `solve_unless`), so between two grids, and what
+  is between them runs to its end: in a cold bake of the Odai on 8 threads 145 s at the longest, else under 30 s (2026-12-28). The solver's source is in the
+  key of every kept water, so a question inside it would have every player solve again. The water can be left for later until the
+  map is done, though its solve has begun long before: it breaks off then, and the old water and its list stay.
 - Framework: `ol_ui` (`progress.rs`, `setup.rs`), `ol_ui_screens` (`setup_screen.rs`). Morrowind: the records (`base/records/setup_steps.ron`), the texts (Fluent), the verb over
   `mw_boot_bevy::bake::run` and the restart's arguments (`first_start.rs`), the app without its window (`setup_app.rs`), the folders `mw_install` looks at.
 

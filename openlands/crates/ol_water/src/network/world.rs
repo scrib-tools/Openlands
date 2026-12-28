@@ -2,7 +2,9 @@
 //! ground. The bake solves them ahead ([`solve_ahead`]); a game asks for the same [`NetworkJob`] and reads it back.
 
 use std::collections::HashMap;
+use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 
 use glam::DVec2;
@@ -140,8 +142,12 @@ pub fn baked_ground(terrain: BakedTerrain, trouble: impl Fn(String) + Send + Syn
 }
 
 /// Every water of `db`'s records, solved on `terrain` with `solids` standing on it and kept under `store`, or found there.
-/// `told` hears each answer.
-pub fn solve_ahead(db: &RecordDb, store: &Path, terrain: impl Fn(&str) -> BakedTerrain, solids: impl Fn(&str) -> TileFn, mut told: impl FnMut(&str, &Answer)) {
+/// `told` hears each answer. `given_up` is asked on the way ([`solve_unless`]): once it says yes the rest stays as it was before, and
+/// the answer here is `false`.
+pub fn solve_ahead(
+    db: &RecordDb, store: &Path, terrain: impl Fn(&str) -> BakedTerrain, solids: impl Fn(&str) -> TileFn, given_up: impl Fn() -> bool + Clone + Send + Sync + 'static,
+    mut told: impl FnMut(&str, &Answer),
+) -> bool {
     let mut tunables = Tunables::default();
     let on = tunables.register_def(&WORLD_WATERS).expect("the switch registers once");
     let round = tunables.register_def(&SOLIDS).expect("the switch registers once");
@@ -150,7 +156,7 @@ pub fn solve_ahead(db: &RecordDb, store: &Path, terrain: impl Fn(&str) -> BakedT
     let settings = NetworkSettings::of(&mut tunables, |t| drop(apply_mod_values(t, rows)));
     let on = tunables.read(on);
     if !on {
-        return;
+        return true;
     }
     let threads = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
     let settings = NetworkSettings { threads, ..settings };
@@ -160,7 +166,7 @@ pub fn solve_ahead(db: &RecordDb, store: &Path, terrain: impl Fn(&str) -> BakedT
         let ground = baked_ground(terrain(&water.worldspace), move |e| heard.lock().unwrap_or_else(PoisonError::into_inner).push(e));
         let ground = if tunables.read(round) { solid_ground(ground, solids(&water.worldspace), water.cell_m.unwrap_or(settings.cell_m)) } else { ground };
         let folder = kept_in(store, id.as_str());
-        let mut answer = solve_or_load(&water.job(ground, &settings), &folder);
+        let Some(mut answer) = solve_unless(&water.job(ground, &settings), &folder, given_up.clone()) else { return false };
         let unread = std::mem::take(&mut *unread.lock().unwrap_or_else(PoisonError::into_inner));
         if answer.network.is_err() || !unread.is_empty() {
             // Nothing kept: the game then leaves the world's own water as it was.
@@ -171,4 +177,35 @@ pub fn solve_ahead(db: &RecordDb, store: &Path, terrain: impl Fn(&str) -> BakedT
         }
         told(id.as_str(), &answer);
     }
+    true
 }
+
+/// What [`solve_unless`] unwinds with.
+struct GivenUp;
+
+/// [`solve_or_load`], broken off with `None` once `given_up` says yes; what `folder` keeps stays. The solver itself knows no stop (its
+/// source is in the key of every kept water, [`super::save`]): it is asked wherever the solve reads new ground, so each time the grid
+/// grows or is laid finer, and the steps between two such reads are run to their end.
+#[must_use]
+pub fn solve_unless(job: &NetworkJob, folder: &Path, given_up: impl Fn() -> bool + Send + Sync + 'static) -> Option<Answer> {
+    let (ground, over) = (job.ground.clone(), AtomicBool::new(false));
+    let asked: GroundFn = Arc::new(move |p| {
+        // Once and for all: `solve_or_load` tries again after a failure.
+        if over.load(Ordering::Relaxed) || given_up() {
+            over.store(true, Ordering::Relaxed);
+            // Not a panic: no hook, no report of a crash.
+            resume_unwind(Box::new(GivenUp));
+        }
+        ground(p)
+    });
+    let job = NetworkJob { ground: asked, ..job.clone() };
+    match catch_unwind(AssertUnwindSafe(|| solve_or_load(&job, folder))) {
+        Ok(answer) => Some(answer),
+        Err(why) if why.is::<GivenUp>() => None,
+        Err(panic) => resume_unwind(panic),
+    }
+}
+
+#[cfg(test)]
+#[path = "world_tests.rs"]
+mod tests;

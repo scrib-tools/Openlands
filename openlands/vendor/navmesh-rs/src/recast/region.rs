@@ -137,6 +137,7 @@ pub fn build_distance_field(ws: &mut Workspace, chf: &mut CompactHeightfield) ->
     chf.max_distance = calculate_distance_field(chf, &mut src);
     box_blur(chf, 1, &src, &mut dst);
     chf.dist = dst;
+    ws.give(src);
     Ok(())
 }
 
@@ -811,9 +812,9 @@ pub fn build_regions(
     let mut src_dist = ws.vec(n, 0u16)?;
     const LOG_NB_STACKS: u32 = 3;
     const NB_STACKS: usize = 1 << LOG_NB_STACKS;
-    let mut lvl_stacks: [Vec<Entry>; NB_STACKS] = Default::default();
-    let mut stack: Vec<Entry> = Vec::new();
-    let mut dirty = Vec::new();
+    let mut lvl_stacks: [Vec<Entry>; NB_STACKS] = core::array::from_fn(|_| ws.scratch());
+    let mut stack: Vec<Entry> = ws.scratch();
+    let mut dirty = ws.scratch();
     let mut region_id: u16 = 1;
     let mut level: u16 = (chf.max_distance.wrapping_add(1)) & !1;
     const EXPAND_ITERS: i32 = 8;
@@ -899,6 +900,11 @@ pub fn build_regions(
     for (s, r) in chf.spans.iter_mut().zip(&src_reg) {
         s.reg = *r;
     }
+    lvl_stacks.into_iter().for_each(|s| ws.give(s));
+    ws.give(stack);
+    ws.give(dirty);
+    ws.give(src_reg);
+    ws.give(src_dist);
     Ok(())
 }
 

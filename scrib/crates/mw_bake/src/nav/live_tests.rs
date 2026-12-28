@@ -9,7 +9,7 @@ use ol_nav::TileKey;
 use ol_nav_bake::{TILES, TileBuilder, TileStatus, tile_subject as nav_tile_subject};
 use ol_terrain::{BlockBounds, EncodedHeights, HeightTile, TileProduct};
 
-use super::live::{CannotBuild, tile_builder};
+use super::live::{CannotBuild, can_build, spaces, tile_builder};
 use super::tests::{DOOR_MODEL, FLOOR, FakeCollision, WALL, bounds_of, placed, rule_files, world, ws};
 use super::*;
 
@@ -366,4 +366,56 @@ fn a_damaged_worldspace_loses_its_own_tiles_only_and_one_that_does_not_read_pass
     std::fs::remove_dir(&file).unwrap();
     std::fs::write(&file, good).unwrap();
     assert!(opened(Store::open(dirs.live()).unwrap()).is_ok());
+}
+
+/// What every nth tile of a real bake is built from, with the bytes that bake made, for `ol_nav_recast`'s `measure_real_tiles`:
+/// `OL_SCENE_CACHE=<store> OL_NAV_TILES=<new file> [OL_NAV_EVERY=40]`. Holds game data: keep the file out of git.
+#[test]
+#[ignore = "measurement: needs a Morrowind install, a bake of it and OL_NAV_TILES"]
+fn dump_real_tile_inputs() {
+    struct Dump(MwNavSource, Vec<BuildConfig>);
+    impl Step for Dump {
+        fn id(&self) -> &'static str {
+            "dump"
+        }
+        fn version(&self) -> u32 {
+            1
+        }
+        fn run(&self, subject: &str, cx: &mut RunCx<'_>) -> Result<Vec<u8>, BakeError> {
+            let key = ol_nav_bake::parse_tile_subject(subject).unwrap();
+            let cfg = self.1.iter().find(|c| c.class.id == key.class).unwrap();
+            let NavTileSource { mut input, mut doors } = self.0.tile_input(cx, &key.ws, &cfg.class, &NavTileBounds::of(&key, cfg))?;
+            (input.tile_x, input.tile_z) = (key.x, key.z);
+            doors.sort_by_key(|d| d.door);
+            input.volumes.extend(doors.into_iter().map(|d| d.volume));
+            Ok(postcard::to_stdvec(&input).unwrap())
+        }
+    }
+    let var = |name| std::env::var_os(name).map(PathBuf::from);
+    let (install, _) = mw_install::MorrowindInstall::detect(var("MORROWIND_DIR").as_deref()).expect("Morrowind install");
+    let bake = Store::open(var("OL_SCENE_CACHE").expect("OL_SCENE_CACHE")).unwrap();
+    let every = std::env::var("OL_NAV_EVERY").map_or(40, |n| n.parse().unwrap());
+    let products = Arc::new(bake.load_manifest(&crate::profile_name(&install)).unwrap());
+    let classes = can_build(&products, &bake).unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let mut baker = Baker::new(Store::open(dir.path()).unwrap(), Arc::new(NoInputs));
+    baker.pin([SPACE_STEP, CELL_STEP, COLLISION_COOK, TILE_STEP], products.clone(), bake.clone());
+    baker.register(Dump(MwNavSource::baked(spaces(&products, &bake).unwrap()), classes.clone()));
+    let tiles: Vec<(&ProductKey, &Digest)> = products.products.iter().filter(|(k, _)| k.step == TILES).step_by(every).collect();
+    let wanted: Vec<ProductKey> = tiles.iter().map(|(k, _)| ProductKey::new("dump", &k.subject)).collect();
+    let made = baker.bake(&wanted);
+    let dumped: Vec<(BuildConfig, AreaTable, TileInput, Vec<u8>)> = made
+        .products
+        .iter()
+        .zip(tiles)
+        .map(|((_, input), (key, tile))| {
+            let class = ol_nav_bake::parse_tile_subject(&key.subject).unwrap().class;
+            let input = postcard::from_bytes(&baker.store().get(input.as_ref().unwrap()).unwrap()).unwrap();
+            let bytes = bake.get(tile).unwrap();
+            let blob = ol_nav::BakedTile::decode(&bytes).unwrap().map_or_else(Vec::new, |t| t.blob);
+            (classes.iter().find(|c| c.class.id == class).unwrap().clone(), areas(), input, blob)
+        })
+        .collect();
+    std::fs::write(var("OL_NAV_TILES").expect("OL_NAV_TILES"), postcard::to_stdvec(&dumped).unwrap()).unwrap();
+    println!("{} tiles", dumped.len());
 }

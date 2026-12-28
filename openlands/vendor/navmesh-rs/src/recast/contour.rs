@@ -108,8 +108,8 @@ impl ContourSet {
                 }
             }
         }
-        let mut verts: Vec<i32> = Vec::new();
-        let mut simplified: Vec<i32> = Vec::new();
+        let mut verts: Vec<i32> = ws.scratch();
+        let mut simplified: Vec<i32> = ws.scratch();
         for y in 0..h {
             ws.work(1)?;
             for x in 0..w {
@@ -160,6 +160,10 @@ impl ContourSet {
                 }
             }
         }
+
+        ws.give(flags);
+        ws.give(verts);
+        ws.give(simplified);
 
         // Merge holes into their outlines.
         if !cset.conts.is_empty() {

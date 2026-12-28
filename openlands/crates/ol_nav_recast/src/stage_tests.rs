@@ -13,7 +13,7 @@ use std::time::Instant;
 
 use glam::{Vec2, Vec3};
 use ol_coords::WorldPos;
-use ol_nav::{BuildConfig, Goal, LinkReport, NavBackend, PathQuery, PathStatus, TileInput};
+use ol_nav::{AreaTable, BuildConfig, Goal, LinkReport, NavBackend, PathQuery, PathStatus, TileInput};
 
 use crate::build::{STAGES, build_tile, build_tile_marked};
 use crate::tests::{GROUND, H, WATER, class, filter, key, loc, table};
@@ -411,4 +411,58 @@ fn measure_tile_stages() {
             bytes / n
         );
     }
+}
+
+/// A real tile as `mw_bake`'s `dump_real_tile_inputs` writes it: its settings, what it is built from, the bytes the bake made.
+type Dumped = (BuildConfig, AreaTable, TileInput, Vec<u8>);
+
+/// `OL_NAV_TILES=<file> cargo test -p ol_nav_recast --lib measure_real_tiles -- --ignored --nocapture`: every stage over the
+/// tiles of a real bake, on one thread, and whether they come out as the bake has them. `OL_NAV_ROUNDS`: the fastest of so many.
+#[test]
+#[ignore = "measurement: needs the tile inputs of a real bake (OL_NAV_TILES)"]
+fn measure_real_tiles() {
+    let path = std::env::var_os("OL_NAV_TILES").expect("OL_NAV_TILES");
+    let rounds: usize = std::env::var("OL_NAV_ROUNDS").map_or(3, |n| n.parse().unwrap());
+    let tiles: Vec<Dumped> = postcard::from_bytes(&std::fs::read(path).unwrap()).unwrap();
+    // By what is in them: a tile of nothing, of one polygon, the rest.
+    let mut kinds = [("empty", 0_usize, [0.0; STAGES.len()]), ("one poly", 0, [0.0; STAGES.len()]), ("more", 0, [0.0; STAGES.len()])];
+    let mut differ = 0;
+    for (cfg, areas, input, bytes) in &tiles {
+        let mut best = [f64::MAX; STAGES.len()];
+        let mut blob = Vec::new();
+        for _ in 0..rounds {
+            let mut ms = [0.0; STAGES.len()];
+            let mut last = Instant::now();
+            blob = build_tile_marked(input, cfg, areas, &mut LinkReport::default(), |name| {
+                let now = Instant::now();
+                ms[STAGES.iter().position(|s| *s == name).unwrap()] += (now - last).as_secs_f64() * 1e3;
+                last = now;
+            })
+            .unwrap();
+            for (best, ms) in best.iter_mut().zip(ms) {
+                *best = best.min(ms);
+            }
+        }
+        differ += usize::from(blob != *bytes);
+        let polys = if blob.is_empty() { 0 } else { i32::from_le_bytes(blob[24..28].try_into().unwrap()) };
+        let kind = &mut kinds[polys.clamp(0, 2) as usize];
+        kind.1 += 1;
+        for (sum, ms) in kind.2.iter_mut().zip(best) {
+            *sum += ms;
+        }
+    }
+    print!("{:<16}", "ms a tile");
+    for s in STAGES {
+        print!("{s:>10}");
+    }
+    println!("{:>10}{:>10}", "all", "sum s");
+    for (name, n, ms) in kinds {
+        print!("{:<16}", format!("{name} {n}"));
+        for ms in ms {
+            print!("{:>10.3}", ms / n.max(1) as f64);
+        }
+        println!("{:>10.3}{:>10.2}", ms.iter().sum::<f64>() / n.max(1) as f64, ms.iter().sum::<f64>() / 1e3);
+    }
+    println!("{} tiles, {differ} differ from the bake", tiles.len());
+    assert_eq!(differ, 0);
 }

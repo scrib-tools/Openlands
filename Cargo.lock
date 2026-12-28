@@ -9227,6 +9227,7 @@ dependencies = [
  "ol_coords",
  "ol_nav",
  "ol_world",
+ "postcard",
 ]
 
 [[package]]

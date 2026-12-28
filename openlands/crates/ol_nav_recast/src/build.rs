@@ -15,6 +15,8 @@
     reason = "cell counts are small (tile_cells is u16) and agent sizes are meters"
 )]
 
+use std::cell::Cell;
+
 use navmesh_rs::detour::{self, NavMeshCreateParams};
 use navmesh_rs::recast::{
     self, CompactHeightfield, ContourSet, Heightfield, PolyMesh, PolyMeshDetail,
@@ -32,6 +34,12 @@ const VERTS_PER_POLY: i32 = 6;
 
 pub(crate) fn stage(what: &'static str) -> impl Fn(Error) -> NavError {
     move |e| NavError::Backend(format!("tile bake, {what}: {e}"))
+}
+
+thread_local! {
+    /// Recast's large buffers, kept from one tile to the next of a thread (some 2 MB). Threads that asked the process heap for
+    /// them tile by tile waited for its one lock (docs/ledger/nav.md 2026-12-28).
+    static WORKSPACE: Cell<Workspace> = Cell::default();
 }
 
 fn check_input(input: &TileInput) -> Result<(), NavError> {
@@ -134,7 +142,8 @@ pub(crate) fn build_tile_marked(
         (input.tile_z + 1) as f32 * size + pad,
     ];
 
-    let mut ws = Workspace::new();
+    // Dropped with an error: the next tile begins with an empty one.
+    let mut ws = WORKSPACE.take();
     let mut tri_areas: Vec<u8> = input.tri_areas.iter().map(|a| a.0).collect();
     done("copy");
     recast::clear_unwalkable_triangles(&mut ws, class.max_slope_deg, &verts, &tris, &mut tri_areas)
@@ -153,7 +162,7 @@ pub(crate) fn build_tile_marked(
     done("filters");
     let mut chf = CompactHeightfield::build(&mut ws, walkable_height, walkable_climb, &hf)
         .map_err(stage("compact"))?;
-    drop(hf);
+    hf.recycle(&mut ws);
     done("compact");
     recast::erode_walkable_area(&mut ws, walkable_radius, &mut chf).map_err(stage("erode"))?;
     for v in &input.volumes {
@@ -189,6 +198,8 @@ pub(crate) fn build_tile_marked(
     let mesh = PolyMesh::build(&mut ws, &contours, VERTS_PER_POLY).map_err(stage("polygons"))?;
     done("polygons");
     if mesh.npolys == 0 {
+        chf.recycle(&mut ws);
+        WORKSPACE.set(ws);
         return Ok(Vec::new());
     }
     let detail = PolyMeshDetail::build(
@@ -199,6 +210,8 @@ pub(crate) fn build_tile_marked(
         cfg.detail_error,
     )
     .map_err(stage("detail mesh"))?;
+    chf.recycle(&mut ws);
+    WORKSPACE.set(ws);
     done("detail");
     let flags: Vec<u16> = mesh
         .areas

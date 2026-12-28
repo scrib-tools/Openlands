@@ -1,0 +1,297 @@
+diff --git a/src/common.rs b/src/common.rs
+index 997fbbaea..b2cb59d8f 100644
+--- a/src/common.rs
++++ b/src/common.rs
+@@ -1,6 +1,8 @@
+ //! Errors, limits, the workspace and the floating-point helpers shared by every module.
+ 
++use alloc::boxed::Box;
+ use alloc::vec::Vec;
++use core::any::Any;
+ use core::fmt;
+ 
+ /// Why a call failed.
+@@ -267,6 +269,7 @@ pub struct Usage {
+ pub struct Workspace {
+     limits: Limits,
+     usage: Usage,
++    spare: Spare,
+     /// Set only by the crate's own pipelines while every compact field they pass
+     /// to a stage was built by this crate and not exposed to caller edits since.
+     #[cfg(feature = "recast")]
+@@ -277,7 +280,76 @@ pub struct Workspace {
+     cancel: Option<CancelToken>,
+ }
+ 
++/// openlands patch (own: buffers kept): the large buffers of ended stages, for the next stage or the next call. A process
++/// heap that takes one lock for every large block (Windows') lets threads that bake side by side wait for each other.
++/// Contents never pass on: a buffer is empty when it is taken.
++#[derive(Default)]
++struct Spare(Vec<Box<dyn Any + Send + Sync>>);
++
++/// Below this many bytes a buffer is not kept: small blocks come from the heap's own per-thread lists.
++const KEEP_FROM: usize = 8 << 10;
++/// Above this many, one that a huge tile needed once is given back to the heap.
++const KEEP_TO: usize = 4 << 20;
++const KEEP_MOST: usize = 48;
++
++impl Clone for Spare {
++    fn clone(&self) -> Self {
++        Self::default()
++    }
++}
++
++impl fmt::Debug for Spare {
++    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++        write!(f, "{} spare buffers", self.0.len())
++    }
++}
++
++impl Spare {
++    /// The smallest kept buffer with room for `n` elements, else (`any`) the largest.
++    fn take<T: Send + Sync + 'static>(&mut self, n: usize, any: bool) -> Option<Vec<T>> {
++        let mut best: Option<(usize, usize)> = None;
++        for (i, kept) in self.0.iter().enumerate() {
++            let Some(v) = kept.downcast_ref::<Vec<T>>() else {
++                continue;
++            };
++            let c = v.capacity();
++            let better = match best {
++                None => c >= n || any,
++                Some((_, b)) if b >= n => c >= n && c < b,
++                Some((_, b)) => c > b,
++            };
++            if better {
++                best = Some((i, c));
++            }
++        }
++        let kept = self.0.swap_remove(best?.0);
++        kept.downcast::<Vec<T>>().ok().map(|v| *v)
++    }
++}
++
+ impl Workspace {
++    /// Keeps the buffer of an ended stage.
++    pub(crate) fn give<T: Send + Sync + 'static>(&mut self, mut v: Vec<T>) {
++        let bytes = v.capacity().saturating_mul(core::mem::size_of::<T>());
++        if (KEEP_FROM..=KEEP_TO).contains(&bytes) && self.spare.0.len() < KEEP_MOST {
++            v.clear();
++            self.spare.0.push(Box::new(v));
++        }
++    }
++
++    /// Back to the usage of `before`, a clone of this workspace; the kept buffers stay.
++    #[cfg(feature = "recast")]
++    pub(crate) fn restore(&mut self, mut before: Self) {
++        core::mem::swap(&mut before.spare, &mut self.spare);
++        *self = before;
++    }
++
++    /// An empty vector to push into, with whatever room a kept one has.
++    #[cfg(feature = "recast")]
++    pub(crate) fn scratch<T: Send + Sync + 'static>(&mut self) -> Vec<T> {
++        self.spare.take(usize::MAX, true).unwrap_or_default()
++    }
++
+     /// A workspace without limits.
+     pub fn new() -> Self {
+         Self::default()
+@@ -288,6 +360,7 @@ impl Workspace {
+         Workspace {
+             limits,
+             usage: Usage::default(),
++            spare: Spare::default(),
+             #[cfg(feature = "recast")]
+             compact_trusted: false,
+             #[cfg(feature = "recast")]
+@@ -365,16 +438,27 @@ impl Workspace {
+     }
+ 
+     /// An empty vector with room for `n` elements.
+-    pub(crate) fn vec_with_capacity<T>(&mut self, n: usize) -> Result<Vec<T>, Error> {
++    pub(crate) fn vec_with_capacity<T: Send + Sync + 'static>(
++        &mut self,
++        n: usize,
++    ) -> Result<Vec<T>, Error> {
+         self.charge_bytes::<T>(n)?;
++        let mut room = n;
++        if n.saturating_mul(core::mem::size_of::<T>()) >= KEEP_FROM {
++            if let Some(v) = self.spare.take(n, false) {
++                return Ok(v);
++            }
++            // So that it also serves the next tile, which needs a little more.
++            room = n.checked_next_power_of_two().unwrap_or(n);
++        }
+         let mut v = Vec::new();
+-        v.try_reserve_exact(n)
++        v.try_reserve_exact(room)
+             .map_err(|_| Error::AllocationFailed)?;
+         Ok(v)
+     }
+ 
+     /// A vector of `n` copies of `value`.
+-    pub(crate) fn vec<T: Clone>(&mut self, n: usize, value: T) -> Result<Vec<T>, Error> {
++    pub(crate) fn vec<T: Clone + Send + Sync + 'static>(&mut self, n: usize, value: T) -> Result<Vec<T>, Error> {
+         let mut v = self.vec_with_capacity(n)?;
+         v.resize(n, value);
+         Ok(v)
+diff --git a/src/recast/area.rs b/src/recast/area.rs
+index db02d910f..201f20108 100644
+--- a/src/recast/area.rs
++++ b/src/recast/area.rs
+@@ -216,6 +216,7 @@ pub fn erode_walkable_area(
+             *a = NULL_AREA;
+         }
+     }
++    ws.give(dist);
+     Ok(())
+ }
+ 
+diff --git a/src/recast/compact.rs b/src/recast/compact.rs
+index 13ab27daf..f20179a52 100644
+--- a/src/recast/compact.rs
++++ b/src/recast/compact.rs
+@@ -81,6 +81,14 @@ pub struct CompactHeightfield {
+ }
+ 
+ impl CompactHeightfield {
++    /// Hands the buffers back to `ws` for its next calls (openlands patch, own: buffers kept).
++    pub fn recycle(self, ws: &mut Workspace) {
++        ws.give(self.cells);
++        ws.give(self.spans);
++        ws.give(self.dist);
++        ws.give(self.areas);
++    }
++
+     /// Builds the compact heightfield from the walkable spans of `hf`
+     /// (`rcBuildCompactHeightfield`). Fails with [`Error::FormatLimit`] where
+     /// upstream's bit fields would overflow (more than 2^24 spans, or more than 255
+diff --git a/src/recast/contour.rs b/src/recast/contour.rs
+index fc4125f8b..4dff6388c 100644
+--- a/src/recast/contour.rs
++++ b/src/recast/contour.rs
+@@ -108,8 +108,8 @@ impl ContourSet {
+                 }
+             }
+         }
+-        let mut verts: Vec<i32> = Vec::new();
+-        let mut simplified: Vec<i32> = Vec::new();
++        let mut verts: Vec<i32> = ws.scratch();
++        let mut simplified: Vec<i32> = ws.scratch();
+         for y in 0..h {
+             ws.work(1)?;
+             for x in 0..w {
+@@ -161,6 +161,10 @@ impl ContourSet {
+             }
+         }
+ 
++        ws.give(flags);
++        ws.give(verts);
++        ws.give(simplified);
++
+         // Merge holes into their outlines.
+         if !cset.conts.is_empty() {
+             let winding = contour_winding(ws, &cset.conts)?;
+diff --git a/src/recast/detail.rs b/src/recast/detail.rs
+index 12e4e138e..9fbd9d371 100644
+--- a/src/recast/detail.rs
++++ b/src/recast/detail.rs
+@@ -136,10 +136,10 @@ impl PolyMeshDetail {
+         let orig = mesh.bmin;
+         let bs = mesh.border_size;
+         let search_radius = 1.max(ceil_i32(mesh.max_edge_error));
+-        let mut edges: Vec<i32> = Vec::new();
+-        let mut tris: Vec<i32> = Vec::new();
+-        let mut arr: Vec<i32> = Vec::new();
+-        let mut samples: Vec<i32> = Vec::new();
++        let mut edges: Vec<i32> = ws.scratch();
++        let mut tris: Vec<i32> = ws.scratch();
++        let mut arr: Vec<i32> = ws.scratch();
++        let mut samples: Vec<i32> = ws.scratch();
+         let mut cache = DetailCache::default();
+         let mut verts = [0.0f32; 256 * 3];
+         let mut npoly_verts = 0usize;
+@@ -244,6 +244,14 @@ impl PolyMeshDetail {
+             ws.reserve(&mut dmesh.tris, ntris * 4)?;
+             dmesh.tris.extend(tris.iter().map(|&t| t as u8));
+         }
++        for v in [edges, tris, arr, samples] {
++            ws.give(v);
++        }
++        ws.give(hp.data);
++        ws.give(cache.facets);
++        ws.give(cache.edge_of);
++        ws.give(cache.tri_of);
++        ws.give(cache.upto);
+         Ok(dmesh)
+     }
+ }
+@@ -277,7 +285,7 @@ pub(super) fn check_surface_chf(ws: &mut Workspace, chf: &CompactHeightfield) ->
+     if single_layer_connections_valid(chf) {
+         ws.work(chf.height as u64)
+     } else {
+-        *ws = before;
++        ws.restore(before);
+         check_chf(ws, chf)
+     }
+ }
+diff --git a/src/recast/heightfield.rs b/src/recast/heightfield.rs
+index 16881184f..fb4dd5e3f 100644
+--- a/src/recast/heightfield.rs
++++ b/src/recast/heightfield.rs
+@@ -122,11 +122,17 @@ impl Heightfield {
+             cs,
+             ch,
+             heads,
+-            pool: Vec::new(),
++            pool: ws.scratch(),
+             free: NONE,
+         })
+     }
+ 
++    /// Hands the buffers back to `ws` for its next calls (openlands patch, own: buffers kept).
++    pub fn recycle(self, ws: &mut Workspace) {
++        ws.give(self.heads);
++        ws.give(self.pool);
++    }
++
+     /// Spans of the column at `x + z * width`, bottom to top.
+     pub fn column(&self, index: usize) -> ColumnIter<'_> {
+         ColumnIter {
+diff --git a/src/recast/region.rs b/src/recast/region.rs
+index 71d0985f4..382908248 100644
+--- a/src/recast/region.rs
++++ b/src/recast/region.rs
+@@ -137,6 +137,7 @@ pub fn build_distance_field(ws: &mut Workspace, chf: &mut CompactHeightfield) ->
+     chf.max_distance = calculate_distance_field(chf, &mut src);
+     box_blur(chf, 1, &src, &mut dst);
+     chf.dist = dst;
++    ws.give(src);
+     Ok(())
+ }
+ 
+@@ -811,9 +812,9 @@ pub fn build_regions(
+     let mut src_dist = ws.vec(n, 0u16)?;
+     const LOG_NB_STACKS: u32 = 3;
+     const NB_STACKS: usize = 1 << LOG_NB_STACKS;
+-    let mut lvl_stacks: [Vec<Entry>; NB_STACKS] = Default::default();
+-    let mut stack: Vec<Entry> = Vec::new();
+-    let mut dirty = Vec::new();
++    let mut lvl_stacks: [Vec<Entry>; NB_STACKS] = core::array::from_fn(|_| ws.scratch());
++    let mut stack: Vec<Entry> = ws.scratch();
++    let mut dirty = ws.scratch();
+     let mut region_id: u16 = 1;
+     let mut level: u16 = (chf.max_distance.wrapping_add(1)) & !1;
+     const EXPAND_ITERS: i32 = 8;
+@@ -899,6 +900,11 @@ pub fn build_regions(
+     for (s, r) in chf.spans.iter_mut().zip(&src_reg) {
+         s.reg = *r;
+     }
++    lvl_stacks.into_iter().for_each(|s| ws.give(s));
++    ws.give(stack);
++    ws.give(dirty);
++    ws.give(src_reg);
++    ws.give(src_dist);
+     Ok(())
+ }
+ 

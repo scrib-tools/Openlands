@@ -318,6 +318,12 @@ enum Command {
         /// Look at every product even when nothing changed since the last bake.
         #[arg(long, conflicts_with = "only_map")]
         full: bool,
+        /// Then make every Nth product of each step again and compare it with the stored one; prints each step's time.
+        #[arg(long, value_name = "N", conflicts_with = "only_map")]
+        verify: Option<std::num::NonZeroUsize>,
+        /// With `--verify`: only this step's products, e.g. `nav.tiles` (repeatable).
+        #[arg(long = "step", value_name = "STEP", requires = "verify")]
+        steps: Vec<String>,
         /// Bake only the world map (reads the terrain and routes of the last bake, changes nothing else).
         #[arg(long)]
         only_map: bool,
@@ -1132,8 +1138,9 @@ fn run(cli: Cli) -> Result {
             unreachable!()
         }
         Command::Info { conflicts } => info(&install, &origin, conflicts),
-        Command::Bake { cache, only_map: false, full, quality, set, tunables, .. } => {
-            bake(&install, cache, full, quality, &set, &tunables, &mw_boot_bevy::prepare::printed())
+        Command::Bake { cache, only_map: false, full, verify, steps, quality, set, tunables, .. } => {
+            let sample = verify.map(|every| mw_boot_bevy::bake::Sample { every: every.get(), steps });
+            bake(&install, cache, (full, sample.as_ref()), quality, &set, &tunables, &mw_boot_bevy::prepare::printed())
         }
         Command::Bake { cache, only_map: true, map_out, map_png, .. } => mw_boot_bevy::bake::run_map(&install, cache, map_out, map_png),
         Command::Weather { command } => mw_environment_bevy::weather::run(&install, command),
@@ -1521,7 +1528,7 @@ fn delight_from_env(install: &MorrowindInstall, vfs: Vfs, db: &RecordDb, cache: 
 }
 
 /// The `bake` command, and the setup screen's work (then without flags, as [`Command::Bake`]'s defaults): `full` looks at every product.
-fn bake(install: &MorrowindInstall, cache: Option<PathBuf>, full: bool, quality: Option<Quality>, set: &[String], tunables: &[PathBuf], progress: &ol_ui::progress::Progress) -> Result {
+fn bake(install: &MorrowindInstall, cache: Option<PathBuf>, (full, verify): (bool, Option<&mw_boot_bevy::bake::Sample>), quality: Option<Quality>, set: &[String], tunables: &[PathBuf], progress: &ol_ui::progress::Progress) -> Result {
     use mw_devtools_bevy::perf::tunables::{USER_FILE_NAME, store_with};
     let store = store_with(&run_overrides(set, tunables, true, None)?)?;
     // The next start reads the user's own file too.
@@ -1531,7 +1538,7 @@ fn bake(install: &MorrowindInstall, cache: Option<PathBuf>, full: bool, quality:
         let (start, next) = mw_exterior_bevy::quality_presets::next_start(&store, db, quality, &overrides);
         mw_bake::world::ground_cap(start.texture_cap, &next)
     };
-    mw_boot_bevy::bake::run(install, cache, &store, full, ground, progress)
+    mw_boot_bevy::bake::run(install, cache, &store, full, verify, ground, progress)
 }
 
 /// Whether a start goes to the game without the setup screen: all is ready, or data made from other content is there that the game runs
@@ -1561,7 +1568,7 @@ fn start(morrowind: Option<&std::path::Path>, setup: Setup, page: Option<&[Overr
     }
     // "Prepare again" looks at everything, also when nothing changed since the last finished bake.
     let again = setup == Setup::Again;
-    let (plan, prepared) = first_start::plan(morrowind, again, move |install, progress| bake(install, None, again, None, &[], &[], progress));
+    let (plan, prepared) = first_start::plan(morrowind, again, move |install, progress| bake(install, None, (again, None), None, &[], &[], progress));
     if let Some(own) = page {
         return setup_window::show_page(plan, own);
     }

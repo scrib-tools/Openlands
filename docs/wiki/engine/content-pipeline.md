@@ -69,7 +69,7 @@ dynamic read still match. `Store` (`store.rs:56`): `objects/ab/cdef..`, `traces.
 (`memo.rs`) caches file hashes by stat. `Baker::pin` (`pin.rs`) runs a step later over a finished bake's products, into another store. `VfsInputs` (`mw_bake/src/inputs.rs`) gives file and record fingerprints.
 A file read to hash it (`Inputs::hash_file`) is handed to the step of the same build, so a cold bake reads it once and the
 product is made of the bytes its hash is of (`handover.rs`: 256 MiB at most, dropped with the build). A few bytes behind a
-large raw product: `RunCx::product_tail`.
+large raw product: `RunCx::product_tail`; the store remembers the ends of those it wrote (`store.rs` `End`), as opening a new file waits for the virus scanner.
 Decoded products are shared by digest with a byte limit (`decoded.rs` `Decoded`, one per type in `Baker::shared`; a hit records the same
 input as a miss). `ol_model::steps::read_cooked` reads cooked models that way (256 MiB; far field, static scene, demand); `mw_bake`
 drops them after the far field and after the demand (`Baker::drop_shared`). A node decodes a submesh once (`ol_lod/src/submeshes.rs`).
@@ -84,9 +84,11 @@ It prints a `BakeSummary` and saves the profile manifest.
 policies, nodes: a product that several threads want at once is made by each of them, so what is shared comes first.
 
 **Side by side.** A `Baker` clone is a handle on the same session, for independent chains on threads of their own (`ol_bake`
-`side_by_side_tests.rs`; bake.md "Execution"). `ol_bake/src/chains.rs` `run_chains` runs a named list. `run` lists: ground (first) |
-actors with interactables and lamps | scripts; nav, items and textures after the ground; scene with demand after the textures; catalog
-after textures and actors; all end before the point below; behind it far | rocks, map, water. Models run alone (the summary counts them).
+`side_by_side_tests.rs`; bake.md "Execution"). `ol_bake/src/chains.rs` `run_chains` runs a named list. `run` lists: land (the finest ground tiles, first) |
+actors with interactables and lamps | scripts; after the land solids then nav, index and ground (the coarser rest, `mw_bake::world::Land`);
+items and textures after the ground; scene with demand after index and textures; catalog after textures and actors; all end before the
+point below; behind it far | rocks, map. The waters are solved on threads of their own from `solids` on, beside all of it, and are told after the map; a stop, or leaving
+them for later, breaks the solve off at its next grid (`ol_water` `network/world.rs` `solve_unless`). Models run alone (the summary counts them). The chains share the pool, first come, first served.
 `bake --set bake.chains_at_once=1`: one after another, the same products; the line `side by side, ...` near the end has each chain's
 seconds and start. A chain prints nothing: it returns what to say.
 
@@ -94,7 +96,7 @@ seconds and start. A chain prints nothing: it returns what to say.
 (`mw_bake/src/early.rs` `may_start`, `LATER`); far field, rocks, map and running water follow and the whole is saved again
 (with `ai.nav.bake.start_first`, off, also the walking tiles away from the start: `mw_bake/src/nav/first.rs`). Without the
 exterior's index or ground nothing is saved there and it says so. The first list also names the old products of the later steps
-(`ol_bake/src/early.rs` `Store::save_early`), so a bake that is stopped takes no map or distance away. Until the end there is no stamp and
+(`ol_bake/src/early.rs` `Store::save_early`), so a bake that is stopped takes no map or distance away; of a water still being solved only the old products are named. Until the end there is no stamp and
 the stored fingerprint matches no profile: `mods report` says stale. A running game reads the manifest at its start: it sees the rest at
 the next one.
 
@@ -116,7 +118,8 @@ None in the logic crates (Bevy-free by design). Bevy side: `ol_vfs/src/bevy.rs` 
 
 ## Switches and counters
 
-`--cache <dir>`; `--full` looks at every product though nothing changed; `BakeReport`/`StepStats` (`lib.rs:341,359`) count hits, runs and time per step.
+`--verify N [--step S]`: after the bake every Nth product of each step (of S) is made again and compared with the stored one; prints
+each step's own time (`ol_bake/src/sample.rs`). `--cache <dir>`; `--full` looks at every product though nothing changed; `BakeReport`/`StepStats` (`lib.rs:341,359`) count hits, runs and time per step.
 Re-run bake after changing animation slots or sources.
 
 ## Known limits

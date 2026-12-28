@@ -122,9 +122,15 @@ impl Heightfield {
             cs,
             ch,
             heads,
-            pool: Vec::new(),
+            pool: ws.scratch(),
             free: NONE,
         })
+    }
+
+    /// Hands the buffers back to `ws` for its next calls (openlands patch, own: buffers kept).
+    pub fn recycle(self, ws: &mut Workspace) {
+        ws.give(self.heads);
+        ws.give(self.pool);
     }
 
     /// Spans of the column at `x + z * width`, bottom to top.
