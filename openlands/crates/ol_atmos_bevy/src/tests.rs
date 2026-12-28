@@ -58,7 +58,7 @@ fn noise_v2_waits_for_its_textures() {
     let frame = app.world().resource::<CloudFrame>();
     assert!(!frame.noise_v2 && frame.curl.is_none(), "no v2 images yet");
     let s = frame.shape2.expect("v2 knobs");
-    assert!((s.mid_tile_m - 16_384.0 / 9.0).abs() < 1e-3 && (s.fine_tile_m - 16_384.0 / 39.0).abs() < 1e-3, "tiles snapped: {s:?}");
+    assert!((s.mid_tile_m - 16_384.0 / 23.0).abs() < 1e-3 && (s.fine_tile_m - 16_384.0 / 47.0).abs() < 1e-3, "tiles snapped: {s:?}");
 }
 
 fn fog_ambient(app: &mut App) -> Vec3 {

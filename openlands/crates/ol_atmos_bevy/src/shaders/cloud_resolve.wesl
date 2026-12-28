@@ -148,7 +148,8 @@ fn resolve_near(tp: vec2<i32>, uv: vec2<f32>, near_t: f32, share: f32, fresh: bo
     } else {
         history = clamp(history, lo, hi);
     }
-    let kept = from_clip_space(history);
+    let kept_raw = from_clip_space(history);
+    let kept = vec4(max(kept_raw.rgb, vec3(0.0)), saturate(kept_raw.a));
     return select(kept, mix(kept, current, clouds.history_weight), fresh);
 }
 
@@ -296,8 +297,10 @@ fn resolve(in: FullscreenVertexOutput) -> ResolveOutput {
     // every frame, a jitter difference away, blurs a sharp edge to 2.68 half-res texels; Catmull-Rom
     // 2.11, `ol_atmos` `print_cloud_edge_width`), else the renormalized bilinear above. Its ringing is
     // clipped to the neighbourhood below; the distance and bank stay bilinear.
+    let reprojected = clouds.history_valid != 0u && clip.w > 0.0
+        && all(prev_uv >= vec2(0.0)) && all(prev_uv <= vec2(1.0));
     var history_rgba = history_sum / max(history_w, 1e-6);
-    if clouds.history_cubic != 0u && history_w > 0.999 {
+    if reprojected && clouds.history_cubic != 0u && history_w > 0.999 {
         var wx = catmull_rom(hf.x);
         var wy = catmull_rom(hf.y);
         var cubic = vec4(0.0);
@@ -315,8 +318,6 @@ fn resolve(in: FullscreenVertexOutput) -> ResolveOutput {
             history_rgba = vec4(max(cubic.rgb, vec3(0.0)), clamp(cubic.a, 0.0, 1.0));
         }
     }
-    let reprojected = clouds.history_valid != 0u && clip.w > 0.0
-        && all(prev_uv >= vec2(0.0)) && all(prev_uv <= vec2(1.0));
     let valid = reprojected && history_w > 1e-3;
 
     // The near bank: its own history (by near distance), else this frame's.
@@ -339,7 +340,8 @@ fn resolve(in: FullscreenVertexOutput) -> ResolveOutput {
             history = clamp(history, lo, hi);
         }
         history_bank = clamp(history_bank, bank_lo, bank_hi);
-        let rgb_history = from_clip_space(history);
+        let rgb_raw = from_clip_space(history);
+        let rgb_history = vec4(max(rgb_raw.rgb, vec3(0.0)), saturate(rgb_raw.a));
         // The cloud distance: with S1 accumulated like the colour, its history
         // clamped to the neighbourhood (`ol_atmos::temporal::accumulate_distance`),
         // so the composite's occlusion test reads a settled distance, not the last

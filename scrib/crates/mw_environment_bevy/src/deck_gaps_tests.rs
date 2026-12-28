@@ -7,7 +7,7 @@
 
 use glam::{Vec2, Vec3};
 use mw_weather::WeatherType;
-use ol_atmos_bevy::ol_atmos::density2::{cloud_base_profile, weather_v2_genus};
+use ol_atmos_bevy::ol_atmos::density2::{cloud_base_profile, sharpen, weather_v2_evolved};
 use ol_atmos_bevy::ol_atmos::noise2::{SHAPE2_SIZE, WEATHER2_SIZE, shape_volume2, weather_map2, with_mips};
 use ol_atmos_bevy::ol_atmos::scroll::CloudScroll;
 use ol_atmos_bevy::ol_atmos::{CloudLook, CloudWeather, Shape2};
@@ -91,10 +91,13 @@ fn lit(noise: &Noise, s: &Shape2, (w, strength): (&CloudWeather, f32), ground: V
             let t = start + (i as f32 + 0.5) * ds;
             let (p, alt) = (ground + Vec2::new(l.x, l.z) * t, l.y * t);
             let h = (alt - w.base) / w.thickness;
-            let (coverage, kind) = weather_v2_genus(w.coverage, w.cloud_type, noise.field(p / s.field_tile_m + off.field), genus.variety);
+            let f1 = noise.field(p / s.field_tile_m + off.field);
+            let f2 = noise.field(Vec2::new(p.y, p.x) / s.field_tile_m + off.field2)[0];
+            let (coverage, kind) = weather_v2_evolved(w.coverage, w.cloud_type, f1, f2, genus.variety);
             let q = (p + lean * h.clamp(0.0, 1.0)) / s.shape_tile_m + off.shape;
             let g = s.genus.at(kind);
-            cloud_base_profile(noise.shape(Vec3::new(q.x, alt / s.shape_tile_m, q.y)), h, g.profile, coverage, s.top_narrow * g.top_narrow, g.anvil) * w.density * ds
+            let d0 = cloud_base_profile(noise.shape(Vec3::new(q.x, alt / s.shape_tile_m, q.y)), h, g.profile, coverage, s.top_narrow * g.top_narrow, g.anvil);
+            sharpen(d0, (s.sharpness * g.sharpness).clamp(0.0, 1.0)) * w.density * ds
         })
         .sum();
     let od = tau * s.extinction(look.extinction, CloudLook::default().extinction) * s.shadow_softness;

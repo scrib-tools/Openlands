@@ -23,36 +23,36 @@ pub const SHAPE_TILE: Def<f32> = def!(float "sky.clouds.noise.shape_tile_m" = 2_
     .group(Group::Sky)
     .scope(Scope::Player);
 
-/// `sky.clouds.noise.mid_tile_m`: the mid detail octave's tile.
-pub const MID_TILE: Def<f32> = def!(float "sky.clouds.noise.mid_tile_m" = 1_820.0)
+/// `sky.clouds.noise.mid_tile_m`: the mid detail octave's tile (snaps to 16384/23, coprime with 2048).
+pub const MID_TILE: Def<f32> = def!(float "sky.clouds.noise.mid_tile_m" = 712.0)
     .range(512.0, 8_192.0)
     .unit(Unit::Meters)
     .help("Tile of the mid erosion octave of the v2 cloud detail (snapped to 16384/n m)")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.noise.mid_amount`: the mid octave's erosion.
-pub const MID_AMOUNT: Def<f32> = def!(float "sky.clouds.noise.mid_amount" = 0.11)
+pub const MID_AMOUNT: Def<f32> = def!(float "sky.clouds.noise.mid_amount" = 0.45)
     .range(0.0, 1.0)
     .unit(Unit::Ratio)
     .help("Erosion amount of the mid detail octave (billows carved out of the base shape)")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky);
 
-/// `sky.clouds.noise.fine_tile_m`: the fine detail octave's tile.
-pub const FINE_TILE: Def<f32> = def!(float "sky.clouds.noise.fine_tile_m" = 420.0)
+/// `sky.clouds.noise.fine_tile_m`: the fine detail octave's tile (snaps to 16384/47, coprime with 2048 & 712).
+pub const FINE_TILE: Def<f32> = def!(float "sky.clouds.noise.fine_tile_m" = 349.0)
     .range(128.0, 3_000.0)
     .unit(Unit::Meters)
     .help("Tile of the fine erosion octave of the v2 cloud detail (snapped to 16384/n m)")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.noise.fine_amount`: the fine octave's erosion.
-pub const FINE_AMOUNT: Def<f32> = def!(float "sky.clouds.noise.fine_amount" = 0.78)
+pub const FINE_AMOUNT: Def<f32> = def!(float "sky.clouds.noise.fine_amount" = 0.35)
     .range(0.0, 1.0)
     .unit(Unit::Ratio)
     .help("Erosion amount of the fine detail octave (puffs carved into the billows)")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.noise.erosion`: global erosion (cloudscape "Detail").
@@ -65,11 +65,11 @@ pub const EROSION: Def<f32> = def!(float "sky.clouds.noise.erosion" = 0.45)
     .scope(Scope::Player);
 
 /// `sky.clouds.noise.roughness`: the detail octave weights.
-pub const ROUGHNESS: Def<f32> = def!(float "sky.clouds.noise.roughness" = 1.0)
+pub const ROUGHNESS: Def<f32> = def!(float "sky.clouds.noise.roughness" = 0.4)
     .range(0.0, 1.0)
     .unit(Unit::Ratio)
     .help("Weight of the detail noise's higher octaves (0 smooth, 1 equal weights)")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.noise.curl_tile_m`: the curl texture's tile (CL-2b).
@@ -106,29 +106,28 @@ pub const TOP_NARROW: Def<f32> = def!(float "sky.clouds.shape.top_narrow" = 0.5)
     .group(Group::Sky);
 
 /// `sky.clouds.shape.sharpness`: the primary samples' edge sharpness.
-pub const SHARPNESS: Def<f32> = def!(float "sky.clouds.shape.sharpness" = 1.0)
+pub const SHARPNESS: Def<f32> = def!(float "sky.clouds.shape.sharpness" = 0.5)
     .range(0.0, 1.0)
     .unit(Unit::Ratio)
     .help("Edge sharpness: cuts the faint cloud fringe and reaches full opacity sooner (0 soft)")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky)
     .scope(Scope::Player);
 
-/// `sky.clouds.noise.field_tile_m`: the v2 weather field's tile (where clouds form; cloudscape
-/// `WEATHER_SCALE`).
-pub const FIELD_TILE: Def<f32> = def!(float "sky.clouds.noise.field_tile_m" = 45_000.0)
+/// `sky.clouds.noise.field_tile_m`: the v2 weather field's tile (where clouds form).
+pub const FIELD_TILE: Def<f32> = def!(float "sky.clouds.noise.field_tile_m" = 24_000.0)
     .range(4_096.0, 200_000.0)
     .unit(Unit::Meters)
     .help("Tile of the v2 weather field that decides where clouds form (broad areas a few km wide), metres")
-    .source(Source::Industry("cloudscape 3bd765e1 (WEATHER_SCALE 45 km)"))
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.extinction_per_m`: the v2 extinction at density 1 (x the look's ratio to the default look).
-pub const EXTINCTION: Def<f32> = def!(float "sky.clouds.extinction_per_m" = 0.008_55)
+pub const EXTINCTION: Def<f32> = def!(float "sky.clouds.extinction_per_m" = 0.015)
     .range(0.001, 0.135)
     .unit(Unit::Ratio)
     .help("Extinction per metre of v2 cloud at density 1 (scaled by each weather look's ratio to the default)")
-    .source(Source::Industry("cloudscape 3bd765e1 (45 x 0.19 /km)"))
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.shadow_softness`: the v2 cloud shadow map's optical depth factor (CL-2b).
@@ -136,7 +135,7 @@ pub const SHADOW_SOFTNESS: Def<f32> = def!(float "sky.clouds.shadow_softness" = 
     .range(0.1, 1.0)
     .unit(Unit::Ratio)
     .help("Optical depth factor of the v2 cloud shadows on the ground (lower: lighter, softer shadows)")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.shadow_steps`: the v2 cloud shadow map's samples through the layer (CL-2b).

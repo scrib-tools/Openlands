@@ -529,8 +529,8 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
   artificial): coverage field, sun:ambient, light LOD and step rule fixed (clouds.md "Owner check 1"). 2026-12-14 (owner, from the real game): "the clouds were alright, but just not
   perfectly tuned": v2 stays on in the game. Same day in the lab: "the new clouds look really good"; next = per-weather
   cloud shapes and weathers like RDR2 (tuning, CL-7 genus presets). No light shafts between the clouds (cloud-shafts session). If clouds read too big for Morrowind: `set
-  sky.clouds.noise.shape_tile_m 1024`.
-- In context later (not this check): `view "Balmora"`, then tower heights after CL-7. Status: awaiting owner.
+  sky.clouds.noise.shape_tile_m 1024`. 2026-12-28 (owner in `level-cloud-lab`, after clouds/atmosphere audit): Cloudy "looks nice", Overcast "good", Thunderstorms "fixed" (note: a bit too vertical, parked for later), Night "all good", Sculpted "look better".
+- In context later (not this check): `view "Balmora"`, then tower heights after CL-7. Status: passed 2026-12-28.
 
 ### WE-21: Silver lining A/B (CL-5)
 - Scene: `view "Balmora" --day 173 --hour 18.5 --weather cloudy`, clock paused (P), face the setting sun with cumulus

@@ -44,8 +44,10 @@ pub struct CloudScroll {
     /// Upward phase of the shape volume, in its tiles, 0..1.
     pub rise: f64,
     /// The v2 (cloudscape) weather field: [`FIELD_WIND`] of the wind, unwrapped (f64 keeps the
-    /// phase exact for any tile, so the 45 km field tile needn't divide [`SCROLL_PERIOD`]).
+    /// phase exact for any tile, so the field tile needn't divide [`SCROLL_PERIOD`]).
     pub field: [f64; 2],
+    /// Second, slower-drifting octave of the v2 weather field (unwrapped f64, evolved in `field_tile`).
+    pub field2: [f64; 2],
 }
 
 /// The v2 weather field drifts at this fraction of the cloud wind (cloudscape `cloudWeather`:
@@ -78,6 +80,8 @@ pub struct TileOffsets2 {
     pub curl: Vec2,
     /// The v2 weather field (cloudscape `FS_WEATHER`).
     pub field: Vec2,
+    /// Second evolving octave of the v2 weather field, transposed (`.yx`), wrapped in `field_tile_m`.
+    pub field2: Vec2,
 }
 
 /// The nearest tile that divides [`SCROLL_PERIOD`] a whole number of times (`16 384 / n` m), so
@@ -114,6 +118,7 @@ impl CloudScroll {
         self.field = [self.field[0] + FIELD_WIND * wx * dt, self.field[1] + FIELD_WIND * wz * dt];
         // (1 − e)·wind + e/2·perp(wind): relative drift ≈ 1.1·e·|wind|.
         let (ex, ez) = ((1.0 - e) * wx - 0.5 * e * wz, (1.0 - e) * wz + 0.5 * e * wx);
+        self.field2 = [self.field2[0] + FIELD_WIND * ex * dt, self.field2[1] + FIELD_WIND * ez * dt];
         self.evolve = [wrap(self.evolve[0] + ex * dt), wrap(self.evolve[1] + ez * dt)];
         let c = f64::from(CIRRUS_WIND);
         self.cirrus = [wrap(self.cirrus[0] + c * wx * dt), wrap(self.cirrus[1] + c * wz * dt)];
@@ -149,6 +154,10 @@ impl CloudScroll {
             fine: phase(origin_xz, self.travel, s.fine_tile_m),
             curl: phase(origin_xz, self.travel, s.curl_tile_m),
             field: phase(origin_xz, self.field, s.field_tile_m),
+            field2: {
+                let o = phase(origin_xz, self.field2, s.field_tile_m);
+                Vec2::new(o.y, o.x)
+            },
         }
     }
 }

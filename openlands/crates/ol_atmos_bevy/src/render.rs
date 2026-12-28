@@ -254,6 +254,10 @@ pub(crate) struct CloudUniform {
     form_own_look: Vec4,
     /// The cube face `cloud_env.wesl` marches.
     env_face: u32,
+    /// The sky's `DirectionalLightAtmosphereScatter` share (separate from `deck.sun`).
+    sun_scatter: f32,
+    /// Second evolving octave of the v2 weather field, transposed (`.yx`), wrapped in `field_tile`.
+    field2_off: Vec2,
 }
 
 impl CloudUniform {
@@ -1311,7 +1315,7 @@ fn prepare_views(
             shadow_center: shadow.map_or(Vec3::ZERO, |b| b.center),
             shadow_x: shadow.map_or(Vec3::X, |b| b.x),
             shadow_y: shadow.map_or(Vec3::Y, |b| b.y),
-            light_dir: shadow.map_or(Vec3::Y, |b| b.light_dir),
+            light_dir: shadow.map_or(frame.sun_dir, |b| b.light_dir),
             prev_clip_from_world: h.prev_clip_from_world,
             weather2_off: frame.offsets.weather2,
             cirrus_off: frame.offsets.cirrus,
@@ -1396,6 +1400,8 @@ fn prepare_views(
             form_own: own_forms[0],
             form_own_look: own_forms[1],
             env_face: 0,
+            sun_scatter: frame.sun_scatter,
+            field2_off: frame.offsets2.field2,
             genus_profile: v2.genus.entries.map(|e| Vec4::from(e.profile)),
             genus_mult: v2.genus.entries.map(|e| Vec4::new(e.sharpness, e.wispiness, e.erosion, e.top_narrow)),
             genus_extra: v2.genus.entries.map(|e| Vec4::new(e.variety, e.anvil, e.form_share, e.forms.packed())),

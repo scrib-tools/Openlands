@@ -36,20 +36,20 @@ pub const LIGHT_ERODED: Def<u32> = def!(count "sky.clouds.light.eroded_samples" 
     .group(Group::Sky);
 
 /// `sky.clouds.crease`: the Nubis in-scatter probability's strength.
-pub const CREASE: Def<f32> = def!(float "sky.clouds.crease" = 0.8)
+pub const CREASE: Def<f32> = def!(float "sky.clouds.crease" = 0.55)
     .range(0.0, 1.0)
     .unit(Unit::Ratio)
     .help("Underside darkness: dark creases between billows and bright rims (Nubis in-scatter probability)")
-    .source(Source::Industry("cloudscape 3bd765e1, Nubis 2017"))
+    .source(Source::Guess)
     .group(Group::Sky)
     .scope(Scope::Player);
 
-/// `sky.clouds.ambient.scale`: the v2 ambient, x hemisphere irradiance / π.
+/// `sky.clouds.sun_scale`: direct sunlight on the v2 clouds, x.
 pub const SUN_SCALE: Def<f32> = def!(float "sky.clouds.sun_scale" = 2.0)
     .range(0.0, 4.0)
     .unit(Unit::Ratio)
-    .help("Direct sunlight on the v2 clouds, x (cloudscape 'Sunlight' 2.0, the pair of the ambient's x2)")
-    .source(SRC)
+    .help("Direct sunlight on the v2 clouds, x (balanced against energy-conserving ambient for 3D billow contrast)")
+    .source(Source::Guess)
     .group(Group::Sky);
 
 pub const MARCH_STEPS: Def<u32> = def!(count "sky.clouds.march.steps" = 120)
@@ -64,28 +64,28 @@ pub const LIGHT_LOD: Def<bool> = def!(bool "sky.clouds.light.lod" = false)
     .source(SRC)
     .group(Group::Sky);
 
-pub const AMBIENT_SCALE: Def<f32> = def!(float "sky.clouds.ambient.scale" = 2.0)
+pub const AMBIENT_SCALE: Def<f32> = def!(float "sky.clouds.ambient.scale" = 1.0)
     .range(0.0, 3.0)
     .unit(Unit::Ratio)
-    .help("Cloud brightness: the sky light on the v2 clouds, x the sky's hemisphere irradiance / pi")
-    .source(SRC)
+    .help("Cloud brightness: the sky light on the v2 clouds, x the sky's hemisphere irradiance / pi (<= 1 conserves energy)")
+    .source(Source::Guess)
     .group(Group::Sky)
     .scope(Scope::Player);
 
 /// `sky.clouds.ambient.bottom`: the ambient at the layer's base, x the 200 m irradiance.
-pub const AMBIENT_BOTTOM: Def<f32> = def!(float "sky.clouds.ambient.bottom" = 0.55)
+pub const AMBIENT_BOTTOM: Def<f32> = def!(float "sky.clouds.ambient.bottom" = 0.50)
     .range(0.0, 1.0)
     .unit(Unit::Ratio)
     .help("Sky light at the cloud base relative to the 200 m irradiance (the top takes the 3 km one)")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.powder.depth_m`: the v2 powder depth.
-pub const POWDER_DEPTH: Def<f32> = def!(float "sky.clouds.powder.depth_m" = 150.0)
+pub const POWDER_DEPTH: Def<f32> = def!(float "sky.clouds.powder.depth_m" = 100.0)
     .range(0.0, 500.0)
     .unit(Unit::Meters)
     .help("Depth of the powder darkening at the sunlit cloud edges (v2 clouds)")
-    .source(Source::Industry("cloudscape 3bd765e1 (0.15 km)"))
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.silver_lining`: the v2 phase, cloudscape's strong forward lobe or today's subtle one.
@@ -97,11 +97,11 @@ pub const SILVER_LINING: Def<&'static str> = def!(choice "sky.clouds.silver_lini
     .scope(Scope::Player);
 
 /// `sky.clouds.phase.g_fwd`: the strong phase's forward lobe.
-pub const G_FWD: Def<f32> = def!(float "sky.clouds.phase.g_fwd" = 0.82)
+pub const G_FWD: Def<f32> = def!(float "sky.clouds.phase.g_fwd" = 0.72)
     .range(0.5, 0.9)
     .unit(Unit::Ratio)
     .help("Forward Henyey-Greenstein g of the strong silver lining")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// `sky.clouds.phase.g_back`: the strong phase's back lobe.
@@ -113,11 +113,11 @@ pub const G_BACK: Def<f32> = def!(float "sky.clouds.phase.g_back" = -0.25)
     .group(Group::Sky);
 
 /// `sky.clouds.phase.fwd_weight`: the strong phase's forward share.
-pub const FWD_WEIGHT: Def<f32> = def!(float "sky.clouds.phase.fwd_weight" = 0.72)
+pub const FWD_WEIGHT: Def<f32> = def!(float "sky.clouds.phase.fwd_weight" = 0.65)
     .range(0.5, 1.0)
     .unit(Unit::Ratio)
     .help("Share of the forward lobe in the strong silver lining")
-    .source(SRC)
+    .source(Source::Guess)
     .group(Group::Sky);
 
 /// The v2 lighting knobs as the tunables set them.

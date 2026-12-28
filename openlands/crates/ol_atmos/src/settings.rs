@@ -270,7 +270,7 @@ impl Default for CloudLook {
             cirrus_tile: 16_384.0,
             cirrus_depth: 0.6,
             evolve: 0.35,
-            far: 50_000.0,
+            far: 90_000.0,
             shadow_strength: 0.9,
         }
     }

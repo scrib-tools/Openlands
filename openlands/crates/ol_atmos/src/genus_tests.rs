@@ -33,7 +33,7 @@ fn resampling_interpolates_between_genera_and_holds_the_ends() {
 
 #[test]
 fn a_genus_changes_the_density_and_the_jitter() {
-    let tex = Texels { shape: [0.8, 0.5, 0.4, 0.3], detail: [0.0; 4], mid: [0.5; 3], fine: [0.5; 3] };
+    let tex = Texels { shape: [0.85, 0.6, 0.5, 0.4], detail: [0.0; 4], mid: [0.5; 3], fine: [0.5; 3] };
     let w = WeatherSample { coverage: 0.9, kind: 0.0, wetness: 0.0, storm: 0.0, anvil: 0.0 };
     let base = Shape2 { genus: GenusTable::default(), ..crate::density2_tests::defaults() };
     // A genus tall at the stratus end: the same sample is dense at h 0.8 where stratus is empty.

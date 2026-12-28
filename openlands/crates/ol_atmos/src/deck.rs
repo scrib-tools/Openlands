@@ -5,7 +5,7 @@ use crate::CloudSettings;
 
 /// Coverage the fit of [`open_share`] is centred on, the sine of the sun's elevation there, the logit of the share there, and
 /// its slopes by coverage and by that sine.
-const OPEN_FIT: [f32; 5] = [0.55, 0.84, -1.607, -18.1, 2.28]; // tunables: const (a fit to the noise: mw_environment_bevy `print_sunlit_ground`)
+const OPEN_FIT: [f32; 5] = [0.55, 0.84, -1.70, -11.7, 2.65]; // tunables: const (a fit to the noise: mw_environment_bevy `print_sunlit_ground`)
 /// Thickness of the deck [`OPEN_FIT`] was taken on, metres, and the logit's slope by the log of the thickness over it.
 const OPEN_FIT_THICKNESS: [f32; 2] = [4_000.0, -0.86]; // tunables: const (the same fit, decks of 1.5 to 4 km)
 

@@ -15,11 +15,12 @@ import super::key_light::planet_lit_at;
 // Horizontal drift of the rain per meter of fall (slanted curtains).
 const FAR_SHEAR: f32 = 0.35; // tunables: const (twin of ol_atmos::storm, moved from cloud_trace.wesl)
 
-// The ground's Lambertian bounce of the light, seen from below.
+// The ground's Lambertian bounce of the light, seen from below (dimmed by the deck's mean cloud
+// shadow so closed overcast decks don't bounce full noon direct sunlight onto their undersides).
 fn ground_bounce(up: vec3<f32>, l: vec3<f32>, light_color: vec3<f32>) -> vec3<f32> {
     let mu = dot(up, l);
     let ground_light = light_color * sample_transmittance_lut(clouds.inner_radius + 1.0, mu) * max(mu, 0.0);
-    return clouds.ground_albedo * ground_light / PI * clouds.ground_bounce;
+    return clouds.ground_albedo * ground_light / PI * clouds.ground_bounce * mix(1.0, clouds.shadow_mean, 0.75);
 }
 
 // The storm shape (CW-1, weather/distant-weather.md "CW-1 Storm shape"; CPU twin
@@ -187,9 +188,9 @@ struct Aerial {
     inscatter: vec3<f32>,
 };
 
-// Aerial perspective between the camera and a cloud at `dist`: the
-// aerial-view LUT up to its range, beyond it the sky's in-scattering in
-// proportion to the extinction reached (uniform in-scatter per unit extinction).
+// Aerial perspective between the camera and a cloud at `dist`: the aerial-view LUT up to its range,
+// beyond it C0-continuously blended toward the sky LUT over the remaining optical depth so there is
+// no luminance pop at `lut_max`.
 fn aerial(uv: vec2<f32>, r_cam: f32, mu_v: f32, rd: vec3<f32>, dist: f32) -> Aerial {
     var a: Aerial;
     a.transmittance = sample_transmittance_lut_segment(r_cam, mu_v, dist);
@@ -197,9 +198,10 @@ fn aerial(uv: vec2<f32>, r_cam: f32, mu_v: f32, rd: vec3<f32>, dist: f32) -> Aer
     a.inscatter = sample_aerial_view_lut(uv, min(dist, lut_max));
     if dist > lut_max {
         let sky = sample_sky_view_lut(r_cam, direction_world_to_atmosphere(rd));
+        let t_lut = sample_transmittance_lut_segment(r_cam, mu_v, lut_max);
         let t_inf = sample_transmittance_lut(r_cam, mu_v);
-        let f = saturate((vec3(1.0) - a.transmittance) / max(vec3(1.0) - t_inf, vec3(1e-4)));
-        a.inscatter = max(a.inscatter, sky * f);
+        let extra = saturate((t_lut - a.transmittance) / max(t_lut - t_inf, vec3(1e-4)));
+        a.inscatter = a.inscatter + max(sky - a.inscatter, vec3(0.0)) * extra;
     }
     return a;
 }

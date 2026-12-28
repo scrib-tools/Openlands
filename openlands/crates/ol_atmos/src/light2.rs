@@ -90,19 +90,27 @@ pub fn light_sample(i: u32, eroded_samples: u32, base: f32, eroded: impl FnOnce(
     }
 }
 
-/// Nubis in-scatter probability (Schneider 2017; cloudscape :1137-1141): thin outer density and
-/// cloud bases receive less in-scattered light. `d0` is the density before sharpness.
+/// Reach-preserving step multiplier when `light_lod` reduces the light march from `full_steps` to `steps`.
 #[must_use]
-pub fn in_scatter(d0: f32, h: f32, crease: f32) -> f32 {
-    let depth_p = 0.05 + (d0 * 1.5).clamp(0.0, 1.0).powf(remap(h, 0.3, 0.85, 0.5, 2.0).clamp(0.5, 2.0));
-    let vert_p = remap(h, 0.07, 0.14, 0.1, 1.0).clamp(0.1, 1.0).powf(0.8);
-    mix(1.0, (depth_p * vert_p * 1.6).clamp(0.0, 1.0), crease)
+pub fn light_step_scale(full_steps: u32, steps: u32) -> f32 {
+    let full = i32::try_from(full_steps.max(1)).unwrap_or(i32::MAX);
+    let cur = i32::try_from(steps.max(1)).unwrap_or(i32::MAX);
+    (LIGHT_STEP_GROWTH.powi(full) - 1.0) / (LIGHT_STEP_GROWTH.powi(cur) - 1.0)
 }
 
-/// The ambient's share of the in-scatter probability (cloudscape: `mix(1, in, 0.6)`, so >= 0.4).
+/// Nubis in-scatter probability (Schneider 2017): darkens deep inter-billow creases without painting
+/// grey halos onto thin sunlit top rims or crushing sunset cloud bases black. `d0` is unsharpened density.
+#[must_use]
+pub fn in_scatter(d0: f32, h: f32, crease: f32) -> f32 {
+    let depth_p = 0.25 + 0.75 * (d0 * 1.5).clamp(0.0, 1.0).powf(remap(h, 0.3, 0.85, 0.5, 1.2).clamp(0.5, 1.2));
+    let vert_p = remap(h, 0.07, 0.18, 0.28, 1.0).clamp(0.28, 1.0).powf(0.8);
+    mix(1.0, (depth_p * vert_p * 1.35).clamp(0.0, 1.0), crease)
+}
+
+/// The ambient's share of the in-scatter probability (`mix(1, in, 0.5)` so bases don't double-crush).
 #[must_use]
 pub fn ambient_in_scatter(in_scatter: f32) -> f32 {
-    mix(1.0, in_scatter, 0.6)
+    mix(1.0, in_scatter, 0.5)
 }
 
 /// cloudscape's powder: `mix(1, 1 − exp(−σ · depth), 0.6 · saturate(0.5 − 0.5 cosθ) + 0.2)`.

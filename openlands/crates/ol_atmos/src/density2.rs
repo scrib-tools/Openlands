@@ -140,10 +140,13 @@ pub fn cloud_base_profile(n: [f32; 4], h: f32, g: [f32; 4], coverage: f32, top_n
     if coverage <= 0.001 || !(0.0..=1.0).contains(&h) {
         return 0.0;
     }
-    let fbm = n[1] * 0.625 + n[2] * 0.25 + n[3] * 0.125;
-    let base = remap(n[0], fbm - 1.0, 1.0, 0.0, 1.0) * profile_gradient(h, g);
     let hn = ((h - g[1]) / (g[3] - g[1]).max(1e-3)).clamp(0.0, 1.0);
-    let cov = (coverage * mix(1.0, top_narrow, hn * hn)).max(0.0).powf(anvil_exponent(h, anvil));
+    let cov = (coverage * mix(1.0, top_narrow.clamp(0.0, 1.0), hn * hn)).max(0.0).powf(anvil_exponent(h, anvil));
+    let fbm = n[1] * 0.625 + n[2] * 0.25 + n[3] * 0.125;
+    // `n[0]` is Perlin remapped into `[wf, 1]`. Scaling the carve floor by `(1 - cov)` restores
+    // 3-D billow carving at low/mid coverage while dropping to 0 at `cov = 1` so closed decks stay solid.
+    let lo = (1.0 - fbm) * (1.0 - cov.clamp(0.0, 1.0));
+    let base = remap(n[0], lo, 1.0, 0.0, 1.0).clamp(0.0, 1.0) * profile_gradient(h, g);
     (remap(base, 1.0 - cov, 1.0, 0.0, 1.0) * cov).clamp(0.0, 1.0)
 }
 
@@ -182,12 +185,14 @@ pub fn cloud_detail_genus(base: f32, mid: [f32; 3], fine: impl FnOnce() -> [f32;
     erode_octave(b, fine(), w, h, erosion, s.fine_amount)
 }
 
-/// The march's edge sharpness (cloudscape `marchClouds`): cuts the faint fringe and reaches full
-/// opacity faster, `saturate((d − 0.05 s)/mix(1, 0.03, s^0.6))`.
+/// Edge sharpness for v2 clouds: smooth volumetric contrast (0 is the identity, 1 trims faint
+/// 2 % wisps and reaches full density at 0.22 instead of snapping into a hard 0.03 binary shell).
 #[must_use]
 pub fn sharpen(d: f32, s: f32) -> f32 {
-    let p = if s > 0.0 { s.powf(0.6) } else { 0.0 };
-    ((d - s * 0.05) / mix(1.0, 0.03, p)).clamp(0.0, 1.0)
+    let k = s.clamp(0.0, 1.0);
+    let lo = k * 0.02;
+    let span = mix(1.0, 0.20, k);
+    ((d - lo) / span).clamp(0.0, 1.0)
 }
 
 /// The curl displacement scale at height fraction `h` (cloudscape `uTurb · 0.18 · (1 − 0.7h)`).
@@ -265,11 +270,22 @@ pub fn weather_v2(coverage: f32, cloud_type: f32, field: [f32; 2]) -> (f32, f32)
 
 /// [`weather_v2`] with the genus's cell variety `variety` (CL-7): the type jitter's amplitude
 /// multiplier, `GenusTable::at(cloud_type).variety`.
+/// Threshold spans `weather_texel`'s `[0.15, 0.78]` range so low-coverage `Clear` still spawns
+/// scattered fair-weather cumulus while `coverage = 0` stays empty and `1` closes the deck.
 pub fn weather_v2_genus(coverage: f32, cloud_type: f32, field: [f32; 2], variety: f32) -> (f32, f32) {
-    let thr = 1.0 - coverage * 1.3;
-    let cov = smoothstep(thr, thr + 0.45, field[0]);
     let kind = (cloud_type + (field[1] - 0.5) * 0.7 * variety).clamp(0.0, 1.0);
+    if coverage <= 0.001 {
+        return (0.0, kind);
+    }
+    let thr = 0.78 - coverage.clamp(0.0, 1.0) * 0.93;
+    let cov = smoothstep(thr, thr + 0.35, field[0]);
     (cov, kind)
+}
+
+/// [`weather_v2_genus`] with the second evolving octave `field2_r` blended via [`crate::density::evolve_field`]
+/// (exact CPU twin of `cloud_density.wesl` `weather_sample_a` on calm v2).
+pub fn weather_v2_evolved(coverage: f32, cloud_type: f32, field: [f32; 2], field2_r: f32, variety: f32) -> (f32, f32) {
+    weather_v2_genus(coverage, cloud_type, [crate::density::evolve_field(field[0], field2_r), field[1]], variety)
 }
 
 /// GLSL `smoothstep`.

@@ -170,6 +170,10 @@ struct Clouds {
     form_own_look: vec4<f32>,
     // The cube face `cloud_env.wesl` marches.
     env_face: u32,
+    // The sky's `DirectionalLightAtmosphereScatter` share (separate from `deck.sun`).
+    sun_scatter: f32,
+    // Second evolving octave of the v2 weather field, transposed (`.yx`), wrapped in `field_tile`.
+    field2_off: vec2<f32>,
 };
 
 const PI: f32 = 3.14159265;
@@ -284,11 +288,12 @@ fn cloud_base(n: vec4<f32>, h: f32, g: vec4<f32>, coverage: f32, top_narrow: f32
     if coverage <= 0.001 || h < 0.0 || h > 1.0 {
         return 0.0;
     }
-    let fbm = dot(n.yzw, vec3(0.625, 0.25, 0.125));
-    let base = remap(n.x, fbm - 1.0, 1.0, 0.0, 1.0) * profile_gradient(h, g);
     let hn = saturate((h - g.y) / max(g.w - g.y, 1e-3));
     // pow(0, y) is undefined in WGSL: the floor stands in for 0.
-    let cov = pow(max(coverage * mix(1.0, top_narrow, hn * hn), 1e-6), anvil_exponent(h, anvil));
+    let cov = pow(max(coverage * mix(1.0, saturate(top_narrow), hn * hn), 1e-6), anvil_exponent(h, anvil));
+    let fbm = dot(n.yzw, vec3(0.625, 0.25, 0.125));
+    let lo = (1.0 - fbm) * (1.0 - saturate(cov));
+    let base = saturate(remap(n.x, lo, 1.0, 0.0, 1.0)) * profile_gradient(h, g);
     return saturate(remap(base, 1.0 - cov, 1.0, 0.0, 1.0) * cov);
 }
 
@@ -300,18 +305,18 @@ fn erode_octave(b: f32, rgb: vec3<f32>, weights: vec3<f32>, h: f32, erosion: f32
     return saturate(remap(b, m * erosion * amount, 1.0, 0.0, 1.0));
 }
 
-// `ol_atmos::sharpen`: the primary sample's edge sharpness.
+// `ol_atmos::sharpen`: smooth volumetric edge contrast (0 identity, 1 crisp without binary wall).
 fn sharpen(d: f32, s: f32) -> f32 {
-    let p = select(0.0, pow(max(s, 1e-6), 0.6), s > 0.0);
-    return saturate((d - s * 0.05) / mix(1.0, 0.03, p));
+    let k = saturate(s);
+    return saturate((d - k * 0.02) / mix(1.0, 0.20, k));
 }
 
-// `ol_atmos::light2::in_scatter`: Nubis in-scatter probability (dark creases, bright rims); `d0`
-// is the density before sharpness.
+// `ol_atmos::light2::in_scatter`: Nubis in-scatter probability (dark creases without rim halos);
+// `d0` is the density before sharpness.
 fn in_scatter(d0: f32, h: f32, crease: f32) -> f32 {
-    let depth_p = 0.05 + pow(saturate(d0 * 1.5), clamp(remap(h, 0.3, 0.85, 0.5, 2.0), 0.5, 2.0));
-    let vert_p = pow(clamp(remap(h, 0.07, 0.14, 0.1, 1.0), 0.1, 1.0), 0.8);
-    return mix(1.0, saturate(depth_p * vert_p * 1.6), crease);
+    let depth_p = 0.25 + 0.75 * pow(saturate(d0 * 1.5), clamp(remap(h, 0.3, 0.85, 0.5, 1.2), 0.5, 1.2));
+    let vert_p = pow(clamp(remap(h, 0.07, 0.18, 0.28, 1.0), 0.28, 1.0), 0.8);
+    return mix(1.0, saturate(depth_p * vert_p * 1.35), crease);
 }
 
 // `ol_atmos::light2::powder_v2`: cloudscape's powder, `sigma` per metre.

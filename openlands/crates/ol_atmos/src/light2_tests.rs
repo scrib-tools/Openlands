@@ -4,8 +4,8 @@
 use glam::Vec3;
 
 use crate::light2::{
-    ambient_in_scatter, ambient_v2, beer3, henyey_greenstein, in_scatter, irradiance_over_pi, light_reach, light_sample, phase_v2, powder_v2, Light2,
-    IRRADIANCE_DIRECTIONS,
+    ambient_in_scatter, ambient_v2, beer3, henyey_greenstein, in_scatter, irradiance_over_pi, light_reach, light_sample,
+    light_step_scale, phase_v2, powder_v2, Light2, IRRADIANCE_DIRECTIONS,
 };
 
 fn strong() -> Light2 {
@@ -32,6 +32,9 @@ fn light_march_reaches_hzds_far_sample() {
     // 6 steps of 80 m x 1.8 reach ~3.3 km (clouds.md Design 4).
     let r = light_reach(80.0, 6);
     assert!((r - 3_301.2).abs() < 1.0, "{r}");
+    // Light LOD scaling keeps 2 steps reaching the same distance as 6 steps.
+    let r_lod = light_reach(80.0 * light_step_scale(6, 2), 2);
+    assert!((r_lod - r).abs() < 1.0, "light_step_scale preserves reach: {r_lod} vs {r}");
     assert_eq!(light_sample(0, 2, 0.5, || 0.3), 0.3, "first samples eroded");
     assert_eq!(light_sample(2, 2, 0.5, || 0.3), 0.4, "then base x 0.8");
     assert_eq!(light_sample(0, 2, 0.0, || 0.3), 0.0, "no base, nothing");
@@ -45,15 +48,16 @@ fn in_scatter_stays_in_bounds_and_the_ambient_floor_holds() {
                 let (d0, h) = (f32::from(i) / 20.0, f32::from(j) / 20.0);
                 let v = in_scatter(d0, h, c);
                 assert!((0.0..=1.0).contains(&v) && v.is_finite(), "in({d0}, {h}, {c}) = {v}");
-                assert!(ambient_in_scatter(v) >= 0.4 - 1e-6, "ambient floor 0.4 at crease {c}");
+                assert!(ambient_in_scatter(v) >= 0.5 - 1e-6, "ambient floor 0.5 at crease {c}");
                 if c == 0.0 {
                     assert_eq!(v, 1.0, "crease 0 is off");
                 }
             }
         }
     }
-    // Dark creases: thin, low density reads darker than the dense core above the base.
+    // Dark creases: thin, low density reads darker than the dense core above the base, without black halos at the rim.
     assert!(in_scatter(0.05, 0.5, 1.0) < in_scatter(0.8, 0.5, 1.0));
+    assert!(in_scatter(0.06, 0.85, 0.55) > 0.6, "thin sunlit top rim stays bright (no dark halo)");
     assert!(in_scatter(0.8, 0.05, 1.0) < in_scatter(0.8, 0.5, 1.0), "the base receives less");
 }
 

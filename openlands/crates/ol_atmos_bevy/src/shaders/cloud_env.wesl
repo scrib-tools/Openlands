@@ -35,11 +35,13 @@ fn env_march(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
     let r_cam = length(ro_c);
     let up = ro_c / r_cam;
     let key = key_light(ro_c, clouds.inner_radius);
-    let color = key.color * clouds.deck_sun;
+    let is_sun = dot(key.dir, clouds.light_dir) > 0.99;
+    let deck_sun = select(1.0, clouds.deck_sun, is_sun);
+    let sun_scatter = select(1.0, clouds.sun_scatter, is_sun);
     let light = MarchLight(
-        key.dir, color, dot(rd, key.dir),
+        key.dir, key.color, deck_sun, max(sun_scatter, deck_sun), dot(rd, key.dir),
         sample_sky_view_lut(r_cam, direction_world_to_atmosphere(up)),
-        ground_bounce(up, key.dir, color),
+        ground_bounce(up, key.dir, key.color * sun_scatter),
         textureLoad(cloud_irradiance, vec2(0, 0), 0).rgb * clouds.ambient_bottom,
         textureLoad(cloud_irradiance, vec2(1, 0), 0).rgb,
     );

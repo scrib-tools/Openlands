@@ -606,7 +606,9 @@ pub fn form_base(n: [f32; 4], envelope: f32, carve: f32) -> f32 {
         return 0.0;
     }
     let fbm = n[1] * 0.625 + n[2] * 0.25 + n[3] * 0.125;
-    let base = 1.0 + (remap(n[0], fbm - 1.0, 1.0, 0.0, 1.0) - 1.0) * carve;
+    let lo = (1.0 - fbm) * (1.0 - envelope.clamp(0.0, 1.0));
+    let raw = remap(n[0], lo, 1.0, 0.0, 1.0).clamp(0.0, 1.0);
+    let base = 1.0 + (raw - 1.0) * carve;
     (remap(base, 1.0 - envelope, 1.0, 0.0, 1.0) * envelope).clamp(0.0, 1.0)
 }
 

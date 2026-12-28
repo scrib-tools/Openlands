@@ -221,8 +221,8 @@
     "fog.valley": (density: 0.0112, falloff: 25.0, lift: 15.0, height_share: 0.15, deck: Some((base: 1500.0, thickness: 450.0, density: 0.32))),
   }),
   patch(kind: "weather.preset", id: "mw_weather/overcast", set: {
-    "clouds.genus": "mw_weather/stratocumulus", "clouds.coverage": 0.75, "clouds.base": 1980.0, "clouds.thickness": 250.0,
-    "clouds.density": 3.0, "clouds.wetness": 1.0, "clouds.storm": 0.0, "clouds.cirrus": 1.0, "clouds.speed": 80.0,
+    "clouds.genus": "mw_weather/stratocumulus", "clouds.coverage": 0.75, "clouds.base": 1980.0, "clouds.thickness": 650.0,
+    "clouds.density": 1.4, "clouds.wetness": 1.0, "clouds.storm": 0.0, "clouds.cirrus": 1.0, "clouds.speed": 80.0,
   }),
   patch(kind: "weather.preset", id: "mw_weather/rain", set: {
     "clouds.genus": "mw_weather/cumulus", "clouds.coverage": 0.65, "clouds.base": 280.0, "clouds.thickness": 3350.0,

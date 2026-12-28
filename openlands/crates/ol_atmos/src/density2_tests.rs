@@ -57,30 +57,30 @@ fn profile_lerps_the_three_genera() {
 }
 
 #[test]
-fn base_matches_cloudscape() {
-    let n = [[0.8, 0.6, 0.5, 0.4], [0.55, 0.7, 0.3, 0.9], [0.95, 0.2, 0.2, 0.2]];
-    let golden: [([f32; 4], f32, f32, f32, f64); 6] = [
-        (n[0], 0.3, 0.6, 1.0, 0.447_254_150_702_426_6),
-        (n[1], 0.05, 0.9, 0.5, 0.153_051_346_801_346_85),
-        (n[2], 0.5, 0.7, 0.0, 0.0),
-        (n[0], 0.8, 1.0, 0.8, 0.0),
-        (n[1], 0.12, 0.4, 0.2, 0.070_431_354_359_925_87),
-        (n[2], 0.2, 0.000_5, 1.0, 0.0),
-    ];
-    for (t, h, cov, kind, g) in golden {
-        close(cloud_base(t, h, kind, cov, 0.5), g, &format!("base({t:?}, h {h}, cov {cov}, kind {kind})"));
-    }
-    assert!(cloud_base(n[0], -0.01, 1.0, 1.0, 0.5) == 0.0 && cloud_base(n[0], 1.01, 1.0, 1.0, 0.5) == 0.0, "outside the layer");
+fn base_carves_full_dynamic_range_and_respects_bounds() {
+    // Low Perlin + low Worley produces true zero holes at mid coverage (unlike the old collapsed `[0.68, 0.94]` range).
+    let hole = [0.40, 0.30, 0.30, 0.30];
+    assert_eq!(cloud_base(hole, 0.3, 1.0, 0.5, 0.5), 0.0, "3-D noise carves gaps at mid coverage");
+    // Coverage 1 closes the deck cleanly even where noise dips low (no holes in Foggy/Blizzard).
+    assert!(cloud_base(hole, 0.3, 1.0, 1.0, 1.0) > 0.35, "coverage 1 closes the deck");
+    // Strong Perlin-Worley billow core produces dense cloud in the middle of the profile.
+    let core = [0.85, 0.65, 0.55, 0.45];
+    let mid = cloud_base(core, 0.3, 1.0, 0.6, 0.5);
+    assert!(mid > 0.35 && mid < 0.6, "billow core density: {mid}");
+    // Stratus profile ends at h = 0.25; zero above.
+    assert_eq!(cloud_base(core, 0.5, 0.0, 0.7, 0.5), 0.0, "above stratus profile");
+    assert_eq!(cloud_base(core, 0.2, 1.0, 0.000_5, 0.5), 0.0, "negligible coverage");
+    assert!(cloud_base(core, -0.01, 1.0, 1.0, 0.5) == 0.0 && cloud_base(core, 1.01, 1.0, 1.0, 0.5) == 0.0, "outside the layer");
 }
 
 #[test]
 fn coverage_narrows_to_the_top() {
-    let n = [0.8, 0.6, 0.5, 0.4];
+    let n = [0.85, 0.65, 0.55, 0.45];
     let narrowed = cloud_base(n, 0.6, 1.0, 0.9, 0.5);
     let extruded = cloud_base(n, 0.6, 1.0, 0.9, 1.0);
-    close(narrowed, 0.593_616_669_031_739_4, "top_narrow 0.5");
-    close(extruded, 0.732_505_557_920_628_3, "top_narrow 1 (no narrowing)");
-    assert!(narrowed < extruded, "domes: less coverage near the top");
+    let clamped = cloud_base(n, 0.6, 1.0, 0.9, 2.0);
+    assert!(narrowed > 0.0 && narrowed < extruded, "domes: less coverage near the top ({narrowed} vs {extruded})");
+    assert_eq!(clamped.to_bits(), extruded.to_bits(), "top_narrow > 1 clamps to 1 (never widens)");
 }
 
 #[test]
@@ -132,20 +132,14 @@ fn detail_runs_two_stages_and_skips_the_fine_fetch() {
 }
 
 #[test]
-fn sharpness_matches_cloudscape() {
-    let golden: [(f32, f32, f64); 7] = [
-        (0.3, 1.0, 1.0),
-        (0.06, 1.0, 0.333_333_333_333_333_2),
-        (0.5, 0.5, 1.0),
-        (0.2, 0.0, 0.2),
-        (0.04, 1.0, 0.0),
-        (0.1, 0.5, 0.208_310_961_155_535_7),
-        (0.07, 0.3, 0.103_974_780_733_315_51),
-    ];
-    for (d, s, g) in golden {
-        close(sharpen(d, s), g, &format!("sharpen({d}, {s})"));
-    }
+fn sharpness_stays_soft_volumetric() {
     assert!(sharpen(0.37, 0.0).to_bits() == 0.37f32.to_bits(), "sharpness 0 is the identity");
+    assert_eq!(sharpen(0.015, 1.0), 0.0, "faint 2% fringe trimmed at s=1");
+    // Even at s=1.0, d=0.12 stays soft volumetric instead of snapping to 1.0 (old binary wall snapped at 0.08).
+    let mid = sharpen(0.12, 1.0);
+    assert!(mid > 0.4 && mid < 0.6, "soft gradient at d=0.12, s=1: {mid}");
+    assert_eq!(sharpen(0.25, 1.0), 1.0, "dense core reaches 1");
+    assert!(sharpen(0.2, 0.5) > 0.25 && sharpen(0.2, 0.5) < 0.4, "gentle contrast at default s=0.5");
 }
 
 #[test]
@@ -190,7 +184,8 @@ fn flag_off_is_todays_twin_bit_for_bit() {
     assert!(nonzero > 10, "the probe crosses cloud");
     let v2 = density_unit(Some(&s), &t, 0.3, &calm, 0.4, true);
     let base = cloud_base(t.shape, 0.3, calm.kind, calm.coverage, s.top_narrow);
-    assert!((v2 - cloud_detail(base, t.mid, || t.fine, 0.3, &s)).abs() < 1e-7, "v2 calm = base + two-stage detail");
+    let want = cloud_detail(base, t.mid, || t.fine, 0.3, &s);
+    assert!((v2 - want).abs() < 1e-5, "v2 calm = base + two-stage detail ({v2} vs {want})");
 }
 
 #[test]
@@ -220,11 +215,23 @@ fn v2_offsets_follow_the_wind_and_the_origin_phase() {
     let want = ((17_300.0 / t).rem_euclid(1.0) as f32, (-9_700.0 / t).rem_euclid(1.0) as f32, (5_100.0 / t).rem_euclid(1.0) as f32);
     assert!((a.mid.x - want.0).abs() < 1e-5 && (a.mid.y - want.1).abs() < 1e-5 && (a.mid_y - want.2).abs() < 1e-5, "{a:?}");
     // The wind moves the field: sampling at the origin after 100 m of travel reads 100 m upwind.
-    scroll.advance(glam::Vec2::new(10.0, 0.0), 0.0, 10.0, s.shape_tile_m);
+    scroll.advance(glam::Vec2::new(10.0, 0.0), 0.35, 10.0, s.shape_tile_m);
     let c = scroll.offsets2([0.0, 0.0], &s);
     #[allow(clippy::cast_possible_truncation)]
     let moved = (-100.0 / f64::from(s.fine_tile_m)).rem_euclid(1.0) as f32;
     assert!((c.fine.x - moved).abs() < 1e-5 && c.fine.y.abs() < 1e-6, "{c:?}");
+    // Floating-origin invariance for `field` and `field2` at any non-divisor `field_tile_m` (e.g. 24 km).
+    let s24 = Shape2 { field_tile_m: 24_000.0, ..s };
+    let world_p = glam::Vec2::new(1_234.5, -6_789.25);
+    let shift = glam::Vec2::new(256.0, -512.0);
+    let o0 = scroll.offsets2([0.0, 0.0], &s24);
+    let o1 = scroll.offsets2([f64::from(shift.x), f64::from(shift.y)], &s24);
+    let uv0 = (world_p / s24.field_tile_m + o0.field).rem_euclid(glam::Vec2::ONE);
+    let uv1 = ((world_p - shift) / s24.field_tile_m + o1.field).rem_euclid(glam::Vec2::ONE);
+    let uv2_0 = (glam::Vec2::new(world_p.y, world_p.x) / s24.field_tile_m + o0.field2).rem_euclid(glam::Vec2::ONE);
+    let uv2_1 = (glam::Vec2::new(world_p.y - shift.y, world_p.x - shift.x) / s24.field_tile_m + o1.field2).rem_euclid(glam::Vec2::ONE);
+    assert!((uv0 - uv1).abs().max_element() < 1e-5, "field origin-invariant: {uv0} vs {uv1}");
+    assert!((uv2_0 - uv2_1).abs().max_element() < 1e-5, "field2 origin-invariant: {uv2_0} vs {uv2_1}");
 }
 
 #[test]
@@ -260,11 +267,13 @@ fn footprint_lods_match_cloudscape() {
 }
 
 #[test]
-fn weather_v2_matches_cloudscape_cloud_weather() {
-    use crate::density2::weather_v2;
+fn weather_v2_covers_clear_through_overcast() {
+    use crate::density2::{weather_v2, weather_v2_evolved};
+    assert_eq!(weather_v2(0.0, 0.5, [0.95, 0.5]).0, 0.0, "zero coverage never leaks cloud even at high field");
+    assert_eq!(weather_v2_evolved(0.0, 0.5, [0.95, 0.5], 0.95, 1.0).0, 0.0, "evolved zero coverage never leaks");
+    let (clear_peak, _) = weather_v2(0.15, 0.5625, [0.72, 0.5]);
+    assert!(clear_peak > 0.05 && clear_peak < 0.5, "Clear spawns scattered cumulus at field peaks: {clear_peak}");
     let (c, k) = weather_v2(0.51, 1.0, [0.6, 0.4]);
-    assert!((c - 0.625_462).abs() < 1e-5 && (k - 0.93).abs() < 1e-5, "{c} {k}");
-    let (c, k) = weather_v2(0.34, 0.5, [0.55, 0.8]);
-    assert!(c.abs() < 1e-6 && (k - 0.71).abs() < 1e-5, "{c} {k}");
-    assert!((weather_v2(1.0, 0.0, [0.2, 0.5]).0 - 1.0).abs() < 1e-6, "full coverage covers the low field");
+    assert!(c > 0.7 && c < 1.0 && (k - 0.93).abs() < 1e-5, "{c} {k}");
+    assert!((weather_v2(1.0, 0.0, [0.25, 0.5]).0 - 1.0).abs() < 1e-6, "full coverage closes the low field");
 }

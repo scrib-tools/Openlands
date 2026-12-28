@@ -580,9 +580,12 @@ pub(crate) struct CloudFrame {
     /// Wind displacement this frame (world X, Z), meters.
     pub wind_step: Vec2,
     pub origin: DVec3,
-    /// The cloud shadow map's mean (`CloudSettings::mean_shadow`), and the share of the key light the clouds scatter.
+    /// The cloud shadow map's mean (`CloudSettings::mean_shadow`), the share of the key light the clouds scatter
+    /// (`deck.sun * scatter`), the sky's scatter share alone, and the sun's world direction.
     pub shadow_mean: f32,
     pub deck_sun: f32,
+    pub sun_scatter: f32,
+    pub sun_dir: Vec3,
     pub images: CloudImages,
     /// Shadow map basis: center, light-plane axes (× half extent), toward the light.
     pub shadow: Option<ShadowBasis>,
@@ -864,11 +867,12 @@ fn drive(
     }
     let active = (clouds.enabled || fog_on) && camera.is_some() && images.noise.is_some();
 
-    let mut shadow = None;
     // The clouds scatter what the sky gets of the sun (its `DirectionalLightAtmosphereScatter`), not the whole beam.
-    let mut deck_sun = s.deck.sun;
+    let (mut shadow, mut sun_dir, mut sun_scatter, mut deck_sun) = (None, Vec3::ZERO, 1.0_f32, s.deck.sun);
     for (entity, mut transform, has_texture, scatter) in &mut lights {
-        deck_sun = s.deck.sun * scatter.map_or(1.0, |s| s.0);
+        sun_dir = transform.rotation() * Vec3::Z;
+        sun_scatter = scatter.map_or(1.0, |s| s.0);
+        deck_sun = s.deck.sun * sun_scatter;
         let want = active && clouds.enabled && clouds.shadows;
         if want != has_texture {
             if want {
@@ -944,7 +948,9 @@ fn drive(
         wind_step: s.weather.wind * dt as f32,
         origin: origin.0,
         deck_sun,
-        shadow_mean: s.mean_shadow(shadow.map_or(1.0, |b: ShadowBasis| b.light_dir.y)),
+        sun_scatter,
+        sun_dir,
+        shadow_mean: s.mean_shadow(shadow.map_or(if sun_dir.length_squared() > 0.5 { sun_dir.y } else { 1.0 }, |b: ShadowBasis| b.light_dir.y)),
         froxels: fog.running_froxels(*froxels_on),
         fog_lights: camera.zip(fog.running_froxels(*froxels_on)).map(|(cam, f)| fog_lights(cam, &f, light_scale.0, &point_lights)).unwrap_or_default(),
         far_map: heights.image.clone().map(|i| (i, heights.params)),

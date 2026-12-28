@@ -11,8 +11,8 @@
 // camera. That lets the map refresh a band of rows per frame (`ol_atmos::shadow`).
 
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
-import super::cloud_common::{ramp, shell_segment};
-import super::cloud_density::{clouds, weather_sample_a, ray_a, ray_b, ray_local_a, ray_local_b, height_fraction, cloud_density_at, calm_v2, cirrus_optical_depth};
+import super::cloud_common::{ramp, shell_segment, sharpen};
+import super::cloud_density::{clouds, genus_at, weather_sample_a, ray_a, ray_b, ray_local_a, ray_local_b, height_fraction, cloud_density_unit, calm_v2, cirrus_optical_depth};
 
 @fragment
 fn shadow(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
@@ -53,9 +53,16 @@ fn shadow(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
             let f = (f32(i) + 0.5) / f32(n);
             let a = ray_local_a(ray, f, s);
             let b = ray_local_b(ray_heights, f, s);
+            let h = height_fraction(s, b);
+            if h < 0.0 || h > 1.0 {
+                continue;
+            }
             let w = weather_sample_a(s, a);
-            // v2: shape mip 2 (cloudscape `FS_CLOUDSHADOW`).
-            tau += cloud_density_at(s, height_fraction(s, b), w, b, !calm_v2(w), vec3(2.0, 0.0, 0.0)) * ds;
+            let is_v2 = calm_v2(w);
+            // v2: shape mip 2 + matching sharpen so ground shadows match primary density.
+            let d0 = cloud_density_unit(s, h, w, b, !is_v2, vec3(2.0, 0.0, 0.0));
+            let d = select(d0, sharpen(d0, saturate(clouds.sharpness * genus_at(w.kind).mult.x)), is_v2) * b.z;
+            tau += d * ds;
         }
         od = tau * clouds.extinction * select(1.0, clouds.shadow_softness, v2);
     }
