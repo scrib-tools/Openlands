@@ -15,7 +15,7 @@
 //!   ([`crate::set_emissive`] on a clone: actor effects) take the live terms when they are set, and keep them until set
 //!   again. Particle materials follow [`generation`] (`crate::particles::sync_flames`, chained after [`sync`]).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex, PoisonError, RwLock};
 
@@ -136,6 +136,10 @@ fn look(tag: &Tag, material: &StandardMaterial) -> (Color, f32, LinearRgba, f32)
     let t = terms(tag.source, tag.texture.as_deref());
     let (base, reflectance) = tag.lit.unwrap_or((material.base_color, material.reflectance));
     if let (true, Some(_)) = (t.self_lit, tag.lit) {
+        let max = tag.colour.red.max(tag.colour.green).max(tag.colour.blue);
+        if max <= 0.0 || !max.is_finite() {
+            return (Color::BLACK.with_alpha(base.alpha()), 0.0, LinearRgba::BLACK, t.weight);
+        }
         let [r, g, b] = ol_emitters::hue([tag.colour.red, tag.colour.green, tag.colour.blue]);
         return (Color::BLACK.with_alpha(base.alpha()), 0.0, tinted(LinearRgba::rgb(r, g, b), t.tint) * t.scale, t.weight);
     }
@@ -148,23 +152,95 @@ fn tinted(colour: LinearRgba, tint: [f32; 3]) -> LinearRgba {
 }
 
 /// A made material's identity until it reaches `Assets` (loaders run off the main world and the streamed statics'
-/// mapper returns a bare material): emissive texture, emissive and weight bits.
-type Key = (AssetId<Image>, [u32; 3], u32);
+/// mapper returns a bare material): optional emissive & base textures, emissive, weight, base colour and
+/// reflectance bits so distinct untextured materials never collide.
+type Key = (Option<AssetId<Image>>, Option<AssetId<Image>>, [u32; 3], u32, [u32; 4], u32);
 
 fn key(material: &StandardMaterial) -> Option<Key> {
-    let texture = material.emissive_texture.as_ref()?.id();
+    let texture = material.emissive_texture.as_ref().map(Handle::id);
     let e = material.emissive;
-    Some((texture, [e.red.to_bits(), e.green.to_bits(), e.blue.to_bits()], material.emissive_exposure_weight.to_bits()))
+    if texture.is_none() && e.red == 0.0 && e.green == 0.0 && e.blue == 0.0 {
+        return None;
+    }
+    let base_tex = material.base_color_texture.as_ref().map(Handle::id);
+    let b = material.base_color.to_linear();
+    Some((
+        texture,
+        base_tex,
+        [e.red.to_bits(), e.green.to_bits(), e.blue.to_bits()],
+        material.emissive_exposure_weight.to_bits(),
+        [b.red.to_bits(), b.green.to_bits(), b.blue.to_bits(), b.alpha.to_bits()],
+        material.reflectance.to_bits(),
+    ))
 }
 
-/// Tags of made emitting materials by [`Key`]; [`register_added`] reads them when the material arrives. Materials
-/// with the same key share the tag (the same texture and colour make the same class).
-static NOTED: LazyLock<Mutex<HashMap<Key, Tag>>> = LazyLock::new(Default::default);
+/// Applies an animated NIF emissive colour (`linear`, 1 = "fully lit") to `cur`, preserving the material's
+/// emitter class, texture match, `self_lit` mode and tint when tracked in `registry`. Returns the new
+/// `(base_color, reflectance, emissive, weight)` only when any value changed beyond the controller's step
+/// tolerance, so callers avoid redundant `Assets::get_mut` writes.
+pub(crate) fn animated_emissive_look(
+    id: AssetId<StandardMaterial>,
+    cur: &StandardMaterial,
+    linear: LinearRgba,
+    registry: Option<&mut EmitterRegistry>,
+) -> Option<(Color, f32, LinearRgba, f32)> {
+    let next = if let Some(tag) = registry.and_then(|r| r.tagged.get_mut(&id)) {
+        tag.colour = linear;
+        look(tag, cur)
+    } else {
+        let fallback = Tag { source: SOURCE_EMISSIVE, colour: linear, texture: None, lit: None };
+        look(&fallback, cur)
+    };
+    let cur_base = cur.base_color.to_linear();
+    let next_base = next.0.to_linear();
+    let dirty = (cur.emissive.red - next.2.red).abs() > 1e-2
+        || (cur.emissive.green - next.2.green).abs() > 1e-2
+        || (cur.emissive.blue - next.2.blue).abs() > 1e-2
+        || (cur.emissive_exposure_weight - next.3).abs() > 1e-4
+        || (cur.reflectance - next.1).abs() > 1e-4
+        || (cur_base.red - next_base.red).abs() > 1e-3
+        || (cur_base.green - next_base.green).abs() > 1e-3
+        || (cur_base.blue - next_base.blue).abs() > 1e-3
+        || (cur_base.alpha - next_base.alpha).abs() > 1e-3;
+    dirty.then_some(next)
+}
+
+/// Updates a tracked emitter's stored lit diffuse RGB (preserving its alpha) so later emissive or slider
+/// updates never clobber animated diffuse colours. Returns `true` when the surface is currently drawn by a
+/// `self_lit` class (so callers keep `base_color` black).
+pub(crate) fn update_animated_diffuse(
+    id: AssetId<StandardMaterial>,
+    diffuse: Color,
+    registry: Option<&mut EmitterRegistry>,
+) -> bool {
+    let Some(tag) = registry.and_then(|r| r.tagged.get_mut(&id)) else { return false };
+    if let Some((base, _)) = &mut tag.lit {
+        *base = diffuse.with_alpha(base.alpha());
+    }
+    terms(tag.source, tag.texture.as_deref()).self_lit
+}
+
+/// Updates a tracked emitter's stored lit alpha so later emissive or slider updates never clobber animated alpha.
+pub(crate) fn update_animated_alpha(
+    id: AssetId<StandardMaterial>,
+    alpha: f32,
+    registry: Option<&mut EmitterRegistry>,
+) {
+    if let Some(tag) = registry.and_then(|r| r.tagged.get_mut(&id))
+        && let Some((base, _)) = &mut tag.lit
+    {
+        base.set_alpha(alpha);
+    }
+}
+
+/// Pending tags of made emitting materials by [`Key`]; [`register_added`] pops one entry per arriving
+/// material so later untracked `set_emissive` materials with matching bits are never hijacked.
+static NOTED: LazyLock<Mutex<HashMap<Key, VecDeque<Tag>>>> = LazyLock::new(Default::default);
 
 /// Notes a finished emitting material's tag for [`EmitterRegistry`].
 pub fn note(material: &StandardMaterial, tag: Tag) {
     if let Some(k) = key(material) {
-        NOTED.lock().unwrap_or_else(PoisonError::into_inner).insert(k, tag);
+        NOTED.lock().unwrap_or_else(PoisonError::into_inner).entry(k).or_default().push_back(tag);
     }
 }
 
@@ -321,13 +397,23 @@ fn register_added(mut events: MessageReader<AssetEvent<StandardMaterial>>, mut m
             AssetEvent::Added { id } => {
                 let Some(k) = materials.get(id).and_then(key) else { continue };
                 let noted = noted.get_or_insert_with(|| NOTED.lock().unwrap_or_else(PoisonError::into_inner));
-                let Some(tag) = noted.get(&k) else { continue };
-                if materials.get(id).is_some_and(|m| (m.base_color, m.reflectance, m.emissive, m.emissive_exposure_weight) != look(tag, m))
+                let tag = match noted.get_mut(&k) {
+                    Some(queue) => {
+                        let popped = queue.pop_front();
+                        if queue.is_empty() {
+                            noted.remove(&k);
+                        }
+                        let Some(tag) = popped else { continue };
+                        tag
+                    }
+                    None => continue,
+                };
+                if materials.get(id).is_some_and(|m| (m.base_color, m.reflectance, m.emissive, m.emissive_exposure_weight) != look(&tag, m))
                     && let Some(mut m) = materials.get_mut(id)
                 {
-                    apply(&mut m, tag);
+                    apply(&mut m, &tag);
                 }
-                registry.tagged.insert(id, tag.clone());
+                registry.tagged.insert(id, tag);
             }
             AssetEvent::Removed { id } => {
                 registry.tagged.remove(&id);

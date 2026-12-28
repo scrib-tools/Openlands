@@ -11,6 +11,16 @@ through, tinted by its colour: "yes it should be done this way".
 
 ## The fault
 
+> **Audit warning (2026-12-28, read before building):** In the running game (`scrib/crates/mw_exterior_bevy/src/exterior.rs:821-823`,
+> enabled by default when `fog_on && !perf.off.has(Part::TransFog)`), `ol_atmos_bevy::FogTranslucentsPlugin`
+> (`openlands/crates/ol_atmos_bevy/src/fog_translucents.rs`) already swaps every `AlphaMode::Blend | Add | Premultiplied | Multiply`
+> `StandardMaterial` entity to `FroxelFogMaterial` (`FroxelFogExt::enable_shadows() == false`, `transparent.rs`) **and inserts
+> `NotShadowCaster`**. So blended `StandardMaterial` panes do not currently reach `pbr_prepass_functions.wesl:18` at all in the
+> game. Before building Slices 1–2:
+> (1) check what actually blocks the window light in `level-hlaalu-house` (e.g. an opaque/masked window mesh, a cached lamp capture
+> before `FogTranslucentsPlugin::swap`, or the wall/reveal/lamp placement), and (2) decide how translucent fog and translucent shadow
+> casting coexist (either fold translucent fog into `pbr.wesl` or let `FroxelFogExt` opt into the translucent shadow pass).
+
 The shadow pass draws a blended surface as solid wherever it is over 5 % opaque (`vendor/bevy_pbr/src/render/pbr_prepass_functions.wesl:18`, upstream's own value).
 A window pane (about 70 % opaque) therefore stops lamps and the sun like a wall. Read in the running game at 22:00, ground before the window, meter EV100: lamps
 off 0.20, on 0.25, on without lamp shadows 1.69 (an upper bound: the walls let light through too). Any game with windows has this fault.

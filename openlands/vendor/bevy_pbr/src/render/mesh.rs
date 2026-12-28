@@ -3863,9 +3863,8 @@ impl SpecializedMeshPipeline for MeshPipeline {
             self.skins_use_uniform_buffers,
         ));
 
-        if key.contains(MeshPipelineKey::CONTACT_SHADOWS) {
-            shader_defs.push("CONTACT_SHADOWS".into());
-        }
+        // openlands patch (own: transparent prepass hygiene): CONTACT_SHADOWS moved below
+        // `depth_write_enabled` so blended surfaces don't march against the opaque depth prepass.
 
         // openlands patch (own, GI)
         if key.contains(MeshPipelineKey::GI_PROBES) {
@@ -3953,9 +3952,13 @@ impl SpecializedMeshPipeline for MeshPipeline {
             shader_defs.push("DEPTH_PREPASS".into());
         }
 
-        // Transparent meshes don't contribute to the depth prepass, so SSAO should not be applied.
+        // Transparent meshes don't contribute to the depth prepass, so SSAO and contact shadows
+        // should not be applied (openlands patch: own, transparent prepass hygiene).
         if key.contains(MeshPipelineKey::SCREEN_SPACE_AMBIENT_OCCLUSION) && depth_write_enabled {
             shader_defs.push("SCREEN_SPACE_AMBIENT_OCCLUSION".into());
+        }
+        if key.contains(MeshPipelineKey::CONTACT_SHADOWS) && depth_write_enabled {
+            shader_defs.push("CONTACT_SHADOWS".into());
         }
 
         if key.contains(MeshPipelineKey::MOTION_VECTOR_PREPASS) {
@@ -3974,7 +3977,10 @@ impl SpecializedMeshPipeline for MeshPipeline {
             shader_defs.push("DEFERRED_PREPASS".into());
         }
 
-        if key.contains(MeshPipelineKey::NORMAL_PREPASS) && key.msaa_samples() == 1 {
+        // openlands patch (own: transparent prepass hygiene, BG-678): transparent meshes are not in
+        // the normal prepass (`prepass/mod.rs:1293`), so loading prepass normals steals the normal
+        // of whatever opaque surface (or cleared sky) lies behind them.
+        if key.contains(MeshPipelineKey::NORMAL_PREPASS) && key.msaa_samples() == 1 && depth_write_enabled {
             shader_defs.push("LOAD_PREPASS_NORMALS".into());
         }
 

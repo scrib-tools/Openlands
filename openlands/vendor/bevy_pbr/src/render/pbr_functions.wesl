@@ -1068,11 +1068,19 @@ fn apply_pbr_lighting(
 }
 
     // openlands patch (bevyengine/bevy#26211): HDR ceiling, here and on the total below.
-    // Emission is capped before alpha scales it, so a premultiplied layer stays under the ceiling
-    // when alpha-blended over others.
+    // openlands patch (own: blend/add emissive alpha): only `Premultiplied` expects RGB to be
+    // premultiplied by alpha here; `Blend` multiplies by alpha in hardware `ALPHA_BLENDING` (and
+    // OIT) and `Add` multiplies in `premultiply_alpha`, so multiplying here squared alpha (`alpha²`).
+    let emissive_alpha_mode =
+        in.material.flags & pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
+    let emissive_alpha_scale = select(
+        1.0,
+        output_color.a,
+        emissive_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_PREMULTIPLIED,
+    );
     var emissive_light =
         apply_hdr_ceiling(emissive.rgb * mix(1.0, view_bindings::view.exposure, emissive.a))
-        * output_color.a;
+        * emissive_alpha_scale;
 
     // "The clearcoat layer is on top of emission in the layering stack.
     // Consequently, the emission is darkened by the Fresnel term."

@@ -2,6 +2,7 @@
 
 One line per finished session, newest first (moved verbatim from the ROADMAP "Recent" section 2026-10-25). Not read at session start. Older history: `archive/`.
 
+- 2026-12-28 See-through surfaces no longer steal background prepass normals or contact shadows (BG-678, GI-through-1 passed), no longer lose underwater fog or drop uncached blended materials (`FogTranslucentsPlugin`), and straight-alpha/additive emissive surfaces & particles no longer attenuate glow by alpha²; untextured and animated emitters preserve their class/self-lit/diffuse/alpha state, and lightmapped non-array env maps compile (BG-642).
 - 2026-12-28 Lamps under the sky rest on a clear day, light, flame and glow, and burn in the evening, at night and in bad weather, one after another; the lamplighter keeps his round (BG-684, `interact.lamp_hours.enabled`, off in the game; check LH-1). Not seen.
 - 2026-12-28 First person with the own body: hands come into view in a sprint, by the body's own arm swing. A hand on a wall has straight fingers, a low elbow and a wrist that is not broken, in third person too (BG-685; check FP-8). Not seen.
 - 2026-12-28 Rain no longer falls through the seams of a house: a drop asks four points of the roof map (BG-680). A weather picked on a level's panel stays when the hour is set back (BG-681)

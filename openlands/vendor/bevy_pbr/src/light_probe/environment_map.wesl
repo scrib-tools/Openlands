@@ -249,9 +249,10 @@ fn compute_radiances(
     // If we're lightmapped, and we shouldn't accumulate diffuse light from the
     // environment map, note that.
     var enable_diffuse = !found_diffuse_indirect;
+    // openlands patch (own, BG-642): `u32` flag compared as bool (matches line 147).
     @if(LIGHTMAP)
     enable_diffuse = enable_diffuse &&
-        light_probes.view_environment_map_affects_lightmapped_mesh_diffuse;
+        light_probes.view_environment_map_affects_lightmapped_mesh_diffuse != 0u;
 
     if (enable_diffuse) {
         var irradiance_sample_dir = N;

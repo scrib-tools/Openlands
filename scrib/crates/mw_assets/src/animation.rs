@@ -239,11 +239,13 @@ pub(crate) fn animated_materials(controllers: &[Controller], count: usize) -> Ve
 /// draws are skipped and remembered; between steps only those are retried, so
 /// one coming into view gets its step value on the next frame (`ViewVisibility`
 /// is decided in `PostUpdate`, after the asset events this frame's writes need).
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn animate_materials(
     time: Res<Time>,
     mut anim_events: MessageReader<AssetEvent<NifAnimation>>,
     animations: Res<Assets<NifAnimation>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut emitters: Option<ResMut<crate::emitters::EmitterRegistry>>,
     (gate, gate_on): (Option<Res<MaterialUsers>>, Option<Res<MaterialGate>>),
     visibility: Query<&ViewVisibility>,
     mut state: Local<MaterialAnimState>,
@@ -270,7 +272,7 @@ pub(crate) fn animate_materials(
             for (index, controller) in animation.controllers.iter().enumerate().filter(|(_, c)| c.auto_play) {
                 let Some(handle) = controlled_material(animation, controller) else { continue };
                 if wanted(handle) {
-                    apply_material_controller(controller, handle, controller.timing.key_time(now), &mut materials);
+                    apply_material_controller(controller, handle, controller.timing.key_time(now), &mut materials, emitters.as_deref_mut());
                 } else {
                     state.stale.insert((id, index));
                 }
@@ -284,7 +286,7 @@ pub(crate) fn animate_materials(
             if !wanted(handle) {
                 return true;
             }
-            apply_material_controller(controller, handle, controller.timing.key_time(now), &mut materials);
+            apply_material_controller(controller, handle, controller.timing.key_time(now), &mut materials, emitters.as_deref_mut());
             false
         });
     }
@@ -292,11 +294,18 @@ pub(crate) fn animate_materials(
 
 /// Writes one material controller's value at key time `t` into its material,
 /// only when it differs from what the asset holds (`get` first, `get_mut` on change).
-fn apply_material_controller(controller: &Controller, handle: &Handle<StandardMaterial>, t: f32, materials: &mut Assets<StandardMaterial>) {
+fn apply_material_controller(
+    controller: &Controller,
+    handle: &Handle<StandardMaterial>,
+    t: f32,
+    materials: &mut Assets<StandardMaterial>,
+    emitters: Option<&mut crate::emitters::EmitterRegistry>,
+) {
     let Some(cur) = materials.get(handle) else { return };
     match &controller.target {
         Target::Alpha { curve, .. } => {
             let Some(alpha) = curve.sample(t).map(|a| a.clamp(0.0, 1.0)) else { return };
+            crate::emitters::update_animated_alpha(handle.id(), alpha, emitters);
             if (cur.base_color.alpha() - alpha).abs() > 1e-3
                 && let Some(mut m) = materials.get_mut(handle)
             {
@@ -308,22 +317,23 @@ fn apply_material_controller(controller: &Controller, handle: &Handle<StandardMa
             match slot {
                 ColorSlot::Diffuse => {
                     let srgba = cur.base_color.to_srgba();
+                    let next = Color::srgba(c.x, c.y, c.z, srgba.alpha);
+                    if crate::emitters::update_animated_diffuse(handle.id(), next, emitters) {
+                        return;
+                    }
                     if ((srgba.red - c.x).abs() > 1e-3 || (srgba.green - c.y).abs() > 1e-3 || (srgba.blue - c.z).abs() > 1e-3)
                         && let Some(mut m) = materials.get_mut(handle)
                     {
-                        m.base_color = Color::srgba(c.x, c.y, c.z, srgba.alpha);
+                        m.base_color = next;
                     }
                 }
                 ColorSlot::Emissive => {
                     let linear = Color::srgb(c.x, c.y, c.z).to_linear();
-                    let terms = crate::emitters::terms(crate::emitters::SOURCE_EMISSIVE, None);
-                    let target = linear * terms.scale;
-                    let dirty = (cur.emissive.red - target.red).abs() > 1e-2
-                        || (cur.emissive.green - target.green).abs() > 1e-2
-                        || (cur.emissive.blue - target.blue).abs() > 1e-2
-                        || (cur.emissive_exposure_weight - terms.weight).abs() > 1e-4;
-                    if dirty && let Some(mut m) = materials.get_mut(handle) {
-                        crate::set_emissive(&mut m, linear);
+                    if let Some((base_color, reflectance, emissive, weight)) =
+                        crate::emitters::animated_emissive_look(handle.id(), cur, linear, emitters)
+                        && let Some(mut m) = materials.get_mut(handle)
+                    {
+                        (m.base_color, m.reflectance, m.emissive, m.emissive_exposure_weight) = (base_color, reflectance, emissive, weight);
                     }
                 }
                 ColorSlot::Ambient | ColorSlot::Specular => {}

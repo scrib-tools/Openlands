@@ -228,7 +228,9 @@ fn volume_lighting(pbr: PbrInput, tint: vec3<f32>) -> vec4<f32> {
     let full = 1.0 / view.exposure;
     let light = diffuse * saturated_light(scene / full, lamps / full, tint) * full;
     let emissive = pbr.material.emissive;
-    let emissive_light = emissive.rgb * base.a * mix(1.0, view.exposure, emissive.a);
+    let emissive_mode = pbr.material.flags & STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
+    let emissive_alpha = select(1.0, base.a, emissive_mode == STANDARD_MATERIAL_FLAGS_ALPHA_MODE_PREMULTIPLIED);
+    let emissive_light = emissive.rgb * emissive_alpha * mix(1.0, view.exposure, emissive.a);
     return vec4<f32>(view.exposure * light + emissive_light, base.a);
 }
 

@@ -35,6 +35,7 @@ impl Files {
         match package {
             "bevy_pbr" | "bevy_render" | "bevy_core_pipeline" => Some(crates.join("../vendor").join(package).join("src")),
             "ol_atmos_bevy" => Some(PathBuf::from(CRATE).join("src")),
+            "ol_render_order_bevy" => Some(crates.join("ol_render_order_bevy/src")),
             _ => None,
         }
     }
@@ -667,4 +668,54 @@ fn clouds_in_the_environment_map_compile() {
         assert!(march.contains(read), "cloud_env never reads {read}");
     }
     compile("ol_atmos_bevy::shaders::cloud_env_apply", &[]).expect("cloud_env_apply");
+}
+
+/// `FroxelFogMaterial`'s fragment links and validates with the underwater `view_fog` path and HDR ceiling
+/// in both straight-alpha (`Blend`) and premultiplied (`Premultiplied` / `Add`) variants.
+#[test]
+fn transparent_fog_shader_validates_with_view_medium() {
+    for defs in [
+        &[
+            "VERTEX_UVS",
+            "VERTEX_UVS_A",
+            "VERTEX_NORMALS",
+            "VERTEX_OUTPUT_INSTANCE_INDEX",
+            "ENVIRONMENT_MAP",
+            "VISIBILITY_RANGE_DITHER",
+        ][..],
+        &[
+            "VERTEX_UVS",
+            "VERTEX_UVS_A",
+            "VERTEX_NORMALS",
+            "VERTEX_OUTPUT_INSTANCE_INDEX",
+            "ENVIRONMENT_MAP",
+            "PREMULTIPLY_ALPHA",
+            "BLEND_PREMULTIPLIED_ALPHA",
+            "VISIBILITY_RANGE_DITHER",
+        ][..],
+    ] {
+        let wgsl = compile("ol_atmos_bevy::shaders::transparent_fog", defs).unwrap_or_else(|e| panic!("{e}"));
+        for symbol in ["view_fog(", "view_fog_apply(", "apply_hdr_ceiling("] {
+            assert!(wgsl.contains(symbol), "transparent_fog missing {symbol}");
+        }
+    }
+}
+
+/// BG-642 regression guard: `bevy_pbr::render::pbr` compiles and validates with `LIGHTMAP` +
+/// `ENVIRONMENT_MAP` when `MULTIPLE_LIGHT_PROBES_IN_ARRAY` is off.
+#[test]
+fn lightmapped_environment_map_without_probe_array_compiles() {
+    compile(
+        "bevy_pbr::render::pbr",
+        &[
+            "VERTEX_UVS",
+            "VERTEX_UVS_A",
+            "VERTEX_UVS_B",
+            "VERTEX_NORMALS",
+            "VERTEX_OUTPUT_INSTANCE_INDEX",
+            "LIGHTMAP",
+            "ENVIRONMENT_MAP",
+        ],
+    )
+    .unwrap_or_else(|e| panic!("{e}"));
 }

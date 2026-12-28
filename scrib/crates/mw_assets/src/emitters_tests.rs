@@ -71,12 +71,17 @@ fn close(got: (f32, f32), want: (f32, f32)) -> bool {
 #[test]
 #[allow(clippy::float_cmp)] // exact: white tint stays bit-for-bit white
 fn switch_sliders_and_records_rewrite_loaded_emitters() {
+    use std::time::Duration;
+
     let mut app = App::new();
     app.add_plugins((MinimalPlugins, AssetPlugin::default(), ol_tunables_bevy::TunablesPlugin))
+        .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(Duration::from_millis(40)))
         .init_asset::<StandardMaterial>()
         .init_asset::<crate::ParticleMaterial>()
+        .init_asset::<crate::NifAnimation>()
         .init_asset::<Image>();
     add(&mut app);
+    app.add_systems(Update, crate::animation::animate_materials);
     app.insert_resource(classes(10.0));
     app.update();
     assert_eq!(EMITTERS.default_value(), "classes", "the game starts on the classes");
@@ -162,6 +167,8 @@ fn switch_sliders_and_records_rewrite_loaded_emitters() {
     let late = made(&mut app, "textures/made_up_paper2.dds", None, LinearRgba::rgb(1.0, 1.0, 1.0));
     assert!(close(terms_of(&app, &late, 1.0), (100.0, 1.0)));
 
+    check_untextured_and_animated_emitters(&mut app);
+
     set(&mut app, "render.emitters", "classic");
     for h in [&lamp, &late] {
         assert!(close(terms_of(&app, h, if *h == lamp { 0.5 } else { 1.0 }), classic), "classic again, exactly");
@@ -198,4 +205,167 @@ fn a_line_for_a_class_outlives_the_start() {
     assert!(close(nits(&app).into(), (25.0, 50.0)), "the class saved again: {:?}", nits(&app));
     app.world_mut().resource_mut::<Tunables>().clear_layer(SetBy::Mod);
     assert!(close(nits(&app).into(), (12.0, 50.0)), "the line removed: {:?}", nits(&app));
+}
+
+/// Runs inside [`switch_sliders_and_records_rewrite_loaded_emitters`] so it shares the sequential
+/// process-wide `ACTIVE` state: untextured emitters register without colliding or hijacking untracked
+/// `set_emissive` materials, and animated NIF emissive/diffuse/alpha controllers preserve a surface's
+/// matched class, `self_lit` mode, tint, and animated diffuse/alpha.
+#[allow(clippy::too_many_lines)]
+fn check_untextured_and_animated_emitters(app: &mut App) {
+    use mw_nif::anim::{ColorSlot, Controller, Curve, Cycle, Target, Timing};
+
+    let untextured = |app: &mut App, base_color: Color| {
+        let mat = Surface {
+            base_color,
+            base_texture: None,
+            base_clamp: [false, false],
+            glow_texture: None,
+            normal_texture: None,
+            depth_texture: None,
+            orm: None,
+            emissive: LinearRgba::rgb(0.5, 0.5, 0.5),
+            alpha_mode: AlphaMode::Opaque,
+            double_sided: false,
+            unlit: false,
+            foliage: false,
+        }
+        .to_material(|_, _, _| None);
+        app.world_mut().resource_mut::<Assets<StandardMaterial>>().add(mat)
+    };
+    let untex_red = untextured(app, Color::srgb(0.8, 0.1, 0.1));
+    let untex_blue = untextured(app, Color::srgb(0.1, 0.1, 0.8));
+    app.update();
+    app.update();
+    assert!(app.world().resource::<EmitterRegistry>().tagged.contains_key(&untex_red.id()), "untextured red emitter is registered");
+    assert!(app.world().resource::<EmitterRegistry>().tagged.contains_key(&untex_blue.id()), "untextured blue emitter is registered");
+    assert_eq!(
+        app.world().resource::<Assets<StandardMaterial>>().get(&untex_red).unwrap().base_color,
+        Color::srgb(0.8, 0.1, 0.1),
+        "distinct untextured emitters never collide and stomp each other's base_color"
+    );
+    assert_eq!(
+        app.world().resource::<Assets<StandardMaterial>>().get(&untex_blue).unwrap().base_color,
+        Color::srgb(0.1, 0.1, 0.8),
+        "distinct untextured emitters keep their own base_color"
+    );
+    // An untracked runtime `set_emissive` material created afterwards must not be hijacked.
+    let mut runtime_mat = StandardMaterial { base_color: Color::srgb(0.8, 0.1, 0.1), ..Default::default() };
+    let t = terms(SOURCE_EMISSIVE, None);
+    runtime_mat.emissive = LinearRgba::rgb(0.5, 0.5, 0.5) * t.scale;
+    runtime_mat.emissive_exposure_weight = t.weight;
+    let runtime_h = app.world_mut().resource_mut::<Assets<StandardMaterial>>().add(runtime_mat);
+    app.update();
+    app.update();
+    assert!(!app.world().resource::<EmitterRegistry>().tagged.contains_key(&runtime_h.id()), "untracked runtime material is never hijacked");
+
+    set(app, "render.emitter.made_up_glow.nits", "200");
+    assert!(close(terms_of(app, &untex_red, 0.5), (200.0, 1.0)), "slider reaches untextured emitter");
+    set(app, "render.emitter.made_up_glow.nits", "100");
+
+    // Non-self_lit emitter with animated Diffuse + Alpha + Emissive: emissive updates must not clobber
+    // animated diffuse or alpha back to load-time values.
+    let anim_lit = made(app, "textures/made_up_lit_anim.dds", None, LinearRgba::rgb(0.2, 0.2, 0.2));
+    app.update();
+    app.update();
+    let lit_anim = app.world_mut().resource_mut::<Assets<crate::NifAnimation>>().add(crate::NifAnimation {
+        controllers: vec![
+            Controller {
+                timing: Timing { frequency: 1.0, phase: 0.0, start: 0.0, stop: 1.0, cycle: Cycle::Loop },
+                auto_play: true,
+                random_start: false,
+                target: Target::MaterialColor {
+                    material: 0,
+                    slot: ColorSlot::Diffuse,
+                    curve: Curve::linear([(0.0, mw_nif::glam::Vec3::new(0.2, 0.9, 0.3)), (1.0, mw_nif::glam::Vec3::new(0.2, 0.9, 0.3))]),
+                },
+            },
+            Controller {
+                timing: Timing { frequency: 1.0, phase: 0.0, start: 0.0, stop: 1.0, cycle: Cycle::Loop },
+                auto_play: true,
+                random_start: false,
+                target: Target::Alpha { material: 0, curve: Curve::linear([(0.0, 0.4), (1.0, 0.4)]) },
+            },
+            Controller {
+                timing: Timing { frequency: 1.0, phase: 0.0, start: 0.0, stop: 1.0, cycle: Cycle::Loop },
+                auto_play: true,
+                random_start: false,
+                target: Target::MaterialColor {
+                    material: 0,
+                    slot: ColorSlot::Emissive,
+                    curve: Curve::linear([(0.0, mw_nif::glam::Vec3::new(0.3, 0.3, 0.3)), (1.0, mw_nif::glam::Vec3::new(0.6, 0.6, 0.6))]),
+                },
+            },
+        ],
+        particles: Vec::new(),
+        materials: vec![anim_lit.clone()],
+    });
+    app.world_mut().spawn(crate::ModelAnimation(lit_anim));
+    app.update();
+    app.update();
+    let lm = app.world().resource::<Assets<StandardMaterial>>().get(&anim_lit).unwrap().base_color.to_srgba();
+    assert!((lm.red - 0.2).abs() < 1e-2 && (lm.green - 0.9).abs() < 1e-2 && (lm.blue - 0.3).abs() < 1e-2, "animated diffuse survives emissive controller: {lm:?}");
+    assert!((lm.alpha - 0.4).abs() < 1e-2, "animated alpha survives emissive controller: {lm:?}");
+
+    // self_lit emitter with animated Diffuse + Alpha + Emissive preserves black base, animated alpha, class weight and tint.
+    set(app, "render.emitter.made_up_barrier.tint_r", "0.25");
+    set(app, "render.emitter.made_up_barrier.tint_g", "0.45");
+    set(app, "render.emitter.made_up_barrier.tint_b", "1.0");
+    let anim_barrier = made(app, "textures/made_up_barrier_anim.dds", None, LinearRgba::rgb(0.2, 0.2, 0.2));
+    app.update();
+    app.update();
+    let anim = app.world_mut().resource_mut::<Assets<crate::NifAnimation>>().add(crate::NifAnimation {
+        controllers: vec![
+            Controller {
+                timing: Timing { frequency: 1.0, phase: 0.0, start: 0.0, stop: 1.0, cycle: Cycle::Loop },
+                auto_play: true,
+                random_start: false,
+                target: Target::Alpha { material: 0, curve: Curve::linear([(0.0, 0.35), (1.0, 0.35)]) },
+            },
+            Controller {
+                timing: Timing { frequency: 1.0, phase: 0.0, start: 0.0, stop: 1.0, cycle: Cycle::Loop },
+                auto_play: true,
+                random_start: false,
+                target: Target::MaterialColor {
+                    material: 0,
+                    slot: ColorSlot::Emissive,
+                    curve: Curve::linear([(0.0, mw_nif::glam::Vec3::new(0.4, 0.4, 0.4)), (1.0, mw_nif::glam::Vec3::new(0.6, 0.6, 0.6))]),
+                },
+            },
+            Controller {
+                timing: Timing { frequency: 1.0, phase: 0.0, start: 0.0, stop: 1.0, cycle: Cycle::Loop },
+                auto_play: true,
+                random_start: false,
+                target: Target::MaterialColor {
+                    material: 0,
+                    slot: ColorSlot::Diffuse,
+                    curve: Curve::linear([(0.0, mw_nif::glam::Vec3::new(0.8, 0.2, 0.2)), (1.0, mw_nif::glam::Vec3::new(0.8, 0.2, 0.2))]),
+                },
+            },
+        ],
+        particles: Vec::new(),
+        materials: vec![anim_barrier.clone()],
+    });
+    app.world_mut().spawn(crate::ModelAnimation(anim));
+    app.update();
+    app.update();
+    let m = app.world().resource::<Assets<StandardMaterial>>().get(&anim_barrier).unwrap();
+    let want_tint = ol_emitters::tint_weights([0.25, 0.45, 1.0]);
+    assert!(m.base_color.to_srgba().red.abs() < 1e-6, "self_lit black base survives emissive + diffuse controllers");
+    assert!((m.base_color.alpha() - 0.35).abs() < 1e-2, "self_lit animated alpha survives emissive controller: {}", m.base_color.alpha());
+    assert!(m.reflectance.abs() < 1e-6, "self_lit reflectance survives animation");
+    assert!((m.emissive_exposure_weight - 40.0 / 42.0).abs() < 1e-4, "barrier class weight preserved, not glow's: {}", m.emissive_exposure_weight);
+    assert!((m.emissive.blue - 42.0 * want_tint[2]).abs() < 1e-2, "barrier tint + self_lit hue preserved: {:?}", m.emissive);
+
+    // self_lit emissive animating to black stays dark (never snaps to full-brightness white via `hue([0,0,0])`).
+    let mut zero_mat = m.clone();
+    let zero_tag = app.world().resource::<EmitterRegistry>().tagged.get(&anim_barrier.id()).unwrap().clone();
+    let mut zero_tag = zero_tag;
+    zero_tag.colour = LinearRgba::BLACK;
+    apply(&mut zero_mat, &zero_tag);
+    assert_eq!(zero_mat.emissive, LinearRgba::BLACK, "self_lit at zero emissive stays dark");
+
+    for ch in ["r", "g", "b"] {
+        set(app, &format!("render.emitter.made_up_barrier.tint_{ch}"), "1");
+    }
 }

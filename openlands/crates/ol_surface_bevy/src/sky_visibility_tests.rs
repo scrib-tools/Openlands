@@ -3,7 +3,7 @@
 use std::sync::{Arc, Mutex};
 
 use bevy::camera::{Exposure, RenderTarget};
-use bevy::core_pipeline::prepass::DepthPrepass;
+use bevy::core_pipeline::prepass::{DepthPrepass, NormalPrepass};
 use bevy::core_pipeline::tonemapping::Tonemapping;
 use bevy::prelude::*;
 use bevy::render::gpu_readback::{Readback, ReadbackComplete};
@@ -498,9 +498,10 @@ fn water_takes_the_sky_of_its_own_surface() {
     assert!(f32::from(on[2]) < 0.9 * f32::from(on[3]), "the deck blocks the water's sky");
 }
 
-/// BG-678. Flat ambient only: a blended curtain, wider than the mouth of a dark hall, 0.6 m before the wall round it. Without the
-/// volume it is dark where the hall is behind it (the owner's folding screen); with it, it is as bright there as before the
-/// wall and as in the open. Deep in the hall it stays dark.
+/// BG-678. Ambient + shadowed directional light with `NormalPrepass`: a blended curtain, wider than the mouth of a dark hall,
+/// 0.6 m before the wall round it. Without the volume it is dark where the hall is behind it (the owner's folding screen);
+/// with it, it is as bright there as before the wall and as in the open (and must not steal the sky's cleared prepass normal
+/// in the open). Deep in the hall it stays dark.
 #[test]
 #[ignore = "needs a GPU adapter"]
 #[allow(clippy::too_many_lines)]
@@ -539,12 +540,18 @@ fn a_curtain_does_not_show_the_dark_behind_it() {
         world.spawn((Mesh3d(mesh), MeshMaterial3d(grey.clone()), Transform::from_translation(at)));
     }
     let curtain = world.spawn((Mesh3d(sheet), MeshMaterial3d(through), bevy::light::NotShadowCaster)).id();
+    // With NormalPrepass + a shadowed directional light, any LOAD_PREPASS_NORMALS leak onto transparent
+    // meshes steals the floor/wall normals behind the curtain and breaks its uniform shading.
+    world.spawn((
+        DirectionalLight { illuminance: 600.0, shadow_maps_enabled: true, ..default() },
+        Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -0.8, 0.3, 0.0)),
+    ));
     let camera = world.spawn((
         Camera3d::default(),
         RenderTarget::Image(target.clone().into()),
         Projection::Perspective(PerspectiveProjection { fov: 0.8, ..default() }),
         Transform::default(),
-        (Msaa::Off, DepthPrepass, Tonemapping::None, Exposure { ev100: 9.0 }, SurfaceWeatherCamera),
+        (Msaa::Off, DepthPrepass, NormalPrepass, Tonemapping::None, Exposure { ev100: 9.0 }, SurfaceWeatherCamera),
     )).id();
     let pixels = Arc::new(Mutex::new(Vec::<u8>::new()));
     let out = pixels.clone();
@@ -580,6 +587,7 @@ fn a_curtain_does_not_show_the_dark_behind_it() {
     }
     assert!(f32::from(before[0]) < 0.8 * f32::from(before[1]), "the fault: the dark behind shows");
     assert!(after[0].abs_diff(after[1]) <= 12 && after[2].abs_diff(after[3]) <= 12, "one curtain, one brightness");
+    assert!(after[1].abs_diff(after[4]) <= 12, "open curtain matches wall-backed curtain (no stolen sky prepass normal): wall={} open={}", after[1], after[4]);
     assert!(after[4].abs_diff(before[4]) <= 4, "in the open nothing changes");
     assert!(f32::from(after[0]) > 0.75 * f32::from(after[4]), "it hangs outside");
     assert!(f32::from(after[5]) < 0.7 * f32::from(after[4]), "deep in the hall it is dark");

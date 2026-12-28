@@ -73,7 +73,7 @@ pub use aerial_shadow::{
     FAR_SHADOW_FADE_START, FAR_SHADOW_PENUMBRA_MIN, FAR_SHADOW_PENUMBRA_PER_M,
 };
 pub use env_clouds::{EnvClouds, CLOUDS_ENV, CLOUDS_ENV_FLAT_SHARE, CLOUDS_ENV_SIZE, CLOUDS_ENV_STEPS, CLOUDS_ENV_SWITCH};
-pub use fog_translucents::FogTranslucentsPlugin;
+pub use fog_translucents::{FogTranslucentsPlugin, SourceStandardMaterial};
 pub use shafts::{
     track_sun, LightShafts, ShaftsBloomCamera, ShaftsCamera, ShaftsSun, ShaftsViewParams, SHAFTS_BLOOM, SHAFTS_BLOOM_MAX, SHAFTS_BLOOM_RADIUS,
     SHAFTS_BLOOM_SCALE, SHAFTS_BLOOM_THRESHOLD, SHAFTS_BLOOM_TINT, SHAFTS_ENABLED, SHAFTS_LENGTH, SHAFTS_LOBE_G, SHAFTS_OCCLUSION,
@@ -673,6 +673,7 @@ impl Plugin for CloudsPlugin {
             // `TranslucentFog` and the `translucent_fog` shader module `transparent_fog.wesl` imports.
             app.add_plugins(ol_render_order_bevy::RenderOrderPlugin);
         }
+        let medium = app.world().get_resource::<ol_render_order_bevy::TranslucentMedium>().map(|m| m.texels.clone()).unwrap_or_default();
         app.insert_resource(Clouds { settings: self.settings, enabled: true, shadows: true, glows: [Vec4::ZERO; GLOWS], temporal: CloudTemporal::default() })
             .insert_resource(Fog { settings: self.fog, enabled: true, froxels: Some(FroxelSettings::high()), view_ambient: ol_atmos::VIEW_AMBIENT_IN_FOG })
             .init_resource::<GlowReach>()
@@ -683,7 +684,7 @@ impl Plugin for CloudsPlugin {
             .init_resource::<CumulonimbusShape>()
             .init_resource::<FarStormShape>()
             .init_resource::<FogShadowHeights>()
-            .init_resource::<FroxelVolume>()
+            .insert_resource(FroxelVolume { medium, ..Default::default() })
             .add_plugins(bevy_pbr::MaterialPlugin::<FroxelFogMaterial>::default())
             .add_systems(PostUpdate, (transparent::update_volume, transparent::fix_new_materials).chain().before(CloudSystems::Drive))
             .init_resource::<Drift>()

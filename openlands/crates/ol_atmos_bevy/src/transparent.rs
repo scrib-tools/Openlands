@@ -27,9 +27,22 @@ use bevy_render::render_resource::{AsBindGroup, Extent3d, TextureDimension, Text
 use bevy_shader::ShaderRef;
 
 use crate::{CloudCamera, CloudImages, Fog};
-use ol_render_order_bevy::TranslucentFog;
+use ol_render_order_bevy::{MEDIUM_TEXELS, NO_MEDIUM, TranslucentFog, TranslucentMedium};
 
 const SHADER: &str = "embedded://ol_atmos_bevy/shaders/transparent_fog.wesl";
+
+/// A 3×1 `Rgba32Float` image of [`NO_MEDIUM`] (`MEDIUM_NONE`): fallback when [`TranslucentMedium`]
+/// isn't in the world, avoiding Bevy's 1×1 white `Handle::default()` (which decodes as `MEDIUM_WHOLE`).
+pub(crate) fn clear_medium_image() -> Image {
+    let bytes: Vec<u8> = NO_MEDIUM.iter().flat_map(Vec4::to_array).flat_map(f32::to_le_bytes).collect();
+    Image::new(
+        Extent3d { width: MEDIUM_TEXELS, height: 1, depth_or_array_layers: 1 },
+        TextureDimension::D2,
+        bytes,
+        TextureFormat::Rgba32Float,
+        RenderAssetUsages::all(),
+    )
+}
 
 /// The translucent media volume (rgb: in-scattered light, pre-exposed; a:
 /// transmittance; texel `s` holds the medium to slice `s`'s far boundary)
@@ -45,9 +58,12 @@ pub struct FroxelVolume {
     pub params: Vec4,
     /// The image's size (tiles across, down, slices).
     pub size: [u32; 3],
+    /// [`TranslucentMedium::texels`] (or a 3×1 `NO_MEDIUM` fallback image): copied into
+    /// [`FroxelFogExt::new`] so new materials never bind Bevy's 1×1 white default image.
+    pub medium: Handle<Image>,
 }
 
-/// The fog binding of [`FroxelFogMaterial`] (bindings 110-112 of the material group).
+/// The fog binding of [`FroxelFogMaterial`] (bindings 110-112 and 114 of the material group).
 #[derive(Asset, TypePath, AsBindGroup, Clone, Debug, Default)]
 pub struct FroxelFogExt {
     /// [`FroxelVolume::params`]; kept current by the plugin.
@@ -56,13 +72,23 @@ pub struct FroxelFogExt {
     #[texture(111, dimension = "3d")]
     #[sampler(112)]
     pub volume: Handle<Image>,
+    /// [`TranslucentMedium::texels`]: the water's fog when the view is submerged (`MEDIUM_NONE` in air).
+    #[texture(114, sample_type = "float", filterable = false)]
+    pub medium: Handle<Image>,
 }
 
 impl FroxelFogExt {
-    /// The extension for the current volume.
+    /// The extension for the current volume (carries `volume.medium`, synced from [`TranslucentMedium`]
+    /// or a 3×1 `NO_MEDIUM` image).
     #[must_use]
     pub fn new(volume: &FroxelVolume) -> Self {
-        Self { params: volume.params, volume: volume.image.clone() }
+        Self { params: volume.params, volume: volume.image.clone(), medium: volume.medium.clone() }
+    }
+
+    /// The extension for the current volume and view medium.
+    #[must_use]
+    pub fn with_medium(volume: &FroxelVolume, medium: &TranslucentMedium) -> Self {
+        Self { params: volume.params, volume: volume.image.clone(), medium: medium.texels.clone() }
     }
 }
 
@@ -111,9 +137,10 @@ pub(crate) fn update_volume(
     noise: Res<CloudImages>,
     mut volume: ResMut<FroxelVolume>,
     mut translucent: ResMut<TranslucentFog>,
+    medium: Option<Res<TranslucentMedium>>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<FroxelFogMaterial>>,
-    mut applied: Local<Option<FroxelVolume>>,
+    mut applied: Local<Option<(FroxelVolume, Option<Handle<Image>>)>>,
 ) {
     let grid = ol_atmos::translucent::TranslucentGrid::new(&fog.froxels.unwrap_or_default(), media.reach_m);
     // The media pass writes the volume for an active cloud camera once the noise exists, while
@@ -132,26 +159,47 @@ pub(crate) fn update_volume(
     if *translucent != wanted {
         *translucent = wanted;
     }
-    if applied.as_ref() == Some(&*volume) {
+    let medium_handle = match medium.as_deref() {
+        Some(m) => m.texels.clone(),
+        None if images.contains(&volume.medium) => volume.medium.clone(),
+        None => images.add(clear_medium_image()),
+    };
+    if volume.medium != medium_handle {
+        volume.medium = medium_handle.clone();
+    }
+    let key = (volume.clone(), Some(medium_handle));
+    if applied.as_ref() == Some(&key) {
         return;
     }
-    *applied = Some(volume.clone());
+    *applied = Some(key);
+    let ext = FroxelFogExt::new(&volume);
     let ids: Vec<_> = materials.ids().collect();
     for id in ids {
         if let Some(mut m) = materials.get_mut(id) {
-            m.extension = FroxelFogExt::new(&volume);
+            m.extension = ext.clone();
         }
     }
 }
 
 /// New materials made before the volume existed (or with a default
 /// extension) get the current one.
-pub(crate) fn fix_new_materials(volume: Res<FroxelVolume>, mut events: MessageReader<bevy_asset::AssetEvent<FroxelFogMaterial>>, mut materials: ResMut<Assets<FroxelFogMaterial>>) {
+pub(crate) fn fix_new_materials(
+    volume: Res<FroxelVolume>,
+    medium: Option<Res<TranslucentMedium>>,
+    mut events: MessageReader<bevy_asset::AssetEvent<FroxelFogMaterial>>,
+    mut materials: ResMut<Assets<FroxelFogMaterial>>,
+) {
+    let ext = match medium.as_deref() {
+        Some(m) => FroxelFogExt::with_medium(&volume, m),
+        None => FroxelFogExt::new(&volume),
+    };
     for event in events.read() {
         let bevy_asset::AssetEvent::Added { id } = event else { continue };
-        let stale = materials.get(*id).is_some_and(|m| m.extension.volume != volume.image || m.extension.params != volume.params);
+        let stale = materials.get(*id).is_some_and(|m| {
+            m.extension.volume != ext.volume || m.extension.params != ext.params || m.extension.medium != ext.medium
+        });
         if stale && let Some(mut m) = materials.get_mut(*id) {
-            m.extension = FroxelFogExt::new(&volume);
+            m.extension = ext.clone();
         }
     }
 }
