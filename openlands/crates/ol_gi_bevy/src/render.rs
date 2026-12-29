@@ -17,7 +17,7 @@ use bevy_asset::{load_embedded_asset, AssetId, AssetServer, Handle};
 use bevy_camera::visibility::{InheritedVisibility, RenderLayers};
 use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
 use bevy_ecs::prelude::*;
-use bevy_light::{DirectionalLight, PointLight, SpotLight};
+use bevy_light::{AmbientLight, DirectionalLight, GlobalAmbientLight, PointLight, SpotLight};
 use bevy_math::{DVec3, Mat3, UVec3, UVec4, Vec3, Vec4};
 use bevy_mesh::Mesh;
 use bevy_pbr::{GiCascadeUniform, GiProbeBindings, GiProbeVolumeUniform, GiProbeVolumeView, MAX_GI_CASCADES};
@@ -37,14 +37,17 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue};
 use bevy_render::sync_world::RenderEntity;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use bevy_solari::scene::{BlasBuildBudget, RaytracingMesh3d, RaytracingSceneBindings};
+use bevy_solari::scene::{
+    prepare_raytracing_scene_bind_group, BlasBuildBudget, ExtractedEnvironmentMapLight, RaytracingMesh3d,
+    RaytracingSceneBindings,
+};
 use bevy_transform::components::GlobalTransform;
 use ol_gi::{CascadeDesc, CascadeRig, GiLight, LightTracker, MAX_CASCADES};
 use ol_sky_bevy::RenderPathCamera;
 
 use crate::{
-    solari_verdict, GiCascades, GiFailed, GiRuntimeConfig, GiSceneStats, GiTraced, GiVolume, GiVoxels, GiWorldOrigin,
-    SceneCounts, Verdict,
+    solari_verdict, GiCascades, GiDebugView, GiFailed, GiRuntimeConfig, GiSceneStats, GiTraced, GiVolume, GiVoxels,
+    GiWorldOrigin, SceneCounts, Verdict,
 };
 
 /// Uniform block size (7 x vec4 + 4 x 3 x vec4 = 19 x 16 = 304 bytes, `GiUniforms` in shader).
@@ -77,7 +80,7 @@ pub(crate) fn build(app: &mut App) {
             Render,
             (
                 classify_meshes.in_set(RenderSystems::PrepareAssets).before(prepare_assets::<RenderMesh>),
-                prepare.in_set(RenderSystems::PrepareBindGroups),
+                prepare.in_set(RenderSystems::PrepareBindGroups).after(prepare_raytracing_scene_bind_group),
                 scene_stats.in_set(RenderSystems::PrepareBindGroups),
             ),
         )
@@ -150,6 +153,7 @@ struct RigExtract {
     intensity: f32,
     ambient_scale: f32,
     relocation: bool,
+    debug_view: GiDebugView,
 }
 
 impl RigExtract {
@@ -197,6 +201,8 @@ struct ExtractedGi {
     lights: Vec<GiLight>,
     changed: u32,
     sun: Option<(Vec3, Vec3)>,
+    sky_ev100: Option<f32>,
+    ambient_brightness: f32,
 }
 
 /// Each light's position and power last frame, by main-world entity.
@@ -209,7 +215,27 @@ type CascadeQuery<'w, 's> = Extract<'w, 's, Query<'static, 'static, (Entity, &'s
 type CameraQuery<'w, 's> = Extract<
     'w,
     's,
-    Query<'static, 'static, (&'static RenderEntity, &'static GlobalTransform, Option<&'static RenderLayers>), With<RenderPathCamera>>,
+    Query<
+        'static,
+        'static,
+        (
+            &'static RenderEntity,
+            &'static GlobalTransform,
+            Option<&'static RenderLayers>,
+            Option<&'static AmbientLight>,
+        ),
+        With<RenderPathCamera>,
+    >,
+>;
+type ExtractResources<'w, 's> = Extract<
+    'w,
+    's,
+    (
+        Option<Res<'static, GiRuntimeConfig>>,
+        Option<Res<'static, GiWorldOrigin>>,
+        Option<Res<'static, ol_sky_bevy::CurrentSky>>,
+        Option<Res<'static, GlobalAmbientLight>>,
+    ),
 >;
 type LightQuery<'w, 's, L> = Extract<
     'w,
@@ -231,8 +257,7 @@ type SpotQuery<'w, 's> = Extract<
 fn extract(
     volumes: VolumeQuery,
     cascades: CascadeQuery,
-    config: Extract<Option<Res<GiRuntimeConfig>>>,
-    world_origin: Extract<Option<Res<GiWorldOrigin>>>,
+    resources: ExtractResources,
     cameras: CameraQuery,
     pipeline: Option<Res<GiPipeline>>,
     traced: Res<GiTraced>,
@@ -246,7 +271,9 @@ fn extract(
     mut tracker: ResMut<GiLightTracker>,
     mut out: ResMut<ExtractedGi>,
 ) {
+    let (config, world_origin, sky, global_ambient) = &*resources;
     let relocation = config.as_ref().is_none_or(|c| c.relocation_enabled);
+    let debug_view = config.as_ref().map_or(GiDebugView::Off, |c| c.debug_view);
     if let (Some(cfg), Some(budget)) = (config.as_ref(), blas_budget.as_deref_mut()) {
         let cap = cfg.blas_max_builds_per_frame.max(1);
         if budget.max_meshes_per_frame != cap {
@@ -254,7 +281,7 @@ fn extract(
         }
     }
     out.world_origin = world_origin.as_ref().map_or(DVec3::ZERO, |o| o.0);
-    out.camera_render = cameras.iter().next().map_or(Vec3::ZERO, |(_, t, _)| t.translation());
+    out.camera_render = cameras.iter().next().map_or(Vec3::ZERO, |(_, t, _, _)| t.translation());
 
     // Static fitted interior volume takes precedence if present alongside anything else.
     out.rig = volumes
@@ -276,6 +303,7 @@ fn extract(
             intensity: v.intensity,
             ambient_scale: v.ambient_scale,
             relocation,
+            debug_view,
         })
         .or_else(|| {
             cascades.iter().next().map(|(entity, c)| RigExtract {
@@ -294,13 +322,14 @@ fn extract(
                 intensity: c.intensity,
                 ambient_scale: c.ambient_scale,
                 relocation,
+                debug_view,
             })
         });
 
     let bindings = pipeline.as_ref().and_then(|gi| gi.atlases.as_ref()).filter(|atlases| {
         traced.0.load(Ordering::Relaxed) && out.rig.as_ref().is_some_and(|r| atlases.key == r.key())
     });
-    for (render_entity, _, _) in &cameras {
+    for (render_entity, _, _, _) in &cameras {
         let Ok(mut view) = commands.get_entity(render_entity.id()) else { continue };
         match bindings {
             Some(atlases) => {
@@ -315,12 +344,17 @@ fn extract(
     out.lights.clear();
     out.changed = 0;
     out.sun = None;
+    out.sky_ev100 = sky.as_ref().map(|s| s.0.ev100);
+    out.ambient_brightness = cameras
+        .iter()
+        .find_map(|(_, _, _, a)| a.map(|l| l.brightness))
+        .unwrap_or_else(|| global_ambient.as_ref().map_or(0.0, |a| a.brightness));
     let Some(rig) = out.rig.as_ref() else {
         return;
     };
     let view = cameras
         .iter()
-        .fold(RenderLayers::none(), |all, (_, _, layers)| all.union(layers.unwrap_or(&RenderLayers::default())));
+        .fold(RenderLayers::none(), |all, (_, _, layers, _)| all.union(layers.unwrap_or(&RenderLayers::default())));
     let seen = |visible: &InheritedVisibility, layers: Option<&RenderLayers>| {
         visible.get() && view.intersects(layers.unwrap_or(&RenderLayers::default()))
     };
@@ -388,6 +422,44 @@ struct Atlases {
     uniform_bytes: Vec<u8>,
 }
 
+/// Global sun + sky/ambient snapshot used to detect abrupt lighting jumps (time-of-day
+/// snap, noon->night, twilight/weather switch) that should reset DDGI irradiance history and
+/// fast-refresh probes.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct LightingSnapshot {
+    sun: Option<(Vec3, Vec3)>,
+    env_intensity: f32,
+    sky_ev100: Option<f32>,
+    ambient_brightness: f32,
+}
+
+fn lighting_jumped(prev: LightingSnapshot, curr: LightingSnapshot) -> bool {
+    let sun_jumped = match (prev.sun, curr.sun) {
+        (None, None) => false,
+        (Some(_), None) | (None, Some(_)) => true,
+        (Some((pd, pe)), Some((cd, ce))) => {
+            let dir_dot = pd.normalize_or_zero().dot(cd.normalize_or_zero());
+            if dir_dot < 0.9985 {
+                true
+            } else {
+                let pm = pe.length();
+                let cm = ce.length();
+                (cm - pm).abs() > pm.max(cm) * 0.25 + 1.0
+            }
+        }
+    };
+    let env_jumped =
+        (curr.env_intensity - prev.env_intensity).abs() > prev.env_intensity.max(curr.env_intensity) * 0.25 + 1.0;
+    let sky_ev_jumped = match (prev.sky_ev100, curr.sky_ev100) {
+        (Some(p), Some(c)) => (c - p).abs() > 0.25,
+        (None, None) => false,
+        _ => true,
+    };
+    let ambient_jumped = (curr.ambient_brightness - prev.ambient_brightness).abs()
+        > prev.ambient_brightness.max(curr.ambient_brightness) * 0.25 + 1.0;
+    sun_jumped || env_jumped || sky_ev_jumped || ambient_jumped
+}
+
 #[derive(Resource)]
 struct GiPipeline {
     layout: BindGroupLayoutDescriptor,
@@ -397,6 +469,9 @@ struct GiPipeline {
     directions: Option<(u32, Buffer)>,
     status: String,
     covered: u32,
+    last_lighting: Option<LightingSnapshot>,
+    clear_irradiance_history: bool,
+    settle_refresh_frames: u8,
     pending: Option<(BindGroup, u32, u32)>,
 }
 
@@ -439,6 +514,9 @@ fn init_pipeline(
         directions: None,
         status: String::new(),
         covered: 0,
+        last_lighting: None,
+        clear_irradiance_history: false,
+        settle_refresh_frames: 0,
         pending: None,
     });
 }
@@ -453,6 +531,7 @@ fn volume_uniform(
     ambient_scale: f32,
     relocation: bool,
     sky_occlusion: bool,
+    debug_view: GiDebugView,
 ) -> GiProbeVolumeUniform {
     let mut cascades = [GiCascadeUniform::default(); MAX_GI_CASCADES];
     for (i, c) in rig.cascades().iter().enumerate().take(MAX_GI_CASCADES) {
@@ -474,7 +553,7 @@ fn volume_uniform(
             ol_gi::VISIBILITY_TEXELS as f32,
             ambient_scale,
         ),
-        counts: UVec4::new(count, ol_gi::IRRADIANCE_TEXELS, flags, 0),
+        counts: UVec4::new(count, ol_gi::IRRADIANCE_TEXELS, flags, debug_view as u32),
         cascades,
     }
 }
@@ -535,7 +614,15 @@ fn make_atlases(device: &RenderDevice, extract: &RigExtract, world_origin: DVec3
     };
     let texels = |inner: u32| u64::from(inner * inner);
     let sky_occlusion = matches!(extract.kind, GridKind::ToroidalCascades { .. });
-    let u = volume_uniform(&rig, world_origin, extract.intensity, extract.ambient_scale, extract.relocation, sky_occlusion);
+    let u = volume_uniform(
+        &rig,
+        world_origin,
+        extract.intensity,
+        extract.ambient_scale,
+        extract.relocation,
+        sky_occlusion,
+        extract.debug_view,
+    );
     let u_bytes = uniform_bytes(&u);
     let uniform = device.create_buffer_with_data(&BufferInitDescriptor {
         label: Some("gi_probe_volume"),
@@ -585,6 +672,7 @@ fn u32s(values: &[u32]) -> Vec<u8> {
 fn pack_compute_uniforms(
     cascade_count: u32,
     rays: u32,
+    fixed_rays: u32,
     light_count: u32,
     flags: u32,
     sun_dir: Vec3,
@@ -601,7 +689,9 @@ fn pack_compute_uniforms(
     for col in [rotation.x_axis, rotation.y_axis, rotation.z_axis] {
         bytes.extend(floats(&[col.x, col.y, col.z, 0.0]));
     }
-    bytes.extend(floats(&[0.75 * ol_gi::SELF_SHADOW_BIAS, 1.5 * 3f32.sqrt(), 0.0, 0.0]));
+    #[allow(clippy::cast_precision_loss)]
+    let fixed_f = fixed_rays as f32;
+    bytes.extend(floats(&[0.75 * ol_gi::SELF_SHADOW_BIAS, 1.5 * 3f32.sqrt(), fixed_f, 0.0]));
     for cas in &view_uniform.cascades {
         bytes.extend(floats(&[
             cas.origin_spacing.x,
@@ -631,6 +721,7 @@ fn prepare(
     extracted: Res<ExtractedGi>,
     pipeline: Option<ResMut<GiPipeline>>,
     solari_scene: Option<Res<RaytracingSceneBindings>>,
+    env_map: Option<Res<ExtractedEnvironmentMapLight>>,
     cache: Res<PipelineCache>,
     device: Res<RenderDevice>,
     queue: Res<RenderQueue>,
@@ -640,20 +731,35 @@ fn prepare(
     gi.pending = None;
     let Some(extract) = extracted.rig.as_ref() else {
         gi.atlases = None;
+        gi.last_lighting = None;
+        gi.clear_irradiance_history = false;
+        gi.settle_refresh_frames = 0;
         return;
     };
     if cache.get_compute_pipeline(gi.pipeline).is_none() {
         return;
     }
+    let curr_lighting = LightingSnapshot {
+        sun: extracted.sun,
+        env_intensity: env_map.as_ref().map_or(0.0, |e| e.intensity),
+        sky_ev100: extracted.sky_ev100,
+        ambient_brightness: extracted.ambient_brightness,
+    };
     let key = extract.key();
+    let mut created_atlases = false;
     if gi.atlases.as_ref().is_none_or(|a| a.key != key) {
         gi.atlases = Some(make_atlases(&device, extract, extracted.world_origin, extracted.camera_render));
         gi.covered = 0;
+        gi.last_lighting = Some(curr_lighting);
+        gi.clear_irradiance_history = false;
+        gi.settle_refresh_frames = 0;
+        created_atlases = true;
         traced.0.store(false, Ordering::Relaxed);
     }
     let rays = extract.rays.clamp(1, ol_gi::MAX_RAYS);
+    let fixed_rays = ol_gi::fixed_ray_count(rays);
     if gi.directions.as_ref().is_none_or(|d| d.0 != rays) {
-        let dirs: Vec<f32> = ol_gi::fibonacci_sphere(rays).iter().flat_map(|d| [d.x, d.y, d.z, 0.0]).collect();
+        let dirs: Vec<f32> = ol_gi::probe_directions(rays).iter().flat_map(|d| [d.x, d.y, d.z, 0.0]).collect();
         let buffer = device.create_buffer_with_data(&BufferInitDescriptor {
             label: Some("gi_directions"),
             contents: &floats(&dirs),
@@ -698,6 +804,17 @@ fn prepare(
         gi.covered = 0;
     }
 
+    let mut jumped_this_frame = false;
+    if !created_atlases {
+        if gi.last_lighting.is_some_and(|prev| lighting_jumped(prev, curr_lighting)) {
+            atlases.rig.schedule_lighting_refresh();
+            gi.clear_irradiance_history = true;
+            gi.settle_refresh_frames = 3;
+            jumped_this_frame = true;
+        }
+        gi.last_lighting = Some(curr_lighting);
+    }
+
     // Refresh view uniform whenever cascades scrolled, floating origin shifted, or tunables changed.
     let sky_occlusion = matches!(extract.kind, GridKind::ToroidalCascades { .. });
     let view_uniform = volume_uniform(
@@ -707,6 +824,7 @@ fn prepare(
         extract.ambient_scale,
         extract.relocation,
         sky_occlusion,
+        extract.debug_view,
     );
     if let Some(bytes) = uniform_update(&atlases.uniform_bytes, &view_uniform) {
         queue.write_buffer(&atlases.bindings.uniform, 0, &bytes);
@@ -719,7 +837,26 @@ fn prepare(
         return;
     }
 
-    let dispatch = atlases.rig.build_dispatch(extract.probes_per_frame);
+    if !jumped_this_frame && gi.settle_refresh_frames > 0 {
+        gi.settle_refresh_frames -= 1;
+        if gi.settle_refresh_frames == 1 {
+            // Two frames after the lighting jump the newly rendered & filtered
+            // `AtmosphereEnvironmentMap` cubemap is guaranteed live in Solari's bindings: purge
+            // any Frame-1 pre-filter cubemap samples across all cascades.
+            atlases.rig.schedule_lighting_refresh();
+            gi.clear_irradiance_history = true;
+        }
+    }
+
+    // Guarantee freshly scrolled boundary slices are traced on the exact frame they enter (up to
+    // 2048 probes) so toroidal wrap never exposes stale opposite-edge probes.
+    let dirty = atlases.rig.dirty_count();
+    let budget = if atlases.rig.refresh_remaining() > 0 {
+        extract.probes_per_frame.max(2560)
+    } else {
+        extract.probes_per_frame.max(dirty.min(2048))
+    };
+    let dispatch = atlases.rig.build_dispatch(budget);
     let workgroups = u32::try_from(dispatch.len()).unwrap_or(0);
     if workgroups == 0 {
         return;
@@ -729,6 +866,7 @@ fn prepare(
     let bytes = pack_compute_uniforms(
         cascade_count,
         rays,
+        fixed_rays,
         light_count,
         flags,
         sun_dir,
@@ -812,6 +950,12 @@ fn probe_update(
         return;
     };
     let Some((group, workgroups, total)) = gi.pending.take() else { return };
+    if gi.clear_irradiance_history {
+        if let Some(atlases) = &gi.atlases {
+            ctx.command_encoder().clear_buffer(&atlases.irradiance_history, 0, None);
+        }
+        gi.clear_irradiance_history = false;
+    }
     let diagnostics = ctx.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
     let mut pass = ctx
@@ -845,16 +989,18 @@ mod tests {
     fn ambient_scale_and_cascades_reach_the_uniform() {
         let rig = single_rig();
         for scale in [0.0, 0.25, 1.0] {
-            let uniform = volume_uniform(&rig, DVec3::ZERO, 1.5, scale, true, false);
+            let uniform = volume_uniform(&rig, DVec3::ZERO, 1.5, scale, true, false, GiDebugView::Irradiance);
             assert_eq!(uniform.params.w, scale);
             assert_eq!(uniform.params.y, 1.5);
             assert_eq!(uniform.counts.x, 1);
             assert_eq!(uniform.counts.y, ol_gi::IRRADIANCE_TEXELS);
             assert_eq!(uniform.counts.z, 1);
+            assert_eq!(uniform.counts.w, 1);
             let bytes = uniform_bytes(&uniform);
             assert_eq!(bytes.len(), 224);
             assert_eq!(f32::from_le_bytes(bytes[4..8].try_into().unwrap()), 1.5);
             assert_eq!(f32::from_le_bytes(bytes[12..16].try_into().unwrap()), scale);
+            assert_eq!(u32::from_le_bytes(bytes[28..32].try_into().unwrap()), 1);
         }
     }
 
@@ -862,14 +1008,15 @@ mod tests {
     #[test]
     fn changed_gain_reaches_the_uniform_through_the_update() {
         let rig = single_rig();
-        let before = volume_uniform(&rig, DVec3::ZERO, 1.5, 0.0, true, false);
+        let before = volume_uniform(&rig, DVec3::ZERO, 1.5, 0.0, true, false, GiDebugView::Off);
         let uploaded = uniform_bytes(&before);
         assert_eq!(uniform_update(&uploaded, &before), None);
-        let tuned = volume_uniform(&rig, DVec3::ZERO, 3.0, 0.1, true, false);
+        let tuned = volume_uniform(&rig, DVec3::ZERO, 3.0, 0.1, true, false, GiDebugView::Diffuse);
         let bytes = uniform_update(&uploaded, &tuned).expect("a changed gain re-uploads");
         assert_eq!(bytes.len(), 224);
         assert_eq!(f32::from_le_bytes(bytes[4..8].try_into().unwrap()), 3.0);
         assert_eq!(f32::from_le_bytes(bytes[12..16].try_into().unwrap()), 0.1);
+        assert_eq!(u32::from_le_bytes(bytes[28..32].try_into().unwrap()), 2);
         assert_eq!(bytes[32..], uploaded[32..], "cascade descriptors unchanged");
         assert_eq!(uniform_update(&bytes, &tuned), None);
     }
@@ -879,23 +1026,79 @@ mod tests {
     fn multi_cascade_rig_encodes_four_stacked_cascades() {
         let mut rig = CascadeRig::default_open_world();
         rig.update_camera(DVec3::new(10.0, 2.0, -5.0));
-        let u = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true);
+        let u = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, GiDebugView::Off);
         assert_eq!(u.counts.x, 4);
         assert_eq!(u.counts.z, 3);
         assert_eq!(u.cascades[0].origin_spacing.w, 1.0);
-        assert_eq!(u.cascades[1].origin_spacing.w, 2.5);
-        assert_eq!(u.cascades[2].origin_spacing.w, 6.0);
-        assert_eq!(u.cascades[3].origin_spacing.w, 16.0);
+        assert_eq!(u.cascades[1].origin_spacing.w, 2.0);
+        assert_eq!(u.cascades[2].origin_spacing.w, 5.0);
+        assert_eq!(u.cascades[3].origin_spacing.w, 14.0);
         assert_eq!(u.cascades[0].dims_row_offset.w, 0);
-        assert_eq!(u.cascades[1].dims_row_offset.w, 16);
-        assert_eq!(u.cascades[2].dims_row_offset.w, 32);
-        assert_eq!(u.cascades[3].dims_row_offset.w, 48);
-        assert_eq!(u.cascades[3].scroll_base.w, 6144);
+        assert_eq!(u.cascades[1].dims_row_offset.w, 20);
+        assert_eq!(u.cascades[2].dims_row_offset.w, 40);
+        assert_eq!(u.cascades[3].dims_row_offset.w, 60);
+        assert_eq!(u.cascades[3].scroll_base.w, 9600);
     }
 
     /// The default volume replaces the ambient inside its box.
     #[test]
     fn default_volume_replaces_the_ambient() {
         assert_eq!(GiVolume::default().ambient_scale, 0.0);
+    }
+
+    /// Global lighting jump detection triggers on noon->night, sun-angle jumps, sky EV100 jumps
+    /// (twilight/night without sun), and large sun/env-map/ambient intensity steps, while ignoring
+    /// steady frames and tiny gradual steps.
+    #[test]
+    fn lighting_jumped_detects_tod_and_weather_jumps() {
+        let noon = LightingSnapshot {
+            sun: Some((Vec3::Y, Vec3::splat(80_000.0))),
+            env_intensity: 5_000.0,
+            sky_ev100: Some(14.0),
+            ambient_brightness: 4.0,
+        };
+        let night = LightingSnapshot {
+            sun: None,
+            env_intensity: 5.0,
+            sky_ev100: Some(4.5),
+            ambient_brightness: 4.0,
+        };
+
+        assert!(!lighting_jumped(noon, noon), "identical noon frame");
+        assert!(!lighting_jumped(night, night), "identical night frame");
+        assert!(lighting_jumped(noon, night), "noon -> night jump");
+        assert!(lighting_jumped(night, noon), "night -> noon jump");
+
+        // Small 1-degree sun step: dot(cos 1 deg) ≈ 0.99985 >= 0.9985 -> no jump.
+        let one_deg = Vec3::new(1f32.to_radians().sin(), 1f32.to_radians().cos(), 0.0);
+        let tiny_step = LightingSnapshot {
+            sun: Some((one_deg, Vec3::splat(82_000.0))),
+            env_intensity: 5_100.0,
+            sky_ev100: Some(14.05),
+            ambient_brightness: 4.1,
+        };
+        assert!(!lighting_jumped(noon, tiny_step), "gradual sun/env/ev drift stays steady");
+
+        // 5-degree sun angle jump: dot(cos 5 deg) ≈ 0.9962 < 0.9985 -> jump.
+        let five_deg = Vec3::new(5f32.to_radians().sin(), 5f32.to_radians().cos(), 0.0);
+        let angle_jump = LightingSnapshot { sun: Some((five_deg, Vec3::splat(80_000.0))), ..noon };
+        assert!(lighting_jumped(noon, angle_jump), "5-degree sun snap triggers jump");
+
+        // Large sun irradiance drop (> 25% + 1.0) -> jump.
+        let overcast_sun = LightingSnapshot { sun: Some((Vec3::Y, Vec3::splat(30_000.0))), ..noon };
+        assert!(lighting_jumped(noon, overcast_sun), "large sun irradiance drop triggers jump");
+
+        // Large env-map intensity jump (> 25% + 1.0) at night -> jump.
+        let bright_night = LightingSnapshot { env_intensity: 500.0, ..night };
+        assert!(lighting_jumped(night, bright_night), "env-map intensity jump triggers jump");
+
+        // Twilight sky EV100 jump with no sun and constant env_intensity -> jump.
+        let dusk = LightingSnapshot { sky_ev100: Some(8.0), ..night };
+        assert!(lighting_jumped(night, dusk), "twilight/night EV100 jump triggers jump");
+
+        // Ambient brightness jump with no sky -> jump.
+        let dark_ambient = LightingSnapshot { sun: None, env_intensity: 1.0, sky_ev100: None, ambient_brightness: 4.0 };
+        let bright_ambient = LightingSnapshot { ambient_brightness: 300.0, ..dark_ambient };
+        assert!(lighting_jumped(dark_ambient, bright_ambient), "ambient jump triggers jump");
     }
 }

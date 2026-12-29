@@ -48,11 +48,15 @@ struct Material {
     perceptual_roughness: f32,
     emissive: vec3<f32>,
     metallic: f32,
-    _padding: vec3<f32>,
+    // openlands patch (own, lighting-v2 GI): bit 0 = MATERIAL_FLAG_DOUBLE_SIDED
+    flags: u32,
+    _padding0: u32,
+    _padding1: u32,
     reflectance: f32,
 }
 
 const TEXTURE_MAP_NONE = 0xFFFFFFFFu;
+const MATERIAL_FLAG_DOUBLE_SIDED = 1u;
 
 const MIRROR_ROUGHNESS_THRESHOLD = 0.001f;
 
@@ -130,6 +134,7 @@ struct ResolvedMaterial {
     perceptual_roughness: f32,
     roughness: f32,
     metallic: f32,
+    double_sided: bool,
 }
 
 struct ResolvedRayHitFull {
@@ -168,6 +173,7 @@ fn resolve_material(material: Material, uv: vec2<f32>) -> ResolvedMaterial {
     }
 
     m.roughness = m.perceptual_roughness * m.perceptual_roughness;
+    m.double_sided = (material.flags & MATERIAL_FLAG_DOUBLE_SIDED) != 0u;
 
     return m;
 }

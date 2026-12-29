@@ -42,15 +42,38 @@ pub use ol_gi;
 pub use ol_sky_bevy::GiSkipEmissive;
 pub use tunables::{
     BLAS_MAX_BUILDS_PER_FRAME, CASCADES_AMBIENT_SCALE, CASCADES_ENABLED, CASCADES_INTENSITY,
-    CASCADES_PROBES_PER_FRAME, CASCADES_RAYS, CASCADES_SWITCH, RELOCATION_ENABLED, TUNABLES,
+    CASCADES_PROBES_PER_FRAME, CASCADES_RAYS, CASCADES_SWITCH, DEBUG_VIEW, RELOCATION_ENABLED, TUNABLES,
 };
+
+/// Live GI-only debug view packed into `GiProbeVolumeUniform.counts.w` (`gi_probes.wesl`).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[repr(u32)]
+pub enum GiDebugView {
+    #[default]
+    Off = 0,
+    Irradiance = 1,
+    Diffuse = 2,
+    SkyVis = 3,
+}
+
+impl GiDebugView {
+    #[must_use]
+    pub fn from_choice(s: &str) -> Self {
+        match s {
+            "irradiance" => Self::Irradiance,
+            "diffuse" => Self::Diffuse,
+            "sky_vis" => Self::SkyVis,
+            _ => Self::Off,
+        }
+    }
+}
 
 /// Whether this GPU can run the GI (Solari's required ray-query and binding-array features).
 /// Set at plugin `finish`; false: the system is absent.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GiSupport(pub bool);
 
-/// Live runtime settings bound from [`TUNABLES`] (`gi.cascades.*`, `gi.relocation.enabled`).
+/// Live runtime settings bound from [`TUNABLES`] (`gi.cascades.*`, `gi.relocation.enabled`, `gi.debug`).
 #[derive(Resource, Clone, Copy, Debug)]
 pub struct GiRuntimeConfig {
     pub cascades_enabled: bool,
@@ -60,6 +83,7 @@ pub struct GiRuntimeConfig {
     pub cascades_intensity: f32,
     pub cascades_ambient_scale: f32,
     pub blas_max_builds_per_frame: usize,
+    pub debug_view: GiDebugView,
 }
 
 impl Default for GiRuntimeConfig {
@@ -72,6 +96,7 @@ impl Default for GiRuntimeConfig {
             cascades_intensity: CASCADES_INTENSITY.default_value(),
             cascades_ambient_scale: CASCADES_AMBIENT_SCALE.default_value(),
             blas_max_builds_per_frame: usize::try_from(BLAS_MAX_BUILDS_PER_FRAME.default_value()).unwrap_or(16),
+            debug_view: GiDebugView::from_choice(DEBUG_VIEW.default_value()),
         }
     }
 }
@@ -240,6 +265,9 @@ impl Plugin for GiPlugin {
         let _ = app
             .add_tunable(&BLAS_MAX_BUILDS_PER_FRAME)
             .bind_resource(|c: &mut GiRuntimeConfig, v| c.blas_max_builds_per_frame = usize::try_from(v.max(1)).unwrap_or(1));
+        let _ = app
+            .add_tunable(&DEBUG_VIEW)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.debug_view = GiDebugView::from_choice(v));
         app.add_feature_switch(&CASCADES_SWITCH);
     }
 
@@ -536,9 +564,14 @@ mod headless_tests {
     #[test]
     fn the_plugin_finishes_and_runs_without_a_render_app() {
         let mut app = App::new();
-        app.add_plugins((bevy_app::TaskPoolPlugin::default(), bevy_time::TimePlugin, bevy_asset::AssetPlugin::default()))
-            .init_asset::<bevy_shader::Shader>()
-            .add_plugins(GiPlugin);
+        app.add_plugins((
+            bevy_app::TaskPoolPlugin::default(),
+            bevy_time::TimePlugin,
+            bevy_asset::AssetPlugin::default(),
+            ol_tunables_bevy::TunablesPlugin,
+        ))
+        .init_asset::<bevy_shader::Shader>()
+        .add_plugins(GiPlugin);
         assert!(app.is_plugin_added::<RaytracingScenePlugin>(), "Solari's scene plugin comes with it");
         assert!(app.get_sub_app(RenderApp).is_none(), "the case under test");
         app.world_mut().spawn(GiVolume::default());
@@ -548,6 +581,27 @@ mod headless_tests {
         app.update();
         assert!(!app.world().resource::<GiSupport>().0, "no device: no support");
         assert!(!app.world().resource::<GiReadiness>().pending, "nothing will trace the volume: no reveal waits");
+
+        // Overriding `gi.debug` in `Tunables` updates `GiRuntimeConfig::debug_view` live.
+        assert_eq!(app.world().resource::<GiRuntimeConfig>().debug_view, GiDebugView::Off);
+        {
+            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+            let id = tunables.id_of(&DEBUG_VIEW).expect("gi.debug registered");
+            tunables
+                .set(id.untyped(), ol_tunables::Value::Str("irradiance".into()))
+                .expect("gi.debug accepts irradiance");
+        }
+        app.update();
+        assert_eq!(app.world().resource::<GiRuntimeConfig>().debug_view, GiDebugView::Irradiance);
+        {
+            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+            let id = tunables.id_of(&DEBUG_VIEW).expect("gi.debug registered");
+            tunables
+                .set(id.untyped(), ol_tunables::Value::Str("sky_vis".into()))
+                .expect("gi.debug accepts sky_vis");
+        }
+        app.update();
+        assert_eq!(app.world().resource::<GiRuntimeConfig>().debug_view, GiDebugView::SkyVis);
     }
 }
 

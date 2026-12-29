@@ -22,6 +22,8 @@ use tracing::{info_span, warn};
 
 pub const MAX_TEXTURE_COUNT: NonZeroU32 = NonZeroU32::new(5_000).unwrap();
 const TEXTURE_MAP_NONE: u32 = u32::MAX;
+// openlands patch (own, lighting-v2 GI): expose StandardMaterial::double_sided in GpuMaterial::flags
+const MATERIAL_FLAG_DOUBLE_SIDED: u32 = 1;
 
 /// The four textures a [`StandardMaterial`] can reference, in [`GpuMaterial`] field order.
 type MaterialTextures = [Option<AssetId<Image>>; 4];
@@ -38,7 +40,8 @@ pub struct GpuMaterial {
     perceptual_roughness: f32,
     emissive: Vec3,
     metallic: f32,
-    _padding: Vec3,
+    flags: u32,
+    _padding: [u32; 2],
     reflectance: f32,
 }
 
@@ -202,8 +205,9 @@ impl AssetState {
                 perceptual_roughness: material.perceptual_roughness.clamp(0.0, 1.0),
                 emissive,
                 metallic: material.metallic.clamp(0.0, 1.0),
+                flags: if material.double_sided { MATERIAL_FLAG_DOUBLE_SIDED } else { 0 },
+                _padding: [0; 2],
                 reflectance: material.reflectance,
-                _padding: Vec3::ZERO,
             },
         );
 

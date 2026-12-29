@@ -5,9 +5,12 @@ mod types;
 
 use bevy_asset::embedded_asset;
 use bevy_shader::load_shader_library;
-pub use binder::prepare_raytracing_scene_resources;
-pub use binder::{RaytracingSceneBindings, RaytracingSceneNeedsPreviousFrameData};
+pub use binder::{
+    prepare_raytracing_scene_bind_group, prepare_raytracing_scene_resources,
+    RaytracingSceneBindings, RaytracingSceneNeedsPreviousFrameData,
+};
 pub use blas::BlasBuildBudget;
+pub use extract::ExtractedEnvironmentMapLight;
 pub use types::RaytracingMesh3d;
 
 use crate::SolariPlugins;
@@ -23,14 +26,12 @@ use bevy_render::{
     renderer::{RenderDevice, RenderGraph, RenderGraphSystems},
     ExtractSchedule, GpuResourceAppExt, Render, RenderApp, RenderSystems,
 };
-use binder::{
-    build_raytracing_tlas, prepare_raytracing_scene_bind_group, TlasInstanceSetupPipeline,
-};
+use binder::{build_raytracing_tlas, TlasInstanceSetupPipeline};
 use blas::{compact_raytracing_blas, delete_raytracing_blas, prepare_raytracing_blas, BlasManager};
 use extract::{
     extract_raytracing_environment_map_light, extract_raytracing_material_assets,
     extract_raytracing_scene_meshes_and_materials, extract_raytracing_scene_structural,
-    extract_raytracing_scene_transforms, ExtractedEnvironmentMapLight, StandardMaterialAssets,
+    extract_raytracing_scene_transforms, StandardMaterialAssets,
 };
 use tracing::warn;
 

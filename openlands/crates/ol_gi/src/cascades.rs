@@ -20,16 +20,16 @@ use crate::{AtlasLayout, GridDesc, IRRADIANCE_TEXELS, VISIBILITY_TEXELS};
 // tunables: const (fixed uniform array length in GiProbeVolumeUniform / WGSL)
 pub const MAX_CASCADES: usize = 4;
 
-/// Default per-cascade probe dimensions (2,048 probes/cascade; 8,192 across 4 cascades).
-// tunables: const (fixed stacked atlas layout matching GiSettings::default dims)
-pub const DEFAULT_CASCADE_DIMS: UVec3 = UVec3::new(16, 8, 16);
+/// Default per-cascade probe dimensions (3,200 probes/cascade; 12,800 across 4 cascades).
+// tunables: const (fixed stacked atlas layout matching GiCascades::default dims)
+pub const DEFAULT_CASCADE_DIMS: UVec3 = UVec3::new(20, 8, 20);
 
 /// Default cascade probe spacings in metres:
-/// - Cascade 0: 1.0 m  (16 x 8 x 16 m — rooms, doorways, thin walls)
-/// - Cascade 1: 2.5 m  (40 x 20 x 40 m — street / building block)
-/// - Cascade 2: 6.0 m  (96 x 48 x 96 m — town quarter)
-/// - Cascade 3: 16.0 m (256 x 128 x 256 m — valley / hills)
-pub const DEFAULT_CASCADE_SPACINGS: [f32; MAX_CASCADES] = [1.0, 2.5, 6.0, 16.0];
+/// - Cascade 0: 1.0 m  (20 x 8 x 20 m — rooms, doorways, thin walls, ±10 m around camera)
+/// - Cascade 1: 2.0 m  (40 x 16 x 40 m — street / neighboring houses, ±20 m)
+/// - Cascade 2: 5.0 m  (100 x 40 x 100 m — town quarter, ±50 m)
+/// - Cascade 3: 14.0 m (280 x 112 x 280 m — valley / hills, ±140 m)
+pub const DEFAULT_CASCADE_SPACINGS: [f32; MAX_CASCADES] = [1.0, 2.0, 5.0, 14.0];
 
 /// Relative steady-state update weights per cascade (finest gets half the budget).
 pub const CASCADE_WEIGHTS: [u32; MAX_CASCADES] = [4, 2, 1, 1];
@@ -100,6 +100,7 @@ pub struct CascadeState {
     static_origin: Option<Vec3>,
     initialized: bool,
     cursor: u32,
+    refresh_remaining: u32,
     dirty: VecDeque<u32>,
     dirty_flags: Vec<bool>,
 }
@@ -116,6 +117,7 @@ impl CascadeState {
             static_origin: None,
             initialized: false,
             cursor: 0,
+            refresh_remaining: 0,
             dirty: VecDeque::new(),
             dirty_flags: vec![false; total],
         }
@@ -132,6 +134,7 @@ impl CascadeState {
             static_origin: Some(origin),
             initialized: true,
             cursor: 0,
+            refresh_remaining: 0,
             dirty: VecDeque::new(),
             dirty_flags: vec![false; total],
         }
@@ -201,6 +204,22 @@ impl CascadeState {
         self.dirty.len()
     }
 
+    /// Schedules a full steady-state refresh pass (`reset = false`) over an initialized cascade
+    /// so irradiance re-converges after a global lighting jump without wiping probe relocation
+    /// offsets or inactive-wall classifications.
+    pub fn schedule_lighting_refresh(&mut self) {
+        if !self.initialized {
+            return;
+        }
+        self.refresh_remaining = self.probe_count();
+    }
+
+    /// Remaining probe slots queued for a lighting-jump refresh pass.
+    #[must_use]
+    pub fn refresh_remaining(&self) -> u32 {
+        self.refresh_remaining
+    }
+
     /// Target `origin_cell` that centres this cascade on `camera_world`.
     #[must_use]
     pub fn target_origin_cell(&self, camera_world: DVec3) -> IVec3 {
@@ -230,6 +249,7 @@ impl CascadeState {
             self.initialized = true;
             self.dirty.clear();
             self.dirty_flags.fill(false);
+            self.refresh_remaining = 0;
             for slot in 0..total {
                 self.mark_dirty(slot);
             }
@@ -261,6 +281,7 @@ impl CascadeState {
         if delta.x.abs() >= d.x || delta.y.abs() >= d.y || delta.z.abs() >= d.z {
             self.dirty.clear();
             self.dirty_flags.fill(false);
+            self.refresh_remaining = 0;
             for slot in 0..total {
                 self.mark_dirty(slot);
             }
@@ -313,6 +334,40 @@ impl CascadeState {
         }
     }
 
+    /// Drains up to `budget` lighting-refresh slots with `reset = false`, skipping any slot
+    /// already queued/taken as dirty this frame and marking taken slots in `dirty_flags` until
+    /// [`Self::clear_taken_dirty`] runs so Pass 2 steady updates never duplicate them.
+    pub fn take_refresh(&mut self, cascade_idx: u8, budget: u32, out: &mut Vec<u32>, taken_slots: &mut Vec<u32>) -> u32 {
+        let total = self.probe_count();
+        let want = budget.min(self.refresh_remaining).min(total);
+        if total == 0 || want == 0 {
+            return 0;
+        }
+        let mut emitted = 0u32;
+        let mut scanned = 0u32;
+        while emitted < want && scanned < total {
+            let slot = self.cursor % total;
+            self.cursor = (self.cursor + 1) % total;
+            scanned += 1;
+            let idx = slot as usize;
+            if self.dirty_flags.get(idx).copied().unwrap_or(false) {
+                continue;
+            }
+            if let Some(flag) = self.dirty_flags.get_mut(idx) {
+                *flag = true;
+            }
+            taken_slots.push(slot);
+            out.push(pack_dispatch(cascade_idx, slot, false));
+            emitted += 1;
+        }
+        if scanned >= total && emitted < want {
+            self.refresh_remaining = 0;
+        } else {
+            self.refresh_remaining = self.refresh_remaining.saturating_sub(emitted);
+        }
+        emitted
+    }
+
     /// Emits up to `budget` round-robin steady-state updates (with `reset = false`) into `out`.
     pub fn take_steady(&mut self, cascade_idx: u8, budget: u32, out: &mut Vec<u32>) -> u32 {
         let total = self.probe_count();
@@ -358,7 +413,7 @@ impl CascadeRig {
         Self { cascades: vec![CascadeState::fixed(dims, spacing, origin)] }
     }
 
-    /// Default 4-cascade open-world rig (`16x8x16` at `[1.0, 2.5, 6.0, 16.0]` m).
+    /// Default 4-cascade open-world rig (`20x8x20` at `[1.0, 2.0, 5.0, 14.0]` m).
     #[must_use]
     pub fn default_open_world() -> Self {
         let descs: Vec<CascadeDesc> = DEFAULT_CASCADE_SPACINGS
@@ -432,10 +487,34 @@ impl CascadeRig {
         resets
     }
 
+    /// Schedules a steady-state lighting-jump refresh (`reset = false`) across all initialized
+    /// cascades so relocation offsets and inactive-wall states stay intact.
+    pub fn schedule_lighting_refresh(&mut self) {
+        for c in &mut self.cascades {
+            c.schedule_lighting_refresh();
+        }
+    }
+
+    /// Total pending dirty probe slots across all cascades.
+    #[must_use]
+    pub fn dirty_count(&self) -> u32 {
+        self.cascades
+            .iter()
+            .map(|c| u32::try_from(c.dirty_count()).unwrap_or(u32::MAX))
+            .fold(0u32, u32::saturating_add)
+    }
+
+    /// Total remaining probe slots queued for a lighting-jump refresh across all cascades.
+    #[must_use]
+    pub fn refresh_remaining(&self) -> u32 {
+        self.cascades.iter().map(CascadeState::refresh_remaining).fold(0u32, u32::saturating_add)
+    }
+
     /// Builds this frame's packed dispatch list within `total_budget` probes.
-    /// Priority goes to newly scrolled dirty probes (finest cascade first), then remaining budget
-    /// is distributed across cascades by [`CASCADE_WEIGHTS`] round-robin. Guarantees every
-    /// `(cascade, slot)` pair appears at most once per dispatch.
+    /// Priority goes to newly scrolled dirty probes (finest cascade first, `reset = true`),
+    /// then any scheduled lighting-jump refresh probes (finest cascade first, `reset = false`),
+    /// then remaining budget is distributed across cascades by [`CASCADE_WEIGHTS`] round-robin.
+    /// Guarantees every `(cascade, slot)` pair appears at most once per dispatch.
     #[must_use]
     pub fn build_dispatch(&mut self, total_budget: u32) -> Vec<u32> {
         let total = self.total_probes();
@@ -448,13 +527,23 @@ impl CascadeRig {
         let mut taken_per_cascade: [Vec<u32>; MAX_CASCADES] = Default::default();
 
         // Pass 1: priority-drain dirty probes, finest cascade first. Leave `dirty_flags` set
-        // until after Pass 2 so steady-state updates never race on a freshly reset slot.
+        // until after Pass 2 so refresh/steady updates never race on a freshly reset slot.
         for (i, c) in self.cascades.iter_mut().enumerate().take(MAX_CASCADES) {
             if remaining == 0 {
                 break;
             }
             let idx = u8::try_from(i).unwrap_or(0);
             let taken = c.take_dirty(idx, remaining, &mut out, &mut taken_per_cascade[i]);
+            remaining -= taken;
+        }
+
+        // Pass 1.5: drain lighting-jump refresh probes (`reset = false`) finest cascade first.
+        for (i, c) in self.cascades.iter_mut().enumerate().take(MAX_CASCADES) {
+            if remaining == 0 {
+                break;
+            }
+            let idx = u8::try_from(i).unwrap_or(0);
+            let taken = c.take_refresh(idx, remaining, &mut out, &mut taken_per_cascade[i]);
             remaining -= taken;
         }
 

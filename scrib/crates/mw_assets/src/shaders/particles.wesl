@@ -164,7 +164,9 @@ fn indirect_light(pbr: PbrInput, diffuse: vec3<f32>, ranges: ptr<function, Clust
             light += 0.5 * (up.irradiance + down.irradiance) * diffuse;
             found = true;
             ambient_scale = gi_probes::gi_probe_ambient_scale();
-            sky_vis = 0.5 * (up.sky_visibility + down.sky_visibility);
+            if gi_probes::gi_probe_sky_occlusion_enabled() {
+                sky_vis = 0.5 * (up.sky_visibility + down.sky_visibility);
+            }
         }
     }
     @if(IRRADIANCE_VOLUME)

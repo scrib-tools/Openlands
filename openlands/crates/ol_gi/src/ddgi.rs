@@ -18,8 +18,9 @@ use glam::{UVec2, UVec3, Vec2, Vec3};
 pub const IRRADIANCE_TEXELS: u32 = 6;
 /// Interior texels per side of a probe's visibility tile (14x14, 16x16 with its border).
 pub const VISIBILITY_TEXELS: u32 = 14;
-/// Exponent of the visibility texels' cosine lobe (the paper's "depth sharpness").
-pub const DEPTH_SHARPNESS: f32 = 50.0;
+/// Exponent of the visibility texels' cosine lobe (the paper's "depth sharpness", matched to
+/// 128 rays per update with adaptive 1/n warm-up and high static visibility hysteresis).
+pub const DEPTH_SHARPNESS: f32 = 36.0;
 /// The paper's self-shadow bias factor (scaled by 0.75 x the probe spacing).
 pub const SELF_SHADOW_BIAS: f32 = 0.3;
 
@@ -203,16 +204,54 @@ pub fn sky_visibility_texel(texel: Vec3, samples: &[(Vec3, bool)]) -> f32 {
     }
 }
 
-/// Packs a traced probe texel's sky visibility into `irradiance_history.w` (`1 + sky_vis`),
-/// keeping `0.0` strictly reserved for "never traced" so a dark closed room (`sky_vis == 0`)
-/// is never confused with missing history.
-pub fn encode_history_sky_vis(sky_vis: f32) -> f32 {
-    1.0 + sky_vis.clamp(0.0, 1.0)
+/// Maximum sample count tracked in `irradiance_history.w` for the 1/n convergence ramp.
+// tunables: const (mirrors probe_update.wesl MAX_SAMPLE_COUNT)
+pub const MAX_SAMPLE_COUNT: u32 = 64;
+
+/// Packs a traced probe texel's sky visibility and convergence sample count `n` (`1..=MAX_SAMPLE_COUNT`)
+/// into `irradiance_history.w` (`2 * n + sky_vis`), keeping `0.0` strictly reserved for "never
+/// traced" so a dark closed room (`sky_vis == 0`) is never confused with missing history.
+pub fn encode_history_meta(sky_vis: f32, sample_count: u32) -> f32 {
+    let n = sample_count.clamp(1, MAX_SAMPLE_COUNT);
+    #[allow(clippy::cast_precision_loss)]
+    {
+        (n as f32) * 2.0 + sky_vis.clamp(0.0, 1.0)
+    }
 }
 
-/// Unpacks `irradiance_history.w`: `None` if never traced (`<= 0`), else `Some(sky_vis)` in `[0, 1]`.
+/// Unpacks `irradiance_history.w` into `(sky_vis, sample_count)`: `None` if never traced (`< 2.0`).
+pub fn decode_history_meta(history_w: f32) -> Option<(f32, u32)> {
+    if history_w < 2.0 {
+        return None;
+    }
+    let n_f = (history_w * 0.5).floor();
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let n = (n_f as u32).clamp(1, MAX_SAMPLE_COUNT);
+    #[allow(clippy::cast_precision_loss)]
+    let sky_vis = (history_w - (n as f32) * 2.0).clamp(0.0, 1.0);
+    Some((sky_vis, n))
+}
+
+/// Packs a traced probe texel's sky visibility with sample count 1 into `irradiance_history.w`.
+pub fn encode_history_sky_vis(sky_vis: f32) -> f32 {
+    encode_history_meta(sky_vis, 1)
+}
+
+/// Unpacks `irradiance_history.w`'s sky visibility: `None` if never traced.
 pub fn decode_history_sky_vis(history_w: f32) -> Option<f32> {
-    (history_w > 0.0).then(|| (history_w - 1.0).clamp(0.0, 1.0))
+    decode_history_meta(history_w).map(|(sky_vis, _)| sky_vis)
+}
+
+/// Effective EMA hysteresis for a probe on update `sample_count` (1-based): exact running mean
+/// `(n - 1) / n` during initial warm-up, seamlessly clamping at `target_hysteresis`.
+#[must_use]
+pub fn adaptive_hysteresis(sample_count: u32, target_hysteresis: f32) -> f32 {
+    if sample_count <= 1 {
+        return 0.0;
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let ramp = (sample_count - 1) as f32 / sample_count as f32;
+    ramp.min(target_hysteresis.clamp(0.0, 1.0))
 }
 
 /// Exponential history: `hysteresis * previous + (1 - hysteresis) * new`.
@@ -223,9 +262,20 @@ pub fn hysteresis_blend(new: Vec3, previous: Vec3, hysteresis: f32) -> Vec3 {
 /// Probe state encoded in `probe_states[i].w`: active (`>= 0`) vs inactive/trapped (`< 0`).
 pub const STATE_ACTIVE: f32 = 0.0;
 pub const STATE_INACTIVE: f32 = -1.0;
-/// Fraction of rays hitting backfaces at or above which a probe is classified inactive (RTXGI/DDGI).
+/// Fraction of rays hitting backfaces at or above which a probe is classified inactive in the
+/// stateless helper [`classify_probe`] (the GPU shader uses Schmitt-trigger hysteresis
+/// [`BACKFACE_ENTER_THRESHOLD`] / [`BACKFACE_EXIT_THRESHOLD`] with [`BACKFACE_EMA_ALPHA`]).
 // tunables: const (Majercik et al. 2019 / RTXGI backface classification threshold)
 pub const BACKFACE_THRESHOLD: f32 = 0.25;
+/// EMA-smoothed backface share at or above which `probe_update.wesl` marks an active probe inactive.
+// tunables: const (mirrors probe_update.wesl BACKFACE_ENTER_THRESHOLD)
+pub const BACKFACE_ENTER_THRESHOLD: f32 = 0.35;
+/// EMA-smoothed backface share below which `probe_update.wesl` returns an inactive probe to active.
+// tunables: const (mirrors probe_update.wesl BACKFACE_EXIT_THRESHOLD)
+pub const BACKFACE_EXIT_THRESHOLD: f32 = 0.20;
+/// EMA blend rate for backface share across steady updates in `probe_update.wesl`.
+// tunables: const (mirrors probe_update.wesl BACKFACE_EMA_ALPHA)
+pub const BACKFACE_EMA_ALPHA: f32 = 0.25;
 /// Maximum per-axis probe relocation offset as a fraction of probe spacing (keeps cell topology valid).
 // tunables: const (topology invariant < 0.5 prevents trilinear cell inversion)
 pub const RELOCATION_MAX_FACTOR: f32 = 0.45;
@@ -273,8 +323,6 @@ pub fn relocate_probe(current_offset: Vec3, spacing: f32, hits: &[ProbeRayHit]) 
     let mut closest_back_dir = Vec3::ZERO;
     let mut min_front_dist = f32::MAX;
     let mut closest_front_dir = Vec3::ZERO;
-    let mut max_front_dist = 0.0_f32;
-    let mut farthest_front_dir = Vec3::ZERO;
 
     for h in hits {
         if h.backface {
@@ -283,44 +331,43 @@ pub fn relocate_probe(current_offset: Vec3, spacing: f32, hits: &[ProbeRayHit]) 
                 min_back_dist = h.dist;
                 closest_back_dir = h.dir;
             }
-        } else {
-            if h.dist < min_front_dist {
-                min_front_dist = h.dist;
-                closest_front_dir = h.dir;
-            }
-            if h.dist > max_front_dist {
-                max_front_dist = h.dist;
-                farthest_front_dir = h.dir;
-            }
+        } else if h.dist < min_front_dist {
+            min_front_dist = h.dist;
+            closest_front_dir = h.dir;
         }
     }
 
     let ray_count = u32::try_from(hits.len()).unwrap_or(u32::MAX);
     let state = classify_probe(backface_count, ray_count);
-    let max_offset = spacing * RELOCATION_MAX_FACTOR;
-    let min_front_thresh = spacing * RELOCATION_MIN_FRONTFACE_DIST;
-    let min_back_clear = spacing * RELOCATION_MIN_BACKFACE_DIST;
+    let max_offset = (spacing * RELOCATION_MAX_FACTOR).min(0.40);
+    let min_front_thresh = (spacing * RELOCATION_MIN_FRONTFACE_DIST).min(0.25);
+    let min_back_clear = (spacing * RELOCATION_MIN_BACKFACE_DIST).min(0.10);
 
     let mut delta = Vec3::ZERO;
     #[allow(clippy::cast_precision_loss)]
     let trapped = backface_count > 0 && (backface_count as f32) >= (ray_count as f32) * BACKFACE_THRESHOLD;
-    if trapped {
+    if trapped && min_back_dist <= max_offset {
         // Inside geometry: step through the nearest backface to escape the wall.
         delta = closest_back_dir * (min_back_dist + min_back_clear);
     } else if min_front_dist < min_front_thresh {
-        // Grazing a frontface wall: nudge away toward open space.
-        let away = if max_front_dist > min_front_dist && farthest_front_dir.dot(closest_front_dir) <= 0.0 {
-            farthest_front_dir
-        } else {
-            -closest_front_dir
-        };
-        let push = (min_front_thresh - min_front_dist).min(max_front_dist * 0.5);
+        // Grazing a frontface wall/floor: push straight away along `-closest_front_dir`, clamped
+        // by clearance on the opposite side so crevices never push through the opposite wall and
+        // probes never random-walk toward arbitrary sky rays.
+        let away = -closest_front_dir;
+        let mut opposite_clearance = f32::MAX;
+        for h in hits {
+            if !h.backface && h.dir.dot(away) > 0.5 {
+                opposite_clearance = opposite_clearance.min(h.dist);
+            }
+        }
+        let push = (min_front_thresh - min_front_dist).min(opposite_clearance * 0.5);
         delta = away * push;
     } else if min_front_dist > min_front_thresh + min_back_clear {
-        // Well clear of walls: gently relax back toward lattice centre.
+        // Well clear of walls: relax back toward lattice centre without dropping back below the
+        // frontface clearance deadband.
         let offset_len = current_offset.length();
         if offset_len > 1e-4 {
-            let relax = (min_front_dist - min_front_thresh).min(offset_len);
+            let relax = (min_front_dist - (min_front_thresh + min_back_clear * 0.5)).min(offset_len);
             delta = -(current_offset / offset_len) * relax;
         }
     }

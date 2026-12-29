@@ -379,7 +379,9 @@ fn fragment(in: TerrainVertexOutput) -> @location(0) vec4<f32> {
             if gi.valid {
                 gi_covered = true;
                 gi_diffuse = gi.irradiance;
-                sky_vis = gi.sky_visibility;
+                if gi_probes::gi_probe_sky_occlusion_enabled() {
+                    sky_vis = gi.sky_visibility;
+                }
                 ambient_scale = gi_probes::gi_probe_ambient_scale();
             }
         }

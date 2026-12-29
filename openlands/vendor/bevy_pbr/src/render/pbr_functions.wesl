@@ -952,10 +952,16 @@ fn apply_pbr_lighting(
     var ambient_scale = 1.0;
     var gi_sky_occluded = false;
     var gi_sky_vis = 1.0;
+    var gi_debug_irr = vec3(0.0);
+    var gi_debug_sky = 1.0;
+    var gi_debug_valid = false;
     @if(GI_PROBES)
     if (!found_diffuse_indirect) {
         let gi = gi_probes::gi_probe_sample_geo(in.world_position.xyz, in.N, normalize(in.world_normal), in.V);
         if (gi.valid) {
+            gi_debug_irr = gi.irradiance;
+            gi_debug_sky = gi.sky_visibility;
+            gi_debug_valid = true;
             indirect_light += gi.irradiance * diffuse_color * diffuse_occlusion;
             found_diffuse_indirect = true;
             ambient_scale = gi_probes::gi_probe_ambient_scale();
@@ -967,6 +973,30 @@ fn apply_pbr_lighting(
     }
     let effective_sky_vis = select(sky_visibility, gi_sky_vis, gi_sky_occluded);
 
+    var found_transmitted_diffuse_indirect = false;
+    var back_ambient_scale = 1.0;
+    var back_effective_sky_vis = sky_visibility;
+    @if(STANDARD_MATERIAL_DIFFUSE_OR_SPECULAR_TRANSMISSION) {
+        @if(GI_PROBES) {
+            let gi_back = gi_probes::gi_probe_sample_geo(
+                diffuse_transmissive_lobe_world_position.xyz,
+                -in.N,
+                -normalize(in.world_normal),
+                -in.V,
+            );
+            if (gi_back.valid) {
+                @if(STANDARD_MATERIAL_DIFFUSE_TRANSMISSION) {
+                    transmitted_light += gi_back.irradiance * diffuse_transmissive_color;
+                }
+                found_transmitted_diffuse_indirect = true;
+                back_ambient_scale = gi_probes::gi_probe_ambient_scale();
+                if (gi_probes::gi_probe_sky_occlusion_enabled()) {
+                    back_effective_sky_vis = gi_back.sky_visibility;
+                }
+            }
+        }
+    }
+
     @if(STANDARD_MATERIAL_DIFFUSE_TRANSMISSION)
     // NOTE: We use the diffuse transmissive color, the second Lambertian lobe's calculated
     // world position, inverted normal and view vectors, and the following simplified
@@ -976,7 +1006,8 @@ fn apply_pbr_lighting(
     // NdotV = 1.0;
     // F0 = vec3<f32>(0.0)
     // diffuse_occlusion = vec3<f32>(1.0)
-    transmitted_light += ambient::ambient_light(diffuse_transmissive_lobe_world_position, -in.N, -in.V, 1.0, diffuse_transmissive_color, vec3<f32>(0.0), 1.0, vec3<f32>(1.0)) * effective_sky_vis;
+    transmitted_light += ambient::ambient_light(diffuse_transmissive_lobe_world_position, -in.N, -in.V, 1.0, diffuse_transmissive_color, vec3<f32>(0.0), 1.0, vec3<f32>(1.0))
+        * back_ambient_scale * select(sky_visibility, 1.0, found_transmitted_diffuse_indirect);
 
     @if(IRRADIANCE_VOLUME)
     // Irradiance volume light (indirect)
@@ -1106,13 +1137,15 @@ fn apply_pbr_lighting(
     let transmitted_environment_light = environment_map::environment_map_light(
         &transmissive_environment_light_input,
         &clusterable_object_index_ranges,
-        false,
+        found_transmitted_diffuse_indirect,
     );
 
     @if(STANDARD_MATERIAL_DIFFUSE_TRANSMISSION)
-    transmitted_light += transmitted_environment_light.diffuse * diffuse_transmissive_color * effective_sky_vis;
+    if (!found_transmitted_diffuse_indirect) {
+        transmitted_light += transmitted_environment_light.diffuse * diffuse_transmissive_color * back_effective_sky_vis;
+    }
     @if(STANDARD_MATERIAL_SPECULAR_TRANSMISSION)
-    specular_transmitted_environment_light = transmitted_environment_light.specular * specular_transmissive_color * effective_sky_vis;
+    specular_transmitted_environment_light = transmitted_environment_light.specular * specular_transmissive_color * back_effective_sky_vis;
 
 }
 
@@ -1163,6 +1196,22 @@ fn apply_pbr_lighting(
         ),
         output_color.a
     );
+
+    // openlands patch (own, GI debug view): live console `gi.debug` override
+    // (`irradiance` = pure GI on neutral 0.5 grey, `diffuse` = GI x albedo only, `sky_vis` = 0..1).
+    @if(GI_PROBES) {
+        let gi_debug_mode = gi_probes::gi_probe_debug_mode();
+        if (gi_debug_mode == 1u) {
+            let raw = select(vec3(0.0), gi_debug_irr * 0.5, gi_debug_valid);
+            output_color = vec4<f32>(apply_hdr_ceiling(view_bindings::view.exposure * raw), output_color.a);
+        } else if (gi_debug_mode == 2u) {
+            let raw = select(vec3(0.0), gi_debug_irr * diffuse_color * diffuse_occlusion, gi_debug_valid);
+            output_color = vec4<f32>(apply_hdr_ceiling(view_bindings::view.exposure * raw), output_color.a);
+        } else if (gi_debug_mode == 3u) {
+            let v = select(0.0, gi_debug_sky, gi_debug_valid);
+            output_color = vec4<f32>(vec3(v), output_color.a);
+        }
+    }
 
     output_color = clustering::cluster_debug_visualization(
         output_color,

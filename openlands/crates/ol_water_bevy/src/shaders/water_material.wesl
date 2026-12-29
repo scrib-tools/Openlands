@@ -547,7 +547,9 @@ fn swash_foam_look(xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>, depth: f32, norm
         if gi.valid {
             gi_covered = true;
             gi_diffuse = gi.irradiance;
-            sky_vis = gi.sky_visibility;
+            if gi_probes::gi_probe_sky_occlusion_enabled() {
+                sky_vis = gi.sky_visibility;
+            }
             ambient_scale = gi_probes::gi_probe_ambient_scale();
         }
     }

@@ -74,6 +74,12 @@ fn gi_probe_sky_occlusion_enabled() -> bool {
     return (gi_probe_volume.counts.z & 2u) != 0u;
 }
 
+// Live GI-only debug view (`ol_gi_bevy::GiDebugView` in `counts.w`):
+// 0 = off, 1 = irradiance (neutral grey 0.5), 2 = diffuse (GI x albedo), 3 = sky_vis (0..1).
+fn gi_probe_debug_mode() -> u32 {
+    return gi_probe_volume.counts.w;
+}
+
 // Result of sampling the DDGI probe volume at a world-space point (lighting-v2 Stage 2a/3a).
 struct GiProbeSample {
     // Diffuse irradiance / pi in Bevy env-map diffuse units.
@@ -109,10 +115,10 @@ fn gi_sample_cascade(
     let vis_inner = gi_probe_volume.params.z;
     let reloc_on = (gi_probe_volume.counts.z & 1u) != 0u;
 
-    // Cap bias to 0.35 m so coarser cascades (2.5 m, 6 m, 16 m) never push the sample point
-    // across thin walls or interior room boundaries.
-    let bias = min(gi_probe_volume.params.x * spacing, 0.35);
-    let biased = world_position + (N_geo * 0.35 + V * 0.65) * bias;
+    // Cap bias to 0.08 m along a normal-heavy direction so coarser cascades (2.5 m, 6 m, 16 m)
+    // never push the sample point across 0.15 m walls or slabs.
+    let bias = min(gi_probe_volume.params.x * spacing, 0.08);
+    let biased = world_position + normalize(N_geo * 0.75 + V * 0.25) * bias;
     // Probe space: logical probe (0,0,0) at 0.
     let local = clamp((biased - cas.origin_spacing.xyz) / spacing - 0.5, vec3(0.0), vec3<f32>(dims - 1u));
     let base = min(vec3<u32>(local), dims - 1u);
@@ -121,9 +127,9 @@ fn gi_sample_cascade(
     var sum = vec3(0.0);
     var sky_sum = 0.0;
     var weight_sum = 0.0;
-    var fb_sum = vec3(0.0);
-    var fb_sky = 0.0;
-    var fb_weight = 0.0;
+    var raw_vis_sum = 0.0;
+    var front_weight_sum = 0.0;
+    var front_any = false;
     for (var i = 0u; i < 8u; i++) {
         let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
         let c = min(base + offset, dims - 1u);
@@ -146,10 +152,16 @@ fn gi_sample_cascade(
         if (n_dot <= 0.0) {
             continue;
         }
+        let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
+        let tri_w = tri.x * tri.y * tri.z;
+        if (tri_w > 0.0) {
+            front_any = true;
+        }
         let front_w = smoothstep(0.0, 0.2, n_dot);
-        var w = front_w;
 
-        // Chebyshev visibility from the probe's distance moments towards the biased point.
+        // Chebyshev visibility from the probe's distance moments towards the biased point, with a
+        // world-space-capped minimum variance floor (~3-3.5 cm) so coarse cascades never blow open
+        // 0.15 m walls while thin rugs/furniture stay free of variance collapse.
         let to_point = biased - probe_position;
         let distance = max(length(to_point), 0.0001);
         let moments = textureSampleLevel(
@@ -158,50 +170,53 @@ fn gi_sample_cascade(
             gi_cascade_atlas_uv(s, dims.x, row_offset, gi_oct_encode(to_point / distance), vis_inner, vis_size),
             0.0,
         ).rg;
+        var raw_vis_w = 1.0;
         if (distance > moments.x) {
-            let variance = abs(moments.x * moments.x - moments.y);
+            let min_std = min(0.03 * spacing, 0.035);
+            let min_var = min_std * min_std;
+            let variance = max(abs(moments.x * moments.x - moments.y), min_var);
             let d = distance - moments.x;
             let chebyshev = variance / (variance + d * d);
-            w *= max(chebyshev * chebyshev * chebyshev, 0.0);
+            raw_vis_w = max(chebyshev * chebyshev * chebyshev, 0.0);
         }
-        // Crush tiny weights (light leaking through a tiny visibility is very visible).
+        // Crush tiny visibility weights for relative probe selection only (so occluded outdoor
+        // probes lose to visible indoor probes without turning slight grazing self-shadowing
+        // into dark patches via `conf`).
+        var vis_w = raw_vis_w;
         let crush = 0.2;
-        if (w < crush) {
-            w *= w * w / (crush * crush);
+        if (vis_w < crush) {
+            vis_w *= vis_w * vis_w / (crush * crush);
         }
-        let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
-        let tri_w = tri.x * tri.y * tri.z;
-        w *= tri_w;
         let fw = front_w * tri_w;
+        let w = fw * vis_w;
+        front_weight_sum += fw;
+        raw_vis_sum += fw * raw_vis_w;
 
-        let irr_tex = textureSampleLevel(
-            gi_probe_irradiance_atlas,
-            gi_probe_sampler,
-            gi_cascade_atlas_uv(s, dims.x, row_offset, irr_oct, irr_inner, irr_size),
-            0.0,
-        );
-        let sqrt_irr = sqrt(max(irr_tex.rgb, vec3(0.0)));
-        let sky_a = saturate(irr_tex.a);
         if (w > 0.0) {
+            let irr_tex = textureSampleLevel(
+                gi_probe_irradiance_atlas,
+                gi_probe_sampler,
+                gi_cascade_atlas_uv(s, dims.x, row_offset, irr_oct, irr_inner, irr_size),
+                0.0,
+            );
+            let sqrt_irr = sqrt(max(irr_tex.rgb, vec3(0.0)));
+            let sky_a = saturate(irr_tex.a);
             sum += sqrt_irr * w;
             sky_sum += sky_a * w;
             weight_sum += w;
         }
-        if (fw > 0.0) {
-            fb_sum += sqrt_irr * fw;
-            fb_sky += sky_a * fw;
-            fb_weight += fw;
-        }
     }
-    if (weight_sum > 1e-6) {
+    if (weight_sum > 1e-6 && front_weight_sum > 1e-6) {
         let s_rgb = sum / weight_sum;
-        return GiProbeSample(s_rgb * s_rgb * gi_probe_volume.params.y, saturate(sky_sum / weight_sum), true);
+        let sky = saturate(sky_sum / weight_sum);
+        // Confidence from uncrushed Chebyshev^3 visibility ratio: seals 0.15 m walls (~5e-5)
+        // while avoiding false dark patches on grazing floors, rugs, and furniture (~0.008+).
+        let raw_vis_ratio = saturate(raw_vis_sum / front_weight_sum);
+        let conf = smoothstep(0.0, 0.004, raw_vis_ratio);
+        return GiProbeSample(s_rgb * s_rgb * gi_probe_volume.params.y * conf, sky * conf, true);
     }
-    if (fb_weight > 1e-6) {
-        // Soft occluded fallback when every front-side probe was crushed by Chebyshev (e.g. under
-        // rugs/furniture) — avoids razor-sharp binary black holes or unoccluded sky fallbacks.
-        let s_rgb = fb_sum / fb_weight;
-        return GiProbeSample(s_rgb * s_rgb * gi_probe_volume.params.y * 0.25, saturate(fb_sky / fb_weight) * 0.25, true);
+    if (front_any) {
+        return GiProbeSample(vec3(0.0), 0.0, true);
     }
     return GiProbeSample(vec3(0.0), 0.0, false);
 }
@@ -239,13 +254,15 @@ fn gi_probe_sample_geo(world_position: vec3<f32>, N: vec3<f32>, N_geo: vec3<f32>
         }
         if (k + 1u < count) {
             // Distance in probe cells from the cascade boundary; outermost probe centres sit at 0.5.
+            // Blend smoothly across a 2.5-cell shell (2.5 m in C0, 5 m in C1) so cascade handoffs
+            // never pop abruptly as the player walks toward a doorway or wall.
             let edge_lo = min(local_box.x, min(local_box.y, local_box.z));
             let edge_hi = min(dims_f.x - local_box.x, min(dims_f.y - local_box.y, dims_f.z - local_box.z));
             let edge_dist = min(edge_lo, edge_hi);
-            if (edge_dist < 1.5) {
+            if (edge_dist < 3.0) {
                 let coarse = gi_sample_cascade(k + 1u, world_position, N_geo, V, irr_oct, irr_size, vis_size);
                 if (coarse.valid) {
-                    let t = smoothstep(0.5, 1.5, edge_dist);
+                    let t = smoothstep(0.5, 3.0, edge_dist);
                     return GiProbeSample(
                         mix(coarse.irradiance, fine.irradiance, t),
                         mix(coarse.sky_visibility, fine.sky_visibility, t),

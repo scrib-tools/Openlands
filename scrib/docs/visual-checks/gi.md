@@ -96,14 +96,14 @@
   - Looking out the doorway/window (`new window from inside`) with `Alt+6` (Patry local exposure) on vs off: is the bright street legible without halos or washed-out indoor shade?
   - Walking between the street and the room (try `Exposure mode: standard` vs `auto`): is adaptation smooth without `exposure.enclosed` raycasts?
   - At `Evening 19:00` / dusk: is the abrupt lighting jump (`BG-686`) gone?
-- Status: **FAIL** (owner 2026-12-29, branch `refactor/lighting-v2` at `7b74bd20d`, `gi/probe_update` ~0.11–0.13 ms on 404 meshes):
-  - **Broken visually across multiple systems:**
-    1. **Randomly moving, sharp-cut dark shadow patches indoors** on floor/rugs/furniture (persisted after `7b74bd20d`; changed appearance slightly but still severe; unaffected by Patry/IBL/relocation toggles). Likely caused by the hard `1e-6 → 0.25×` B4 fallback step in `gi_probes.wesl:196-205` combined with rotated-ray probe visibility/backface variance (also flagged in Opus 5.6 re-review item 1).
-    2. **Conflicting systems on see-through cloth** (room divider screen): works intermittently / sometimes barely works (`see-through-light` O1 volume + `effective_sky_vis` + DDGI interaction).
-    3. **Night outdoors completely overblown + two darker camera-following squares on the ground** (visible cascade footprints — Cascade 0 / Cascade 1 boxes — darker than the overexposed surrounding ground outside the cascades, likely `exposure.mode=standard` / `Patry local exposure` / DDGI vs environment-map mismatch at night!).
-  - **Remaining Opus 5.6 re-review items on `7b74bd20d` (verdict: PASS WITH FIXES, code-only):**
-    1. `gi_probes.wesl:196-205`: hard `1e-6` → `0.25×` step and visibility-ignoring `fb_sum` leak (skips coarser cascades); needs smooth blend after walking coarser cascades.
-    2. `particles.wesl:161-168,183` (and `terrain.wesl:382`, `water_material.wesl:550`): missing `gi_probe_sky_occlusion_enabled()` gate on separate-interior ambient floor.
-    3. `ol_gi_bevy/src/render.rs:683-699`: same-worldspace teleport flashes GI black for 4–16 frames while probes re-trace; also order `prepare` `.after(prepare_raytracing_scene_bind_group)` and cap second-bounce bias in `probe_update.wesl:200`.
-    4. Minor: one-sided backface EMA hysteresis for inactive probes (`probe_update.wesl:396-400`), CPU twin `ddgi.rs` still at 0.25 threshold, valley/translucent fog not GI-occluded, triplicated air-visibility shader helper.
-  - **Do NOT proceed to Stage 4c (O1 retirement)** until all visual failures above are diagnosed cleanly from first principles and re-verified by the owner.
+- Status: **partial PASS** (owner 2026-12-29, `refactor/lighting-v2`, `gi/probe_update` ~0.31–0.38 ms at 1,024 probes × 128 rays, `20×8×20` × 4 cascades `[1.0, 2.0, 5.0, 14.0] m`, 404 BLAS meshes):
+  - **Resolved:**
+    - Night jump (`11:00 -> 23:00`) clean across all 4 cascades (irradiance history reset + settle refresh preserves geometry/relocation).
+    - Double-sided cloth + `-N` transmission GI sampling + `gi_probe_sky_occlusion_enabled()` gates on terrain/water/particles.
+    - Afar-to-near sudden interior darkening ("1- it's okay"): wider C0 (`±10 m`), finer C1 (`2.0 m`), 2.5-cell blend shell, `DEPTH_SHARPNESS = 36`, world-capped `min_var` (3–3.5 cm), clamped `enclose_dist`.
+    - Majority of close-range moving dark patches & indoor shadow crawl fixed via NVIDIA RTXGI 32-fixed-ray prefix for deterministic relocation/classification, `-closest_front_dir` push (no sky-ray random walk), same-frame re-trace on relocation, `1/n` convergence ramp + `0.985` static visibility hysteresis, and uncrushed `chebyshev³` `conf`.
+    - Added live console GI-only debug view: `gi.debug off|irradiance|diffuse|sky_vis`.
+  - **Remaining small items before Stage 4c (O1 retirement):**
+    1. A few subtle moving dark patches in close range and slight residual indoor shadow movement still visible ("2- most of them yes but there are still some; 3- almost, some of them still move").
+    2. `GI-v2-1` (`level-gi-rooms`) + Stage 4b (`exposure.mode=standard` / thunderstorm indoors + Patry local exposure) awaiting owner look.
+    3. Balmora real-town `ab gi.cascades.enabled false,true` perf measurement before switching `gi.cascades.enabled` on by default or retiring O1.

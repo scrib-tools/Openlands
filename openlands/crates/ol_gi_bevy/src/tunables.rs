@@ -23,18 +23,18 @@ pub const RELOCATION_ENABLED: Def<bool> = def!(bool "gi.relocation.enabled" = tr
     .source(Source::Industry("Majercik et al. 2019 / RTXGI"));
 
 /// `gi.cascades.probes_per_frame`: total probe updates traced per frame across all outdoor cascades.
-pub const CASCADES_PROBES_PER_FRAME: Def<i64> = def!(int "gi.cascades.probes_per_frame" = 512)
+pub const CASCADES_PROBES_PER_FRAME: Def<i64> = def!(int "gi.cascades.probes_per_frame" = 1024)
     .range(64, 4096)
     .unit(Unit::Count)
     .help("Probes re-traced per frame across all exterior DDGI cascades")
     .source(Source::Guess);
 
 /// `gi.cascades.rays`: rays traced per probe update in exterior cascades (clamped to `ol_gi::MAX_RAYS`).
-pub const CASCADES_RAYS: Def<i64> = def!(int "gi.cascades.rays" = 64)
-    .range(16, 64)
+pub const CASCADES_RAYS: Def<i64> = def!(int "gi.cascades.rays" = 128)
+    .range(16, 128)
     .unit(Unit::Count)
-    .help("Rays traced per probe update in exterior DDGI cascades")
-    .source(Source::Industry("Majercik et al. 2019"));
+    .help("Rays traced per probe update in exterior DDGI cascades (32 fixed + remaining rotated)")
+    .source(Source::Industry("Majercik et al. 2019 / RTXGI"));
 
 /// `gi.cascades.intensity`: irradiance multiplier applied when sampling exterior cascades.
 pub const CASCADES_INTENSITY: Def<f32> = def!(float "gi.cascades.intensity" = 1.0)
@@ -55,6 +55,13 @@ pub const BLAS_MAX_BUILDS_PER_FRAME: Def<i64> = def!(int "gi.blas.max_builds_per
     .help("Maximum ray-tracing BLAS builds submitted per frame during exterior cell streaming")
     .source(Source::Guess);
 
+/// `gi.debug`: live GI-only visualization in the PBR shader (`off`, `irradiance`, `diffuse`, `sky_vis`).
+// spec: openlands/docs/specs/lighting-v2.md
+pub const DEBUG_VIEW: Def<&'static str> = def!(choice "gi.debug" = "off")
+    .choices(&["off", "irradiance", "diffuse", "sky_vis"])
+    .help("GI debug view: off (normal PBR), irradiance (pure GI on neutral grey), diffuse (GI x albedo only, no direct/specular), sky_vis (probe sky-hit visibility 0..1)")
+    .source(Source::Owner("2026-12-29: GI-only view via dev console"));
+
 /// Every tunable declared by `ol_gi_bevy`.
 pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &CASCADES_ENABLED,
@@ -64,4 +71,5 @@ pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &CASCADES_INTENSITY,
     &CASCADES_AMBIENT_SCALE,
     &BLAS_MAX_BUILDS_PER_FRAME,
+    &DEBUG_VIEW,
 ];
