@@ -622,21 +622,24 @@ fn aerial_view_lut_compiles_with_and_without_the_key_split() {
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
 }
 
-/// Patch LSO, A3 key split: `render_sky` without the def is the stock pass (bindings 0-13, nothing
-/// of the shafts linked) in every MSAA / dual-source variant; with it, it adds the occlusion (14,
-/// 15) and the key LUT (16) and masks only the key light's single scattering (no whole-in-scatter
-/// multiply left in the source).
+/// Patch LSO, A3 key split + lighting-v2 DDGI indoor aerial occlusion: `render_sky` without the
+/// light-shafts def links bindings 0-13 + 17-20 (DDGI probe volume, nothing of the shafts linked)
+/// in every MSAA / dual-source variant; with it, it adds the occlusion (14, 15) and the key LUT
+/// (16) and masks only the key light's single scattering (no whole-in-scatter multiply left in the
+/// source).
 #[test]
 fn render_sky_masks_only_the_key_single_scattering() {
     let def = bevy_pbr::ATMOSPHERE_LIGHT_SHAFTS_DEF;
     let mut failures = Vec::new();
+    let expected_stock: Vec<u32> = (0..=13).chain(17..=20).collect();
+    let expected_shafts: Vec<u32> = (0..=20).collect();
     for base in [&[][..], &["MULTISAMPLED"][..], &["DUAL_SOURCE_BLENDING"][..], &["DUAL_SOURCE_BLENDING", "MULTISAMPLED"][..]] {
         match compile("bevy_pbr::atmosphere::render_sky", base) {
             Ok(wgsl) => {
                 if wgsl.contains("light_shaft") || wgsl.contains("aerial_view_key_lut") || wgsl.contains("mask_key_single") {
                     failures.push(format!("{base:?}: stock pass links the shafts"));
                 }
-                if bindings(&wgsl) != (0..=13).collect::<Vec<u32>>() {
+                if bindings(&wgsl) != expected_stock {
                     failures.push(format!("{base:?}: stock bindings {:?}", bindings(&wgsl)));
                 }
             }
@@ -648,7 +651,7 @@ fn render_sky_masks_only_the_key_single_scattering() {
                 if !(wgsl.contains("mask_key_single(") && wgsl.contains("sample_aerial_view_key_lut(") && wgsl.contains("light_shaft_occlusion(")) {
                     failures.push(format!("{defs:?}: no key split mask"));
                 }
-                if bindings(&wgsl) != (0..=16).collect::<Vec<u32>>() {
+                if bindings(&wgsl) != expected_shafts {
                     failures.push(format!("{defs:?}: bindings {:?}", bindings(&wgsl)));
                 }
             }

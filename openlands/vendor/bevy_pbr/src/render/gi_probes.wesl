@@ -79,11 +79,12 @@ struct GiProbeSample {
 }
 
 // Samples a single cascade `k` at `world_position` with toroidal wrapping, per-probe relocation,
-// inactive-probe skipping, smooth back-face weight and Chebyshev visibility.
+// inactive-probe skipping, front-hemisphere backface rejection (using geometric normal `N_geo`)
+// and Chebyshev visibility.
 fn gi_sample_cascade(
     k: u32,
     world_position: vec3<f32>,
-    N: vec3<f32>,
+    N_geo: vec3<f32>,
     V: vec3<f32>,
     irr_oct: vec2<f32>,
     irr_size: vec2<f32>,
@@ -103,7 +104,7 @@ fn gi_sample_cascade(
     let reloc_on = (gi_probe_volume.counts.z & 1u) != 0u;
 
     let bias = gi_probe_volume.params.x * spacing;
-    let biased = world_position + (N * 0.2 + V * 0.8) * bias;
+    let biased = world_position + (N_geo * 0.35 + V * 0.65) * bias;
     // Probe space: logical probe (0,0,0) at 0.
     let local = clamp((biased - cas.origin_spacing.xyz) / spacing - 0.5, vec3(0.0), vec3<f32>(dims - 1u));
     let base = min(vec3<u32>(local), dims - 1u);
@@ -126,10 +127,15 @@ fn gi_sample_cascade(
         let reloc = select(vec3(0.0), state.xyz, reloc_on);
         let probe_position = cas.origin_spacing.xyz + (vec3<f32>(c) + 0.5) * spacing + reloc;
 
-        // Smooth back-face: probes behind the surface fade, never fully (DDGI's (x+1)/2 squared + 0.2).
+        // Strict front-hemisphere backface rejection (Majercik et al. 2021 / RTXGI 1.2): probes
+        // behind the geometric surface plane cannot illuminate a thin-walled interior from outside
+        // (no +0.2 floor, which leaks roof-edge exterior probes into wall/ceiling junctions).
         let true_dir = normalize(probe_position - world_position);
-        var w = (dot(true_dir, N) + 1.0) * 0.5;
-        w = w * w + 0.2;
+        let n_dot = dot(true_dir, N_geo);
+        if (n_dot <= 0.0) {
+            continue;
+        }
+        var w = smoothstep(0.0, 0.2, n_dot);
 
         // Chebyshev visibility from the probe's distance moments towards the biased point.
         let to_point = biased - probe_position;
@@ -146,7 +152,6 @@ fn gi_sample_cascade(
             let chebyshev = variance / (variance + d * d);
             w *= max(chebyshev * chebyshev * chebyshev, 0.0);
         }
-        w = max(w, 0.000001);
         // Crush tiny weights (light leaking through a tiny visibility is very visible).
         let crush = 0.2;
         if (w < crush) {
@@ -154,6 +159,9 @@ fn gi_sample_cascade(
         }
         let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
         w *= tri.x * tri.y * tri.z;
+        if (w <= 0.0) {
+            continue;
+        }
 
         let irr_tex = textureSampleLevel(
             gi_probe_irradiance_atlas,
@@ -165,18 +173,18 @@ fn gi_sample_cascade(
         sky_sum += saturate(irr_tex.a) * w;
         weight_sum += w;
     }
-    if (weight_sum <= 0.0) {
+    if (weight_sum <= 1e-8) {
         return GiProbeSample(vec3(0.0), 1.0, false);
     }
     let s_rgb = sum / weight_sum;
     return GiProbeSample(s_rgb * s_rgb * gi_probe_volume.params.y, saturate(sky_sum / weight_sum), true);
 }
 
-// Diffuse irradiance / pi and directional sky visibility at a surface point (unit normal N, unit
-// direction to the eye V), in the units of Bevy's environment map diffuse: selects the finest
-// cascade containing `world_position` and smoothly blends over its outer 1-probe shell into the
-// next coarser cascade when present.
-fn gi_probe_sample(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> GiProbeSample {
+// Diffuse irradiance / pi and directional sky visibility at a surface point (shading normal N,
+// geometric normal N_geo, unit direction to the eye V), in the units of Bevy's environment map
+// diffuse: selects the finest cascade containing `world_position` and smoothly blends over its
+// outer 1-probe shell into the next coarser cascade when present.
+fn gi_probe_sample_geo(world_position: vec3<f32>, N: vec3<f32>, N_geo: vec3<f32>, V: vec3<f32>) -> GiProbeSample {
     let count = min(gi_probe_volume.counts.x, 4u);
     if (count == 0u || gi_probe_volume.counts.y == 0u) {
         return GiProbeSample(vec3(0.0), 1.0, false);
@@ -196,17 +204,17 @@ fn gi_probe_sample(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> GiP
         if (any(local_box < vec3(0.0)) || any(local_box > dims_f)) {
             continue;
         }
-        let fine = gi_sample_cascade(k, world_position, N, V, irr_oct, irr_size, vis_size);
+        let fine = gi_sample_cascade(k, world_position, N_geo, V, irr_oct, irr_size, vis_size);
         if (k + 1u < count) {
             // Distance in probe cells from the cascade boundary; outermost probe centres sit at 0.5.
             let edge_lo = min(local_box.x, min(local_box.y, local_box.z));
             let edge_hi = min(dims_f.x - local_box.x, min(dims_f.y - local_box.y, dims_f.z - local_box.z));
             let edge_dist = min(edge_lo, edge_hi);
             if (!fine.valid) {
-                return gi_sample_cascade(k + 1u, world_position, N, V, irr_oct, irr_size, vis_size);
+                return gi_sample_cascade(k + 1u, world_position, N_geo, V, irr_oct, irr_size, vis_size);
             }
             if (edge_dist < 1.5) {
-                let coarse = gi_sample_cascade(k + 1u, world_position, N, V, irr_oct, irr_size, vis_size);
+                let coarse = gi_sample_cascade(k + 1u, world_position, N_geo, V, irr_oct, irr_size, vis_size);
                 if (coarse.valid) {
                     let t = smoothstep(0.5, 1.5, edge_dist);
                     return GiProbeSample(
@@ -220,6 +228,10 @@ fn gi_probe_sample(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> GiP
         return fine;
     }
     return GiProbeSample(vec3(0.0), 1.0, false);
+}
+
+fn gi_probe_sample(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> GiProbeSample {
+    return gi_probe_sample_geo(world_position, N, N, V);
 }
 
 fn gi_probe_irradiance(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> vec3<f32> {

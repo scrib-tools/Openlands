@@ -962,7 +962,7 @@ fn apply_pbr_lighting(
     var gi_sky_vis = 1.0;
     @if(GI_PROBES)
     if (!found_diffuse_indirect) {
-        let gi = gi_probes::gi_probe_sample(in.world_position.xyz, in.N, in.V);
+        let gi = gi_probes::gi_probe_sample_geo(in.world_position.xyz, in.N, normalize(in.world_normal), in.V);
         if (gi.valid) {
             indirect_light += gi.irradiance * diffuse_color * diffuse_occlusion;
             found_diffuse_indirect = true;

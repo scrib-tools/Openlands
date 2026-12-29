@@ -35,13 +35,14 @@
     objects: [
         (name: "ground", shape: Ground(size: (120.0, 120.0)), material: Floor, no_shelter: true),
 
-        // 1. Sealed windowless 0.15 m thin-wall box (interior 6 x 3.2 x 6 m, zero openings).
+        // 1. Sealed windowless 0.15 m thin-wall box (interior 6 x 3.2 x 6 m, zero openings,
+        //    non-overlapping joinery so there is zero Z-fighting at wall/floor/roof/corner seams).
         (name: "sealed-floor", shape: Box(size: (6.30, 0.15, 6.30)), at: (-14.0, 0.0, 0.0), material: Grey),
         (name: "sealed-roof", shape: Box(size: (6.30, 0.15, 6.30)), at: (-14.0, 3.35, 0.0), material: Grey),
-        (name: "sealed-north", shape: Box(size: (6.30, 3.50, 0.15)), at: (-14.0, 0.0, -3.075), material: Grey),
-        (name: "sealed-south", shape: Box(size: (6.30, 3.50, 0.15)), at: (-14.0, 0.0, 3.075), material: Grey),
-        (name: "sealed-west", shape: Box(size: (0.15, 3.50, 6.30)), at: (-17.075, 0.0, 0.0), material: Grey),
-        (name: "sealed-east", shape: Box(size: (0.15, 3.50, 6.30)), at: (-10.925, 0.0, 0.0), material: Grey),
+        (name: "sealed-north", shape: Box(size: (6.30, 3.20, 0.15)), at: (-14.0, 0.15, -3.075), material: Grey),
+        (name: "sealed-south", shape: Box(size: (6.30, 3.20, 0.15)), at: (-14.0, 0.15, 3.075), material: Grey),
+        (name: "sealed-west", shape: Box(size: (0.15, 3.20, 6.00)), at: (-17.075, 0.15, 0.0), material: Grey),
+        (name: "sealed-east", shape: Box(size: (0.15, 3.20, 6.00)), at: (-10.925, 0.15, 0.0), material: Grey),
         // Polished metal & white reference blocks inside the sealed box (must show zero sky reflection/glow).
         (name: "sealed-metal", shape: Box(size: (0.8, 0.8, 0.8)), at: (-14.8, 0.15, -1.0), material: Metal),
         (name: "sealed-white", shape: Box(size: (0.8, 0.8, 0.8)), at: (-13.2, 0.15, -1.0), material: White),
@@ -49,17 +50,17 @@
         // 2. Windowed room (interior 6 x 3.2 x 6 m, 0.20 m walls, south window + east doorway).
         (name: "win-floor", shape: Box(size: (6.40, 0.15, 6.40)), at: (0.0, 0.0, 0.0), material: Orange),
         (name: "win-roof", shape: Box(size: (6.40, 0.20, 6.40)), at: (0.0, 3.35, 0.0), material: White),
-        (name: "win-north", shape: Box(size: (6.40, 3.55, 0.20)), at: (0.0, 0.0, -3.10), material: White),
-        (name: "win-west", shape: Box(size: (0.20, 3.55, 6.40)), at: (-3.10, 0.0, 0.0), material: White),
+        (name: "win-north", shape: Box(size: (6.40, 3.20, 0.20)), at: (0.0, 0.15, -3.10), material: White),
+        (name: "win-west", shape: Box(size: (0.20, 3.20, 6.00)), at: (-3.10, 0.15, 0.0), material: White),
         // South wall with 2.0 x 1.4 m window opening (x in -1..+1, y in 1.1..2.5).
-        (name: "win-south-sill", shape: Box(size: (6.40, 1.10, 0.20)), at: (0.0, 0.0, 3.10), material: Grey),
-        (name: "win-south-lintel", shape: Box(size: (6.40, 1.05, 0.20)), at: (0.0, 2.50, 3.10), material: Grey),
+        (name: "win-south-sill", shape: Box(size: (6.40, 0.95, 0.20)), at: (0.0, 0.15, 3.10), material: Grey),
+        (name: "win-south-lintel", shape: Box(size: (6.40, 0.85, 0.20)), at: (0.0, 2.50, 3.10), material: Grey),
         (name: "win-south-left", shape: Box(size: (2.20, 1.40, 0.20)), at: (-2.10, 1.10, 3.10), material: Grey),
         (name: "win-south-right", shape: Box(size: (2.20, 1.40, 0.20)), at: (2.10, 1.10, 3.10), material: Grey),
         // East wall with 1.4 x 2.3 m doorway (z in 0.3..1.7, y in 0.15..2.45).
-        (name: "win-east-north", shape: Box(size: (0.20, 3.55, 3.50)), at: (3.10, 0.0, -1.45), material: Grey),
-        (name: "win-east-south", shape: Box(size: (0.20, 3.55, 1.50)), at: (3.10, 0.0, 2.45), material: Grey),
-        (name: "win-east-lintel", shape: Box(size: (0.20, 1.10, 1.40)), at: (3.10, 2.45, 1.00), material: Grey),
+        (name: "win-east-north", shape: Box(size: (0.20, 3.20, 3.30)), at: (3.10, 0.15, -1.35), material: Grey),
+        (name: "win-east-south", shape: Box(size: (0.20, 3.20, 1.30)), at: (3.10, 0.15, 2.35), material: Grey),
+        (name: "win-east-lintel", shape: Box(size: (0.20, 0.90, 1.40)), at: (3.10, 2.45, 1.00), material: Grey),
         // Table + metal block inside the windowed room.
         (name: "win-table", shape: Box(size: (1.4, 0.8, 0.9)), at: (-1.4, 0.15, 0.4), material: White),
         (name: "win-metal", shape: Box(size: (0.5, 0.5, 0.5)), at: (-1.4, 0.95, 0.4), material: Metal),
@@ -70,18 +71,18 @@
 
         // 4. Two-story house (8 x 6.2 x 8 m at z = -14): upper floor slab divides lower & upper stories.
         (name: "two-floor-1", shape: Box(size: (8.40, 0.15, 8.40)), at: (0.0, 0.0, -14.0), material: Grey),
-        (name: "two-floor-2", shape: Box(size: (8.40, 0.20, 8.40)), at: (0.0, 3.15, -14.0), material: Grey),
+        (name: "two-floor-2", shape: Box(size: (8.00, 0.20, 8.00)), at: (0.0, 3.15, -14.0), material: Grey),
         (name: "two-roof", shape: Box(size: (8.40, 0.20, 8.40)), at: (0.0, 6.35, -14.0), material: Grey),
-        (name: "two-north", shape: Box(size: (8.40, 6.55, 0.20)), at: (0.0, 0.0, -18.10), material: White),
-        (name: "two-west", shape: Box(size: (0.20, 6.55, 8.40)), at: (-4.10, 0.0, -14.0), material: White),
-        (name: "two-east", shape: Box(size: (0.20, 6.55, 8.40)), at: (4.10, 0.0, -14.0), material: White),
+        (name: "two-north", shape: Box(size: (8.40, 6.20, 0.20)), at: (0.0, 0.15, -18.10), material: White),
+        (name: "two-west", shape: Box(size: (0.20, 6.20, 8.00)), at: (-4.10, 0.15, -14.0), material: White),
+        (name: "two-east", shape: Box(size: (0.20, 6.20, 8.00)), at: (4.10, 0.15, -14.0), material: White),
         // Ground-floor south wall with doorway (x in -1..+1, y in 0.15..2.40).
-        (name: "two-south-lo-l", shape: Box(size: (3.20, 3.15, 0.20)), at: (-2.60, 0.0, -9.90), material: Grey),
-        (name: "two-south-lo-r", shape: Box(size: (3.20, 3.15, 0.20)), at: (2.60, 0.0, -9.90), material: Grey),
+        (name: "two-south-lo-l", shape: Box(size: (3.20, 3.00, 0.20)), at: (-2.60, 0.15, -9.90), material: Grey),
+        (name: "two-south-lo-r", shape: Box(size: (3.20, 3.00, 0.20)), at: (2.60, 0.15, -9.90), material: Grey),
         (name: "two-south-lo-top", shape: Box(size: (2.00, 0.75, 0.20)), at: (0.0, 2.40, -9.90), material: Grey),
         // Upper-floor south wall with wide bright window (x in -2.5..+2.5, y in 4.0..5.7).
-        (name: "two-south-hi-sill", shape: Box(size: (8.40, 0.65, 0.20)), at: (0.0, 3.35, -9.90), material: Grey),
-        (name: "two-south-hi-top", shape: Box(size: (8.40, 0.85, 0.20)), at: (0.0, 5.70, -9.90), material: Grey),
+        (name: "two-south-hi-sill", shape: Box(size: (8.40, 0.85, 0.20)), at: (0.0, 3.15, -9.90), material: Grey),
+        (name: "two-south-hi-top", shape: Box(size: (8.40, 0.65, 0.20)), at: (0.0, 5.70, -9.90), material: Grey),
         (name: "two-south-hi-l", shape: Box(size: (1.70, 1.70, 0.20)), at: (-3.35, 4.00, -9.90), material: Grey),
         (name: "two-south-hi-r", shape: Box(size: (1.70, 1.70, 0.20)), at: (3.35, 4.00, -9.90), material: Grey),
         // Furniture on ground floor under the second-story slab.

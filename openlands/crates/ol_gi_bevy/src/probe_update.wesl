@@ -218,17 +218,27 @@ fn previous_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
             let to_point = biased - probe_pos;
             let distance = max(length(to_point), 0.0001);
             let dir = to_point / distance;
-            let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
-            var w = (dot(-dir, n) + 1.0) * 0.5;
-            w = w * w + 0.2;
+            let n_dot = dot(-dir, n);
+            if n_dot <= 0.0 {
+                continue;
+            }
+            var w = smoothstep(0.0, 0.2, n_dot);
             let moments = visibility_history[probe * VIS_COUNT + dir_texel(dir, VIS_TEXELS)];
             w *= chebyshev(moments.x, moments.y, distance);
-            w = max(w, 0.000001) * tri.x * tri.y * tri.z;
+            let crush = 0.2;
+            if w < crush {
+                w *= w * w / (crush * crush);
+            }
+            let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
+            w *= tri.x * tri.y * tri.z;
+            if w <= 0.0 {
+                continue;
+            }
             let irradiance = irradiance_history[probe * IRR_COUNT + dir_texel(n, IRR_TEXELS)].rgb;
             sum += sqrt(max(irradiance, vec3(0.0))) * w;
             weight_sum += w;
         }
-        if weight_sum > 0.0 {
+        if weight_sum > 1e-8 {
             let s_rgb = sum / weight_sum;
             return s_rgb * s_rgb;
         }

@@ -12,6 +12,7 @@ import package::atmosphere::{
 
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
 import bevy_render::view::apply_hdr_ceiling;
+import package::render::mesh_view_types::GiProbeVolume;
 
 @if(DUAL_SOURCE_BLENDING)
 enable dual_source_blending;
@@ -44,6 +45,102 @@ struct AtmosphereLightShafts {
 // `light_shafts.light_dir` (`aerial_view_lut.wesl` `ATMOSPHERE_KEY_SINGLE`, same log encoding).
 @if(ATMOSPHERE_LIGHT_SHAFTS)
 @group(0) @binding(16) var aerial_view_key_lut: texture_3d<f32>;
+
+// openlands patch (own, lighting-v2): DDGI probe volume bindings (17..20) for occluding outdoor
+// aerial perspective inside enclosed buildings (`counts.x == 0u` when absent).
+@group(0) @binding(17) var<uniform> gi_probe_volume: GiProbeVolume;
+@group(0) @binding(18) var gi_probe_irradiance_atlas: texture_2d<f32>;
+@group(0) @binding(19) var gi_probe_visibility_atlas: texture_2d<f32>;
+@group(0) @binding(20) var<storage, read> gi_probe_states: array<vec4<f32>>;
+
+fn render_sky_oct_encode(n: vec3<f32>) -> vec2<f32> {
+    let p = n.xy / (abs(n.x) + abs(n.y) + abs(n.z));
+    if n.z < 0.0 {
+        return (1.0 - abs(p.yx)) * select(vec2(-1.0), vec2(1.0), p >= vec2(0.0));
+    }
+    return p;
+}
+
+// Air-point sky visibility in [0, 1] from the finest containing DDGI cascade using relocation,
+// inactive-probe skipping, and Chebyshev visibility so thin walls separate indoor and outdoor air.
+fn render_sky_gi_air_vis(p: vec3<f32>) -> f32 {
+    let count = min(gi_probe_volume.counts.x, 4u);
+    if count == 0u || gi_probe_volume.counts.y == 0u {
+        return 1.0;
+    }
+    let irr_inner = f32(gi_probe_volume.counts.y);
+    let vis_inner = gi_probe_volume.params.z;
+    let reloc_on = (gi_probe_volume.counts.z & 1u) != 0u;
+    let irr_size = vec2<f32>(textureDimensions(gi_probe_irradiance_atlas));
+    let vis_size = vec2<f32>(textureDimensions(gi_probe_visibility_atlas));
+    let oct_up = render_sky_oct_encode(vec3(0.0, 1.0, 0.0));
+    let oct_dn = render_sky_oct_encode(vec3(0.0, -1.0, 0.0));
+    for (var k = 0u; k < count; k += 1u) {
+        let cas = gi_probe_volume.cascades[k];
+        let spacing = cas.origin_spacing.w;
+        if spacing <= 0.0 {
+            continue;
+        }
+        let dims = cas.dims_row_offset.xyz;
+        let local_box = (p - cas.origin_spacing.xyz) / spacing;
+        if any(local_box < vec3(0.0)) || any(local_box > vec3<f32>(dims)) {
+            continue;
+        }
+        let row_offset = cas.dims_row_offset.w;
+        let scroll = cas.scroll_base.xyz;
+        let state_base = cas.scroll_base.w;
+        let local = clamp(local_box - 0.5, vec3(0.0), vec3<f32>(dims - 1u));
+        let base = min(vec3<u32>(local), dims - 1u);
+        let alpha = local - vec3<f32>(base);
+        var sky_sum = 0.0;
+        var w_sum = 0.0;
+        for (var i = 0u; i < 8u; i += 1u) {
+            let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
+            let c = min(base + offset, dims - 1u);
+            let s = (c + scroll) % dims;
+            let slot_idx = s.x + dims.x * (s.y + dims.y * s.z);
+            let state = gi_probe_states[state_base + slot_idx];
+            if state.w < 0.0 {
+                continue;
+            }
+            let reloc = select(vec3(0.0), state.xyz, reloc_on);
+            let probe_pos = cas.origin_spacing.xyz + (vec3<f32>(c) + 0.5) * spacing + reloc;
+            let to_p = p - probe_pos;
+            let dist = max(length(to_p), 0.0001);
+            let tile = vec2<f32>(vec2(s.x + dims.x * s.y, row_offset + s.z));
+            let vis_uv = (tile * (vis_inner + 2.0) + 1.0 + (render_sky_oct_encode(to_p / dist) * 0.5 + 0.5) * vis_inner) / vis_size;
+            let moments = textureSampleLevel(gi_probe_visibility_atlas, atmosphere_lut_sampler, vis_uv, 0.0).rg;
+            var w = 1.0;
+            if dist > moments.x {
+                let variance = abs(moments.x * moments.x - moments.y);
+                let d = dist - moments.x;
+                let cheb = variance / (variance + d * d);
+                w *= max(cheb * cheb * cheb, 0.0);
+            }
+            let crush = 0.2;
+            if w < crush {
+                w *= w * w / (crush * crush);
+            }
+            let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
+            w *= tri.x * tri.y * tri.z;
+            if w <= 0.0 {
+                continue;
+            }
+            let uv_u = (tile * (irr_inner + 2.0) + 1.0 + (oct_up * 0.5 + 0.5) * irr_inner) / irr_size;
+            let uv_d = (tile * (irr_inner + 2.0) + 1.0 + (oct_dn * 0.5 + 0.5) * irr_inner) / irr_size;
+            let sky_v = 0.5 * (
+                saturate(textureSampleLevel(gi_probe_irradiance_atlas, atmosphere_lut_sampler, uv_u, 0.0).a)
+                + saturate(textureSampleLevel(gi_probe_irradiance_atlas, atmosphere_lut_sampler, uv_d, 0.0).a)
+            );
+            sky_sum += sky_v * w;
+            w_sum += w;
+        }
+        if w_sum > 1e-8 {
+            return saturate(sky_sum / w_sum);
+        }
+    }
+    return 1.0;
+}
 
 // `functions.wesl` `sample_aerial_view_lut` on the key LUT: same uvw, first-slice fade and `exp`.
 @if(ATMOSPHERE_LIGHT_SHAFTS)
@@ -197,6 +294,18 @@ fn main(in: FullscreenVertexOutput) -> RenderSkyOutput {
                 let key_single = sample_aerial_view_key_lut(in.uv, t);
                 inscattering = mask_key_single(inscattering, key_single, light_shaft_occlusion(in.uv, ray_dir_ws, t));
             }
+        }
+        // openlands patch (own, lighting-v2): outdoor aerial perspective only scatters where the
+        // air along the camera-to-surface segment sees open sky; inside enclosed rooms covered by
+        // the DDGI probe volume, modulate near-field aerial inscattering by DDGI sky visibility
+        // so sunlit outdoor Rayleigh/Mie haze never fills dark interiors while distant landscapes
+        // viewed through windows keep full aerial perspective.
+        if gi_probe_volume.counts.x > 0u {
+            let p_cam = view.world_position;
+            let p_hit = p_cam + ray_dir_ws * t;
+            let vis_mid = render_sky_gi_air_vis(mix(p_cam, p_hit, 0.5));
+            let vis_hit = render_sky_gi_air_vis(p_hit - ray_dir_ws * min(t * 0.1, 0.15));
+            inscattering *= 0.5 * (vis_mid + vis_hit);
         }
     }
 

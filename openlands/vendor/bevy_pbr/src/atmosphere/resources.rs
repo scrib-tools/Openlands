@@ -1,6 +1,6 @@
 use crate::{
-    ExtractedAtmosphere, GpuLights, GpuScatteringMedium, LightMeta, ScatteringMediumSampler,
-    MAX_MEDIUM_TERMS,
+    ExtractedAtmosphere, GiProbeVolumeUniform, GiProbeVolumeView, GpuLights, GpuScatteringMedium,
+    LightMeta, ScatteringMediumSampler, MAX_MEDIUM_TERMS,
 };
 use bevy_asset::{load_embedded_asset, AssetId, Handle};
 use bevy_camera::{Camera, Camera3d};
@@ -57,6 +57,11 @@ pub(crate) struct RenderSkyBindGroupLayouts {
     /// without and with MSAA.
     pub render_sky_light_shafts: BindGroupLayoutDescriptor,
     pub render_sky_light_shafts_msaa: BindGroupLayoutDescriptor,
+    /// openlands patch (own, lighting-v2): fallback DDGI probe-volume bindings (17..20) used
+    /// when a view has no `GiProbeVolumeView` (`counts.x == 0`, no-op).
+    pub gi_fallback_uniform: Buffer,
+    pub gi_fallback_states: Buffer,
+    pub gi_fallback_tex: TextureView,
     pub fullscreen_shader: FullscreenShader,
     pub fragment_shader: Handle<Shader>,
 }
@@ -242,111 +247,123 @@ fn aerial_view_lut_storage() -> BindGroupLayoutEntryBuilder {
 
 impl FromWorld for RenderSkyBindGroupLayouts {
     fn from_world(world: &mut World) -> Self {
-        let render_sky = BindGroupLayoutDescriptor::new(
+        let render_sky = render_sky_layout(
             "render_sky_bind_group_layout",
-            &BindGroupLayoutEntries::with_indices(
-                ShaderStages::FRAGMENT,
-                (
-                    (0, uniform_buffer::<GpuAtmosphere>(true)),
-                    (1, uniform_buffer::<GpuAtmosphereSettings>(true)),
-                    (2, uniform_buffer::<AtmosphereTransform>(true)),
-                    (3, uniform_buffer::<ViewUniform>(true)),
-                    (4, uniform_buffer::<GpuLights>(true)),
-                    // scattering medium luts and sampler
-                    (5, texture_2d(TextureSampleType::default())),
-                    (6, texture_2d(TextureSampleType::default())),
-                    (7, sampler(SamplerBindingType::Filtering)),
-                    // atmosphere luts and sampler
-                    (8, texture_2d(TextureSampleType::default())), // transmittance
-                    (9, texture_2d(TextureSampleType::default())), // multiscattering
-                    (10, texture_2d(TextureSampleType::default())), // sky view
-                    (11, texture_3d(TextureSampleType::default())), // aerial view
-                    (12, sampler(SamplerBindingType::Filtering)),
-                    // view depth texture
-                    (13, texture_2d(TextureSampleType::Depth)),
-                ),
-            ),
+            texture_2d(TextureSampleType::Depth),
+            false,
         );
-
-        let render_sky_msaa = BindGroupLayoutDescriptor::new(
+        let render_sky_msaa = render_sky_layout(
             "render_sky_msaa_bind_group_layout",
-            &BindGroupLayoutEntries::with_indices(
-                ShaderStages::FRAGMENT,
-                (
-                    (0, uniform_buffer::<GpuAtmosphere>(true)),
-                    (1, uniform_buffer::<GpuAtmosphereSettings>(true)),
-                    (2, uniform_buffer::<AtmosphereTransform>(true)),
-                    (3, uniform_buffer::<ViewUniform>(true)),
-                    (4, uniform_buffer::<GpuLights>(true)),
-                    // scattering medium luts and sampler
-                    (5, texture_2d(TextureSampleType::default())),
-                    (6, texture_2d(TextureSampleType::default())),
-                    (7, sampler(SamplerBindingType::Filtering)),
-                    // atmosphere luts and sampler
-                    (8, texture_2d(TextureSampleType::default())), // transmittance
-                    (9, texture_2d(TextureSampleType::default())), // multiscattering
-                    (10, texture_2d(TextureSampleType::default())), // sky view
-                    (11, texture_3d(TextureSampleType::default())), // aerial view
-                    (12, sampler(SamplerBindingType::Filtering)),
-                    // view depth texture
-                    (13, texture_2d_multisampled(TextureSampleType::Depth)),
-                ),
-            ),
+            texture_2d_multisampled(TextureSampleType::Depth),
+            false,
         );
 
         // openlands patch (own, LSO: light shaft occlusion)
-        let render_sky_light_shafts = render_sky_light_shafts_layout(
+        let render_sky_light_shafts = render_sky_layout(
             "render_sky_light_shafts_bind_group_layout",
             texture_2d(TextureSampleType::Depth),
+            true,
         );
-        let render_sky_light_shafts_msaa = render_sky_light_shafts_layout(
+        let render_sky_light_shafts_msaa = render_sky_layout(
             "render_sky_light_shafts_msaa_bind_group_layout",
             texture_2d_multisampled(TextureSampleType::Depth),
+            true,
         );
+
+        // openlands patch (own, lighting-v2): 1x1 fallback GI probe resources when a view has no
+        // `GiProbeVolumeView` (uniform `counts.x == 0` skips sampling).
+        let render_device = world.resource::<RenderDevice>();
+        let render_queue = world.resource::<RenderQueue>();
+        let mut gi_u = UniformBuffer::from(GiProbeVolumeUniform::default());
+        gi_u.write_buffer(render_device, render_queue);
+        let gi_fallback_uniform = gi_u
+            .buffer()
+            .expect("render_sky fallback GiProbeVolumeUniform")
+            .clone();
+        let gi_fallback_states = render_device.create_buffer_with_data(&BufferInitDescriptor {
+            label: Some("render_sky_gi_fallback_states"),
+            contents: &[0u8; 16],
+            usage: BufferUsages::STORAGE,
+        });
+        let gi_fallback_tex = render_device
+            .create_texture(&TextureDescriptor {
+                label: Some("render_sky_gi_fallback_tex"),
+                size: Extent3d {
+                    width: 1,
+                    height: 1,
+                    depth_or_array_layers: 1,
+                },
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: TextureDimension::D2,
+                format: TextureFormat::Rgba16Float,
+                usage: TextureUsages::TEXTURE_BINDING,
+                view_formats: &[],
+            })
+            .create_view(&TextureViewDescriptor::default());
 
         Self {
             render_sky,
             render_sky_msaa,
             render_sky_light_shafts,
             render_sky_light_shafts_msaa,
+            gi_fallback_uniform,
+            gi_fallback_states,
+            gi_fallback_tex,
             fullscreen_shader: world.resource::<FullscreenShader>().clone(),
             fragment_shader: load_embedded_asset!(world, "render_sky.wesl"),
         }
     }
 }
 
-/// openlands patch (own, LSO: light shaft occlusion): `render_sky`'s stock entries (`depth` at
-/// 13) plus the light shaft occlusion's uniform (14) and texture (15, sampled with 12), and (A3
-/// key split) the key LUT (16, sampled with 12).
-fn render_sky_light_shafts_layout(
+/// openlands patch (own, LSO + lighting-v2): `render_sky`'s stock entries (`depth` at 13), optional
+/// light shaft occlusion (14..16), plus DDGI probe volume (17..20) for enclosed-space aerial
+/// perspective occlusion.
+fn render_sky_layout(
     label: &'static str,
     depth: BindGroupLayoutEntryBuilder,
+    light_shafts: bool,
 ) -> BindGroupLayoutDescriptor {
-    BindGroupLayoutDescriptor::new(
-        label,
-        &BindGroupLayoutEntries::with_indices(
+    let mut entries = BindGroupLayoutEntries::with_indices(
+        ShaderStages::FRAGMENT,
+        (
+            (0, uniform_buffer::<GpuAtmosphere>(true)),
+            (1, uniform_buffer::<GpuAtmosphereSettings>(true)),
+            (2, uniform_buffer::<AtmosphereTransform>(true)),
+            (3, uniform_buffer::<ViewUniform>(true)),
+            (4, uniform_buffer::<GpuLights>(true)),
+            (5, texture_2d(TextureSampleType::default())),
+            (6, texture_2d(TextureSampleType::default())),
+            (7, sampler(SamplerBindingType::Filtering)),
+            (8, texture_2d(TextureSampleType::default())),
+            (9, texture_2d(TextureSampleType::default())),
+            (10, texture_2d(TextureSampleType::default())),
+            (11, texture_3d(TextureSampleType::default())),
+            (12, sampler(SamplerBindingType::Filtering)),
+            (13, depth),
+        ),
+    )
+    .to_vec();
+    if light_shafts {
+        entries.extend_from_slice(&BindGroupLayoutEntries::with_indices(
             ShaderStages::FRAGMENT,
             (
-                (0, uniform_buffer::<GpuAtmosphere>(true)),
-                (1, uniform_buffer::<GpuAtmosphereSettings>(true)),
-                (2, uniform_buffer::<AtmosphereTransform>(true)),
-                (3, uniform_buffer::<ViewUniform>(true)),
-                (4, uniform_buffer::<GpuLights>(true)),
-                (5, texture_2d(TextureSampleType::default())),
-                (6, texture_2d(TextureSampleType::default())),
-                (7, sampler(SamplerBindingType::Filtering)),
-                (8, texture_2d(TextureSampleType::default())),
-                (9, texture_2d(TextureSampleType::default())),
-                (10, texture_2d(TextureSampleType::default())),
-                (11, texture_3d(TextureSampleType::default())),
-                (12, sampler(SamplerBindingType::Filtering)),
-                (13, depth),
                 (14, uniform_buffer::<GpuAtmosphereLightShafts>(false)),
                 (15, texture_2d(TextureSampleType::default())),
                 (16, texture_3d(TextureSampleType::default())),
             ),
+        ));
+    }
+    entries.extend_from_slice(&BindGroupLayoutEntries::with_indices(
+        ShaderStages::FRAGMENT,
+        (
+            (17, uniform_buffer::<GiProbeVolumeUniform>(false)),
+            (18, texture_2d(TextureSampleType::default())),
+            (19, texture_2d(TextureSampleType::default())),
+            (20, storage_buffer_read_only::<Vec4>(false)),
         ),
-    )
+    ));
+    BindGroupLayoutDescriptor::new(label, &entries)
 }
 
 #[derive(Resource, Deref)]
@@ -952,6 +969,8 @@ pub(super) fn prepare_atmosphere_bind_groups(
             &Msaa,
             // openlands patch (own, LSO: light shaft occlusion)
             Option<&AtmosphereLightShafts>,
+            // openlands patch (own, lighting-v2): DDGI probe volume for indoor aerial occlusion
+            Option<&GiProbeVolumeView>,
         ),
         (With<Camera3d>, With<ExtractedAtmosphere>),
     >,
@@ -1006,6 +1025,7 @@ pub(super) fn prepare_atmosphere_bind_groups(
         view_depth_texture,
         msaa,
         light_shafts,
+        gi_probes,
     ) in &views
     {
         let Some(depth_view) = view_depth_texture
@@ -1168,6 +1188,21 @@ pub(super) fn prepare_atmosphere_bind_groups(
             )
         });
 
+        let (gi_uniform, gi_irr, gi_vis, gi_states) = match gi_probes {
+            Some(gi) => (
+                gi.0.uniform.as_entire_binding(),
+                &gi.0.irradiance,
+                &gi.0.visibility,
+                gi.0.states.as_entire_binding(),
+            ),
+            None => (
+                render_sky_layouts.gi_fallback_uniform.as_entire_binding(),
+                &render_sky_layouts.gi_fallback_tex,
+                &render_sky_layouts.gi_fallback_tex,
+                render_sky_layouts.gi_fallback_states.as_entire_binding(),
+            ),
+        };
+
         let render_sky = render_device.create_bind_group(
             "render_sky_bind_group",
             &pipeline_cache.get_bind_group_layout(if *msaa == Msaa::Off {
@@ -1175,26 +1210,26 @@ pub(super) fn prepare_atmosphere_bind_groups(
             } else {
                 &render_sky_layouts.render_sky_msaa
             }),
-            &BindGroupEntries::with_indices((
-                // uniforms
-                (0, atmosphere_binding.clone()),
-                (1, settings_binding.clone()),
-                (2, transforms_binding.clone()),
-                (3, view_binding.clone()),
-                (4, lights_binding.clone()),
-                // scattering medium luts and sampler
-                (5, &textures.medium_density_lut.default_view),
-                (6, &textures.medium_scattering_lut.default_view),
-                (7, medium_sampler.sampler()),
-                // atmosphere luts and sampler
-                (8, &textures.transmittance_lut.default_view),
-                (9, &textures.multiscattering_lut.default_view),
-                (10, &textures.sky_view_lut.default_view),
-                (11, &textures.aerial_view_lut.default_view),
-                (12, &**atmosphere_sampler),
-                // view depth texture
-                (13, depth_view),
-            )),
+            &[
+                BindGroupEntry { binding: 0, resource: atmosphere_binding.clone() },
+                BindGroupEntry { binding: 1, resource: settings_binding.clone() },
+                BindGroupEntry { binding: 2, resource: transforms_binding.clone() },
+                BindGroupEntry { binding: 3, resource: view_binding.clone() },
+                BindGroupEntry { binding: 4, resource: lights_binding.clone() },
+                BindGroupEntry { binding: 5, resource: BindingResource::TextureView(&textures.medium_density_lut.default_view) },
+                BindGroupEntry { binding: 6, resource: BindingResource::TextureView(&textures.medium_scattering_lut.default_view) },
+                BindGroupEntry { binding: 7, resource: BindingResource::Sampler(medium_sampler.sampler()) },
+                BindGroupEntry { binding: 8, resource: BindingResource::TextureView(&textures.transmittance_lut.default_view) },
+                BindGroupEntry { binding: 9, resource: BindingResource::TextureView(&textures.multiscattering_lut.default_view) },
+                BindGroupEntry { binding: 10, resource: BindingResource::TextureView(&textures.sky_view_lut.default_view) },
+                BindGroupEntry { binding: 11, resource: BindingResource::TextureView(&textures.aerial_view_lut.default_view) },
+                BindGroupEntry { binding: 12, resource: BindingResource::Sampler(&**atmosphere_sampler) },
+                BindGroupEntry { binding: 13, resource: BindingResource::TextureView(depth_view) },
+                BindGroupEntry { binding: 17, resource: gi_uniform.clone() },
+                BindGroupEntry { binding: 18, resource: BindingResource::TextureView(gi_irr) },
+                BindGroupEntry { binding: 19, resource: BindingResource::TextureView(gi_vis) },
+                BindGroupEntry { binding: 20, resource: gi_states.clone() },
+            ],
         );
 
         // openlands patch (own, LSO: light shaft occlusion): the stock entries plus the light
@@ -1207,25 +1242,29 @@ pub(super) fn prepare_atmosphere_bind_groups(
                 } else {
                     &render_sky_layouts.render_sky_light_shafts_msaa
                 }),
-                &BindGroupEntries::with_indices((
-                    (0, atmosphere_binding.clone()),
-                    (1, settings_binding.clone()),
-                    (2, transforms_binding.clone()),
-                    (3, view_binding.clone()),
-                    (4, lights_binding.clone()),
-                    (5, &textures.medium_density_lut.default_view),
-                    (6, &textures.medium_scattering_lut.default_view),
-                    (7, medium_sampler.sampler()),
-                    (8, &textures.transmittance_lut.default_view),
-                    (9, &textures.multiscattering_lut.default_view),
-                    (10, &textures.sky_view_lut.default_view),
-                    (11, &textures.aerial_view_lut.default_view),
-                    (12, &**atmosphere_sampler),
-                    (13, depth_view),
-                    (14, shafts.uniform.as_entire_binding()),
-                    (15, &shafts.occlusion),
-                    (16, &key_lut.default_view),
-                )),
+                &[
+                    BindGroupEntry { binding: 0, resource: atmosphere_binding.clone() },
+                    BindGroupEntry { binding: 1, resource: settings_binding.clone() },
+                    BindGroupEntry { binding: 2, resource: transforms_binding.clone() },
+                    BindGroupEntry { binding: 3, resource: view_binding.clone() },
+                    BindGroupEntry { binding: 4, resource: lights_binding.clone() },
+                    BindGroupEntry { binding: 5, resource: BindingResource::TextureView(&textures.medium_density_lut.default_view) },
+                    BindGroupEntry { binding: 6, resource: BindingResource::TextureView(&textures.medium_scattering_lut.default_view) },
+                    BindGroupEntry { binding: 7, resource: BindingResource::Sampler(medium_sampler.sampler()) },
+                    BindGroupEntry { binding: 8, resource: BindingResource::TextureView(&textures.transmittance_lut.default_view) },
+                    BindGroupEntry { binding: 9, resource: BindingResource::TextureView(&textures.multiscattering_lut.default_view) },
+                    BindGroupEntry { binding: 10, resource: BindingResource::TextureView(&textures.sky_view_lut.default_view) },
+                    BindGroupEntry { binding: 11, resource: BindingResource::TextureView(&textures.aerial_view_lut.default_view) },
+                    BindGroupEntry { binding: 12, resource: BindingResource::Sampler(&**atmosphere_sampler) },
+                    BindGroupEntry { binding: 13, resource: BindingResource::TextureView(depth_view) },
+                    BindGroupEntry { binding: 14, resource: shafts.uniform.as_entire_binding() },
+                    BindGroupEntry { binding: 15, resource: BindingResource::TextureView(&shafts.occlusion) },
+                    BindGroupEntry { binding: 16, resource: BindingResource::TextureView(&key_lut.default_view) },
+                    BindGroupEntry { binding: 17, resource: gi_uniform.clone() },
+                    BindGroupEntry { binding: 18, resource: BindingResource::TextureView(gi_irr) },
+                    BindGroupEntry { binding: 19, resource: BindingResource::TextureView(gi_vis) },
+                    BindGroupEntry { binding: 20, resource: gi_states.clone() },
+                ],
             )
         });
 
