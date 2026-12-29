@@ -1,36 +1,27 @@
 //! Render world: extraction, buffers, the `gi/probe_update` compute pass (`probe_update.wesl`).
 //!
-//! The pass binds Solari's scene bind group at group 0 (`RaytracingSceneBindings`, the TLAS,
-//! geometry, materials and environment map; as `bevy_solari` `realtime/node.rs` does) and ours
-//! at group 1: uniforms (with the sun), the Fibonacci directions, the per-probe irradiance and
-//! visibility history, the two DDGI atlases (storage textures) and our light list. One workgroup
-//! per probe of this frame's window, one ray per lane.
+//! Unifies static interior volumes ([`GiVolume`], 1 fixed cascade) and camera-following open-world
+//! toroidal cascades ([`GiCascades`], up to 4 stacked cascades) through [`ol_gi::CascadeRig`].
 //!
-//! The atlases (`ol_gi::AtlasLayout`) are render-world textures owned here. Once every probe has
-//! been traced ([`GiTraced`]), `extract` gives the render-path cameras' views a
-//! `bevy_pbr::GiProbeVolumeView` (our vendored `bevy_pbr` hunk, `openlands/vendor/README.md`):
-//! the atlases, a linear clamp sampler and the volume uniform, which the PBR shader samples with
-//! DDGI's visibility weights. Without a volume, the views lose it.
-//!
-//! The scene bind group exists whenever the TLAS has instances, lights or not (our `bevy_solari`
-//! patch, `openlands/vendor/README.md`): Solari 0.20 has no point lights, and interiors no sun.
-//! Direct light at hits comes from our list instead (`extract`: the active worldspace's point and
-//! spot lights nearest the volume, and its sun), never from Solari's `directional_lights`. A
-//! missing environment map is Solari's fallback cube at intensity 0 (black).
+//! The pass binds Solari's scene bind group at group 0 (`RaytracingSceneBindings`) and ours at
+//! group 1: uniforms (sun + up to 4 cascades), Fibonacci directions, per-probe irradiance and
+//! visibility history, the stacked DDGI atlases (storage textures), our light list, per-probe
+//! relocation/state storage buffer (`probe_states`), and this frame's packed `dispatch_list`.
+//! One workgroup per dispatched probe, one ray per lane.
 
 use std::collections::HashMap;
 use std::sync::atomic::Ordering;
 
 use bevy_app::App;
 use bevy_asset::{load_embedded_asset, AssetId, AssetServer, Handle};
-use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
 use bevy_camera::visibility::{InheritedVisibility, RenderLayers};
+use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
 use bevy_ecs::prelude::*;
 use bevy_light::{DirectionalLight, PointLight, SpotLight};
-use bevy_math::{Mat3, UVec3, UVec4, Vec3, Vec4};
-use bevy_pbr::{GiProbeBindings, GiProbeVolumeUniform, GiProbeVolumeView};
-use bevy_render::diagnostic::RecordDiagnostics;
+use bevy_math::{DVec3, Mat3, UVec3, UVec4, Vec3, Vec4};
 use bevy_mesh::Mesh;
+use bevy_pbr::{GiCascadeUniform, GiProbeBindings, GiProbeVolumeUniform, GiProbeVolumeView, MAX_GI_CASCADES};
+use bevy_render::diagnostic::RecordDiagnostics;
 use bevy_render::mesh::RenderMesh;
 use bevy_render::render_asset::{prepare_assets, ExtractedAssets};
 use bevy_render::render_resource::binding_types::{
@@ -48,18 +39,22 @@ use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, Re
 use bevy_shader::Shader;
 use bevy_solari::scene::{RaytracingMesh3d, RaytracingSceneBindings};
 use bevy_transform::components::GlobalTransform;
-use ol_gi::{AtlasLayout, GiLight, GiSettings, LightTracker};
+use ol_gi::{CascadeDesc, CascadeRig, GiLight, LightTracker, MAX_CASCADES};
 use ol_sky_bevy::RenderPathCamera;
 
-use crate::{solari_verdict, GiFailed, GiSceneStats, GiTraced, GiVolume, GiVoxels, SceneCounts, Verdict};
+use crate::{
+    solari_verdict, GiCascades, GiFailed, GiRuntimeConfig, GiSceneStats, GiTraced, GiVolume, GiVoxels, GiWorldOrigin,
+    SceneCounts, Verdict,
+};
 
-/// Uniform block size (10 x vec4, `GiUniforms` in the shader).
-const UNIFORM_BYTES: u64 = 160;
+/// Uniform block size (7 x vec4 + 4 x 3 x vec4 = 19 x 16 = 304 bytes, `GiUniforms` in shader).
+const UNIFORM_BYTES: u64 = 304;
 /// Both atlases: filterable, storage-writable (`Rg16Float` and `Rgb9e5Ufloat` are not core
 /// storage formats).
 const ATLAS_FORMAT: TextureFormat = TextureFormat::Rgba16Float;
 const FLAG_SUN: u32 = 1;
 const FLAG_BOUNCE: u32 = 2;
+const FLAG_RELOCATION: u32 = 4;
 
 pub(crate) fn build(app: &mut App) {
     let traced = app.world().resource::<GiTraced>().clone();
@@ -89,9 +84,7 @@ pub(crate) fn build(app: &mut App) {
         .add_systems(Core3d, probe_update.after(Core3dSystems::Prepass).before(Core3dSystems::MainPass));
 }
 
-
-/// Solari's BLAS verdict per mesh asset, classified from the extracted mesh data (the only
-/// place it exists for render-world-only meshes), for the status log.
+/// Solari's BLAS verdict per mesh asset, classified from the extracted mesh data, for the status log.
 #[derive(Resource, Default)]
 struct MeshVerdicts(HashMap<AssetId<Mesh>, Verdict>);
 
@@ -138,27 +131,71 @@ fn scene_stats(
     }
 }
 
-#[derive(Clone, Copy)]
-struct VolumeExtract {
-    /// The main-world volume entity (a re-fit is a new entity: new atlases).
+#[derive(Clone, PartialEq)]
+enum GridKind {
+    FixedVolume { centre: Vec3, dims: UVec3, spacing: f32 },
+    ToroidalCascades { dims: UVec3, spacings: [f32; MAX_CASCADES], count: usize },
+}
+
+#[derive(Clone)]
+struct RigExtract {
     entity: Entity,
-    centre: Vec3,
-    settings: GiSettings,
+    kind: GridKind,
+    rays: u32,
+    probes_per_frame: u32,
+    hysteresis: f32,
+    changed_hysteresis: f32,
+    max_lights: u32,
     bounce: bool,
     intensity: f32,
     ambient_scale: f32,
+    relocation: bool,
 }
 
-/// The first GI volume this frame (one per worldspace in this slice) and its lights.
+impl RigExtract {
+    fn key(&self) -> AtlasKey {
+        match &self.kind {
+            GridKind::FixedVolume { centre, dims, spacing } => AtlasKey::Fixed {
+                entity: self.entity,
+                dims: *dims,
+                spacing: *spacing,
+                centre: *centre,
+            },
+            GridKind::ToroidalCascades { dims, spacings, count } => AtlasKey::Cascades {
+                entity: self.entity,
+                dims: *dims,
+                spacings: *spacings,
+                count: *count,
+            },
+        }
+    }
+
+    fn light_bounds(&self, camera_render: Vec3) -> (Vec3, Vec3) {
+        match &self.kind {
+            GridKind::FixedVolume { centre, dims, spacing } => {
+                let half = dims.as_vec3() * (*spacing * 0.5);
+                (*centre - half, *centre + half)
+            }
+            GridKind::ToroidalCascades { dims, spacings, count } => {
+                let c = (*count).clamp(1, MAX_CASCADES);
+                let max_spacing = spacings[c - 1];
+                let half = dims.as_vec3() * (max_spacing * 0.5);
+                (camera_render - half, camera_render + half)
+            }
+        }
+    }
+}
+
+/// Active GI rig this frame (either a fitted interior `GiVolume` or exterior `GiCascades`) and lights.
 #[derive(Resource, Default)]
 struct ExtractedGi {
-    volume: Option<VolumeExtract>,
-    /// The nearest lights reaching the volume (`ol_gi::select_nearest`), plus lights gone since
-    /// last frame (dark, changed) so their probes update fast.
+    rig: Option<RigExtract>,
+    /// World-space coordinates (f64) of render-space `(0, 0, 0)`.
+    world_origin: DVec3,
+    /// Active render-path camera position in render space.
+    camera_render: Vec3,
     lights: Vec<GiLight>,
-    /// Lights of `lights` that changed this frame (the gone ones included).
     changed: u32,
-    /// Direction to the sun and its irradiance (linear colour x illuminance, lux).
     sun: Option<(Vec3, Vec3)>,
 }
 
@@ -166,13 +203,19 @@ struct ExtractedGi {
 #[derive(Resource, Default)]
 struct GiLightTracker(LightTracker<Entity>);
 
-type VolumeQuery<'w, 's> = Extract<'w, 's, Query<'static, 'static, (Entity, &'static GiVolume, &'static GlobalTransform), With<GiVoxels>>>;
-type CameraQuery<'w, 's> =
-    Extract<'w, 's, Query<'static, 'static, (&'static RenderEntity, Option<&'static RenderLayers>), With<RenderPathCamera>>>;
-type LightQuery<'w, 's, L> =
-    Extract<'w, 's, Query<'static, 'static, (Entity, &'static L, &'static GlobalTransform, &'static InheritedVisibility, Option<&'static RenderLayers>)>>;
-
-/// The spot lights of the place: a light on a face belongs to the picture, and the probes would bounce it off the walls.
+type VolumeQuery<'w, 's> =
+    Extract<'w, 's, Query<'static, 'static, (Entity, &'static GiVolume, &'static GlobalTransform), With<GiVoxels>>>;
+type CascadeQuery<'w, 's> = Extract<'w, 's, Query<'static, 'static, (Entity, &'static GiCascades), With<GiVoxels>>>;
+type CameraQuery<'w, 's> = Extract<
+    'w,
+    's,
+    Query<'static, 'static, (&'static RenderEntity, &'static GlobalTransform, Option<&'static RenderLayers>), With<RenderPathCamera>>,
+>;
+type LightQuery<'w, 's, L> = Extract<
+    'w,
+    's,
+    Query<'static, 'static, (Entity, &'static L, &'static GlobalTransform, &'static InheritedVisibility, Option<&'static RenderLayers>)>,
+>;
 type SpotQuery<'w, 's> = Extract<
     'w,
     's,
@@ -184,43 +227,73 @@ type SpotQuery<'w, 's> = Extract<
     >,
 >;
 
-/// The volume, plus the lights of the worldspace the render-path cameras see: point and spot
-/// lights and the brightest directional light whose `RenderLayers` (none: layer 0) intersect the
-/// cameras' (as `ol_sky_bevy` `mirror_meshes` filters meshes) and that are visible in the
-/// hierarchy. `InheritedVisibility`, not `ViewVisibility`: Bevy culls a light whose range misses
-/// the frustum, so lights behind the camera would drop out of a world-space volume as it turns.
-#[allow(clippy::too_many_arguments)] // a system's parameters
+#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 fn extract(
     volumes: VolumeQuery,
+    cascades: CascadeQuery,
+    config: Extract<Option<Res<GiRuntimeConfig>>>,
+    world_origin: Extract<Option<Res<GiWorldOrigin>>>,
     cameras: CameraQuery,
     pipeline: Option<Res<GiPipeline>>,
     traced: Res<GiTraced>,
     mut commands: Commands,
     points: LightQuery<PointLight>,
-    // The near plane a lamp spawned with: shadow fix F8 lowers the shadow map's (the lamp's own
-    // model is left out of its shadow views there) but the probe rays still see the fixture.
     spawn_near: Extract<Query<&'static ol_sky_bevy::SpawnShadowBias>>,
     spots: SpotQuery,
     suns: LightQuery<DirectionalLight>,
-    // What a storm's deck leaves of the sun (`ol_sky::SkyLight::deck_share`): the probes' sun ray does not read the cloud
-    // shadow map, so its gaps are not the probes'.
     decks: Extract<Query<&'static bevy_pbr::DirectionalLightAtmosphereScatter, With<ol_sky_bevy::SunLight>>>,
     mut tracker: ResMut<GiLightTracker>,
     mut out: ResMut<ExtractedGi>,
 ) {
-    out.volume = volumes.iter().next().map(|(entity, v, transform)| VolumeExtract {
-        entity,
-        centre: transform.translation(),
-        settings: v.settings,
-        bounce: v.bounce,
-        intensity: v.intensity,
-        ambient_scale: v.ambient_scale,
-    });
-    // The views sample the volume once it was traced whole, with the atlases made for it.
+    let relocation = config.as_ref().is_none_or(|c| c.relocation_enabled);
+    out.world_origin = world_origin.as_ref().map_or(DVec3::ZERO, |o| o.0);
+    out.camera_render = cameras.iter().next().map_or(Vec3::ZERO, |(_, t, _)| t.translation());
+
+    // Static fitted interior volume takes precedence if present alongside anything else.
+    out.rig = volumes
+        .iter()
+        .next()
+        .map(|(entity, v, transform)| RigExtract {
+            entity,
+            kind: GridKind::FixedVolume {
+                centre: transform.translation(),
+                dims: v.settings.dims,
+                spacing: v.settings.spacing,
+            },
+            rays: v.settings.rays(),
+            probes_per_frame: v.settings.probes_per_frame,
+            hysteresis: v.settings.hysteresis,
+            changed_hysteresis: v.settings.changed_hysteresis,
+            max_lights: v.settings.max_lights,
+            bounce: v.bounce,
+            intensity: v.intensity,
+            ambient_scale: v.ambient_scale,
+            relocation,
+        })
+        .or_else(|| {
+            cascades.iter().next().map(|(entity, c)| RigExtract {
+                entity,
+                kind: GridKind::ToroidalCascades {
+                    dims: c.dims,
+                    spacings: c.spacings,
+                    count: c.count.clamp(1, MAX_CASCADES),
+                },
+                rays: c.rays.clamp(1, ol_gi::MAX_RAYS),
+                probes_per_frame: c.probes_per_frame,
+                hysteresis: c.hysteresis,
+                changed_hysteresis: c.changed_hysteresis,
+                max_lights: c.max_lights,
+                bounce: c.bounce,
+                intensity: c.intensity,
+                ambient_scale: c.ambient_scale,
+                relocation,
+            })
+        });
+
     let bindings = pipeline.as_ref().and_then(|gi| gi.atlases.as_ref()).filter(|atlases| {
-        traced.0.load(Ordering::Relaxed) && out.volume.is_some_and(|v| atlases.key == AtlasKey::of(&v))
+        traced.0.load(Ordering::Relaxed) && out.rig.as_ref().is_some_and(|r| atlases.key == r.key())
     });
-    for (render_entity, _) in &cameras {
+    for (render_entity, _, _) in &cameras {
         let Ok(mut view) = commands.get_entity(render_entity.id()) else { continue };
         match bindings {
             Some(atlases) => {
@@ -231,13 +304,16 @@ fn extract(
             }
         }
     }
+
     out.lights.clear();
     out.changed = 0;
     out.sun = None;
-    let Some(volume) = out.volume else {
+    let Some(rig) = out.rig.as_ref() else {
         return;
     };
-    let view = cameras.iter().fold(RenderLayers::none(), |all, (_, layers)| all.union(layers.unwrap_or(&RenderLayers::default())));
+    let view = cameras
+        .iter()
+        .fold(RenderLayers::none(), |all, (_, _, layers)| all.union(layers.unwrap_or(&RenderLayers::default())));
     let seen = |visible: &InheritedVisibility, layers: Option<&RenderLayers>| {
         visible.get() && view.intersects(layers.unwrap_or(&RenderLayers::default()))
     };
@@ -269,45 +345,39 @@ fn extract(
         lights.push(l);
     }
     lights.extend(tracker.end_frame());
-    let half = volume.settings.grid().extent() * 0.5;
-    let max = usize::try_from(volume.settings.max_lights).unwrap_or(usize::MAX);
-    ol_gi::select_nearest(&mut lights, volume.centre - half, volume.centre + half, max);
+    let (lo, hi) = rig.light_bounds(out.camera_render);
+    let max = usize::try_from(rig.max_lights).unwrap_or(usize::MAX);
+    ol_gi::select_nearest(&mut lights, lo, hi, max);
     out.changed = u32::try_from(lights.iter().filter(|l| l.changed).count()).unwrap_or(u32::MAX);
     out.lights = lights;
     out.sun = suns
         .iter()
         .filter(|(_, light, _, visible, layers)| light.illuminance > 0.0 && seen(visible, *layers))
         .max_by(|a, b| a.1.illuminance.total_cmp(&b.1.illuminance))
-        .map(|(entity, light, transform, _, _)| (transform.back().as_vec3(), linear(light.color) * light.illuminance * decks.get(entity).map_or(1.0, |s| s.0)));
+        .map(|(entity, light, transform, _, _)| {
+            (
+                transform.back().as_vec3(),
+                linear(light.color) * light.illuminance * decks.get(entity).map_or(1.0, |s| s.0),
+            )
+        });
 }
 
-/// What the atlases were made for: a new volume entity, grid or place makes new ones.
+/// What the atlases were made for: a new entity or topology makes new ones.
 #[derive(Clone, Copy, PartialEq)]
-struct AtlasKey {
-    entity: Entity,
-    dims: UVec3,
-    spacing: f32,
-    centre: Vec3,
+enum AtlasKey {
+    Fixed { entity: Entity, dims: UVec3, spacing: f32, centre: Vec3 },
+    Cascades { entity: Entity, dims: UVec3, spacings: [f32; MAX_CASCADES], count: usize },
 }
 
-impl AtlasKey {
-    fn of(volume: &VolumeExtract) -> Self {
-        Self { entity: volume.entity, dims: volume.settings.dims, spacing: volume.settings.spacing, centre: volume.centre }
-    }
-}
-
-/// The volume's GPU state: both atlases, their interior-texel history and the views' bindings.
+/// The rig's GPU state: stacked atlases, history buffers, probe states, CPU cascade rig, and view bindings.
 struct Atlases {
     key: AtlasKey,
-    /// Irradiance (vec4, w > 0: has history) and visibility (vec2) per interior texel.
+    rig: CascadeRig,
     irradiance_history: Buffer,
     visibility_history: Buffer,
-    /// Storage views of the atlases' textures (the update pass writes them).
     irradiance_storage: bevy_render::render_resource::TextureView,
     visibility_storage: bevy_render::render_resource::TextureView,
-    /// What the views bind (sampled views, sampler, volume uniform).
     bindings: GiProbeBindings,
-    /// The volume uniform's bytes last written to `bindings.uniform` ([`uniform_update`]).
     uniform_bytes: Vec<u8>,
 }
 
@@ -318,11 +388,8 @@ struct GiPipeline {
     frame: u32,
     atlases: Option<Atlases>,
     directions: Option<(u32, Buffer)>,
-    /// Last logged pass status.
     status: String,
-    /// Probes traced since the history was (re)created, saturating.
     covered: u32,
-    /// This frame's dispatch: bind group, workgroups, probes in the grid.
     pending: Option<(BindGroup, u32, u32)>,
 }
 
@@ -344,6 +411,8 @@ fn init_pipeline(
                 texture_storage_2d(ATLAS_FORMAT, StorageTextureAccess::WriteOnly),
                 texture_storage_2d(ATLAS_FORMAT, StorageTextureAccess::WriteOnly),
                 storage_buffer_read_only_sized(false, None),
+                storage_buffer_sized(false, None),
+                storage_buffer_read_only_sized(false, None),
             ),
         ),
     );
@@ -355,52 +424,86 @@ fn init_pipeline(
         entry_point: Some("update".into()),
         ..ComputePipelineDescriptor::default()
     });
-    commands.insert_resource(GiPipeline { layout, pipeline, frame: 0, atlases: None, directions: None, status: String::new(), covered: 0, pending: None });
+    commands.insert_resource(GiPipeline {
+        layout,
+        pipeline,
+        frame: 0,
+        atlases: None,
+        directions: None,
+        status: String::new(),
+        covered: 0,
+        pending: None,
+    });
 }
 
-/// The constants `gi_probes.wesl` samples `volume` with (`GiProbeVolumeUniform` documents the
-/// lanes; `bias_intensity.w` is the ambient scale `apply_pbr_lighting` applies inside the box).
-fn volume_uniform(volume: &VolumeExtract) -> GiProbeVolumeUniform {
-    let grid = volume.settings.grid();
+/// Builds the PBR view uniform (`GiProbeVolumeUniform`) from the current cascade rig state.
+fn volume_uniform(
+    rig: &CascadeRig,
+    world_origin: DVec3,
+    intensity: f32,
+    ambient_scale: f32,
+    relocation: bool,
+) -> GiProbeVolumeUniform {
+    let mut cascades = [GiCascadeUniform::default(); MAX_GI_CASCADES];
+    for (i, c) in rig.cascades().iter().enumerate().take(MAX_GI_CASCADES) {
+        let origin = c.origin_render(world_origin);
+        let scroll = c.scroll();
+        cascades[i] = GiCascadeUniform {
+            origin_spacing: origin.extend(c.spacing),
+            dims_row_offset: UVec4::new(c.dims.x, c.dims.y, c.dims.z, rig.row_offset(i)),
+            scroll_base: UVec4::new(scroll.x, scroll.y, scroll.z, rig.state_base(i)),
+        };
+    }
+    let count = u32::try_from(rig.len().min(MAX_GI_CASCADES)).unwrap_or(0);
+    #[allow(clippy::cast_precision_loss)] // 14
     GiProbeVolumeUniform {
-        origin_spacing: (volume.centre - grid.extent() * 0.5).extend(grid.spacing),
-        dims: UVec4::new(grid.dims.x, grid.dims.y, grid.dims.z, ol_gi::IRRADIANCE_TEXELS),
-        #[allow(clippy::cast_precision_loss)] // 14
-        bias_intensity: Vec4::new(
-            ol_gi::self_shadow_bias(grid.spacing),
-            volume.intensity,
+        params: Vec4::new(
+            0.75 * ol_gi::SELF_SHADOW_BIAS,
+            intensity,
             ol_gi::VISIBILITY_TEXELS as f32,
-            volume.ambient_scale,
+            ambient_scale,
         ),
+        counts: UVec4::new(count, ol_gi::IRRADIANCE_TEXELS, u32::from(relocation), 0),
+        cascades,
     }
 }
 
-/// `volume_uniform`, encoded as the shader reads it (48 bytes).
-fn uniform_bytes(volume: &VolumeExtract) -> Vec<u8> {
+/// `volume_uniform`, encoded as the shader reads it (224 bytes).
+fn uniform_bytes(uniform: &GiProbeVolumeUniform) -> Vec<u8> {
     let mut bytes = encase::UniformBuffer::new(Vec::<u8>::new());
-    bytes.write(&volume_uniform(volume)).expect("GiProbeVolumeUniform encodes");
+    bytes.write(uniform).expect("GiProbeVolumeUniform encodes");
     bytes.into_inner()
 }
 
-/// The bytes to re-upload when the volume's uniform differs from what the buffer holds
-/// (`uploaded`): a live `intensity` or `ambient_scale` change (a console's tuning). Only the
-/// uniform: the atlases and the probe history stay, so the change shows the next frame.
-fn uniform_update(uploaded: &[u8], volume: &VolumeExtract) -> Option<Vec<u8>> {
-    let bytes = uniform_bytes(volume);
+/// Re-upload bytes whenever the volume uniform differs from `uploaded` (cascade scroll, origin
+/// shift, or live gain/ambient/relocation change).
+fn uniform_update(uploaded: &[u8], uniform: &GiProbeVolumeUniform) -> Option<Vec<u8>> {
+    let bytes = uniform_bytes(uniform);
     (bytes != uploaded).then_some(bytes)
 }
 
-/// New atlases (zeroed: no history, the first update takes its value as is) for `volume`.
-fn make_atlases(device: &RenderDevice, volume: &VolumeExtract) -> Atlases {
-    let grid = volume.settings.grid();
-    let total = u64::from(grid.probe_count());
-    let irradiance = AtlasLayout::irradiance(grid.dims);
-    let visibility = AtlasLayout::visibility(grid.dims);
-    let texture = |label: &'static str, layout: AtlasLayout| {
-        let size = layout.size();
+/// Creates stacked atlases, history buffers, and probe state buffer for `extract`.
+fn make_atlases(device: &RenderDevice, extract: &RigExtract, world_origin: DVec3, camera_render: Vec3) -> Atlases {
+    let mut rig = match &extract.kind {
+        GridKind::FixedVolume { centre, dims, spacing } => {
+            let extent = dims.as_vec3() * *spacing;
+            CascadeRig::single_fixed(*dims, *spacing, *centre - extent * 0.5)
+        }
+        GridKind::ToroidalCascades { dims, spacings, count } => {
+            let descs: Vec<CascadeDesc> =
+                (0..(*count).clamp(1, MAX_CASCADES)).map(|i| CascadeDesc { dims: *dims, spacing: spacings[i] }).collect();
+            let mut r = CascadeRig::new(&descs);
+            r.update_camera(world_origin + camera_render.as_dvec3());
+            r
+        }
+    };
+    // Ensure fixed volumes start clean too (no dirty entries needed; round-robin traces all).
+    let total = u64::from(rig.total_probes().max(1));
+    let (irr_size, vis_size) = rig.atlas_sizes();
+    let texture = |label: &'static str, size: bevy_math::UVec2| {
         device.create_texture(&TextureDescriptor {
             label: Some(label),
-            size: Extent3d { width: size.x, height: size.y, depth_or_array_layers: 1 },
+            size: Extent3d { width: size.x.max(1), height: size.y.max(1), depth_or_array_layers: 1 },
             mip_level_count: 1,
             sample_count: 1,
             dimension: TextureDimension::D2,
@@ -409,19 +512,25 @@ fn make_atlases(device: &RenderDevice, volume: &VolumeExtract) -> Atlases {
             view_formats: &[],
         })
     };
-    let irradiance_texture = texture("gi_irradiance_atlas", irradiance);
-    let visibility_texture = texture("gi_visibility_atlas", visibility);
-    let history = |label: &'static str, bytes: u64| {
-        device.create_buffer(&BufferDescriptor { label: Some(label), size: bytes, usage: BufferUsages::STORAGE, mapped_at_creation: false })
+    let irradiance_texture = texture("gi_irradiance_atlas", irr_size);
+    let visibility_texture = texture("gi_visibility_atlas", vis_size);
+    let storage_buf = |label: &'static str, bytes: u64| {
+        device.create_buffer(&BufferDescriptor {
+            label: Some(label),
+            size: bytes,
+            usage: BufferUsages::STORAGE | BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        })
     };
     let texels = |inner: u32| u64::from(inner * inner);
-    let uniform_bytes = uniform_bytes(volume);
-    // COPY_DST: `prepare` rewrites it in place when the volume's gain changes.
+    let u = volume_uniform(&rig, world_origin, extract.intensity, extract.ambient_scale, extract.relocation);
+    let u_bytes = uniform_bytes(&u);
     let uniform = device.create_buffer_with_data(&BufferInitDescriptor {
         label: Some("gi_probe_volume"),
-        contents: &uniform_bytes,
+        contents: &u_bytes,
         usage: BufferUsages::UNIFORM | BufferUsages::COPY_DST,
     });
+    let states = storage_buf("gi_probe_states", total * 16);
     let sampler = device.create_sampler(&SamplerDescriptor {
         label: Some("gi_probe_sampler"),
         address_mode_u: AddressMode::ClampToEdge,
@@ -432,14 +541,23 @@ fn make_atlases(device: &RenderDevice, volume: &VolumeExtract) -> Atlases {
         ..SamplerDescriptor::default()
     });
     let view = |t: &bevy_render::render_resource::Texture| t.create_view(&TextureViewDescriptor::default());
+    // Clear any unused warning on `mut rig`.
+    let _ = &mut rig;
     Atlases {
-        key: AtlasKey::of(volume),
-        irradiance_history: history("gi_irradiance_history", total * texels(ol_gi::IRRADIANCE_TEXELS) * 16),
-        visibility_history: history("gi_visibility_history", total * texels(ol_gi::VISIBILITY_TEXELS) * 8),
+        key: extract.key(),
+        rig,
+        irradiance_history: storage_buf("gi_irradiance_history", total * texels(ol_gi::IRRADIANCE_TEXELS) * 16),
+        visibility_history: storage_buf("gi_visibility_history", total * texels(ol_gi::VISIBILITY_TEXELS) * 8),
         irradiance_storage: view(&irradiance_texture),
         visibility_storage: view(&visibility_texture),
-        bindings: GiProbeBindings { irradiance: view(&irradiance_texture), visibility: view(&visibility_texture), sampler, uniform },
-        uniform_bytes,
+        bindings: GiProbeBindings {
+            irradiance: view(&irradiance_texture),
+            visibility: view(&visibility_texture),
+            sampler,
+            uniform,
+            states,
+        },
+        uniform_bytes: u_bytes,
     }
 }
 
@@ -447,7 +565,56 @@ fn floats(values: &[f32]) -> Vec<u8> {
     values.iter().flat_map(|v| v.to_le_bytes()).collect()
 }
 
-#[allow(clippy::too_many_arguments)] // a system's parameters
+fn u32s(values: &[u32]) -> Vec<u8> {
+    values.iter().flat_map(|v| v.to_le_bytes()).collect()
+}
+
+#[allow(clippy::too_many_arguments)]
+fn pack_compute_uniforms(
+    cascade_count: u32,
+    rays: u32,
+    light_count: u32,
+    flags: u32,
+    sun_dir: Vec3,
+    sun_e: Vec3,
+    hysteresis: f32,
+    changed_hysteresis: f32,
+    rotation: Mat3,
+    view_uniform: &GiProbeVolumeUniform,
+) -> Vec<u8> {
+    let mut bytes = Vec::with_capacity(usize::try_from(UNIFORM_BYTES).unwrap_or(304));
+    bytes.extend(u32s(&[cascade_count, rays, light_count, flags]));
+    bytes.extend(floats(&[sun_dir.x, sun_dir.y, sun_dir.z, hysteresis.clamp(0.0, 1.0)]));
+    bytes.extend(floats(&[sun_e.x, sun_e.y, sun_e.z, changed_hysteresis.clamp(0.0, 1.0)]));
+    for col in [rotation.x_axis, rotation.y_axis, rotation.z_axis] {
+        bytes.extend(floats(&[col.x, col.y, col.z, 0.0]));
+    }
+    bytes.extend(floats(&[0.75 * ol_gi::SELF_SHADOW_BIAS, 1.5 * 3f32.sqrt(), 0.0, 0.0]));
+    for cas in &view_uniform.cascades {
+        bytes.extend(floats(&[
+            cas.origin_spacing.x,
+            cas.origin_spacing.y,
+            cas.origin_spacing.z,
+            cas.origin_spacing.w,
+        ]));
+        bytes.extend(u32s(&[
+            cas.dims_row_offset.x,
+            cas.dims_row_offset.y,
+            cas.dims_row_offset.z,
+            cas.dims_row_offset.w,
+        ]));
+        bytes.extend(u32s(&[
+            cas.scroll_base.x,
+            cas.scroll_base.y,
+            cas.scroll_base.z,
+            cas.scroll_base.w,
+        ]));
+    }
+    debug_assert_eq!(bytes.len() as u64, UNIFORM_BYTES);
+    bytes
+}
+
+#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
 fn prepare(
     extracted: Res<ExtractedGi>,
     pipeline: Option<ResMut<GiPipeline>>,
@@ -458,32 +625,20 @@ fn prepare(
 ) {
     let Some(mut gi) = pipeline else { return };
     gi.pending = None;
-    let Some(volume) = extracted.volume else {
-        // No volume (none, or GI switched off): free the atlases.
+    let Some(extract) = extracted.rig.as_ref() else {
         gi.atlases = None;
         return;
     };
     if cache.get_compute_pipeline(gi.pipeline).is_none() {
         return;
     }
-    let grid = volume.settings.grid();
-    let total = grid.probe_count();
-    let rays = volume.settings.rays();
-    if total == 0 {
-        return;
-    }
-    if gi.atlases.as_ref().is_none_or(|a| a.key != AtlasKey::of(&volume)) {
-        gi.atlases = Some(make_atlases(&device, &volume));
+    let key = extract.key();
+    if gi.atlases.as_ref().is_none_or(|a| a.key != key) {
+        gi.atlases = Some(make_atlases(&device, extract, extracted.world_origin, extracted.camera_render));
         gi.covered = 0;
         traced.0.store(false, Ordering::Relaxed);
-    } else if let Some(atlases) = gi.atlases.as_mut() {
-        // Same volume, new gain (`intensity`, `ambient_scale`): rewrite its 48-byte uniform in
-        // place (the views' bindings share the buffer); the atlases and their history stay.
-        if let Some(bytes) = uniform_update(&atlases.uniform_bytes, &volume) {
-            queue.write_buffer(&atlases.bindings.uniform, 0, &bytes);
-            atlases.uniform_bytes = bytes;
-        }
     }
+    let rays = extract.rays.clamp(1, ol_gi::MAX_RAYS);
     if gi.directions.as_ref().is_none_or(|d| d.0 != rays) {
         let dirs: Vec<f32> = ol_gi::fibonacci_sphere(rays).iter().flat_map(|d| [d.x, d.y, d.z, 0.0]).collect();
         let buffer = device.create_buffer_with_data(&BufferInitDescriptor {
@@ -493,42 +648,87 @@ fn prepare(
         });
         gi.directions = Some((rays, buffer));
     }
+
     gi.frame = gi.frame.wrapping_add(1);
-    let (first, count) = ol_gi::frame_window(gi.frame, volume.settings.probes_per_frame, total);
     let rotation: Mat3 = ol_gi::frame_rotation(gi.frame);
-    let origin = volume.centre - grid.extent() * 0.5;
     let (sun_dir, sun_e, sun_flag) = extracted.sun.map_or((Vec3::Y, Vec3::ZERO, 0), |(d, e)| (d, e, FLAG_SUN));
-    let flags = sun_flag | if volume.bounce { FLAG_BOUNCE } else { 0 };
-    let dims: UVec3 = grid.dims;
+    let flags = sun_flag
+        | if extract.bounce { FLAG_BOUNCE } else { 0 }
+        | if extract.relocation { FLAG_RELOCATION } else { 0 };
     let light_count = u32::try_from(extracted.lights.len()).unwrap_or(u32::MAX);
-    let mut bytes = Vec::with_capacity(160);
-    bytes.extend(floats(&[origin.x, origin.y, origin.z, grid.spacing]));
-    bytes.extend([dims.x, dims.y, dims.z, rays].iter().flat_map(|v| v.to_le_bytes()));
-    bytes.extend([first, count, total, flags].iter().flat_map(|v| v.to_le_bytes()));
-    bytes.extend(floats(&[sun_dir.x, sun_dir.y, sun_dir.z, volume.settings.hysteresis.clamp(0.0, 1.0)]));
-    bytes.extend(floats(&[sun_e.x, sun_e.y, sun_e.z, volume.settings.changed_hysteresis.clamp(0.0, 1.0)]));
-    for c in [rotation.x_axis, rotation.y_axis, rotation.z_axis] {
-        bytes.extend(floats(&[c.x, c.y, c.z, 0.0]));
+
+    let gi = &mut *gi;
+    let (Some(atlases), Some((_, directions))) = (gi.atlases.as_mut(), &gi.directions) else { return };
+    let total = atlases.rig.total_probes();
+    if total == 0 {
+        return;
     }
-    bytes.extend([light_count, 0, 0, 0].iter().flat_map(|v| v.to_le_bytes()));
-    bytes.extend(floats(&[ol_gi::max_ray_distance(grid.spacing), ol_gi::self_shadow_bias(grid.spacing), 0.0, 0.0]));
-    debug_assert_eq!(bytes.len() as u64, UNIFORM_BYTES);
+
+    // Update toroidal camera snap before building the dispatch list and uniforms.
+    let camera_world = extracted.world_origin + extracted.camera_render.as_dvec3();
+    let full_reset = atlases.rig.update_camera(camera_world);
+    if full_reset {
+        // Mark all probes inactive until freshly traced so a teleport never samples stale slots.
+        let inactive: Vec<u8> = (0..total)
+            .flat_map(|_| [0.0f32, 0.0, 0.0, ol_gi::STATE_INACTIVE])
+            .flat_map(f32::to_le_bytes)
+            .collect();
+        queue.write_buffer(&atlases.bindings.states, 0, &inactive);
+    }
+
+    // Refresh view uniform whenever cascades scrolled, floating origin shifted, or tunables changed.
+    let view_uniform = volume_uniform(
+        &atlases.rig,
+        extracted.world_origin,
+        extract.intensity,
+        extract.ambient_scale,
+        extract.relocation,
+    );
+    if let Some(bytes) = uniform_update(&atlases.uniform_bytes, &view_uniform) {
+        queue.write_buffer(&atlases.bindings.uniform, 0, &bytes);
+        atlases.uniform_bytes = bytes;
+    }
+
+    let dispatch = atlases.rig.build_dispatch(extract.probes_per_frame);
+    let workgroups = u32::try_from(dispatch.len()).unwrap_or(0);
+    if workgroups == 0 {
+        return;
+    }
+
+    let cascade_count = u32::try_from(atlases.rig.len().min(MAX_GI_CASCADES)).unwrap_or(0);
+    let bytes = pack_compute_uniforms(
+        cascade_count,
+        rays,
+        light_count,
+        flags,
+        sun_dir,
+        sun_e,
+        extract.hysteresis,
+        extract.changed_hysteresis,
+        rotation,
+        &view_uniform,
+    );
     let uniforms = device.create_buffer_with_data(&BufferInitDescriptor {
         label: Some("gi_uniforms"),
         contents: &bytes,
         usage: BufferUsages::UNIFORM,
     });
-    // At least one record: a storage binding can't be empty (the count says how many are real).
+
     let mut words: Vec<u32> = extracted.lights.iter().flat_map(GiLight::to_gpu).collect();
     if words.is_empty() {
         words.resize(ol_gi::GPU_LIGHT_WORDS, 0);
     }
     let light_buffer = device.create_buffer_with_data(&BufferInitDescriptor {
         label: Some("gi_lights"),
-        contents: &words.iter().flat_map(|w| w.to_le_bytes()).collect::<Vec<u8>>(),
+        contents: &u32s(&words),
         usage: BufferUsages::STORAGE,
     });
-    let (Some(atlases), Some((_, directions))) = (&gi.atlases, &gi.directions) else { return };
+    let dispatch_buffer = device.create_buffer_with_data(&BufferInitDescriptor {
+        label: Some("gi_dispatch_list"),
+        contents: &u32s(&dispatch),
+        usage: BufferUsages::STORAGE,
+    });
+
     let group = device.create_bind_group(
         "gi_probe_update",
         &cache.get_bind_group_layout(&gi.layout),
@@ -540,9 +740,11 @@ fn prepare(
             &atlases.irradiance_storage,
             &atlases.visibility_storage,
             light_buffer.as_entire_binding(),
+            atlases.bindings.states.as_entire_binding(),
+            dispatch_buffer.as_entire_binding(),
         )),
     );
-    gi.pending = Some((group, count, total));
+    gi.pending = Some((group, workgroups, total));
 }
 
 /// The dispatch with its GPU timer (`render/gi/probe_update/elapsed_gpu`); once per frame
@@ -556,9 +758,7 @@ fn probe_update(
     mut ctx: RenderContext,
 ) {
     let Some(mut gi) = pipeline else { return };
-    // Logged on change: why the pass does (not) run.
     let status = match cache.get_compute_pipeline_state(gi.pipeline) {
-        // Transient: the embedded shader isn't loaded yet; the cache retries.
         CachedPipelineState::Err(bevy_shader::ShaderCacheError::ShaderNotLoaded(_)) => {
             "waiting: shader loading".to_owned()
         }
@@ -571,7 +771,6 @@ fn probe_update(
     };
     if gi.status != status && (gi.pending.is_some() || status != "dispatching") {
         if status.starts_with("pipeline error") {
-            // Never traced: the main world stops a reveal waiting on it (`GiReadiness`).
             failed.0.store(true, Ordering::Relaxed);
             log::error!("gi: {status}");
         } else {
@@ -594,7 +793,6 @@ fn probe_update(
     pass.set_bind_group(1, &group, &[]);
     pass.dispatch_workgroups(workgroups, 1, 1);
     span.end(&mut pass);
-    // Shown (main world, `show_volumes`) once every probe has a first value.
     gi.covered = gi.covered.saturating_add(workgroups);
     if gi.covered >= total {
         traced.0.store(true, Ordering::Relaxed);
@@ -602,51 +800,66 @@ fn probe_update(
 }
 
 #[cfg(test)]
-#[allow(clippy::float_cmp)] // exact lanes copied through, no arithmetic
+#[allow(clippy::float_cmp)]
 mod tests {
     use super::*;
 
-    fn volume(ambient_scale: f32) -> VolumeExtract {
-        VolumeExtract {
-            entity: Entity::PLACEHOLDER,
-            centre: Vec3::new(1.0, 2.0, 3.0),
-            settings: GiSettings::default(),
-            bounce: true,
-            intensity: 1.5,
-            ambient_scale,
-        }
+    fn single_rig() -> CascadeRig {
+        let grid = ol_gi::GiSettings::default().grid();
+        CascadeRig::single_fixed(grid.dims, grid.spacing, Vec3::new(1.0, 2.0, 3.0) - grid.extent() * 0.5)
     }
 
-    /// The volume's ambient scale reaches lane `bias_intensity.w` and, once encoded, the bytes
-    /// the shader reads it from (`GiProbeVolume`: two vec4 then `bias_intensity`, so w is at 44).
+    /// `params.w` (ambient scale, byte 12) and `params.y` (intensity, byte 4) reach the encoded
+    /// `GiProbeVolumeUniform` (224 bytes) cleanly.
     #[test]
-    fn ambient_scale_reaches_the_uniform() {
+    fn ambient_scale_and_cascades_reach_the_uniform() {
+        let rig = single_rig();
         for scale in [0.0, 0.25, 1.0] {
-            let uniform = volume_uniform(&volume(scale));
-            assert_eq!(uniform.bias_intensity.w, scale);
-            assert_eq!(uniform.bias_intensity.y, 1.5);
-            let mut bytes = encase::UniformBuffer::new(Vec::<u8>::new());
-            bytes.write(&uniform).expect("GiProbeVolumeUniform encodes");
-            let bytes = bytes.into_inner();
-            assert_eq!(bytes.len(), 48);
-            assert_eq!(f32::from_le_bytes(bytes[44..48].try_into().unwrap()), scale);
+            let uniform = volume_uniform(&rig, DVec3::ZERO, 1.5, scale, true);
+            assert_eq!(uniform.params.w, scale);
+            assert_eq!(uniform.params.y, 1.5);
+            assert_eq!(uniform.counts.x, 1);
+            assert_eq!(uniform.counts.y, ol_gi::IRRADIANCE_TEXELS);
+            assert_eq!(uniform.counts.z, 1);
+            let bytes = uniform_bytes(&uniform);
+            assert_eq!(bytes.len(), 224);
+            assert_eq!(f32::from_le_bytes(bytes[4..8].try_into().unwrap()), 1.5);
+            assert_eq!(f32::from_le_bytes(bytes[12..16].try_into().unwrap()), scale);
         }
     }
 
-    /// A changed gain on the same volume asks for a re-upload with the new lanes (intensity at
-    /// byte 36, ambient scale at 44); an unchanged one asks for nothing.
+    /// A changed gain on the same rig triggers a uniform re-upload; an unchanged one does not.
     #[test]
     fn changed_gain_reaches_the_uniform_through_the_update() {
-        let before = volume(0.0);
+        let rig = single_rig();
+        let before = volume_uniform(&rig, DVec3::ZERO, 1.5, 0.0, true);
         let uploaded = uniform_bytes(&before);
         assert_eq!(uniform_update(&uploaded, &before), None);
-        let tuned = VolumeExtract { intensity: 3.0, ambient_scale: 0.1, ..before };
+        let tuned = volume_uniform(&rig, DVec3::ZERO, 3.0, 0.1, true);
         let bytes = uniform_update(&uploaded, &tuned).expect("a changed gain re-uploads");
-        assert_eq!(bytes.len(), 48);
-        assert_eq!(f32::from_le_bytes(bytes[36..40].try_into().unwrap()), 3.0);
-        assert_eq!(f32::from_le_bytes(bytes[44..48].try_into().unwrap()), 0.1);
-        assert_eq!(bytes[..32], uploaded[..32], "origin, spacing and dims unchanged");
+        assert_eq!(bytes.len(), 224);
+        assert_eq!(f32::from_le_bytes(bytes[4..8].try_into().unwrap()), 3.0);
+        assert_eq!(f32::from_le_bytes(bytes[12..16].try_into().unwrap()), 0.1);
+        assert_eq!(bytes[32..], uploaded[32..], "cascade descriptors unchanged");
         assert_eq!(uniform_update(&bytes, &tuned), None);
+    }
+
+    /// Multi-cascade open-world rig encodes all 4 cascades with distinct spacings and row offsets.
+    #[test]
+    fn multi_cascade_rig_encodes_four_stacked_cascades() {
+        let mut rig = CascadeRig::default_open_world();
+        rig.update_camera(DVec3::new(10.0, 2.0, -5.0));
+        let u = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true);
+        assert_eq!(u.counts.x, 4);
+        assert_eq!(u.cascades[0].origin_spacing.w, 1.0);
+        assert_eq!(u.cascades[1].origin_spacing.w, 2.5);
+        assert_eq!(u.cascades[2].origin_spacing.w, 6.0);
+        assert_eq!(u.cascades[3].origin_spacing.w, 16.0);
+        assert_eq!(u.cascades[0].dims_row_offset.w, 0);
+        assert_eq!(u.cascades[1].dims_row_offset.w, 16);
+        assert_eq!(u.cascades[2].dims_row_offset.w, 32);
+        assert_eq!(u.cascades[3].dims_row_offset.w, 48);
+        assert_eq!(u.cascades[3].scroll_base.w, 6144);
     }
 
     /// The default volume replaces the ambient inside its box.

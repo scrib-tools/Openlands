@@ -12,8 +12,7 @@ Replace the accumulated pile of disconnected lighting workarounds (2.5D outdoor 
 
 2026-12-29:
 - Audited lighting/material architecture after recurring quirks (blue terrain sheen `RO-16`, blue indoor shade `BG-675`, evening lamp jump `BG-684`/`BG-686`, pale blocks in `level-hlaalu-house`).
-- Chose **Option A**: zero-bake unified runtime cascaded 3D DDGI (hardware ray queries as High/Medium baseline; test thin-wall sealing on a synthetic closed box + `level-hlaalu-house` first).
-- Approved full refactor on `refactor/lighting-v2` (reverted uncommitted `gi.sky.floor_inside`).
+- Owner ("I'm asking for an entire refactor, yes." / "ok for A", 2026-12-29): chose **Option A** — zero-bake unified runtime cascaded 3D DDGI (hardware ray queries as High/Medium baseline; test thin-wall sealing on a synthetic closed box + `level-hlaalu-house` first), full refactor on `refactor/lighting-v2` (reverted uncommitted `gi.sky.floor_inside`).
 
 ## Industry Comparison
 

@@ -1,25 +1,31 @@
-// GI probe update (docs/specs/gi.md "Update pass"): one workgroup per probe of this frame's
-// window, one ray per lane, through Solari's TLAS (group 0, bevy_solari scene/bindings.wesl).
-// Hits: sun (one shadow ray) + the light list (point/spot lights, one visibility ray each,
-// Bevy's falloff) + emissive + last frame's probes (second bounce, DDGI-weighted from the
-// history); misses: the sky environment map. Results blend into DDGI's octahedral tiles
-// (Majercik et al. 2019, ol_gi::ddgi): irradiance 6x6 (cosine-weighted mean radiance) and
-// visibility 14x14 (mean and mean squared hit distance, clamped), history in storage buffers,
-// written with their one-texel borders into the two atlases the PBR shader samples
-// (vendored bevy_pbr render/gi_probes.wesl).
+// GI probe update (docs/specs/gi.md "Update pass", lighting-v2.md Stage 3a):
+// One workgroup per entry in `dispatch_list` (packed cascade_idx, reset_bit, local storage slot),
+// one ray per lane, through Solari's TLAS (group 0, bevy_solari scene/bindings.wesl).
+// Hits: real backface detection via `geometric_world_normal` (backface hits feed probe relocation
+// and backface classification, contribute 0 radiance and 0 visibility distance to seal thin walls);
+// frontface hits shade sun (shadow ray) + light list (point/spot visibility rays) + emissive +
+// last frame's probes (second bounce across cascades); misses read the sky environment map.
+// Results blend into DDGI's octahedral irradiance (rgb + sky_vis a) and visibility (mean, mean^2)
+// atlases (stacked vertically across 1..=4 toroidal cascades), and update `probe_states`
+// (xyz relocation offset, w active/inactive state).
 
 import bevy_solari::scene::bindings::{trace_ray, resolve_ray_hit_full, RAY_T_MIN, RAY_T_MAX};
 import bevy_solari::scene::sampling::sample_environment_map_light;
 
 enable wgpu_ray_query;
 
-struct GiUniforms {
-    // xyz: the grid's min corner (probe 0 sits half a spacing inside); w: spacing.
+struct GiCascade {
+    // xyz: grid min corner in render space (probe (0,0,0) sits half a spacing inside); w: spacing.
     origin_spacing: vec4<f32>,
-    // xyz: probes per axis; w: rays per probe.
-    dims_rays: vec4<u32>,
-    // x: first probe of this frame's window, y: count, z: total probes, w: flags.
-    window: vec4<u32>,
+    // xyz: probes per axis; w: atlas tile row offset (tiles along Y).
+    dims_row_offset: vec4<u32>,
+    // xyz: toroidal scroll offset (0..dims); w: base linear probe index in history & state buffers.
+    scroll_base: vec4<u32>,
+}
+
+struct GiUniforms {
+    // x: active cascade count (1..=4), y: rays per probe, z: light count, w: flags.
+    counts: vec4<u32>,
     // xyz: direction to the sun; w: hysteresis.
     sun_dir_hysteresis: vec4<f32>,
     // rgb: sun irradiance at normal incidence (colour x illuminance); w: hysteresis of probes
@@ -29,10 +35,10 @@ struct GiUniforms {
     rotation_x: vec4<f32>,
     rotation_y: vec4<f32>,
     rotation_z: vec4<f32>,
-    // x: lights in `lights`.
-    light_count: vec4<u32>,
-    // x: max ray distance (ol_gi::max_ray_distance), y: self-shadow bias (ol_gi::self_shadow_bias).
+    // x: self-shadow bias factor (0.75 * SELF_SHADOW_BIAS), y: max ray distance factor (1.5 * sqrt(3)).
     ddgi: vec4<f32>,
+    // Cascades ordered finest (0) to coarsest (counts.x - 1).
+    cascades: array<GiCascade, 4u>,
 }
 
 // ol_gi::GiLight::to_gpu: Bevy's GPU light units (colour x lumens / 4pi = candela).
@@ -51,16 +57,21 @@ struct GiLight {
 
 @group(1) @binding(0) var<uniform> gi: GiUniforms;
 @group(1) @binding(1) var<storage, read> directions: array<vec4<f32>>;
-// Interior texels only, per probe: IRR_COUNT (w > 0: has history) and VIS_COUNT.
+// Interior texels only, per probe across all cascades: IRR_COUNT (w > 0: has history) and VIS_COUNT.
 @group(1) @binding(2) var<storage, read_write> irradiance_history: array<vec4<f32>>;
 @group(1) @binding(3) var<storage, read_write> visibility_history: array<vec2<f32>>;
 @group(1) @binding(4) var irradiance_atlas: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(5) var visibility_atlas: texture_storage_2d<rgba16float, write>;
 @group(1) @binding(6) var<storage, read> lights: array<GiLight>;
+// Per-probe relocation offset (xyz, metres) and classification state (w >= 0 active, < 0 inactive).
+@group(1) @binding(7) var<storage, read_write> probe_states: array<vec4<f32>>;
+// Packed dispatch words (`ol_gi::pack_dispatch`): bits 0..23 local slot, bit 23 reset, bits 24..32 cascade.
+@group(1) @binding(8) var<storage, read> dispatch_list: array<u32>;
 
 const PI: f32 = 3.141592653589793;
 const FLAG_SUN: u32 = 1u;
 const FLAG_BOUNCE: u32 = 2u;
+const FLAG_RELOCATION: u32 = 4u;
 const LIGHT_SPOT: u32 = 1u;
 const LIGHT_CHANGED: u32 = 2u;
 const MAX_RAYS: u32 = 64u;
@@ -72,24 +83,31 @@ const VIS_TEXELS: u32 = 14u;
 const IRR_COUNT: u32 = 36u;
 const VIS_COUNT: u32 = 196u;
 const DEPTH_SHARPNESS: f32 = 50.0;
+// ol_gi::ddgi relocation / classification constants.
+// tunables: const (mirrors ol_gi::ddgi::BACKFACE_THRESHOLD)
+const BACKFACE_THRESHOLD: f32 = 0.25;
+// tunables: const (mirrors ol_gi::ddgi::RELOCATION_MAX_FACTOR)
+const RELOCATION_MAX_FACTOR: f32 = 0.45;
+// tunables: const (mirrors ol_gi::ddgi::RELOCATION_MIN_FRONTFACE_DIST)
+const RELOCATION_MIN_FRONTFACE_DIST: f32 = 0.25;
+// tunables: const (mirrors ol_gi::ddgi::RELOCATION_MIN_BACKFACE_DIST)
+const RELOCATION_MIN_BACKFACE_DIST: f32 = 0.1;
 
 var<workgroup> sample_dirs: array<vec3<f32>, MAX_RAYS>;
 var<workgroup> sample_radiance: array<vec3<f32>, MAX_RAYS>;
 var<workgroup> sample_distance: array<f32, MAX_RAYS>;
+var<workgroup> sample_raw_dist: array<f32, MAX_RAYS>;
 var<workgroup> sample_sky: array<f32, MAX_RAYS>;
+var<workgroup> sample_backface: array<u32, MAX_RAYS>;
 var<workgroup> tile_irradiance: array<vec3<f32>, IRR_COUNT>;
 var<workgroup> tile_sky_vis: array<f32, IRR_COUNT>;
 var<workgroup> tile_visibility: array<vec2<f32>, VIS_COUNT>;
-var<workgroup> probe_hysteresis: f32;
-var<workgroup> probe_has_history: u32;
+var<workgroup> wg_probe_offset: vec3<f32>;
+var<workgroup> wg_probe_hysteresis: f32;
+var<workgroup> wg_probe_has_history: u32;
 
-fn probe_coord(index: u32) -> vec3<u32> {
-    let d = gi.dims_rays.xyz;
+fn slot_coord(index: u32, d: vec3<u32>) -> vec3<u32> {
     return vec3(index % d.x, (index / d.x) % d.y, index / (d.x * d.y));
-}
-
-fn probe_position(c: vec3<u32>) -> vec3<f32> {
-    return gi.origin_spacing.xyz + (vec3<f32>(c) + 0.5) * gi.origin_spacing.w;
 }
 
 fn sign_not_zero(v: vec2<f32>) -> vec2<f32> {
@@ -142,9 +160,9 @@ fn border_source(t: vec2<u32>, inner: u32) -> vec2<u32> {
     return t;
 }
 
-// ol_gi::AtlasLayout::tile x tile size: the tile's first texel.
-fn tile_origin(c: vec3<u32>, tile_size: u32) -> vec2<u32> {
-    return vec2(c.x + gi.dims_rays.x * c.y, c.z) * tile_size;
+// ol_gi::AtlasLayout::tile x tile size with vertical cascade row offset.
+fn tile_origin(s: vec3<u32>, dims_x: u32, row_offset: u32, tile_size: u32) -> vec2<u32> {
+    return vec2(s.x + dims_x * s.y, row_offset + s.z) * tile_size;
 }
 
 // ol_gi::chebyshev.
@@ -158,48 +176,64 @@ fn chebyshev(mean: f32, mean_sq: f32, distance: f32) -> f32 {
     return max(w * w * w, 0.0);
 }
 
-// Last frame's probes at a world point along unit normal n (the second bounce): the eight
-// surrounding probes, trilinear x smooth back-face x Chebyshev visibility, nearest texels from
-// the history (the atlases are write-only here); as the PBR shader's gi_probe_irradiance.
+// Last frame's probes at a world point along unit normal n (the second bounce): selects the
+// finest cascade containing `p` and samples its eight surrounding active probes with toroidal
+// wrapping, relocation offsets, smooth back-face and Chebyshev visibility.
 fn previous_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
-    let d = gi.dims_rays.xyz;
-    // Bias along the normal only (no view direction for a ray hit).
-    let biased = p + n * gi.ddgi.y;
-    // Probe space: probe (0,0,0) at 0.
-    let local = (biased - gi.origin_spacing.xyz) / gi.origin_spacing.w - 0.5;
-    if any(local < vec3(-0.5)) || any(local > vec3<f32>(d) - 0.5) {
-        return vec3(0.0);
-    }
-    let clamped = clamp(local, vec3(0.0), vec3<f32>(d - 1u));
-    let base = min(vec3<u32>(clamped), d - 1u);
-    let alpha = clamped - vec3<f32>(base);
-    var sum = vec3(0.0);
-    var weight_sum = 0.0;
-    for (var i = 0u; i < 8u; i++) {
-        let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
-        let c = min(base + offset, d - 1u);
-        let probe = c.x + d.x * (c.y + d.y * c.z);
-        if irradiance_history[probe * IRR_COUNT].w <= 0.0 {
+    let cascade_count = min(gi.counts.x, 4u);
+    let reloc_on = (gi.counts.w & FLAG_RELOCATION) != 0u;
+    for (var k = 0u; k < cascade_count; k += 1u) {
+        let cas = gi.cascades[k];
+        let spacing = cas.origin_spacing.w;
+        if spacing <= 0.0 {
             continue;
         }
-        let to_point = biased - probe_position(c);
-        let distance = max(length(to_point), 0.0001);
-        let dir = to_point / distance;
-        let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
-        var w = (dot(-dir, n) + 1.0) * 0.5;
-        w = w * w + 0.2;
-        let moments = visibility_history[probe * VIS_COUNT + dir_texel(dir, VIS_TEXELS)];
-        w *= chebyshev(moments.x, moments.y, distance);
-        w = max(w, 0.000001) * tri.x * tri.y * tri.z;
-        let irradiance = irradiance_history[probe * IRR_COUNT + dir_texel(n, IRR_TEXELS)].rgb;
-        sum += sqrt(max(irradiance, vec3(0.0))) * w;
-        weight_sum += w;
+        let d = cas.dims_row_offset.xyz;
+        let scroll = cas.scroll_base.xyz;
+        let state_base = cas.scroll_base.w;
+        let biased = p + n * (gi.ddgi.x * spacing);
+        let local = (biased - cas.origin_spacing.xyz) / spacing - 0.5;
+        if any(local < vec3(-0.5)) || any(local > vec3<f32>(d) - 0.5) {
+            continue;
+        }
+        let clamped = clamp(local, vec3(0.0), vec3<f32>(d - 1u));
+        let base = min(vec3<u32>(clamped), d - 1u);
+        let alpha = clamped - vec3<f32>(base);
+        var sum = vec3(0.0);
+        var weight_sum = 0.0;
+        for (var i = 0u; i < 8u; i++) {
+            let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
+            let c = min(base + offset, d - 1u);
+            let s = (c + scroll) % d;
+            let probe = state_base + s.x + d.x * (s.y + d.y * s.z);
+            if irradiance_history[probe * IRR_COUNT].w <= 0.0 {
+                continue;
+            }
+            let st = probe_states[probe];
+            if st.w < 0.0 {
+                continue;
+            }
+            let reloc = select(vec3(0.0), st.xyz, reloc_on);
+            let probe_pos = cas.origin_spacing.xyz + (vec3<f32>(c) + 0.5) * spacing + reloc;
+            let to_point = biased - probe_pos;
+            let distance = max(length(to_point), 0.0001);
+            let dir = to_point / distance;
+            let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
+            var w = (dot(-dir, n) + 1.0) * 0.5;
+            w = w * w + 0.2;
+            let moments = visibility_history[probe * VIS_COUNT + dir_texel(dir, VIS_TEXELS)];
+            w *= chebyshev(moments.x, moments.y, distance);
+            w = max(w, 0.000001) * tri.x * tri.y * tri.z;
+            let irradiance = irradiance_history[probe * IRR_COUNT + dir_texel(n, IRR_TEXELS)].rgb;
+            sum += sqrt(max(irradiance, vec3(0.0))) * w;
+            weight_sum += w;
+        }
+        if weight_sum > 0.0 {
+            let s_rgb = sum / weight_sum;
+            return s_rgb * s_rgb;
+        }
     }
-    if weight_sum <= 0.0 {
-        return vec3(0.0);
-    }
-    let s = sum / weight_sum;
-    return s * s;
+    return vec3(0.0);
 }
 
 // Bevy's punctual attenuation, copied from bevy_pbr 0.20 render/pbr_lighting.wesl
@@ -215,7 +249,7 @@ fn distance_attenuation(distance_sq: f32, inverse_range_sq: f32) -> f32 {
 // `near` short of the light (ol_gi::GiLight::irradiance plus visibility).
 fn list_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
     var sum = vec3(0.0);
-    for (var i = 0u; i < gi.light_count.x; i++) {
+    for (var i = 0u; i < gi.counts.z; i++) {
         let light = lights[i];
         let to_light = light.position - p;
         let d2 = dot(to_light, to_light);
@@ -250,7 +284,7 @@ fn list_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
 
 // Whether a changed light's range covers probe position p (ol_gi::probe_hysteresis).
 fn near_changed_light(p: vec3<f32>) -> bool {
-    for (var i = 0u; i < gi.light_count.x; i++) {
+    for (var i = 0u; i < gi.counts.z; i++) {
         let light = lights[i];
         let to_light = light.position - p;
         if (light.flags & LIGHT_CHANGED) != 0u && dot(to_light, to_light) * light.inverse_range_sq < 1.0 {
@@ -260,23 +294,34 @@ fn near_changed_light(p: vec3<f32>) -> bool {
     return false;
 }
 
-// Radiance arriving at `origin` from direction `dir` (rgb) and the hit distance (w; a miss
-// is RAY_T_MAX, clamped by the caller).
-fn incoming(origin: vec3<f32>, dir: vec3<f32>) -> vec4<f32> {
+struct RaySample {
+    radiance: vec3<f32>,
+    distance: f32,
+    is_sky: bool,
+    is_backface: bool,
+}
+
+// Radiance arriving at `origin` from direction `dir`, with real backface detection via
+// `geometric_world_normal` (backfaces return 0 radiance and `is_backface = true`).
+fn incoming(origin: vec3<f32>, dir: vec3<f32>) -> RaySample {
     let hit = trace_ray(origin, dir, RAY_T_MIN, RAY_T_MAX, RAY_FLAG_NONE);
     if hit.kind == RAY_QUERY_INTERSECTION_NONE {
-        return vec4(sample_environment_map_light(dir), RAY_T_MAX);
+        return RaySample(sample_environment_map_light(dir), RAY_T_MAX, true, false);
     }
     let h = resolve_ray_hit_full(hit);
-    // Two-sided until relocation and back-face classification (a later slice).
+    // Backface detection (Majercik et al. 2019 / RTXGI): hitting the inside of a triangle
+    // signals the probe is inside geometry; return zero radiance and record backface distance.
+    if dot(h.geometric_world_normal, dir) > 0.0 {
+        return RaySample(vec3(0.0), hit.t, false, true);
+    }
     var n = h.world_normal;
     if dot(n, dir) > 0.0 {
-        n = -n;
+        n = h.geometric_world_normal;
     }
     let albedo = h.material.base_color * (1.0 - h.material.metallic);
-    let p = h.world_position + n * SURFACE_BIAS;
+    let p = h.world_position + h.geometric_world_normal * SURFACE_BIAS;
     var radiance = h.material.emissive;
-    if (gi.window.w & FLAG_SUN) != 0u {
+    if (gi.counts.w & FLAG_SUN) != 0u {
         let l = gi.sun_dir_hysteresis.xyz;
         let n_dot_l = dot(n, l);
         if n_dot_l > 0.0 {
@@ -288,54 +333,146 @@ fn incoming(origin: vec3<f32>, dir: vec3<f32>) -> vec4<f32> {
     }
     // Lambert: albedo / pi x irradiance.
     radiance += albedo / PI * list_irradiance(p, n);
-    if (gi.window.w & FLAG_BOUNCE) != 0u {
+    if (gi.counts.w & FLAG_BOUNCE) != 0u {
         // Probes hold irradiance / pi: Lambertian exitance is albedo x probe value.
         radiance += albedo * previous_irradiance(p, n);
     }
-    return vec4(radiance, hit.t);
+    return RaySample(radiance, hit.t, false, false);
 }
 
 @compute @workgroup_size(64, 1, 1)
 fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_index) lane: u32) {
-    let total = gi.window.z;
-    let probe = (gi.window.x + group.x) % total;
-    let c = probe_coord(probe);
-    let rays = min(gi.dims_rays.w, MAX_RAYS);
-    let max_distance = gi.ddgi.x;
+    let entry = dispatch_list[group.x];
+    let cascade_idx = min((entry >> 24u) & 0xFFu, 3u);
+    let reset = (entry & 0x00800000u) != 0u;
+    let local_slot = entry & 0x007FFFFFu;
+
+    let cas = gi.cascades[cascade_idx];
+    let dims = cas.dims_row_offset.xyz;
+    let row_offset = cas.dims_row_offset.w;
+    let scroll = cas.scroll_base.xyz;
+    let state_base = cas.scroll_base.w;
+    let spacing = cas.origin_spacing.w;
+    let global_probe = state_base + local_slot;
+
+    let s = slot_coord(local_slot, dims);
+    let c = (s + dims - scroll) % dims;
+    let base_pos = cas.origin_spacing.xyz + (vec3<f32>(c) + 0.5) * spacing;
+    let rays = min(gi.counts.y, MAX_RAYS);
+    let max_distance = gi.ddgi.y * spacing;
+    let reloc_on = (gi.counts.w & FLAG_RELOCATION) != 0u;
+
     if lane == 0u {
+        let prev_state = select(probe_states[global_probe], vec4(0.0), reset);
+        let cur_offset = select(vec3(0.0), prev_state.xyz, reloc_on);
+        wg_probe_offset = cur_offset;
         var h = gi.sun_dir_hysteresis.w;
-        if near_changed_light(probe_position(c)) {
+        if near_changed_light(base_pos + cur_offset) {
             h = min(h, gi.sun_irradiance.w);
         }
-        probe_hysteresis = h;
-        probe_has_history = select(0u, 1u, irradiance_history[probe * IRR_COUNT].w > 0.0);
+        wg_probe_hysteresis = h;
+        wg_probe_has_history = select(0u, 1u, !reset && irradiance_history[global_probe * IRR_COUNT].w > 0.0);
     }
+    workgroupBarrier();
+
+    let cur_offset = wg_probe_offset;
+    let probe_pos = base_pos + cur_offset;
+    let hysteresis = wg_probe_hysteresis;
+    let has_history = wg_probe_has_history != 0u;
+
     if lane < rays {
         let rotation = mat3x3(gi.rotation_x.xyz, gi.rotation_y.xyz, gi.rotation_z.xyz);
         let dir = normalize(rotation * directions[lane].xyz);
         sample_dirs[lane] = dir;
-        let result = incoming(probe_position(c), dir);
-        var radiance = result.rgb;
+        let res = incoming(probe_pos, dir);
+        var radiance = res.radiance;
         // Sanity: no NaN or infinity reaches the history.
         if !all(radiance == radiance) || any(abs(radiance) > vec3(65000.0)) {
             radiance = vec3(0.0);
         }
         sample_radiance[lane] = radiance;
-        sample_distance[lane] = clamp(result.w, 0.0, max_distance);
-        // `incoming` returns RAY_T_MAX strictly on a sky miss (RAY_QUERY_INTERSECTION_NONE).
-        sample_sky[lane] = select(0.0, 1.0, result.w >= RAY_T_MAX * 0.5);
+        // Backface hits record 0 distance in visibility moments to seal thin walls tightly.
+        sample_distance[lane] = select(clamp(res.distance, 0.0, max_distance), 0.0, res.is_backface);
+        sample_raw_dist[lane] = res.distance;
+        sample_sky[lane] = select(0.0, 1.0, res.is_sky);
+        sample_backface[lane] = select(0u, 1u, res.is_backface);
     }
-    // Both read only after the barrier inside workgroupUniformLoad.
-    let hysteresis = workgroupUniformLoad(&probe_hysteresis);
-    let has_history = workgroupUniformLoad(&probe_has_history) != 0u;
+    workgroupBarrier();
+
+    // Probe relocation & backface classification (ol_gi::relocate_probe / classify_probe).
+    if lane == 0u {
+        var backface_count = 0u;
+        var min_back_dist = 1e30;
+        var closest_back_dir = vec3(0.0);
+        var min_front_dist = 1e30;
+        var closest_front_dir = vec3(0.0);
+        var max_front_dist = 0.0;
+        var farthest_front_dir = vec3(0.0);
+
+        for (var i = 0u; i < rays; i++) {
+            let d = sample_raw_dist[i];
+            let dir = sample_dirs[i];
+            if sample_backface[i] != 0u {
+                backface_count += 1u;
+                if d < min_back_dist {
+                    min_back_dist = d;
+                    closest_back_dir = dir;
+                }
+            } else {
+                if d < min_front_dist {
+                    min_front_dist = d;
+                    closest_front_dir = dir;
+                }
+                if d > max_front_dist {
+                    max_front_dist = d;
+                    farthest_front_dir = dir;
+                }
+            }
+        }
+
+        let trapped = backface_count > 0u && f32(backface_count) >= f32(rays) * BACKFACE_THRESHOLD;
+        let new_state = select(0.0, -1.0, trapped);
+        var new_offset = cur_offset;
+        if reloc_on && spacing > 0.0 {
+            let max_offset = spacing * RELOCATION_MAX_FACTOR;
+            let min_front_thresh = spacing * RELOCATION_MIN_FRONTFACE_DIST;
+            let min_back_clear = spacing * RELOCATION_MIN_BACKFACE_DIST;
+            var delta = vec3(0.0);
+            if trapped {
+                delta = closest_back_dir * (min_back_dist + min_back_clear);
+            } else if min_front_dist < min_front_thresh {
+                let away = select(
+                    -closest_front_dir,
+                    farthest_front_dir,
+                    max_front_dist > min_front_dist && dot(farthest_front_dir, closest_front_dir) <= 0.0,
+                );
+                let push = min(min_front_thresh - min_front_dist, max_front_dist * 0.5);
+                delta = away * push;
+            } else if min_front_dist > min_front_thresh + min_back_clear {
+                let offset_len = length(cur_offset);
+                if offset_len > 0.0001 {
+                    let relax = min(min_front_dist - min_front_thresh, offset_len);
+                    delta = -(cur_offset / offset_len) * relax;
+                }
+            }
+            new_offset = clamp(cur_offset + delta, vec3(-max_offset), vec3(max_offset));
+        } else {
+            new_offset = vec3(0.0);
+        }
+        probe_states[global_probe] = vec4(new_offset, new_state);
+    }
+
     // Irradiance texels: cosine-weighted mean radiance (ol_gi::irradiance_texel) and sky
-    // visibility (ol_gi::sky_visibility_texel), blended with hysteresis.
+    // visibility (ol_gi::sky_visibility_texel), skipping backface hits and blending with hysteresis.
     if lane < IRR_COUNT {
         let texel = texel_dir(vec2(lane % IRR_TEXELS, lane / IRR_TEXELS), IRR_TEXELS);
         var sum = vec3(0.0);
         var sky_sum = 0.0;
         var weight = 0.0;
         for (var i = 0u; i < rays; i++) {
+            if sample_backface[i] != 0u {
+                continue;
+            }
             let w = max(dot(texel, sample_dirs[i]), 0.0);
             sum += sample_radiance[i] * w;
             sky_sum += sample_sky[i] * w;
@@ -347,7 +484,7 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
             value = sum / weight;
             sky_vis = clamp(sky_sum / weight, 0.0, 1.0);
         }
-        let slot = probe * IRR_COUNT + lane;
+        let slot = global_probe * IRR_COUNT + lane;
         if has_history {
             let prev = irradiance_history[slot];
             value = mix(value, prev.rgb, hysteresis);
@@ -360,6 +497,7 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
         tile_irradiance[lane] = value;
         tile_sky_vis[lane] = sky_vis;
     }
+
     // Visibility texels: mean and mean squared hit distance under a sharp cosine lobe.
     for (var v = lane; v < VIS_COUNT; v += 64u) {
         let texel = texel_dir(vec2(v % VIS_TEXELS, v / VIS_TEXELS), VIS_TEXELS);
@@ -371,7 +509,7 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
             sum += vec2(d, d * d) * w;
             weight += w;
         }
-        let slot = probe * VIS_COUNT + v;
+        let slot = global_probe * VIS_COUNT + v;
         var value = vec2(max_distance, max_distance * max_distance);
         if has_history {
             value = visibility_history[slot];
@@ -384,20 +522,21 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
         tile_visibility[v] = value;
     }
     workgroupBarrier();
-    // Both bordered tiles into the atlases (ol_gi::AtlasLayout::texel, border_source).
+
+    // Both bordered tiles into the stacked atlases using toroidal storage slot `s` and `row_offset`.
     let irr_size = IRR_TEXELS + 2u;
-    let irr_origin = tile_origin(c, irr_size);
+    let irr_origin = tile_origin(s, dims.x, row_offset, irr_size);
     for (var i = lane; i < irr_size * irr_size; i += 64u) {
         let t = vec2(i % irr_size, i / irr_size);
-        let s = border_source(t, IRR_TEXELS) - 1u;
-        let idx = s.x + s.y * IRR_TEXELS;
+        let src = border_source(t, IRR_TEXELS) - 1u;
+        let idx = src.x + src.y * IRR_TEXELS;
         textureStore(irradiance_atlas, irr_origin + t, vec4(tile_irradiance[idx], tile_sky_vis[idx]));
     }
     let vis_size = VIS_TEXELS + 2u;
-    let vis_origin = tile_origin(c, vis_size);
+    let vis_origin = tile_origin(s, dims.x, row_offset, vis_size);
     for (var i = lane; i < vis_size * vis_size; i += 64u) {
         let t = vec2(i % vis_size, i / vis_size);
-        let s = border_source(t, VIS_TEXELS) - 1u;
-        textureStore(visibility_atlas, vis_origin + t, vec4(tile_visibility[s.x + s.y * VIS_TEXELS], 0.0, 1.0));
+        let src = border_source(t, VIS_TEXELS) - 1u;
+        textureStore(visibility_atlas, vis_origin + t, vec4(tile_visibility[src.x + src.y * VIS_TEXELS], 0.0, 1.0));
     }
 }

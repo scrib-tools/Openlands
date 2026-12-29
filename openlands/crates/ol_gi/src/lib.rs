@@ -12,14 +12,22 @@
 
 use glam::{Mat3, Quat, UVec3, Vec3};
 
+mod cascades;
 mod ddgi;
 mod fit;
 mod lights;
 
+pub use cascades::{
+    pack_dispatch, unpack_dispatch, CascadeDesc, CascadeRig, CascadeState, ScrollResult, CASCADE_WEIGHTS,
+    DEFAULT_CASCADE_DIMS, DEFAULT_CASCADE_SPACINGS, DISPATCH_CASCADE_SHIFT, DISPATCH_RESET_BIT, DISPATCH_SLOT_MASK,
+    MAX_CASCADES,
+};
 pub use ddgi::{
-    border_source, chebyshev, decode_history_sky_vis, encode_history_sky_vis, hysteresis_blend, irradiance_texel,
-    max_ray_distance, oct_decode, oct_encode, oct_texel_dir, self_shadow_bias, sky_visibility_texel, texel_weights,
-    AtlasLayout, DEPTH_SHARPNESS, IRRADIANCE_TEXELS, SELF_SHADOW_BIAS, VISIBILITY_TEXELS,
+    border_source, chebyshev, classify_probe, decode_history_sky_vis, encode_history_sky_vis, hysteresis_blend,
+    irradiance_texel, max_ray_distance, oct_decode, oct_encode, oct_texel_dir, relocate_probe, self_shadow_bias,
+    sky_visibility_texel, texel_weights, AtlasLayout, ProbeRayHit, BACKFACE_THRESHOLD, DEPTH_SHARPNESS,
+    IRRADIANCE_TEXELS, RELOCATION_MAX_FACTOR, RELOCATION_MIN_BACKFACE_DIST, RELOCATION_MIN_FRONTFACE_DIST,
+    SELF_SHADOW_BIAS, STATE_ACTIVE, STATE_INACTIVE, VISIBILITY_TEXELS,
 };
 pub use fit::{fit_volume, VolumeBudget, VolumeFit};
 

@@ -29,6 +29,8 @@ bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 log.workspace = true
 ol_gi.workspace = true
+ol_tunables.workspace = true
+ol_tunables_bevy.workspace = true
 # `GiActive` and the `RaytracingMesh3d` mirroring (`path.rs`), which lives behind `solari`.
 ol_sky_bevy = { workspace = true, features = ["solari"] }
 workspace-hack.workspace = true

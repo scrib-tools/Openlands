@@ -8547,6 +8547,8 @@ dependencies = [
  "log",
  "ol_gi",
  "ol_sky_bevy",
+ "ol_tunables",
+ "ol_tunables_bevy",
  "workspace-hack",
 ]
 

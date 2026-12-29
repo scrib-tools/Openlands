@@ -395,7 +395,7 @@ fn layout_entries(
             (16, uniform_buffer::<ContactShadowsUniform>(true)),
         ));
     }
-    // openlands patch (own, GI): DDGI probe atlases, sampler, volume constants.
+    // openlands patch (own, GI): DDGI probe atlases, sampler, volume constants, probe states.
     if layout_key.contains(MeshPipelineViewLayoutKey::GI_PROBES) {
         entries = entries.extend_with_indices((
             (
@@ -410,6 +410,10 @@ fn layout_entries(
             (
                 super::GI_PROBE_UNIFORM_BINDING,
                 uniform_buffer::<super::GiProbeVolumeUniform>(false),
+            ),
+            (
+                super::GI_PROBE_STATE_BINDING,
+                storage_buffer_read_only_sized(false, None),
             ),
         ));
     }
@@ -876,6 +880,7 @@ pub fn prepare_mesh_view_bind_groups(
                     (super::GI_PROBE_VISIBILITY_BINDING, &gi.visibility),
                     (super::GI_PROBE_SAMPLER_BINDING, &gi.sampler),
                     (super::GI_PROBE_UNIFORM_BINDING, gi.uniform.as_entire_binding()),
+                    (super::GI_PROBE_STATE_BINDING, gi.states.as_entire_binding()),
                 ));
             }
 

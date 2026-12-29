@@ -30,7 +30,7 @@ import super::sun_visibility::{SunShadowMaps, csm_visibility, far_visibility, cl
 @group(0) @binding(11) var volume: texture_storage_3d<rgba16float, write>;
 // The fog map (`fog_map.wesl`), or a stand-in (`fog.valley.w` 0).
 @group(0) @binding(12) var fog_map: texture_2d<f32>;
-// Unified GI probe volume sky visibility (lighting-v2 Stage 2b): `gi_volume.dims.w == 0u` when absent.
+// Unified GI probe volume sky visibility (lighting-v2 Stage 2b/3a): `gi_volume.counts.x == 0u` when absent.
 @group(0) @binding(13) var<uniform> gi_volume: GiProbeVolume;
 @group(0) @binding(14) var gi_irradiance: texture_2d<f32>;
 @group(0) @binding(15) var gi_sampler: sampler;
@@ -47,33 +47,45 @@ fn gi_oct_encode(n: vec3<f32>) -> vec2<f32> {
     return p;
 }
 
-// Sky visibility in [0, 1] at world position `p` from the DDGI irradiance atlas alpha channel;
-// returns 1.0 when no probe volume is bound or `p` lies outside its box.
+// Sky visibility in [0, 1] at world position `p` from the finest containing DDGI cascade's
+// irradiance atlas alpha channel; returns 1.0 when no probe volume is bound or `p` lies outside.
 fn froxel_gi_sky_visibility(p: vec3<f32>) -> f32 {
-    if gi_volume.dims.w == 0u || gi_volume.origin_spacing.w <= 0.0 {
+    let count = min(gi_volume.counts.x, 4u);
+    if count == 0u || gi_volume.counts.y == 0u {
         return 1.0;
     }
-    let dims = gi_volume.dims.xyz;
-    let local_box = (p - gi_volume.origin_spacing.xyz) / gi_volume.origin_spacing.w;
-    if any(local_box < vec3(0.0)) || any(local_box > vec3<f32>(dims)) {
-        return 1.0;
-    }
-    let local = clamp(local_box - 0.5, vec3(0.0), vec3<f32>(dims - 1u));
-    let base = min(vec3<u32>(local), dims - 1u);
-    let alpha = local - vec3<f32>(base);
-    let inner = f32(gi_volume.dims.w);
+    let inner = f32(gi_volume.counts.y);
     let atlas_size = vec2<f32>(textureDimensions(gi_irradiance));
     let oct_up = gi_oct_encode(vec3(0.0, 1.0, 0.0));
-    var sum = 0.0;
-    for (var i = 0u; i < 8u; i += 1u) {
-        let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
-        let c = min(base + offset, dims - 1u);
-        let tile = vec2<f32>(vec2(c.x + dims.x * c.y, c.z));
-        let uv = (tile * (inner + 2.0) + 1.0 + (oct_up * 0.5 + 0.5) * inner) / atlas_size;
-        let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
-        sum += saturate(textureSampleLevel(gi_irradiance, gi_sampler, uv, 0.0).a) * tri.x * tri.y * tri.z;
+    for (var k = 0u; k < count; k += 1u) {
+        let cas = gi_volume.cascades[k];
+        let spacing = cas.origin_spacing.w;
+        if spacing <= 0.0 {
+            continue;
+        }
+        let dims = cas.dims_row_offset.xyz;
+        let local_box = (p - cas.origin_spacing.xyz) / spacing;
+        if any(local_box < vec3(0.0)) || any(local_box > vec3<f32>(dims)) {
+            continue;
+        }
+        let row_offset = cas.dims_row_offset.w;
+        let scroll = cas.scroll_base.xyz;
+        let local = clamp(local_box - 0.5, vec3(0.0), vec3<f32>(dims - 1u));
+        let base = min(vec3<u32>(local), dims - 1u);
+        let alpha = local - vec3<f32>(base);
+        var sum = 0.0;
+        for (var i = 0u; i < 8u; i += 1u) {
+            let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
+            let c = min(base + offset, dims - 1u);
+            let s = (c + scroll) % dims;
+            let tile = vec2<f32>(vec2(s.x + dims.x * s.y, row_offset + s.z));
+            let uv = (tile * (inner + 2.0) + 1.0 + (oct_up * 0.5 + 0.5) * inner) / atlas_size;
+            let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
+            sum += saturate(textureSampleLevel(gi_irradiance, gi_sampler, uv, 0.0).a) * tri.x * tri.y * tri.z;
+        }
+        return saturate(sum);
     }
-    return saturate(sum);
+    return 1.0;
 }
 
 

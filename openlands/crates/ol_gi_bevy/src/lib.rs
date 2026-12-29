@@ -1,22 +1,16 @@
-//! Dynamic probe GI on the raster path (`docs/specs/gi.md`), first slice ("Spike").
+//! Dynamic probe GI on the raster path (`docs/specs/gi.md`, `lighting-v2.md` Stage 3).
 //!
-//! A [`GiVolume`] is a probe grid around its entity's position. Each frame a budget of its
-//! probes is re-traced with hardware ray queries through Bevy Solari's ray-tracing scene
-//! (`RaytracingScenePlugin` only: no `SolariLightingPlugin`, the renderer stays forward):
-//! hits are shaded with our light list (sun with a shadow ray, point and spot lights with a
-//! visibility ray, Bevy's units and falloff: `ol_gi::GiLight`), emissive and last frame's probes
-//! (second bounce); misses read the sky environment map. Results blend into DDGI's octahedral
-//! irradiance and visibility atlases (`ol_gi::AtlasLayout`, render-world textures), which the
-//! vendored `bevy_pbr` samples per pixel with visibility weights (`GiProbeVolumeView`, its
-//! `gi_probes.wesl`): the volume replaces the environment map's diffuse inside its box.
+//! Supports both static fitted interior grids ([`GiVolume`]) and camera-following toroidal
+//! multi-cascade open-world grids ([`GiCascades`]) through one unified GPU pipeline, stacked
+//! irradiance/visibility atlases, and per-probe relocation/backface-classification state buffer.
 //!
-//! The volume is shown (the render world gives the cameras' views the probe bindings, the main
-//! world marks it [`GiShown`]) only once every probe has been traced (the render world raises
-//! [`GiTraced`]): until then, and whenever nothing traces (no ray-tracing GPU features,
-//! [`GiSupport`] false, or an empty ray-tracing scene), today's ambient path draws, never a
-//! black box. Without the features the system is absent: no render systems, no pipelines.
-//! [`GiReadiness`] tells an app's reveal (fade, loading) to wait for that first trace, since
-//! showing the volume changes the views' pipeline key.
+//! Each frame a budget of probes is re-traced with hardware ray queries through Bevy Solari's
+//! ray-tracing scene (`RaytracingScenePlugin` only: no `SolariLightingPlugin`, the renderer stays
+//! forward): hits are shaded with our light list (sun with a shadow ray, point and spot lights
+//! with a visibility ray, Bevy's units and falloff: `ol_gi::GiLight`), emissive and last frame's
+//! probes (second bounce); misses read the sky environment map. Results blend into DDGI's
+//! octahedral irradiance (rgb + directional sky visibility in alpha) and visibility atlases,
+//! which vendored `bevy_pbr` samples per pixel (`GiProbeVolumeView`, `gi_probes.wesl`).
 //!
 //! GPU timer: `render/gi/probe_update/elapsed_gpu` (Bevy's `RenderDiagnosticsPlugin`, added by
 //! the app); [`GiPlugin`] logs it once per second (`gi: probe_update ...`).
@@ -28,6 +22,7 @@ use bevy_app::{App, Plugin, Update};
 use bevy_asset::embedded_asset;
 use bevy_diagnostic::{DiagnosticPath, DiagnosticsStore};
 use bevy_ecs::prelude::*;
+use bevy_math::{DVec3, UVec3};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy_render::renderer::RenderDevice;
 use bevy_render::RenderApp;
@@ -35,21 +30,57 @@ use bevy_solari::scene::RaytracingScenePlugin;
 use bevy_solari::SolariPlugins;
 use bevy_time::{Real, Time};
 use bevy_transform::components::Transform;
-use ol_gi::GiSettings;
+use ol_gi::{CascadeDesc, GiSettings, DEFAULT_CASCADE_DIMS, DEFAULT_CASCADE_SPACINGS, MAX_CASCADES};
+use ol_tunables_bevy::TunablesAppExt;
 
 mod render;
+pub mod tunables;
 
 pub use ol_gi;
 /// Per-mesh flag: GI hits on it take no emission (`ol_sky_bevy` traces it with an emission-free material copy).
 pub use ol_sky_bevy::GiSkipEmissive;
+pub use tunables::{
+    CASCADES_AMBIENT_SCALE, CASCADES_ENABLED, CASCADES_INTENSITY, CASCADES_PROBES_PER_FRAME, CASCADES_RAYS,
+    CASCADES_SWITCH, RELOCATION_ENABLED, TUNABLES,
+};
 
 /// Whether this GPU can run the GI (Solari's required ray-query and binding-array features).
 /// Set at plugin `finish`; false: the system is absent.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GiSupport(pub bool);
 
-/// Shared by both worlds: set by the render world once every probe of the volume has been
-/// traced at least once; the main world then shows the volume.
+/// Live runtime settings bound from [`TUNABLES`] (`gi.cascades.*`, `gi.relocation.enabled`).
+#[derive(Resource, Clone, Copy, Debug)]
+pub struct GiRuntimeConfig {
+    pub cascades_enabled: bool,
+    pub relocation_enabled: bool,
+    pub cascades_probes_per_frame: u32,
+    pub cascades_rays: u32,
+    pub cascades_intensity: f32,
+    pub cascades_ambient_scale: f32,
+}
+
+impl Default for GiRuntimeConfig {
+    fn default() -> Self {
+        Self {
+            cascades_enabled: CASCADES_ENABLED.default_value(),
+            relocation_enabled: RELOCATION_ENABLED.default_value(),
+            cascades_probes_per_frame: u32::try_from(CASCADES_PROBES_PER_FRAME.default_value()).unwrap_or(512),
+            cascades_rays: u32::try_from(CASCADES_RAYS.default_value()).unwrap_or(64),
+            cascades_intensity: CASCADES_INTENSITY.default_value(),
+            cascades_ambient_scale: CASCADES_AMBIENT_SCALE.default_value(),
+        }
+    }
+}
+
+/// World-space coordinates (m, f64) of render-space `(0, 0, 0)` (the active floating-origin
+/// cell's corner). Hosts with a floating origin update this each frame so toroidal cascades
+/// stay locked to the world across origin rebases with zero history resets.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct GiWorldOrigin(pub DVec3);
+
+/// Shared by both worlds: set by the render world once every probe of the volume/cascades has
+/// been traced at least once; the main world then shows it.
 #[derive(Resource, Clone, Default)]
 pub(crate) struct GiTraced(pub(crate) Arc<AtomicBool>);
 
@@ -59,11 +90,7 @@ pub(crate) struct GiTraced(pub(crate) Arc<AtomicBool>);
 pub(crate) struct GiFailed(pub(crate) Arc<AtomicBool>);
 
 /// Reveal readiness (pipeline-warmup.md §5.4, W4b1-fix): `pending` while a volume that will be
-/// traced (GPU support, GI on, pipeline not failed) is not traced whole yet. Showing it adds a
-/// view key bit (`GiProbeVolumeView`: every visible material re-specialises), so an app's reveal
-/// waits on it (the game feeds it to `ol_world_bevy::RevealHolds`). Stays pending for
-/// [`READINESS_TAIL_FRAMES`] after the volume shows, so the re-specialised draws reach the
-/// reveal gate's render-world sample before this clears. No volume or no GI: never pending.
+/// traced (GPU support, GI on, pipeline not failed) is not traced whole yet.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GiReadiness {
     pub pending: bool,
@@ -79,19 +106,16 @@ pub fn gi_pending(supported: bool, enabled: bool, failed: bool, unshown_volumes:
     supported && enabled && !failed && unshown_volumes > 0
 }
 
-/// The volume is attached: the render world traces it (its atlases live there).
+/// The volume or cascade rig is attached: the render world traces it (its atlases live there).
 #[derive(Component, Clone, Copy)]
 pub(crate) struct GiVoxels;
 
-/// Marks a volume whose every probe has been traced once: from then on the cameras' views
+/// Marks a volume or cascade rig whose initial trace completed: from then on the cameras' views
 /// sample it (`GiProbeVolumeView` in the render world). Removed with [`GiVoxels`].
 #[derive(Component, Clone, Copy, Debug)]
 pub struct GiShown;
 
-/// A probe grid centred on its entity's translation (rotation and scale are the plugin's:
-/// it sets the scale to the grid's extent). Spawn it with a `Transform`
-/// in the space the meshes live in; the plugin marks it [`GiShown`] and the cameras sample it
-/// once the grid has been traced.
+/// A static probe grid centred on its entity's translation (fitted to a single interior).
 #[derive(Component, Clone, Copy, Debug)]
 #[require(Transform)]
 pub struct GiVolume {
@@ -100,17 +124,62 @@ pub struct GiVolume {
     pub intensity: f32,
     /// Second bounce: hits read last frame's probes.
     pub bounce: bool,
-    /// Multiplier on the flat ambient light (`AmbientLight`) for surfaces inside the volume:
-    /// 0 (default) lets the probes replace it, as DDGI and Lumen integrations drop the flat term
-    /// where probes cover the scene; 1 adds the probes on top of it. Outside the volume (and on
-    /// lightmapped meshes) the ambient is untouched. Live, like `intensity`: a change rewrites
-    /// the volume's uniform only (no re-trace, history kept).
+    /// Multiplier on the flat ambient light (`AmbientLight`) for surfaces inside the volume.
     pub ambient_scale: f32,
 }
 
 impl Default for GiVolume {
     fn default() -> Self {
         Self { settings: GiSettings::default(), intensity: 1.0, bounce: true, ambient_scale: 0.0 }
+    }
+}
+
+/// Camera-following toroidal DDGI probe cascades for seamless open worlds (`lighting-v2.md` Stage 3).
+#[derive(Component, Clone, Copy, Debug)]
+pub struct GiCascades {
+    pub dims: UVec3,
+    pub spacings: [f32; MAX_CASCADES],
+    pub count: usize,
+    pub rays: u32,
+    pub probes_per_frame: u32,
+    pub hysteresis: f32,
+    pub changed_hysteresis: f32,
+    pub max_lights: u32,
+    pub intensity: f32,
+    pub bounce: bool,
+    pub ambient_scale: f32,
+}
+
+impl Default for GiCascades {
+    fn default() -> Self {
+        let base = GiSettings::default();
+        Self {
+            dims: DEFAULT_CASCADE_DIMS,
+            spacings: DEFAULT_CASCADE_SPACINGS,
+            count: MAX_CASCADES,
+            rays: u32::try_from(CASCADES_RAYS.default_value()).unwrap_or(64),
+            probes_per_frame: u32::try_from(CASCADES_PROBES_PER_FRAME.default_value()).unwrap_or(512),
+            hysteresis: base.hysteresis,
+            changed_hysteresis: base.changed_hysteresis,
+            max_lights: base.max_lights,
+            intensity: CASCADES_INTENSITY.default_value(),
+            bounce: true,
+            ambient_scale: CASCADES_AMBIENT_SCALE.default_value(),
+        }
+    }
+}
+
+impl GiCascades {
+    #[must_use]
+    pub fn descs(&self) -> Vec<CascadeDesc> {
+        let count = self.count.clamp(1, MAX_CASCADES);
+        (0..count).map(|i| CascadeDesc { dims: self.dims, spacing: self.spacings[i] }).collect()
+    }
+
+    #[must_use]
+    pub fn total_probes(&self) -> u32 {
+        let count = u32::try_from(self.count.clamp(1, MAX_CASCADES)).unwrap_or(1);
+        self.dims.x * self.dims.y * self.dims.z * count
     }
 }
 
@@ -127,6 +196,8 @@ impl Plugin for GiPlugin {
             app.add_plugins(RaytracingScenePlugin);
         }
         app.init_resource::<GiSupport>()
+            .init_resource::<GiRuntimeConfig>()
+            .init_resource::<GiWorldOrigin>()
             .init_resource::<ol_sky_bevy::GiActive>()
             .init_resource::<GiLog>()
             .init_resource::<GiTraced>()
@@ -135,8 +206,35 @@ impl Plugin for GiPlugin {
             .init_resource::<GiSceneStats>()
             .add_systems(
                 Update,
-                (disable_volumes, attach_volumes, show_volumes, update_readiness, update_active, log_gi).chain(),
+                (
+                    disable_volumes,
+                    attach_volumes,
+                    attach_cascades,
+                    sync_cascades_config,
+                    show_volumes,
+                    update_readiness,
+                    update_active,
+                    log_gi,
+                )
+                    .chain(),
             );
+        let _ = app.add_tunable(&CASCADES_ENABLED).bind_resource(|c: &mut GiRuntimeConfig, v| c.cascades_enabled = v);
+        let _ = app
+            .add_tunable(&RELOCATION_ENABLED)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.relocation_enabled = v);
+        let _ = app
+            .add_tunable(&CASCADES_PROBES_PER_FRAME)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.cascades_probes_per_frame = u32::try_from(v.max(1)).unwrap_or(1));
+        let _ = app
+            .add_tunable(&CASCADES_RAYS)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.cascades_rays = u32::try_from(v.max(1)).unwrap_or(1).min(ol_gi::MAX_RAYS));
+        let _ = app
+            .add_tunable(&CASCADES_INTENSITY)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.cascades_intensity = v);
+        let _ = app
+            .add_tunable(&CASCADES_AMBIENT_SCALE)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.cascades_ambient_scale = v);
+        app.add_feature_switch(&CASCADES_SWITCH);
     }
 
     fn finish(&self, app: &mut App) {
@@ -154,12 +252,13 @@ impl Plugin for GiPlugin {
     }
 }
 
-/// [`ol_sky_bevy::GiEnabled`] off: the volumes lose their texture and light probe (nothing
-/// traces or shows them; today's ambient path draws), the entities and the ray-traced scene stay.
+type AnyGi = Or<(With<GiVolume>, With<GiCascades>)>;
+
+/// [`ol_sky_bevy::GiEnabled`] off: volumes and cascades lose `GiVoxels`/`GiShown`.
 fn disable_volumes(
     mut commands: Commands,
     enabled: Option<Res<ol_sky_bevy::GiEnabled>>,
-    volumes: Query<Entity, (With<GiVolume>, With<GiVoxels>)>,
+    volumes: Query<Entity, (AnyGi, With<GiVoxels>)>,
 ) {
     let Some(enabled) = enabled else { return };
     if !enabled.is_changed() || enabled.0 {
@@ -171,8 +270,7 @@ fn disable_volumes(
     log::info!("gi: off (volumes kept, not traced)");
 }
 
-/// Attaches each new volume (while
-/// [`ol_sky_bevy::GiEnabled`]; switched back on, the volumes get new textures and re-trace).
+/// Attaches each new static [`GiVolume`].
 fn attach_volumes(
     mut commands: Commands,
     support: Res<GiSupport>,
@@ -184,8 +282,6 @@ fn attach_volumes(
         return;
     }
     for (entity, volume, mut transform) in &mut volumes {
-        // A new volume is untraced: no stale "traced" from the last volume shows it early (the
-        // render world clears it too once it sees the new volume and makes its atlases).
         traced.0.store(false, Ordering::Relaxed);
         transform.rotation = bevy_math::Quat::IDENTITY;
         transform.scale = volume.settings.grid().extent();
@@ -203,8 +299,47 @@ fn attach_volumes(
     }
 }
 
-/// Marks the traced volumes [`GiShown`] once the whole grid was traced (the render world then
-/// binds the atlases to the cameras' views).
+/// Attaches each new [`GiCascades`] rig.
+fn attach_cascades(
+    mut commands: Commands,
+    support: Res<GiSupport>,
+    enabled: Option<Res<ol_sky_bevy::GiEnabled>>,
+    traced: Res<GiTraced>,
+    cascades: Query<(Entity, &GiCascades), Without<GiVoxels>>,
+) {
+    if !support.0 || enabled.is_some_and(|e| !e.0) {
+        return;
+    }
+    for (entity, c) in &cascades {
+        traced.0.store(false, Ordering::Relaxed);
+        commands.entity(entity).insert(GiVoxels);
+        log::info!(
+            "gi: {} toroidal cascades ({}x{}x{} probes each, spacings {:?} m), {} rays, {} per frame",
+            c.count.clamp(1, MAX_CASCADES),
+            c.dims.x,
+            c.dims.y,
+            c.dims.z,
+            &c.spacings[..c.count.clamp(1, MAX_CASCADES)],
+            c.rays.clamp(1, ol_gi::MAX_RAYS),
+            c.probes_per_frame,
+        );
+    }
+}
+
+/// Syncs live tunable changes (`gi.cascades.*`) onto active [`GiCascades`] entities.
+fn sync_cascades_config(config: Res<GiRuntimeConfig>, mut cascades: Query<&mut GiCascades>) {
+    if !config.is_changed() {
+        return;
+    }
+    for mut c in &mut cascades {
+        c.probes_per_frame = config.cascades_probes_per_frame;
+        c.rays = config.cascades_rays;
+        c.intensity = config.cascades_intensity;
+        c.ambient_scale = config.cascades_ambient_scale;
+    }
+}
+
+/// Marks the traced volumes/cascades [`GiShown`] once the initial trace finished.
 fn show_volumes(
     mut commands: Commands,
     traced: Res<GiTraced>,
@@ -215,16 +350,16 @@ fn show_volumes(
     }
     for entity in &volumes {
         commands.entity(entity).insert(GiShown);
-        log::info!("gi: volume traced, sampled by the PBR shader (DDGI probes)");
+        log::info!("gi: probe grid traced, sampled by the PBR shader (DDGI probes)");
     }
 }
 
-/// [`GiReadiness`] from the volumes (after `show_volumes`), with its tail.
+/// [`GiReadiness`] from the volumes/cascades (after `show_volumes`), with its tail.
 fn update_readiness(
     support: Res<GiSupport>,
     enabled: Option<Res<ol_sky_bevy::GiEnabled>>,
     failed: Res<GiFailed>,
-    unshown: Query<(), (With<GiVolume>, Without<GiShown>)>,
+    unshown: Query<(), (AnyGi, Without<GiShown>)>,
     mut readiness: ResMut<GiReadiness>,
     mut tail: Local<u8>,
 ) {
@@ -248,8 +383,12 @@ fn readiness_step(now: bool, tail: &mut u8) -> bool {
     }
 }
 
-/// The ray-traced scene is needed (meshes mirrored, `ol_sky_bevy` `path.rs`) while a volume exists.
-fn update_active(support: Res<GiSupport>, volumes: Query<(), With<GiVolume>>, mut active: ResMut<ol_sky_bevy::GiActive>) {
+/// The ray-traced scene is needed (meshes mirrored, `ol_sky_bevy` `path.rs`) while any GI volume or cascade exists.
+fn update_active(
+    support: Res<GiSupport>,
+    volumes: Query<(), AnyGi>,
+    mut active: ResMut<ol_sky_bevy::GiActive>,
+) {
     let wanted = support.0 && !volumes.is_empty();
     if active.0 != wanted {
         active.0 = wanted;
@@ -268,20 +407,29 @@ fn log_gi(
     support: Res<GiSupport>,
     diagnostics: Option<Res<DiagnosticsStore>>,
     volumes: Query<&GiVolume, With<GiVoxels>>,
+    cascades: Query<&GiCascades, With<GiVoxels>>,
     scene: Res<GiSceneStats>,
 ) {
     let now = time.elapsed_secs_f64();
-    if !support.0 || now < state.next || volumes.is_empty() {
+    if !support.0 || now < state.next || (volumes.is_empty() && cascades.is_empty()) {
         return;
     }
     state.next = now + 1.0;
     let (mut probes, mut rays) = (0u32, 0u32);
     let mut tiles = bevy_math::UVec2::ZERO;
-    for v in &volumes {
-        let count = v.settings.probes_per_frame.min(v.settings.grid().probe_count());
-        probes += count;
-        rays += count * v.settings.rays();
-        tiles = ol_gi::AtlasLayout::irradiance(v.settings.dims).tiles();
+    if let Some(c) = cascades.iter().next() {
+        let count = c.probes_per_frame.min(c.total_probes());
+        probes = count;
+        rays = count * c.rays.clamp(1, ol_gi::MAX_RAYS);
+        let rig = ol_gi::CascadeRig::new(&c.descs());
+        tiles = rig.atlas_tiles();
+    } else {
+        for v in &volumes {
+            let count = v.settings.probes_per_frame.min(v.settings.grid().probe_count());
+            probes += count;
+            rays += count * v.settings.rays();
+            tiles = ol_gi::AtlasLayout::irradiance(v.settings.dims).tiles();
+        }
     }
     let path = DiagnosticPath::const_new("render/gi/probe_update/elapsed_gpu");
     let ms = diagnostics.as_ref().and_then(|d| d.get(&path)).and_then(bevy_diagnostic::Diagnostic::smoothed);
@@ -311,23 +459,16 @@ fn log_gi(
 /// Render-world scene counts, refreshed every frame (`render.rs` `scene_stats`), read by the log.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct SceneCounts {
-    /// `RaytracingMesh3d` entities in the render world.
     pub(crate) mirrored: u32,
-    /// Instances in Solari's TLAS (their mesh has a BLAS).
     pub(crate) accepted: u32,
-    /// Rejected by Solari's BLAS filter, by first failing reason.
     pub(crate) disabled: u32,
     pub(crate) attributes: u32,
     pub(crate) topology: u32,
     pub(crate) indices: u32,
-    /// Mesh not (yet) seen by the render world.
     pub(crate) unclassified: u32,
-    /// Solari's light sources (directional lights + emissive instances).
     pub(crate) lights: u32,
-    /// Our light list (`render.rs` `extract`): lights in it, of which changed this frame.
     pub(crate) gi_lights: u32,
     pub(crate) gi_lights_changed: u32,
-    /// A sun is visible to the GI cameras.
     pub(crate) sun: bool,
 }
 
@@ -351,19 +492,13 @@ impl GiSceneStats {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Verdict {
     Compatible,
-    /// `Mesh::enable_raytracing` false.
     Disabled,
-    /// Not exactly position/normal/uv0/tangent.
     Attributes,
-    /// Not a triangle list.
     Topology,
-    /// No index buffer, or u16 indices.
     Indices,
 }
 
-/// Solari's BLAS filter (`bevy_solari` 0.20 `scene/blas.rs` `is_mesh_raytracing_compatible`),
-/// with the first failing reason: exactly position/normal/uv0/tangent, triangle list, u32 indices.
-/// `None`: the mesh's data is gone (render-world only).
+/// Solari's BLAS filter (`bevy_solari` 0.20 `scene/blas.rs` `is_mesh_raytracing_compatible`).
 pub(crate) fn solari_verdict(mesh: &Mesh) -> Option<Verdict> {
     let attributes = mesh.try_attributes().ok()?.map(|(attribute, _)| (attribute.id, attribute.format)).eq([
         (Mesh::ATTRIBUTE_POSITION.id, Mesh::ATTRIBUTE_POSITION.format),
@@ -439,8 +574,8 @@ mod readiness_tests {
         app.world_mut().entity_mut(volume).insert(GiShown);
         let tail: Vec<bool> = (0..=READINESS_TAIL_FRAMES).map(|_| pending(&mut app)).collect();
         assert_eq!(tail, [true, true, false], "shown: pending for the tail frames, then clear");
-        app.world_mut().spawn(GiVolume::default());
-        assert!(pending(&mut app), "a new volume holds again");
+        app.world_mut().spawn(GiCascades::default());
+        assert!(pending(&mut app), "a new cascade rig holds again");
         app.world().resource::<GiFailed>().0.store(true, Ordering::Relaxed);
         let after: Vec<bool> = (0..=READINESS_TAIL_FRAMES).map(|_| pending(&mut app)).collect();
         assert_eq!(after, [true, true, false], "pipeline failed: never traced, clears");

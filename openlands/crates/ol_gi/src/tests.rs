@@ -322,3 +322,145 @@ fn sky_visibility_texel_and_history_encoding() {
     assert!((decoded - 0.42).abs() < 1e-6, "round-trip 0.42, got {decoded}");
     assert_eq!(decode_history_sky_vis(encode_history_sky_vis(1.0)), Some(1.0));
 }
+
+#[test]
+fn probe_classification_and_relocation() {
+    assert_eq!(classify_probe(0, 64), STATE_ACTIVE);
+    assert_eq!(classify_probe(15, 64), STATE_ACTIVE);
+    assert_eq!(classify_probe(16, 64), STATE_INACTIVE, "exactly 25% backfaces marks inactive");
+    assert_eq!(classify_probe(64, 64), STATE_INACTIVE);
+
+    // Probe trapped inside a thin wall: closest backface is +X at 0.08 m -> pushes along +X by 0.08 + 0.10 = 0.18 m.
+    let mut trapped_hits = Vec::new();
+    for i in 0..8 {
+        let dir = if i == 0 { Vec3::X } else { Vec3::NEG_X };
+        let dist = if i == 0 { 0.08 } else { 0.4 };
+        trapped_hits.push(ProbeRayHit { dir, dist, backface: true });
+    }
+    let (offset, state) = relocate_probe(Vec3::ZERO, 1.0, &trapped_hits);
+    assert_eq!(state, STATE_INACTIVE);
+    assert!((offset - Vec3::new(0.18, 0.0, 0.0)).length() < 1e-5, "escaped toward nearest backface: {offset}");
+
+    // Clamped to ±0.45 * spacing even on huge backface distance.
+    let deep_hits = vec![ProbeRayHit { dir: Vec3::Y, dist: 5.0, backface: true }; 8];
+    let (clamped, state) = relocate_probe(Vec3::ZERO, 2.0, &deep_hits);
+    assert_eq!(state, STATE_INACTIVE);
+    assert!((clamped.y - 0.9).abs() < 1e-5, "clamped to 0.45 * 2.0 = 0.9, got {clamped}");
+
+    // Probe grazing a frontface wall at +Z (0.05 m) with open space at -Z (4.0 m) nudges toward -Z.
+    let grazing_hits = vec![
+        ProbeRayHit { dir: Vec3::Z, dist: 0.05, backface: false },
+        ProbeRayHit { dir: Vec3::NEG_Z, dist: 4.0, backface: false },
+        ProbeRayHit { dir: Vec3::X, dist: 2.0, backface: false },
+        ProbeRayHit { dir: Vec3::NEG_X, dist: 2.0, backface: false },
+    ];
+    let (nudged, state) = relocate_probe(Vec3::ZERO, 1.0, &grazing_hits);
+    assert_eq!(state, STATE_ACTIVE);
+    assert!(nudged.z < -0.15, "pushed away from close frontface: {nudged}");
+
+    // Probe completely clear relaxes back toward lattice centre.
+    let clear_hits = vec![ProbeRayHit { dir: Vec3::Y, dist: 5.0, backface: false }; 8];
+    let (relaxed, state) = relocate_probe(Vec3::new(0.2, 0.0, 0.0), 1.0, &clear_hits);
+    assert_eq!(state, STATE_ACTIVE);
+    assert!(relaxed.length() < 1e-5, "relaxed back to centre: {relaxed}");
+}
+
+#[test]
+fn toroidal_cascade_preserves_identity_and_floating_origin() {
+    use glam::{DVec3, IVec3};
+
+    let dims = UVec3::new(4, 2, 4);
+    let mut cas = CascadeState::new(dims, 1.0);
+    // Initial snap around negative world coordinates (tests Euclidean modulo!).
+    let init = cas.update_camera(DVec3::new(-3.2, 0.4, -7.8));
+    assert!(init.full_reset);
+    assert_eq!(init.invalidated, 32);
+    assert_eq!(cas.dirty_count(), 32);
+
+    // Every logical coordinate round-trips through storage_slot <-> logical_coord.
+    for z in 0..dims.z {
+        for y in 0..dims.y {
+            for x in 0..dims.x {
+                let c = UVec3::new(x, y, z);
+                assert_eq!(cas.logical_coord(cas.storage_slot(c)), c);
+            }
+        }
+    }
+
+    // Drain initial dirty queue.
+    let mut dispatch = Vec::new();
+    cas.take_dirty(0, 64, &mut dispatch);
+    assert_eq!(dispatch.len(), 32);
+    assert_eq!(cas.dirty_count(), 0);
+
+    // Record world-cell -> storage-slot mapping before moving +1 cell in X.
+    let prev_origin = cas.origin_cell();
+    let world_cell_1 = prev_origin + IVec3::new(1, 0, 2);
+    let slot_before = cas.storage_slot(UVec3::new(1, 0, 2));
+
+    // Move camera +1.0 m in X: origin_cell shifts by +1 in X; only 2*4 = 8 probes invalidated!
+    let step = cas.update_camera(DVec3::new(-2.2, 0.4, -7.8));
+    assert!(!step.full_reset);
+    assert_eq!(step.invalidated, 8, "only the newly entered X slice is invalidated");
+    assert_eq!(cas.origin_cell(), prev_origin + IVec3::X);
+
+    // The overlapping probe (now at logical x=0) must occupy the EXACT SAME storage slot!
+    let new_logical = (world_cell_1 - cas.origin_cell()).as_uvec3();
+    assert_eq!(new_logical, UVec3::new(0, 0, 2));
+    assert_eq!(cas.storage_slot(new_logical), slot_before, "toroidal scroll preserves probe slot");
+
+    // Floating-origin rebase: shift render-space world_origin by +1024 m while camera_world is unchanged.
+    let origin_before = cas.origin_render(DVec3::ZERO);
+    let origin_after = cas.origin_render(DVec3::new(1024.0, 0.0, -512.0));
+    assert!((origin_after - (origin_before - Vec3::new(1024.0, 0.0, -512.0))).length() < 1e-4);
+    let no_scroll = cas.update_camera(DVec3::new(-2.2, 0.4, -7.8));
+    assert_eq!(no_scroll, ScrollResult::default(), "origin rebase causes zero spurious scroll");
+
+    // Teleport (> dims) triggers full reset.
+    let tele = cas.update_camera(DVec3::new(100.0, 0.4, -7.8));
+    assert!(tele.full_reset);
+    assert_eq!(tele.invalidated, 32);
+}
+
+#[test]
+fn cascade_rig_layout_and_dispatch_priority() {
+    use glam::DVec3;
+
+    let mut rig = CascadeRig::default_open_world();
+    assert_eq!(rig.len(), 4);
+    assert_eq!(rig.total_probes(), 4 * 16 * 8 * 16);
+    assert_eq!(rig.row_offset(0), 0);
+    assert_eq!(rig.row_offset(1), 16);
+    assert_eq!(rig.row_offset(3), 48);
+    assert_eq!(rig.state_base(2), 4096);
+    assert_eq!(rig.atlas_sizes(), (UVec2::new(1024, 512), UVec2::new(2048, 1024)));
+
+    // Pack / unpack round-trip.
+    let word = pack_dispatch(3, 1234, true);
+    assert_eq!(unpack_dispatch(word), (3, 1234, true));
+    let word2 = pack_dispatch(1, 42, false);
+    assert_eq!(unpack_dispatch(word2), (1, 42, false));
+
+    // Initial camera snap marks all probes dirty; build_dispatch drains finest cascade first.
+    assert!(rig.update_camera(DVec3::new(10.0, 2.0, 10.0)));
+    let batch = rig.build_dispatch(512);
+    assert_eq!(batch.len(), 512);
+    assert!(batch.iter().all(|&w| {
+        let (c, _, reset) = unpack_dispatch(w);
+        c == 0 && reset
+    }));
+
+    // After draining all dirty probes, steady-state budget splits by CASCADE_WEIGHTS [4, 2, 1, 1].
+    for _ in 0..15 {
+        let _ = rig.build_dispatch(512);
+    }
+    let steady = rig.build_dispatch(512);
+    assert_eq!(steady.len(), 512);
+    let mut counts = [0u32; 4];
+    for &w in &steady {
+        let (c, _, reset) = unpack_dispatch(w);
+        assert!(!reset);
+        counts[usize::from(c)] += 1;
+    }
+    assert_eq!(counts, [256, 128, 64, 64]);
+}

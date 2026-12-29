@@ -219,3 +219,112 @@ pub fn decode_history_sky_vis(history_w: f32) -> Option<f32> {
 pub fn hysteresis_blend(new: Vec3, previous: Vec3, hysteresis: f32) -> Vec3 {
     previous.lerp(new, 1.0 - hysteresis)
 }
+
+/// Probe state encoded in `probe_states[i].w`: active (`>= 0`) vs inactive/trapped (`< 0`).
+pub const STATE_ACTIVE: f32 = 0.0;
+pub const STATE_INACTIVE: f32 = -1.0;
+/// Fraction of rays hitting backfaces at or above which a probe is classified inactive (RTXGI/DDGI).
+// tunables: const (Majercik et al. 2019 / RTXGI backface classification threshold)
+pub const BACKFACE_THRESHOLD: f32 = 0.25;
+/// Maximum per-axis probe relocation offset as a fraction of probe spacing (keeps cell topology valid).
+// tunables: const (topology invariant < 0.5 prevents trilinear cell inversion)
+pub const RELOCATION_MAX_FACTOR: f32 = 0.45;
+/// Target minimum clearance from frontface geometry (fraction of probe spacing).
+// tunables: const (Majercik et al. 2019 / RTXGI frontface clearance factor)
+pub const RELOCATION_MIN_FRONTFACE_DIST: f32 = 0.25;
+/// Extra push beyond the closest backface to escape a thin wall (fraction of probe spacing).
+// tunables: const (Majercik et al. 2019 / RTXGI backface escape clearance)
+pub const RELOCATION_MIN_BACKFACE_DIST: f32 = 0.1;
+
+/// One ray's hit outcome for probe relocation and backface classification.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ProbeRayHit {
+    pub dir: Vec3,
+    pub dist: f32,
+    pub backface: bool,
+}
+
+/// Classifies a probe as [`STATE_INACTIVE`] when at least [`BACKFACE_THRESHOLD`] of its rays
+/// hit backfaces (inside geometry), else [`STATE_ACTIVE`].
+#[must_use]
+pub fn classify_probe(backface_hits: u32, ray_count: u32) -> f32 {
+    #[allow(clippy::cast_precision_loss)]
+    if ray_count > 0 && (backface_hits as f32) >= (ray_count as f32) * BACKFACE_THRESHOLD {
+        STATE_INACTIVE
+    } else {
+        STATE_ACTIVE
+    }
+}
+
+/// DDGI probe relocation + backface classification (Majercik et al. 2019 / RTXGI):
+/// nudges probes caught inside thin walls out through the closest backface, pushes probes grazing
+/// a frontface slightly into open space, and relaxes clear probes gently back toward their lattice
+/// cell centre. Clamps each axis to `±RELOCATION_MAX_FACTOR * spacing` so trilinear cells never
+/// invert. Returns `(new_offset, new_state)`.
+///
+/// Mirrors `probe_update.wesl` (`relocate_probe`).
+#[must_use]
+pub fn relocate_probe(current_offset: Vec3, spacing: f32, hits: &[ProbeRayHit]) -> (Vec3, f32) {
+    if hits.is_empty() || spacing <= 0.0 {
+        return (current_offset, STATE_ACTIVE);
+    }
+    let mut backface_count = 0u32;
+    let mut min_back_dist = f32::MAX;
+    let mut closest_back_dir = Vec3::ZERO;
+    let mut min_front_dist = f32::MAX;
+    let mut closest_front_dir = Vec3::ZERO;
+    let mut max_front_dist = 0.0_f32;
+    let mut farthest_front_dir = Vec3::ZERO;
+
+    for h in hits {
+        if h.backface {
+            backface_count += 1;
+            if h.dist < min_back_dist {
+                min_back_dist = h.dist;
+                closest_back_dir = h.dir;
+            }
+        } else {
+            if h.dist < min_front_dist {
+                min_front_dist = h.dist;
+                closest_front_dir = h.dir;
+            }
+            if h.dist > max_front_dist {
+                max_front_dist = h.dist;
+                farthest_front_dir = h.dir;
+            }
+        }
+    }
+
+    let ray_count = u32::try_from(hits.len()).unwrap_or(u32::MAX);
+    let state = classify_probe(backface_count, ray_count);
+    let max_offset = spacing * RELOCATION_MAX_FACTOR;
+    let min_front_thresh = spacing * RELOCATION_MIN_FRONTFACE_DIST;
+    let min_back_clear = spacing * RELOCATION_MIN_BACKFACE_DIST;
+
+    let mut delta = Vec3::ZERO;
+    #[allow(clippy::cast_precision_loss)]
+    let trapped = backface_count > 0 && (backface_count as f32) >= (ray_count as f32) * BACKFACE_THRESHOLD;
+    if trapped {
+        // Inside geometry: step through the nearest backface to escape the wall.
+        delta = closest_back_dir * (min_back_dist + min_back_clear);
+    } else if min_front_dist < min_front_thresh {
+        // Grazing a frontface wall: nudge away toward open space.
+        let away = if max_front_dist > min_front_dist && farthest_front_dir.dot(closest_front_dir) <= 0.0 {
+            farthest_front_dir
+        } else {
+            -closest_front_dir
+        };
+        let push = (min_front_thresh - min_front_dist).min(max_front_dist * 0.5);
+        delta = away * push;
+    } else if min_front_dist > min_front_thresh + min_back_clear {
+        // Well clear of walls: gently relax back toward lattice centre.
+        let offset_len = current_offset.length();
+        if offset_len > 1e-4 {
+            let relax = (min_front_dist - min_front_thresh).min(offset_len);
+            delta = -(current_offset / offset_len) * relax;
+        }
+    }
+
+    let candidate = (current_offset + delta).clamp(Vec3::splat(-max_offset), Vec3::splat(max_offset));
+    (candidate, state)
+}

@@ -80,6 +80,7 @@ pub const CATALOG: &[(&str, &[&dyn AnyDef])] = &[
     ("ol_shore", ol_shore::TUNABLES),
     ("ol_terrain::ground_shapes", ol_terrain_bevy::GROUND_SHAPE_TUNABLES),
     ("ol_surface_bevy", ol_surface_bevy::TUNABLES),
+    ("ol_gi_bevy", ol_gi_bevy::TUNABLES),
     ("ol_picture_bevy", ol_picture_bevy::TUNABLES),
     ("ol_stage_bevy", ol_stage_bevy::TUNABLES),
     ("ol_groundcover", ol_groundcover::tunables::TUNABLES),

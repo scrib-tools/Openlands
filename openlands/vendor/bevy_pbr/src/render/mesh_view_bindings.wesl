@@ -112,12 +112,13 @@ const VISIBILITY_RANGE_UNIFORM_BUFFER_SIZE: u32 = 64u;
 @group(0) @binding(38) var dfg_lut_sampler: sampler;
 }
 
-// openlands patch (own, GI): DDGI probe atlases (render/gi_probes.wesl, render/gi_probes.rs).
+// openlands patch (own, GI): DDGI probe atlases & states (render/gi_probes.wesl, render/gi_probes.rs).
 @if(GI_PROBES) {
 @group(0) @binding(39) var gi_probe_irradiance_atlas: texture_2d<f32>;
 @group(0) @binding(40) var gi_probe_visibility_atlas: texture_2d<f32>;
 @group(0) @binding(41) var gi_probe_sampler: sampler;
 @group(0) @binding(42) var<uniform> gi_probe_volume: types::GiProbeVolume;
+@group(0) @binding(60) var<storage> gi_probe_states: array<vec4<f32>>;
 }
 
 // openlands patch (own, CW-13b: 2D point shadow atlas): Static + Live 2D depth atlases and per-face tile table
