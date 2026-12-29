@@ -35,8 +35,8 @@ Written 2026-12-29, row A of the Overclock.js port. Replaces the cut of [interac
 
 **The gap: theirs breaks boxes only.** A pot is no box. Ours to design:
 
-- Things that break are hollow. Every triangle of the object's own mesh becomes a slab, pushed inwards along the smoothed normals by the
-  material's wall (`wall_m`, exists). A slab is convex, so their `clip` cuts it by a cell's faces with no triangulation of caps, no closed
+- Things that break are hollow. Every triangle of the object's own mesh becomes a slab, pushed inwards by the material's wall (`wall_m`, exists),
+  as thick across every face that meets at a corner. A slab is convex, so their `clip` cuts it by a cell's faces with no triangulation of caps, no closed
   mesh and no boolean. It works on open meshes, which the parked spec could not promise.
 - Of a slab the outer face keeps the object's own texture, normal and colour (interpolated at each cut). The inner face and the cuts take
   the material's inside. Faces between two slabs of one piece are dropped.
@@ -85,8 +85,8 @@ One more breakable thing or material needs: a file.
 
 ## Rows
 
-1. **Core**: cells, structure, clumps, launch, oracle tests.
-2. **Slabs**: any mesh cut by cells, `faces` and `staves`.
+1. **Core**: cells, structure, clumps, launch, oracle tests. *Built 2026-12-29.*
+2. **Slabs** (`shell.rs`): any mesh cut by cells, `faces` and `staves`. *Built 2026-12-29, headless only.* The hoops of a barrel are not in it.
 3. **Inside look**: the two maps, vertex colours, records.
 4. **Things**: worker cut, pieces in `ol_interaction_bevy`, the game's classes mapped. Level `breakables`: crate, barrel, urn, pot, bottle,
    switch on the panel. **First look of the owner.**

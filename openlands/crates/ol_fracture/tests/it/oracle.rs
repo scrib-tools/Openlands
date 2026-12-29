@@ -8,11 +8,11 @@ use serde_json::Value;
 const NEAR: f64 = 1e-9;
 
 fn oracle() -> Value {
-    serde_json::from_str(include_str!("../oracle/oracle.json")).unwrap()
+    serde_json::from_str(include_str!("../../oracle/oracle.json")).unwrap()
 }
 
 /// The original's numbers (`materials.js`, `physics/matter.js`).
-fn matter(name: &str) -> Matter {
+pub(crate) fn matter(name: &str) -> Matter {
     use Pattern::{Aggregate, Courses, Grain, Radial};
     let of = |pattern, strength, pitch, reach, dust, splinters, (density, friction, bounce): (f64, f64, f64)| Matter {
         pattern,
