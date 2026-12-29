@@ -978,7 +978,7 @@ fn apply_lights(
     let mut next = SunShadowGateStats { sun_contrast, moon_contrast, ..SunShadowGateStats::default() };
     for (entity, mut light, mut transform, state, fade, (shaded, scatter)) in &mut suns {
         let base = active && sky.0.sun.casts_shadows && raster;
-        let (gated_off, strength) = sun_gate::gate_light(&gate, (base, sun_contrast), dt, (entity, state, fade), &mut commands);
+        let (gated_off, strength) = sun_gate::gate_light(&gate, (base, ol_sky::sun_gate::never_gated(&sky.0.sun), sun_contrast), dt, (entity, state, fade), &mut commands);
         next.sun_strength = strength;
         let direction = held.update(entity, sky.0.sun.direction, step);
         // BG-2: the stepped direction (`sun_step`): the shadow basis holds between steps.
@@ -1001,7 +1001,7 @@ fn apply_lights(
     }
     for (entity, mut light, mut transform, state, fade, _) in &mut moons {
         let base = active && sky.0.moon.casts_shadows && raster;
-        let (gated_off, strength) = sun_gate::gate_light(&gate, (base, moon_contrast), dt, (entity, state, fade), &mut commands);
+        let (gated_off, strength) = sun_gate::gate_light(&gate, (base, false, moon_contrast), dt, (entity, state, fade), &mut commands);
         next.moon_strength = strength;
         let direction = held.update(entity, sky.0.moon.direction, step);
         // BG-2: the stepped direction (`sun_step`): the shadow basis holds between steps.

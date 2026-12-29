@@ -72,9 +72,9 @@ fn the_aerial_hook_masks_the_sun_with_no_lobe() {
     // Sky shafts: the sky masks the march's reach, never before the pass writes its result.
     assert_eq!(aerial_hook(sun, true, 32_000.0).sky_distance, 32_000.0);
     assert_eq!(aerial_hook(sun, false, 32_000.0).sky_distance, 0.0);
-    // `lobe_g` 0: the occlusion's lobe is 1 at every angle (`ol_atmos::shafts::lobe`).
+    // `lobe_g` 0: the occlusion's lobe is 1 at every angle (`ol_atmos::sun_visibility::lobe`).
     for cos in [-1.0, 0.0, 0.5, 1.0] {
-        assert_eq!(ol_atmos::shafts::lobe(on.lobe_g, cos), 1.0);
+        assert_eq!(ol_atmos::sun_visibility::lobe(on.lobe_g, cos), 1.0);
     }
 }
 
@@ -144,6 +144,29 @@ fn extraction_marks_the_camera_only_while_enabled() {
     main.entity_mut(camera).remove::<AtmosphereSettings>();
     run(&mut main, &mut render);
     assert!(render.get::<SunVisCamera>(render_camera).is_none(), "the atmosphere removed");
+}
+
+/// BG-233: the pass and the sky's occluded variant are planned while the sun visibility is on, with
+/// no sun yet (a session that starts indoors), and not while it is off; the plan hears it even
+/// before the pass's own pipelines exist.
+#[test]
+fn the_occluded_sky_is_planned_for_the_sun_visibility() {
+    let mut main = World::new();
+    main.insert_resource(ShaftsSun(None));
+    let mut render = World::new();
+    render.init_resource::<MainWorld>();
+    render.init_resource::<sun_visibility::SunVisHistory>();
+    let extract = render.register_system(sun_visibility::extract);
+    for on in [false, true, false] {
+        main.insert_resource(SunVisibility { enabled: on, ..SunVisibility::default() });
+        std::mem::swap(&mut main, &mut *render.resource_mut::<MainWorld>());
+        render.run_system(extract).expect("extract runs");
+        render.flush();
+        std::mem::swap(&mut main, &mut *render.resource_mut::<MainWorld>());
+        assert_eq!(render.resource::<sun_visibility::SunVisFrame>().enabled, on);
+    }
+    let src = include_str!("sun_visibility.rs");
+    assert!(src.contains("p.set_light_shafts(frame.enabled);"), "the plan gets the sky's occluded variant");
 }
 
 /// Sky shafts round 2: the composite's stand-in key aerial LUT (no view key LUT) holds `ln` of no

@@ -1,5 +1,8 @@
 # Shadowed aerial perspective (ROADMAP 1.27, FG-12)
 
+**2026-12-29 (lighting-v2 slice 1b): AS (`sky.aerial.shadow`) and S3 (`sky.shafts.*`) are removed; only the sun-visibility pass
+("Architecture review", "Sky shafts") and its vendored hook remain. The other sections are history.**
+
 ## Problem
 
 A low sun hidden behind a ridge still lights the haze in front of the shaded terrain: a round warm glow sits on the

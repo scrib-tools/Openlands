@@ -23,16 +23,13 @@ use bevy_render::{
     render_asset::RenderAssets,
     render_resource::{binding_types::*, *},
     renderer::{RenderDevice, RenderQueue},
-    texture::{CachedTexture, GpuImage, TextureCache},
+    texture::{CachedTexture, TextureCache},
     view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewUniform, ViewUniforms},
 };
 use bevy_shader::Shader;
 use bevy_utils::default;
 
-use super::{
-    AtmosphereHeightShadowImage, GpuAtmosphereHeightShadow, GpuAtmosphereSettings,
-    ATMOSPHERE_HEIGHT_SHADOW_DEF,
-};
+use super::GpuAtmosphereSettings;
 // openlands patch (own, LSO: light shaft occlusion)
 use super::{AtmosphereLightShafts, GpuAtmosphereLightShafts, ATMOSPHERE_LIGHT_SHAFTS_DEF};
 // openlands patch (own, LSO: light shaft occlusion, A3 key split)
@@ -46,14 +43,9 @@ pub(crate) struct AtmosphereBindGroupLayouts {
     pub aerial_view_lut: BindGroupLayoutDescriptor,
     /// openlands patch (own, P1b): `medium_lut.wesl`, the combined medium LUTs.
     pub medium_lut: BindGroupLayoutDescriptor,
-    /// openlands patch (own, AS: aerial shadow): the aerial view LUT's bindings plus the
-    /// height shadow's uniform (14), map (15) and its sampler (16).
-    pub aerial_view_lut_height_shadow: BindGroupLayoutDescriptor,
     /// openlands patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT's
-    /// bindings plus the light shafts' uniform (17) and the key LUT's storage texture (18),
-    /// without and with the height shadow (14-16).
+    /// bindings plus the light shafts' uniform (17) and the key LUT's storage texture (18).
     pub aerial_view_lut_key_single: BindGroupLayoutDescriptor,
-    pub aerial_view_lut_height_shadow_key_single: BindGroupLayoutDescriptor,
 }
 
 #[derive(Resource)]
@@ -179,38 +171,8 @@ impl AtmosphereBindGroupLayouts {
             ),
         );
 
-        // openlands patch (own, AS: aerial shadow): the stock entries plus the height shadow.
-        let aerial_view_lut_height_shadow = BindGroupLayoutDescriptor::new(
-            "aerial_view_lut_height_shadow_bind_group_layout",
-            &BindGroupLayoutEntries::with_indices(
-                ShaderStages::COMPUTE,
-                (
-                    (0, uniform_buffer::<GpuAtmosphere>(true)),
-                    (1, uniform_buffer::<GpuAtmosphereSettings>(true)),
-                    (3, uniform_buffer::<ViewUniform>(true)),
-                    (4, uniform_buffer::<GpuLights>(true)),
-                    (5, texture_2d(TextureSampleType::default())),
-                    (6, texture_2d(TextureSampleType::default())),
-                    (7, sampler(SamplerBindingType::Filtering)),
-                    (8, texture_2d(TextureSampleType::default())),
-                    (9, texture_2d(TextureSampleType::default())),
-                    (12, sampler(SamplerBindingType::Filtering)),
-                    (
-                        13,
-                        texture_storage_3d(
-                            TextureFormat::Rgba16Float,
-                            StorageTextureAccess::WriteOnly,
-                        ),
-                    ),
-                    (14, uniform_buffer::<GpuAtmosphereHeightShadow>(true)),
-                    (15, texture_2d(TextureSampleType::Float { filterable: true })),
-                    (16, sampler(SamplerBindingType::Filtering)),
-                ),
-            ),
-        );
-
         // openlands patch (own, LSO: light shaft occlusion, A3 key split): the stock entries
-        // (and the height shadow's) plus the light shafts' uniform and the key LUT.
+        // plus the light shafts' uniform and the key LUT.
         let aerial_view_lut_key_single = BindGroupLayoutDescriptor::new(
             "aerial_view_lut_key_single_bind_group_layout",
             &BindGroupLayoutEntries::with_indices(
@@ -227,30 +189,6 @@ impl AtmosphereBindGroupLayouts {
                     (9, texture_2d(TextureSampleType::default())),
                     (12, sampler(SamplerBindingType::Filtering)),
                     (13, aerial_view_lut_storage()),
-                    (17, uniform_buffer::<GpuAtmosphereLightShafts>(false)),
-                    (18, aerial_view_lut_storage()),
-                ),
-            ),
-        );
-        let aerial_view_lut_height_shadow_key_single = BindGroupLayoutDescriptor::new(
-            "aerial_view_lut_height_shadow_key_single_bind_group_layout",
-            &BindGroupLayoutEntries::with_indices(
-                ShaderStages::COMPUTE,
-                (
-                    (0, uniform_buffer::<GpuAtmosphere>(true)),
-                    (1, uniform_buffer::<GpuAtmosphereSettings>(true)),
-                    (3, uniform_buffer::<ViewUniform>(true)),
-                    (4, uniform_buffer::<GpuLights>(true)),
-                    (5, texture_2d(TextureSampleType::default())),
-                    (6, texture_2d(TextureSampleType::default())),
-                    (7, sampler(SamplerBindingType::Filtering)),
-                    (8, texture_2d(TextureSampleType::default())),
-                    (9, texture_2d(TextureSampleType::default())),
-                    (12, sampler(SamplerBindingType::Filtering)),
-                    (13, aerial_view_lut_storage()),
-                    (14, uniform_buffer::<GpuAtmosphereHeightShadow>(true)),
-                    (15, texture_2d(TextureSampleType::Float { filterable: true })),
-                    (16, sampler(SamplerBindingType::Filtering)),
                     (17, uniform_buffer::<GpuAtmosphereLightShafts>(false)),
                     (18, aerial_view_lut_storage()),
                 ),
@@ -291,9 +229,7 @@ impl AtmosphereBindGroupLayouts {
             sky_view_lut,
             aerial_view_lut,
             medium_lut,
-            aerial_view_lut_height_shadow,
             aerial_view_lut_key_single,
-            aerial_view_lut_height_shadow_key_single,
         }
     }
 }
@@ -439,14 +375,9 @@ pub(crate) struct AtmosphereLutPipelines {
     pub aerial_view_lut: CachedComputePipelineId,
     /// openlands patch (own, P1b).
     pub medium_lut: CachedComputePipelineId,
-    /// openlands patch (own, AS: aerial shadow): `aerial_view_lut.wesl` with
-    /// [`ATMOSPHERE_HEIGHT_SHADOW_DEF`], for views with an `AtmosphereHeightShadow`.
-    pub aerial_view_lut_height_shadow: CachedComputePipelineId,
     /// openlands patch (own, LSO: light shaft occlusion, A3 key split): with
-    /// [`ATMOSPHERE_KEY_SINGLE_DEF`] (views with an [`AtmosphereLightShafts`]), without and with
-    /// the height shadow.
+    /// [`ATMOSPHERE_KEY_SINGLE_DEF`] (views with an [`AtmosphereLightShafts`]).
     pub aerial_view_lut_key_single: CachedComputePipelineId,
-    pub aerial_view_lut_height_shadow_key_single: CachedComputePipelineId,
 }
 
 impl FromWorld for AtmosphereLutPipelines {
@@ -490,16 +421,6 @@ impl FromWorld for AtmosphereLutPipelines {
             ..default()
         });
 
-        // openlands patch (own, AS: aerial shadow)
-        let aerial_view_lut_height_shadow =
-            pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
-                label: Some("aerial_view_lut_height_shadow_pipeline".into()),
-                layout: vec![layouts.aerial_view_lut_height_shadow.clone()],
-                shader: load_embedded_asset!(world, "aerial_view_lut.wesl"),
-                shader_defs: vec![ATMOSPHERE_HEIGHT_SHADOW_DEF.into()],
-                ..default()
-            });
-
         // openlands patch (own, LSO: light shaft occlusion, A3 key split)
         let aerial_view_lut_key_single =
             pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
@@ -509,17 +430,6 @@ impl FromWorld for AtmosphereLutPipelines {
                 shader_defs: vec![ATMOSPHERE_KEY_SINGLE_DEF.into()],
                 ..default()
             });
-        let aerial_view_lut_height_shadow_key_single =
-            pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
-                label: Some("aerial_view_lut_height_shadow_key_single_pipeline".into()),
-                layout: vec![layouts.aerial_view_lut_height_shadow_key_single.clone()],
-                shader: load_embedded_asset!(world, "aerial_view_lut.wesl"),
-                shader_defs: vec![
-                    ATMOSPHERE_HEIGHT_SHADOW_DEF.into(),
-                    ATMOSPHERE_KEY_SINGLE_DEF.into(),
-                ],
-                ..default()
-            });
 
         Self {
             transmittance_lut,
@@ -527,9 +437,7 @@ impl FromWorld for AtmosphereLutPipelines {
             sky_view_lut,
             aerial_view_lut,
             medium_lut,
-            aerial_view_lut_height_shadow,
             aerial_view_lut_key_single,
-            aerial_view_lut_height_shadow_key_single,
         }
     }
 }
@@ -999,14 +907,10 @@ pub(crate) struct AtmosphereBindGroups {
     pub multiscattering_lut: BindGroup,
     pub sky_view_lut: BindGroup,
     pub aerial_view_lut: BindGroup,
-    /// openlands patch (own, AS: aerial shadow): the shadowed aerial view LUT's group, when
-    /// the view has a height shadow whose map is on the GPU.
-    pub aerial_view_lut_height_shadow: Option<BindGroup>,
     /// openlands patch (own, LSO: light shaft occlusion, A3 key split): the aerial view LUT's
-    /// groups that also write the key LUT, when the view has an [`AtmosphereLightShafts`] and its
-    /// key LUT (the second also with the height shadow, as `aerial_view_lut_height_shadow`).
+    /// group that also writes the key LUT, when the view has an [`AtmosphereLightShafts`] and its
+    /// key LUT.
     pub aerial_view_lut_key_single: Option<BindGroup>,
-    pub aerial_view_lut_height_shadow_key_single: Option<BindGroup>,
     pub render_sky: BindGroup,
     /// openlands patch (own, LSO: light shaft occlusion): `render_sky`'s group with the light
     /// shaft occlusion, when the view has an [`AtmosphereLightShafts`] (A3: and its key LUT).
@@ -1046,8 +950,6 @@ pub(super) fn prepare_atmosphere_bind_groups(
             &AtmosphereTextures,
             &ViewDepthStencilTexture,
             &Msaa,
-            // openlands patch (own, AS: aerial shadow)
-            Option<&AtmosphereHeightShadowImage>,
             // openlands patch (own, LSO: light shaft occlusion)
             Option<&AtmosphereLightShafts>,
         ),
@@ -1066,11 +968,6 @@ pub(super) fn prepare_atmosphere_bind_groups(
     medium_sampler: Res<ScatteringMediumSampler>,
     pipeline_cache: Res<PipelineCache>,
     mut commands: Commands,
-    // openlands patch (own, AS: aerial shadow)
-    (gpu_images, height_shadow_uniforms): (
-        Res<RenderAssets<GpuImage>>,
-        Res<ComponentUniforms<GpuAtmosphereHeightShadow>>,
-    ),
 ) -> Result<(), BevyError> {
     use core::hash::{BuildHasher, Hash, Hasher};
 
@@ -1108,7 +1005,6 @@ pub(super) fn prepare_atmosphere_bind_groups(
         textures,
         view_depth_texture,
         msaa,
-        height_shadow,
         light_shafts,
     ) in &views
     {
@@ -1247,36 +1143,6 @@ pub(super) fn prepare_atmosphere_bind_groups(
             )),
         );
 
-        // openlands patch (own, AS: aerial shadow): the stock entries plus the height shadow's
-        // uniform, map and the map's own sampler; none until the map is on the GPU.
-        let height_shadow = height_shadow
-            .and_then(|image| gpu_images.get(image.0))
-            .zip(height_shadow_uniforms.binding());
-        let aerial_view_lut_height_shadow = height_shadow
-            .clone()
-            .map(|(image, shadow_binding)| {
-                render_device.create_bind_group(
-                    "aerial_view_lut_height_shadow_bind_group",
-                    &pipeline_cache.get_bind_group_layout(&layouts.aerial_view_lut_height_shadow),
-                    &BindGroupEntries::with_indices((
-                        (0, atmosphere_binding.clone()),
-                        (1, settings_binding.clone()),
-                        (3, view_binding.clone()),
-                        (4, lights_binding.clone()),
-                        (5, &textures.medium_density_lut.default_view),
-                        (6, &textures.medium_scattering_lut.default_view),
-                        (7, medium_sampler.sampler()),
-                        (8, &textures.transmittance_lut.default_view),
-                        (9, &textures.multiscattering_lut.default_view),
-                        (12, &**atmosphere_sampler),
-                        (13, &textures.aerial_view_lut.default_view),
-                        (14, shadow_binding),
-                        (15, &image.texture_view),
-                        (16, &image.sampler),
-                    )),
-                )
-            });
-
         // openlands patch (own, LSO: light shaft occlusion, A3 key split): the light shafts'
         // uniform and the key LUT, when the view has both.
         let key_single = light_shafts.zip(textures.aerial_view_key_lut.as_ref());
@@ -1301,33 +1167,6 @@ pub(super) fn prepare_atmosphere_bind_groups(
                 )),
             )
         });
-        let aerial_view_lut_height_shadow_key_single = key_single.zip(height_shadow).map(
-            |((shafts, key_lut), (image, shadow_binding))| {
-                render_device.create_bind_group(
-                    "aerial_view_lut_height_shadow_key_single_bind_group",
-                    &pipeline_cache
-                        .get_bind_group_layout(&layouts.aerial_view_lut_height_shadow_key_single),
-                    &BindGroupEntries::with_indices((
-                        (0, atmosphere_binding.clone()),
-                        (1, settings_binding.clone()),
-                        (3, view_binding.clone()),
-                        (4, lights_binding.clone()),
-                        (5, &textures.medium_density_lut.default_view),
-                        (6, &textures.medium_scattering_lut.default_view),
-                        (7, medium_sampler.sampler()),
-                        (8, &textures.transmittance_lut.default_view),
-                        (9, &textures.multiscattering_lut.default_view),
-                        (12, &**atmosphere_sampler),
-                        (13, &textures.aerial_view_lut.default_view),
-                        (14, shadow_binding),
-                        (15, &image.texture_view),
-                        (16, &image.sampler),
-                        (17, shafts.uniform.as_entire_binding()),
-                        (18, &key_lut.default_view),
-                    )),
-                )
-            },
-        );
 
         let render_sky = render_device.create_bind_group(
             "render_sky_bind_group",
@@ -1395,9 +1234,7 @@ pub(super) fn prepare_atmosphere_bind_groups(
             multiscattering_lut,
             sky_view_lut,
             aerial_view_lut,
-            aerial_view_lut_height_shadow,
             aerial_view_lut_key_single,
-            aerial_view_lut_height_shadow_key_single,
             render_sky,
             render_sky_light_shafts,
             medium_lut,

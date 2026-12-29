@@ -2,6 +2,7 @@
 
 One line per finished session, newest first (moved verbatim from the ROADMAP "Recent" section 2026-10-25). Not read at session start. Older history: `archive/`.
 
+- 2026-12-29 (lighting-v2 slice 1b): the sun keeps its shadow maps while it is above the horizon (`shadow.sun.gate` is for the moon now, BG-686); outdoor starts carry the GI, so houses entered through a door get it; `sky.aerial.shadow` and `sky.shafts.*` removed.
 - 2026-12-29 Lighting v2 slice 1a: the old lamp shadow cache and its cube cache are gone; the 2D atlas has one driver.
 - 2026-12-28 Clouds & atmosphere audit (WE-20 passed in `level-cloud-lab`): coverage-adaptive 3D Perlin-Worley billow carving, soft volumetric sharpening, distance-adaptive raymarching with preserved step-0 STBN jitter, energy-conserving ambient & height-ramped storm shading (dark bases, sunlit towers/anvils), coprime detail tiles & 2-octave floating-origin-safe evolution, C⁰-continuous aerial perspective, 90 km horizon reach, and dead texture fetch / reprojection-loop culling.
 - 2026-12-28 See-through surfaces no longer steal background prepass normals or contact shadows (BG-678, GI-through-1 passed), no longer lose underwater fog or drop uncached blended materials (`FogTranslucentsPlugin`), and straight-alpha/additive emissive surfaces & particles no longer attenuate glow by alpha²; untextured and animated emitters preserve their class/self-lit/diffuse/alpha state, and lightmapped non-array env maps compile (BG-642).

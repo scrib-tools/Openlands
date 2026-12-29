@@ -88,47 +88,35 @@ fn clear_noon_keeps_cascades() {
     assert!(stats.sun_contrast > 0.5 && stats.sun_strength == 1.0, "{stats:?}");
 }
 
-/// The sun's direct light drowned (a shadow texture that blocks it, heavy haze): the strength
-/// fades out over the fade time, monotonically, the maps stay on until it reaches 0, then go
-/// off; the sky clearing again brings them back, fading in. Live switch off: back to today.
+/// BG-686: a sun above the horizon keeps full cascades with its direct light drowned (a shadow
+/// texture that blocks it, heavy haze), at noon and low at dusk. Live switch off: no gate components.
 #[test]
-fn drowned_sun_fades_out_drops_its_maps_and_fades_back() {
+fn a_drowned_sun_above_the_horizon_keeps_its_cascades() {
     let mut app = gate_app(172.0, 12.0, SkySettings::default(), on(1.0));
-    for _ in 0..3 {
-        app.update();
-    }
-    assert_eq!(light::<SunLight>(&mut app), (true, Some(1.0)));
     app.world_mut().resource_mut::<WeatherState>().0 = Weather { haze: 48.0, cloud_cover: 1.0, ..Weather::default() };
     app.world_mut().resource_mut::<SunLightOcclusion>().0 = 0.0;
-    let mut previous = 1.0;
-    let mut frames_on = 0;
-    for _ in 0..20 {
-        app.update();
-        let (maps, fade) = light::<SunLight>(&mut app);
-        let strength = app.world().resource::<SunShadowGateStats>().sun_strength;
-        assert!(strength <= previous + 1e-6, "monotonic");
-        assert_eq!(maps, strength > 0.0, "maps follow the strength");
-        if maps {
-            assert_eq!(fade, Some(strength));
-            frames_on += 1;
+    let mut low = false;
+    for hour in [12.0, 17.0, 18.0, 19.0, 19.5, 20.0, 20.5] {
+        let day_ms = app.world().resource::<SkyConfig>().0.calendar.day_ms();
+        let mut clock = GameClock::at(172.0, hour, day_ms);
+        clock.paused = true;
+        app.insert_resource(clock);
+        for _ in 0..15 {
+            app.update();
         }
-        previous = strength;
+        let sun = app.world().resource::<CurrentSky>().0.sun;
+        if sun.elevation <= 0.0 {
+            continue;
+        }
+        low |= sun.elevation.to_degrees() < 10.0;
+        let stats = *app.world().resource::<SunShadowGateStats>();
+        assert!(stats.sun_contrast < 0.05 && stats.sun_strength == 1.0, "{hour}: {stats:?}");
+        assert_eq!(light::<SunLight>(&mut app), (true, Some(1.0)), "{hour}");
     }
-    // 1 s at 100 ms frames: not in one frame, gone within the fade (+ a frame of lag).
-    assert!((8..=11).contains(&frames_on), "faded over {frames_on} frames");
-    assert!(!light::<SunLight>(&mut app).0);
-
-    app.world_mut().resource_mut::<WeatherState>().0 = Weather::default();
-    app.world_mut().resource_mut::<SunLightOcclusion>().0 = 1.0;
-    let mut strengths = Vec::new();
-    for _ in 0..15 {
-        app.update();
-        strengths.push(app.world().resource::<SunShadowGateStats>().sun_strength);
-    }
-    let first_on = strengths.iter().position(|s| *s > 0.0).expect("back on");
-    assert!(strengths[first_on] <= 0.2, "fades in, no pop: {strengths:?}");
-    assert!(strengths.windows(2).all(|p| p[1] >= p[0]));
-    assert_eq!(light::<SunLight>(&mut app), (true, Some(1.0)));
+    assert!(low, "one of the hours has a low sun");
+    let mut clock = GameClock::at(172.0, 12.0, app.world().resource::<SkyConfig>().0.calendar.day_ms());
+    clock.paused = true;
+    app.insert_resource(clock);
 
     // Live switch off: components gone, maps per the elevation rule.
     app.world_mut().resource_mut::<SunShadowGating>().0.enabled = false;

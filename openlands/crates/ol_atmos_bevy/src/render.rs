@@ -74,13 +74,7 @@ pub(crate) fn build(app: &mut App) {
 /// (render-order.md RO-8).
 pub(crate) fn finish(app: &mut App) {
     let mine = [trace_pass.into_system_set().intern(), shadow_pass.into_system_set().intern()];
-    ol_render_order_bevy::add_pass(app, PassStage::Clouds, composite_pass.into_system_set().intern(), &mine, composite_pass.after(trace_pass).after(crate::shafts::shafts_pass).after(crate::sun_visibility::sun_visibility_pass));
-    // The light shaft bloom (aerial-shadow.md "S3b"): reads the composited scene colour (clouds
-    // block the rays, gaps make them) and adds the rays back, in the same stage after the
-    // composite: after `render_sky`, the night sky and everything else before the transparents,
-    // before the medium (underwater) pass and Bevy's post-processing.
-    let bloom = crate::shafts::bloom_pass;
-    ol_render_order_bevy::add_pass(app, PassStage::Clouds, bloom.into_system_set().intern(), &mine, bloom.after(composite_pass));
+    ol_render_order_bevy::add_pass(app, PassStage::Clouds, composite_pass.into_system_set().intern(), &mine, composite_pass.after(trace_pass).after(crate::sun_visibility::sun_visibility_pass));
 }
 
 // -- uniform -------------------------------------------------------------------
@@ -455,7 +449,7 @@ struct CloudPipelines {
 pub(crate) const LN_NO_LIGHT_F16: u16 = 0xCF80;
 
 /// A 1×1×1 key aerial LUT that holds no light, bound by the composite when the view has no key LUT
-/// (`AtmosphereTextures::aerial_view_key_lut` is `None` while the vendored light shafts are off):
+/// (`AtmosphereTextures::aerial_view_key_lut` is `None` while the sun visibility is off):
 /// the cloud-front mask then takes nothing even if its switch is on.
 fn aerial_key_none(device: &RenderDevice, queue: &RenderQueue) -> bevy_render::render_resource::TextureView {
     let texel = [LN_NO_LIGHT_F16, LN_NO_LIGHT_F16, LN_NO_LIGHT_F16, 0].map(u16::to_le_bytes).concat();
@@ -628,9 +622,6 @@ impl FromWorld for CloudPipelines {
                         uniform_buffer::<FroxelUniform>(false),
                         texture_3d(TextureSampleType::default()),
                         sampler(SamplerBindingType::Filtering),
-                        // The light shaft occlusion (`shafts.rs`): its uniform and blurred mask.
-                        uniform_buffer::<bevy_pbr::GpuAtmosphereLightShafts>(false),
-                        texture_2d(TextureSampleType::default()),
                         // The sun-visibility pass (`sun_visibility.rs`): its switch and result.
                         uniform_buffer::<crate::sun_visibility::SunVisUseUniform>(false),
                         texture_2d(TextureSampleType::default()),
@@ -1065,7 +1056,7 @@ fn froxel_uniform(frame: &CloudFrame, view: &ExtractedView, exposure: f32, setti
         // The sun the cloud and terrain shadow maps were made for (none: neither applies).
         shadow_light: frame.shadow.map_or(Vec3::ZERO, |b| b.light_dir),
         flags: u32::from(s.jitter == ol_atmos::FroxelJitter::PerFroxel) | (u32::from(s.clamp) << 1),
-        // `sky.far_shadow.*` (shared with the aerial view LUT's height shadow).
+        // `sky.far_shadow.*` (shared with the sun-visibility march).
         far_vis: frame.far_shape.froxel_vec(),
         far_fade: frame.far_shape.fade_start,
         history_exposure: f.history_exposure,
@@ -1172,7 +1163,6 @@ type ViewItem = (
     &'static ExtractedCamera,
     Option<&'static ViewShadowBindings>,
     Option<&'static TemporalJitter>,
-    Option<&'static crate::shafts::ShaftsView>,
     Option<&'static crate::sun_visibility::SunVisView>,
     &'static crate::fog_map::ValleyFogView,
     Has<bevy_pbr::AtmosphereEnvironmentMap>,
@@ -1235,7 +1225,7 @@ fn prepare_views(
         }
     }
     let mut env_live = Vec::new();
-    for (entity, view, atmosphere, luts, depth, msaa, resolution, camera, shadow_maps, jitter, shafts, sun_vis, valley, has_env) in &views {
+    for (entity, view, atmosphere, luts, depth, msaa, resolution, camera, shadow_maps, jitter, sun_vis, valley, has_env) in &views {
         if media.get(atmosphere.medium).is_none() { continue }
         let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else { continue };
         let full = resolution.map_or(UVec2::new(view.viewport.z, view.viewport.w), |r| r.0).max(UVec2::ONE);
@@ -1550,16 +1540,6 @@ fn prepare_views(
             }
             _ => None,
         };
-        // The light shaft occlusion's uniform and mask, or a stand-in that masks nothing.
-        let shafts_none = shafts.is_none().then(|| {
-            let mut buffer = UniformBuffer::from(bevy_pbr::GpuAtmosphereLightShafts::default());
-            buffer.write_buffer(&device, &queue);
-            (buffer, cached(&mut textures, &device, "shafts_none", UVec2::ONE, TextureFormat::R16Float))
-        });
-        let shafts_inputs = shafts
-            .map(|s| (s.occlusion.binding(), &s.result().default_view))
-            .or_else(|| shafts_none.as_ref().map(|(buffer, texture)| (buffer.binding(), &texture.default_view)));
-        let Some((Some(shafts_binding), shafts_view)) = shafts_inputs else { continue };
         // The sun-visibility pass's switch and result, or a stand-in that is off.
         let sun_vis_none = sun_vis.is_none().then(|| {
             let mut buffer = UniformBuffer::from(crate::sun_visibility::SunVisUseUniform::default());
@@ -1633,8 +1613,6 @@ fn prepare_views(
                 froxel_binding,
                 integrated_view,
                 &pipelines.linear_sampler,
-                shafts_binding,
-                shafts_view,
                 sun_vis_binding,
                 sun_vis_view,
                 key_lut,

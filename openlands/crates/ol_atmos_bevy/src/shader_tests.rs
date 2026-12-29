@@ -322,78 +322,6 @@ fn struct_layout(wgsl: &str, name: &str) -> (Vec<String>, u64) {
     (names, u64::from(layouter[handle].size))
 }
 
-/// LSO (aerial-shadow.md "S3"): the mask (with and without MSAA) and the blur link and validate,
-/// their entry points exist, and the WGSL `ShaftsPass` matches `ShaftsPassUniform`.
-#[test]
-fn light_shaft_passes_compile_and_keep_the_layout() {
-    use bevy_render::render_resource::ShaderType;
-    let mut failures = Vec::new();
-    for (module, defs, entry) in [
-        ("ol_atmos_bevy::shaders::shafts_mask", &[][..], "fn mask"),
-        ("ol_atmos_bevy::shaders::shafts_mask", &["MULTISAMPLED"][..], "fn mask"),
-        ("ol_atmos_bevy::shaders::shafts_blur", &[][..], "fn blur"),
-        ("ol_atmos_bevy::shaders::shafts_bloom", &[][..], "fn source"),
-        ("ol_atmos_bevy::shaders::shafts_bloom", &["MULTISAMPLED"][..], "fn source"),
-    ] {
-        match compile(module, defs) {
-            Ok(wgsl) if !wgsl.contains(entry) => failures.push(format!("{module} {defs:?}: no {entry}")),
-            Ok(wgsl) => {
-                let (names, size) = struct_layout(&wgsl, "ShaftsPass");
-                if names != ["sun_uv", "step", "taps", "full_size", "depth_m"] {
-                    failures.push(format!("{module}: ShaftsPass fields {names:?}"));
-                }
-                if size != crate::shafts::ShaftsPassUniform::min_size().get() {
-                    failures.push(format!("{module}: ShaftsPass size {size} vs Rust"));
-                }
-            }
-            Err(e) => failures.push(e),
-        }
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
-}
-
-/// Light shaft bloom (aerial-shadow.md "S3b"): the source (with and without MSAA depth) and the
-/// apply link and validate, and their WGSL `ShaftsBloom` matches `ShaftsBloomUniform`.
-#[test]
-fn light_shaft_bloom_compiles_and_keeps_the_layout() {
-    use bevy_render::render_resource::ShaderType;
-    let mut failures = Vec::new();
-    for (module, defs, entry) in [
-        ("ol_atmos_bevy::shaders::shafts_bloom", &[][..], "fn source"),
-        ("ol_atmos_bevy::shaders::shafts_bloom", &["MULTISAMPLED"][..], "fn source"),
-        ("ol_atmos_bevy::shaders::shafts_apply", &[][..], "fn apply"),
-    ] {
-        match compile(module, defs) {
-            Ok(wgsl) if !wgsl.contains(entry) => failures.push(format!("{module} {defs:?}: no {entry}")),
-            Ok(wgsl) => {
-                let (names, size) = struct_layout(&wgsl, "ShaftsBloom");
-                if names != ["tint", "threshold", "max_luminance", "radius", "aspect"] {
-                    failures.push(format!("{module}: ShaftsBloom fields {names:?}"));
-                }
-                if size != crate::shafts::ShaftsBloomUniform::min_size().get() {
-                    failures.push(format!("{module}: ShaftsBloom size {size} vs Rust"));
-                }
-            }
-            Err(e) => failures.push(e),
-        }
-    }
-    assert!(failures.is_empty(), "{}", failures.join("\n\n"));
-}
-
-/// LSO: the composite (with and without MSAA) masks the fog's sun term with the occlusion and
-/// its `LightShafts` matches `bevy_pbr::GpuAtmosphereLightShafts`.
-#[test]
-fn composite_reads_the_light_shaft_occlusion() {
-    use bevy_render::render_resource::ShaderType;
-    for defs in [&[][..], &["MULTISAMPLED"][..]] {
-        let wgsl = compile("ol_atmos_bevy::shaders::cloud_composite", defs).unwrap_or_else(|e| panic!("{e}"));
-        assert!(wgsl.contains("shaft_occlusion") && wgsl.contains("light_shafts_occlusion"), "{defs:?}: the sun term is masked");
-        let (names, size) = struct_layout(&wgsl, "LightShafts");
-        assert_eq!(names, ["light_dir", "darkness", "lobe_g", "sky_distance"], "field order = GpuAtmosphereLightShafts");
-        assert_eq!(size, bevy_pbr::GpuAtmosphereLightShafts::min_size().get(), "WGSL vs Rust size");
-    }
-}
-
 /// LSO (vendored `render_sky`): without the def the pass is stock (no occlusion bindings); with
 /// it, every MSAA / dual-source variant links and validates, masks the geometry branch and keeps
 /// the `AtmosphereLightShafts` layout of `GpuAtmosphereLightShafts`.
@@ -483,7 +411,7 @@ fn sun_visibility_passes_compile_and_keep_the_layout() {
 }
 
 /// A2: the composite (with and without MSAA) still links and validates, reads `V_fog` (the
-/// pass's result) behind its switch, keeps the LSO arm, and its `SunVisUse` matches
+/// pass's result) behind its switch, and its `SunVisUse` matches
 /// `SunVisUseUniform`. Sky shafts round 2: it masks the haze in front of a cloud with the key
 /// aerial LUT behind `sun_vis.sky`.
 #[test]
@@ -492,7 +420,6 @@ fn composite_reads_the_sun_visibility() {
     for defs in [&[][..], &["MULTISAMPLED"][..]] {
         let wgsl = compile("ol_atmos_bevy::shaders::cloud_composite", defs).unwrap_or_else(|e| panic!("{e}"));
         assert!(wgsl.contains("sun_vis_texture"), "{defs:?}: the fog's sun term reads the pass");
-        assert!(wgsl.contains("shaft_occlusion"), "{defs:?}: the LSO arm stays");
         // BG-291: both reads go through the kind-aware taps.
         assert!(wgsl.contains("sun_vis_read(") && wgsl.contains("sun_vis_tap_weight("), "{defs:?}: read by the pixel's kind");
         assert!(!wgsl.contains("textureSampleLevel(sun_vis_texture"), "{defs:?}: no plain bilinear read of the half-res result");

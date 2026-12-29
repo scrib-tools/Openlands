@@ -28,8 +28,7 @@
 //!   [`Fog::view_ambient`]) to the sky's, so a host's night ambient floor
 //!   lights the fog as it lights the ground (WE-9).
 //! - GPU timers: each pass is a `RenderDiagnosticsPlugin` span
-//!   (`clouds_shadow`, `clouds_trace`, `clouds_resolve`, `clouds_composite`; `shafts` for the
-//!   light shaft occlusion's mask and blurs, [`LightShafts`]; `sun_visibility` for the per-pixel
+//!   (`clouds_shadow`, `clouds_trace`, `clouds_resolve`, `clouds_composite`; `sun_visibility` for the per-pixel
 //!   sun visibility march and resolve, [`SunVisibility`]).
 //! - Floating origin: the app reports the absolute position of the
 //!   origin-relative frame in [`CloudsOrigin`]; texture offsets carry it as a
@@ -40,16 +39,15 @@
 //! (MIT OR Apache-2.0, ARCHITECTURE §10, 2026-10-12); the architecture
 //! (shell, reduced resolution, temporal, LUT lighting, shadow map) is new.
 
-mod aerial_shadow;
 mod env_clouds;
 mod light2;
 mod noise2;
+mod far_shadow;
 mod shape2;
 mod forms;
 mod fog_map;
 mod fog_translucents;
 mod render;
-mod shafts;
 mod sun_visibility;
 mod transparent;
 mod weather_map;
@@ -62,23 +60,14 @@ mod shader_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
-mod aerial_shadow_tests;
-#[cfg(test)]
-mod shafts_tests;
-#[cfg(test)]
 mod sun_visibility_tests;
 
-pub use aerial_shadow::{
-    aerial_height_shadow, wanted_height_shadow, AerialShadow, FarShadowShape, AERIAL_SHADOW, AERIAL_SHADOW_SWITCH, FAR_SHADOW_BIAS, FAR_SHADOW_BIAS_PER_M,
+pub use far_shadow::{
+    FarShadowShape, FAR_SHADOW_BIAS, FAR_SHADOW_BIAS_PER_M,
     FAR_SHADOW_FADE_START, FAR_SHADOW_PENUMBRA_MIN, FAR_SHADOW_PENUMBRA_PER_M,
 };
 pub use env_clouds::{EnvClouds, CLOUDS_ENV, CLOUDS_ENV_FLAT_SHARE, CLOUDS_ENV_SIZE, CLOUDS_ENV_STEPS, CLOUDS_ENV_SWITCH};
 pub use fog_translucents::{FogTranslucentsPlugin, SourceStandardMaterial};
-pub use shafts::{
-    track_sun, LightShafts, ShaftsBloomCamera, ShaftsCamera, ShaftsSun, ShaftsViewParams, SHAFTS_BLOOM, SHAFTS_BLOOM_MAX, SHAFTS_BLOOM_RADIUS,
-    SHAFTS_BLOOM_SCALE, SHAFTS_BLOOM_THRESHOLD, SHAFTS_BLOOM_TINT, SHAFTS_ENABLED, SHAFTS_LENGTH, SHAFTS_LOBE_G, SHAFTS_OCCLUSION,
-    SHAFTS_OCCLUSION_DEPTH, SHAFTS_OFFSCREEN_FADE, SHAFTS_PASSES, SHAFTS_TAPS, SHAFTS,
-};
 pub use light2::{CloudLight2, AMBIENT_SCALE, CREASE, SUN_SCALE};
 pub use forms::{CloudForms, DrawnForms, DrawnOwnForms, FormsState, FORMS, FORMS_CELL, FORMS_FILL, FORMS_SUN};
 pub use shape2::{
@@ -86,34 +75,19 @@ pub use shape2::{
     SHARPNESS,
 };
 pub use noise2::{CloudNoise2, Noise2Images, Noise2State, NOISE_DETAIL_KIND, NOISE_SHAPE_KIND, NOISE_V2};
-pub use sun_visibility::{aerial_hook, SunVisCamera, SunVisViewParams, SunVisibility, SUN_VIS, SUN_VIS_ADAPTIVE, SUN_VIS_ENABLED, SUN_VIS_HISTORY, SUN_VIS_MAX_DISTANCE, SUN_VIS_SAMPLES, SUN_VIS_SKY, SUN_VIS_SKY_DISTANCE};
+pub use sun_visibility::{aerial_hook, track_sun, ShaftsSun, SunVisCamera, SunVisViewParams, SunVisibility, SUN_VIS, SUN_VIS_ADAPTIVE, SUN_VIS_ENABLED, SUN_VIS_HISTORY, SUN_VIS_MAX_DISTANCE, SUN_VIS_SAMPLES, SUN_VIS_SKY, SUN_VIS_SKY_DISTANCE};
 
-/// This crate's tunables (`sky.aerial.*`, `sky.far_shadow.*`, `sky.froxels.*`, `sky.shafts.*`, `sky.sun_vis.*`), for the game's
+/// This crate's tunables (`sky.far_shadow.*`, `sky.froxels.*`, `sky.sun_vis.*`), for the game's
 /// catalogue (`scrib tunables --md`).
 pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &TRANSLUCENT_FOG_REACH,
     &TRANSLUCENT_FAR_MEDIA, &TRANSLUCENT_DEPTH_CUT, &FAR_WEATHER_VOLUME, &CLOUD_NEAR_EDGES, &VALLEY_FADE, &VALLEY_GROUND_RADIUS,
     &CLOUDS_ENV, &CLOUDS_ENV_SIZE, &CLOUDS_ENV_STEPS, &CLOUDS_ENV_FLAT_SHARE,
-    &AERIAL_SHADOW,
     &FAR_SHADOW_PENUMBRA_PER_M,
     &FAR_SHADOW_PENUMBRA_MIN,
     &FAR_SHADOW_BIAS,
     &FAR_SHADOW_BIAS_PER_M,
     &FAR_SHADOW_FADE_START,
-    &SHAFTS_ENABLED,
-    &SHAFTS_OCCLUSION,
-    &SHAFTS_OCCLUSION_DEPTH,
-    &SHAFTS_PASSES,
-    &SHAFTS_TAPS,
-    &SHAFTS_LENGTH,
-    &SHAFTS_OFFSCREEN_FADE,
-    &SHAFTS_LOBE_G,
-    &SHAFTS_BLOOM,
-    &SHAFTS_BLOOM_SCALE,
-    &SHAFTS_BLOOM_THRESHOLD,
-    &SHAFTS_BLOOM_MAX,
-    &SHAFTS_BLOOM_TINT,
-    &SHAFTS_BLOOM_RADIUS,
     &SUN_VIS_ENABLED,
     &SUN_VIS_SAMPLES,
     &SUN_VIS_ADAPTIVE,
@@ -631,15 +605,10 @@ impl Plugin for CloudsPlugin {
         load_shader_library!(app, "shaders/froxel_common.wesl");
         load_shader_library!(app, "shaders/far_weather.wesl");
         load_shader_library!(app, "shaders/storm_march.wesl");
-        load_shader_library!(app, "shaders/shafts_common.wesl");
         load_shader_library!(app, "shaders/sun_visibility.wesl");
         load_shader_library!(app, "shaders/sun_vis_common.wesl");
         embedded_asset!(app, "shaders/sun_vis_march.wesl");
         embedded_asset!(app, "shaders/sun_vis_resolve.wesl");
-        embedded_asset!(app, "shaders/shafts_mask.wesl");
-        embedded_asset!(app, "shaders/shafts_blur.wesl");
-        embedded_asset!(app, "shaders/shafts_bloom.wesl");
-        embedded_asset!(app, "shaders/shafts_apply.wesl");
         embedded_asset!(app, "shaders/transparent_fog.wesl");
         embedded_asset!(app, "shaders/cloud_trace.wesl");
         embedded_asset!(app, "shaders/cloud_resolve.wesl");
@@ -701,8 +670,8 @@ impl Plugin for CloudsPlugin {
             .add_systems(Update, (poll_noise, noise2::update_noise2, forms::update_forms).chain())
             .add_systems(PostUpdate, drive.in_set(CloudSystems::Drive).after(TransformSystems::Propagate));
         add_froxel_switch(app);
-        // AS (aerial-shadow.md): the far-shadow tunables and the aerial view LUT's height shadow.
-        aerial_shadow::build(app);
+        // The terrain far shadow's rule in the haze and the fog (`sky.far_shadow.*`).
+        far_shadow::build(app);
         // CL-1 (weather/clouds.md "Port source: cloudscape"): the noise v2 tunables and textures.
         noise2::build(app);
         // CL-2 (clouds.md Design 2): the cloudscape density's knobs.
@@ -711,8 +680,6 @@ impl Plugin for CloudsPlugin {
         forms::build(app);
         // CL-4/5 (clouds.md Design 4-5): the cloudscape lighting's knobs.
         light2::build(app);
-        // LSO (aerial-shadow.md "S3"): the light shaft occlusion's tunables and passes.
-        shafts::build(app);
         // A2 (aerial-shadow.md "Architecture review"): the sun-visibility pass and its tunables.
         sun_visibility::build(app);
         env_clouds::build(app);

@@ -326,6 +326,23 @@ pub fn resolve_kinds(current: [f32; 2], distance: f32, prev: Option<([f32; 2], f
     }
 }
 
+/// The largest |g| [`lobe`] takes (g = ±1 is a delta lobe).
+// tunables: const (maths: keeps the phase function finite, g = ±1 is a delta)
+const MAX_G: f32 = 0.999;
+
+/// The vendored `render_sky.wesl`'s lobe (`light_shaft_occlusion`; `GpuAtmosphereLightShafts`'s
+/// `lobe_g`, 0 here): the haze's forward lobe toward the sun, a Henyey-Greenstein phase with asymmetry `g`
+/// normalised to 1 at the sun: `HG(g, cos θ) / HG(g, 1) = ((1 − g)² / (1 + g² − 2g cos θ))^1.5`.
+/// `cos_theta` is the cosine between the view ray and the direction toward the sun. g = 0: 1
+/// everywhere (isotropic haze, all of it masked).
+#[must_use]
+pub fn lobe(g: f32, cos_theta: f32) -> f32 {
+    let g = g.clamp(-MAX_G, MAX_G);
+    // `1 + g² − 2g cos θ` written as `(1 − g)² + 2g (1 − cos θ)`: exactly `(1 − g)²` at the sun.
+    let denom = ((1.0 - g) * (1.0 - g) + 2.0 * g * (1.0 - cos_theta.clamp(-1.0, 1.0))).max(1e-6);
+    ((1.0 - g) * (1.0 - g) / denom).powf(1.5).min(1.0)
+}
+
 #[cfg(test)]
 #[allow(clippy::float_cmp, reason = "exact assertions on exact cases")]
 mod tests {

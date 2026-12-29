@@ -38,15 +38,13 @@ pub enum Kind {
 }
 
 /// The parts with a live feature switch: `(part, switch, kind)`.
-pub const MAPPED: [(Part, &str, Kind); 32] = [
+pub const MAPPED: [(Part, &str, Kind); 30] = [
     // GC-2b3: `--off groundcover` adds none of the renderer (mw_exterior_bevy groundcover.rs).
     (Part::Groundcover, "groundcover.enabled", Kind::Removed),
     // FS-L2: the froxel resources are still built (exterior.rs writes the tunable; live off skips
     // inject + integrate), so a CommandLine off, live.
     (Part::Froxels, "sky.froxels.enabled", Kind::CommandLine),
     (Part::SunVis, "sky.sun_vis.enabled", Kind::CommandLine),
-    (Part::Shafts, "sky.shafts.enabled", Kind::CommandLine),
-    (Part::AerialShadow, "sky.aerial.shadow", Kind::CommandLine),
     // mw_exterior_bevy quality_presets.rs `off_values`.
     (Part::Ssao, "render.ssao.quality", Kind::CommandLine),
     (Part::ContactShadows, "shadow.contact", Kind::CommandLine),
@@ -169,8 +167,6 @@ rows! {
     StormShape "stormshape" Sky "Far storm shape";
     CloudEdge "cloudedge" Sky "Stable cloud silhouettes";
     CbShape "cbshape" Sky "Storm cloud shape";
-    AerialShadow "aerialshadow" Sky "Terrain shadows in the aerial perspective";
-    Shafts "shafts" Sky "Screen-space light shaft occlusion";
     SunVis "sunvis" Sky "Per-pixel sun visibility";
     WaterSsr "waterssr" Water "Screen-space reflections on the water";
     ShoreNormals "shorenormals" Water "Wind wavelets up to the shoreline";

@@ -594,13 +594,12 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         tunables.read(tunables.id_of(&ol_sky_bevy::quality::CONTACT).expect("registered"))
     };
     app.insert_resource(sun_quality);
-    // Dynamic probe GI (gi.md, slice 1): High and Ultra on the raster path, interiors only for
-    // now, `--off gi` for the A/B. Before the sky, so it brings Solari's scene plugin alone
+    // Dynamic probe GI (gi.md, slice 1): High and Ultra on the raster path, `--off gi` for the A/B.
+    // Outdoor starts too: only interiors get a volume, also one entered later through a door. Before the sky, so it brings Solari's scene plugin alone
     // (the sky adds the full `SolariPlugins` otherwise). Absent on GPUs without ray queries.
     let gi = !off_parts.has(Part::Gi)
         && start_values.gi
-        && render.path != ol_sky_bevy::ol_sky::RenderPath::RayTraced
-        && options.worldspace != ext;
+        && render.path != ol_sky_bevy::ol_sky::RenderPath::RayTraced;
     if gi {
         app.add_plugins(ol_gi_bevy::GiPlugin);
         // One volume per interior, fitted to its bounds and rebuilt at door teleports.
@@ -769,20 +768,6 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         app.insert_resource(ol_atmos_bevy::CloudEdgeStable(!perf.off.has(Part::CloudEdge)));
         // S3 (WE-15): `--off cbshape` keeps the old storm cloud profile (the extruded footprint).
         app.insert_resource(ol_atmos_bevy::CumulonimbusShape(!perf.off.has(Part::CbShape)));
-        // AS (FG-12, aerial-shadow.md): `--off aerialshadow` = stock Bevy aerial perspective, the
-        // tunable `sky.aerial.shadow` off at the command-line layer (registered by `CloudsPlugin`).
-        if perf.off.has(Part::AerialShadow) {
-            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
-            let id = tunables.id_of(&ol_atmos_bevy::AERIAL_SHADOW).expect("registered by CloudsPlugin");
-            let _ = tunables.set_noted(id.untyped(), false.into(), ol_tunables_bevy::SetBy::CommandLine, Some("--off aerialshadow".to_owned()));
-        }
-        // LSO (FG-12 S3a, aerial-shadow.md "S3"): `--off shafts` = stock haze toward a hidden sun,
-        // the tunable `sky.shafts.enabled` off at the command-line layer (registered by `CloudsPlugin`).
-        if perf.off.has(Part::Shafts) {
-            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
-            let id = tunables.id_of(&ol_atmos_bevy::SHAFTS_ENABLED).expect("registered by CloudsPlugin");
-            let _ = tunables.set_noted(id.untyped(), false.into(), ol_tunables_bevy::SetBy::CommandLine, Some("--off shafts".to_owned()));
-        }
         // A2 (FG-12, aerial-shadow.md "Architecture review"): `--off sunvis` = no per-pixel sun
         // visibility, the tunable `sky.sun_vis.enabled` off at the command-line layer.
         if perf.off.has(Part::SunVis) {

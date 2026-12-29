@@ -1,5 +1,5 @@
 //! What cached shadow maps need to hear about static casters they cannot see change (shadow fix
-//! F3, BG-72; spec `docs/specs/lamp-shadow-cache.md` "F3 as built").
+//! F3, BG-72; spec `docs/specs/archive/lamp-shadow-cache.md` "F3 as built").
 //!
 //! A GPU instance batch (`bevy_pbr::GpuBatchedMesh3d`) is one entity whose instances are rewritten
 //! in place: a cell commit writes slots, a stream-out releases ranges, a placement promotion writes

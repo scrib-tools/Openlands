@@ -28,7 +28,8 @@ fn drawn(room: &mut Room, frames: usize) -> u8 {
 
 /// This frame's shift of each of `of`.
 fn shifts_of(app: &mut App, shifts: &mut OriginShifts, of: [Entity; 2]) -> [Vec3; 2] {
-    let mut state: SystemState<(Query<(Entity, &Grid)>, Query<&ChildOf>)> = SystemState::new(app.world_mut());
+    type Grids<'w, 's> = (Query<'w, 's, (Entity, &'static Grid)>, Query<'w, 's, &'static ChildOf>);
+    let mut state: SystemState<Grids> = SystemState::new(app.world_mut());
     let (grids, parents) = state.get(app.world()).expect("valid");
     shifts.update(grids.iter());
     of.map(|e| shifts.of(e, &parents).into())

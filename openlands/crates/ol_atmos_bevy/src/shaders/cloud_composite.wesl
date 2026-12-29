@@ -26,7 +26,6 @@ import super::fog::fog_phase;
 import super::froxel_common::{Froxels, cloud_in_fog};
 import super::far_weather::medium_to;
 import super::bank_edges::{bank_decode, bank_same_depth, bank_tap, cut_near_share};
-import super::shafts_common::{LightShafts, shaft_occlusion};
 import super::sun_vis_common::{SunVisUse, sun_vis_read};
 
 @if(MULTISAMPLED)
@@ -44,19 +43,15 @@ import super::sun_vis_common::{SunVisUse, sun_vis_read};
 @group(1) @binding(4) var<uniform> froxels: Froxels;
 @group(1) @binding(5) var froxel_volume: texture_3d<f32>;
 @group(1) @binding(6) var froxel_sampler: sampler;
-// The light shaft occlusion (aerial-shadow.md "S3", `shafts.rs`): its uniform and the blurred mask
-// (a stand-in with `darkness` 0 while it is off).
-@group(1) @binding(7) var<uniform> light_shafts: LightShafts;
-@group(1) @binding(8) var light_shafts_occlusion: texture_2d<f32>;
 // The sun-visibility pass (aerial-shadow.md "Architecture review", A2, `sun_visibility.rs`): its
 // switch and its result (G = V_fog, the share of the fog's sun scattering that is lit); a stand-in
 // with `enabled` 0 while it is off.
-@group(1) @binding(9) var<uniform> sun_vis: SunVisUse;
-@group(1) @binding(10) var sun_vis_texture: texture_2d<f32>;
+@group(1) @binding(7) var<uniform> sun_vis: SunVisUse;
+@group(1) @binding(8) var sun_vis_texture: texture_2d<f32>;
 // Sky shafts on cloud pixels (aerial-shadow.md "Sky shafts", round 2): the aerial view LUT's key
 // twin (the key light's single scattering only; vendored `aerial_view_lut.wesl`), or a 1×1×1
 // stand-in holding no light while it doesn't exist.
-@group(1) @binding(11) var aerial_key_lut: texture_3d<f32>;
+@group(1) @binding(9) var aerial_key_lut: texture_3d<f32>;
 
 // The vendored `render_sky.wesl` `sample_aerial_view_key_lut` on this pass's binding: same uvw,
 // first-slice fade and `exp` as `sample_aerial_view_lut`.
@@ -70,11 +65,11 @@ fn sample_aerial_key(uv: vec2<f32>, t: f32) -> vec3<f32> {
 }
 
 // The far weather's volume (`far_weather_march.wesl`), while `clouds.far_weather` is 2.
-@group(1) @binding(12) var far_volume: texture_3d<f32>;
+@group(1) @binding(10) var far_volume: texture_3d<f32>;
 // With `near_edges`: the clouds up to each texel's nearest surface (`cloud_trace.wesl`).
-@group(1) @binding(13) var cloud_near: texture_2d<f32>;
+@group(1) @binding(11) var cloud_near: texture_2d<f32>;
 // The valley fog's optical depth (`valley_march.wesl`), or a stand-in (`fog.valley.w` 0).
-@group(1) @binding(14) var valley_volume: texture_3d<f32>;
+@group(1) @binding(12) var valley_volume: texture_3d<f32>;
 
 @fragment
 fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
@@ -206,14 +201,10 @@ fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
         // The sun's share is shadowed where terrain or clouds hide the sun (FG-12), when the key
         // light is that sun; the ambient fill and the froxels (shadowed per froxel) are not. With
         // the sun-visibility pass: V_fog, the lit share of this ray's fog from the froxels' far on
-        // (`sun_seen`, no lobe). Without it: the light shaft occlusion (LSO, the A/B arm).
+        // (`sun_seen`, no lobe).
         var sun = key_seen * fog_phase(fog.phase_g, dot(rd, key_dir));
-        if sun_vis.enabled != 0u {
-            if dot(key_dir, sun_vis.light_dir) > 0.99 {
-                sun *= sun_seen.y;
-            }
-        } else if dot(key_dir, light_shafts.light_dir) > 0.99 {
-            sun *= shaft_occlusion(light_shafts, light_shafts_occlusion, froxel_sampler, in.uv, rd);
+        if sun_vis.enabled != 0u && dot(key_dir, sun_vis.light_dir) > 0.99 {
+            sun *= sun_seen.y;
         }
         // The isotropic sky fill (the froxels' too: no seam at their range).
         let ambient = textureLoad(fog_light, vec2(0, 0), 0).rgb * fog.ambient;
