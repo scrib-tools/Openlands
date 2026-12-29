@@ -37,6 +37,7 @@ pub mod face_light;
 pub mod fill;
 pub mod glare;
 pub mod lamp_sight;
+pub mod local_exposure;
 pub mod local_shadows;
 mod night;
 pub mod shadow_atlas;
@@ -58,6 +59,7 @@ pub use curve::KeyCurve;
 pub use enclosure::{EnclosureSettings, SkyShare};
 pub use exposure::{ExposureMode, ExposurePlace, ExposureSettings};
 pub use fill::{CloudAmbient, TwilightHold};
+pub use local_exposure::LocalExposureSettings;
 pub use night::{
     MAX_MOONS, MOON_GLOW, MOON_GLOW_SIZE, MOON_GLOW_TUNABLES, Moon, MoonDrive, MoonDriver, MoonGlow, MoonPath, MoonState, Moonlight, NIGHT_GLOW_RATIO, NIGHT_SKY_GLOW_RATIO, NIGHT_SKY_HORIZON_RATIO, NightGlow, NightSky, StarField, SunDiskLook, phase_light,
 };

@@ -82,12 +82,13 @@
 - Reachable (headless): `mw_exterior_bevy` `level::gi_rooms_tests` (all 4 rigs, 0.15 m walls, exact Solari BLAS attribute layout on every spawned mesh, kit + scenes wiring).
 - Status: awaiting owner (branch `refactor/lighting-v2`).
 
-### GI-v2-2: Unified cascaded DDGI in the seamless Hlaalu house (`lighting-v2.md` Stage 3)
-- Kind: test scene, dev build. Run: `bash scrib/tools/owner_launch.sh scene level-hlaalu-gi --profile hlaalu-house --cache "C:\\Users\\leogloglo\\AppData\\Local\\scrib-hlaalu-house\\bake"` (11:00, clear, starts in `new inside` with `gi.cascades.enabled=true`).
-- Panel (Insert) / Key: `Alt+5` flips live between **Cascaded DDGI (new)** and **O1 heightmap (old)**; panel also has hours (`Morning 08:00`, `Noon 12:00`, `Evening 19:00`, `Night 23:00`), weather, `DDGI probe relocation`, and camera picker.
-- Do: inside the remade Hlaalu house (`new inside`), flip `Alt+5`; walk out to the street (`new door`, `new street`) and back in; test `Noon 12:00`, `Evening 19:00` (check for the old 18:00-19:00 sun-gate jump), and `Rain`.
+### GI-v2-2: Unified cascaded DDGI + single-source sky IBL + Patry local exposure in the seamless Hlaalu house (`lighting-v2.md` Stages 3 & 4a/4b)
+- Kind: test scene, dev build. Run: `bash scrib/tools/owner_launch.sh scene level-hlaalu-gi --profile hlaalu-house --cache "C:\\Users\\leogloglo\\AppData\\Local\\scrib-hlaalu-house\\bake"` (11:00, clear, starts in `new inside` with `gi.cascades.enabled=true`, `sky.clouds.env.enabled=true`, `exposure.local.enabled=true`).
+- Panel (Insert) / Keys: `Alt+5` flips live between **Cascaded DDGI (new)** and **O1 heightmap (old)**; `Alt+6` flips **Patry local exposure**; panel also has `Exposure mode` (`standard` vs `auto`), `Single-source sky IBL`, `DDGI probe relocation`, local exposure highlight/shadow sliders, hours (`Morning 08:00`, `Noon 12:00`, `Evening 19:00`, `Night 23:00`), weather, and camera picker.
+- Do: inside the remade Hlaalu house (`new inside`, `new window from inside`), flip `Alt+5` and `Alt+6` and try `Exposure mode: standard`; walk out to the street (`new door`, `new street`) and back in; test `Noon 12:00`, `Evening 19:00` (check for the old 18:00-19:00 sun-gate jump), and `Rain`.
 - Questions:
   - With Cascaded DDGI (new): is the blue sheen on indoor wood/furniture gone, and do the lamps read clearly indoors?
-  - Walking between the street and the room: is the transition seamless with no sudden snap or light bleed through the walls?
+  - Looking out the doorway/window (`new window from inside`) with `Alt+6` (Patry local exposure) on vs off: is the bright street legible without halos or washed-out indoor shade?
+  - Walking between the street and the room (try `Exposure mode: standard` vs `auto`): is adaptation smooth without `exposure.enclosed` raycasts?
   - At `Evening 19:00` / dusk: is the abrupt lighting jump (`BG-686`) gone?
-- Status: awaiting owner (branch `refactor/lighting-v2`). After owner pass on look + `ab` GPU cost (<= 0.9 ms): proceed to Stage 4c O1 retirement.
+- Status: awaiting owner (branch `refactor/lighting-v2`). After owner pass on look + `ab` GPU cost (<= 0.9 ms for DDGI, <= 0.25 ms for Local Exposure): proceed to Stage 4c O1 retirement.

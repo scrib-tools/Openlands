@@ -5,10 +5,15 @@ Kit(
   sections: [
     ( name: "Unified GI", rows: [
       Ab( id: "gi-mode", label: "Indirect light", key: "Alt+5", tunable: "gi.cascades.enabled", a: ( value: "true", label: "Cascaded DDGI (new)" ), b: ( value: "false", label: "O1 heightmap (old)" ) ),
+      Ab( id: "local-exp", label: "Patry local exposure", key: "Alt+6", tunable: "exposure.local.enabled", a: ( value: "true", label: "on (new)" ), b: ( value: "false", label: "off" ) ),
+      Choice( id: "exp-mode", label: "Exposure mode", tunable: "exposure.mode", options: ["standard", "auto", "schedule", "fixed"] ),
+      Toggle( id: "sky-clouds-env", label: "Single-source sky IBL (clouds in sky cube)", tunable: "sky.clouds.env.enabled" ),
       Toggle( id: "relocation", label: "Probe relocation & backface seal", tunable: "gi.relocation.enabled" ),
       Toggle( id: "o1-sky", label: "Legacy O1 sky visibility (when DDGI off)", tunable: "gi.sky.enabled" ),
       Slider( id: "gi-intensity", label: "DDGI intensity", tunable: "gi.cascades.intensity", min: 0.25, max: 3.0, step: 0.05 ),
       Slider( id: "gi-ambient", label: "DDGI ambient floor", tunable: "gi.cascades.ambient_scale", min: 0.0, max: 0.5, step: 0.02 ),
+      Slider( id: "le-hi", label: "Local exposure highlight contrast", tunable: "exposure.local.highlight_contrast", min: 0.3, max: 1.2, step: 0.05 ),
+      Slider( id: "le-lo", label: "Local exposure shadow contrast", tunable: "exposure.local.shadow_contrast", min: 0.5, max: 1.2, step: 0.05 ),
       Choice( id: "camera-pick", label: "Go to camera", action: "camera-go", options_from: "cameras" ),
     ]),
   ],

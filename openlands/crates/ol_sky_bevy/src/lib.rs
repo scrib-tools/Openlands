@@ -33,6 +33,7 @@ pub mod face_light;
 mod gpu_culled_casters;
 mod lamp_common;
 pub mod lamp_shadow_switch;
+pub mod local_exposure;
 pub mod local_lights;
 pub mod local_shadows;
 mod night;
@@ -488,6 +489,7 @@ impl Plugin for SkyPlugin {
         face_light::build(app);
         env_refresh::build(app);
         exposure::build(app);
+        local_exposure::build(app);
         background::build(app);
         path::build(app);
         proxy::build(app);

@@ -442,3 +442,25 @@ fn print_storm_deck() {
         }
     }
 }
+
+/// Stage 4a (`lighting-v2.md`): with flat `CloudAmbient` stripped (`sky.clouds.env.enabled = true`,
+/// single-source sky cubemap) and `TwilightHold` off, daytime weathers remain ordered
+/// (Clear > Overcast > Storms) and the night floor stays intact without competing flat fill.
+#[test]
+fn single_source_sky_ibl_orders_weathers_without_flat_cloud_ambient() {
+    let book = shipped_book();
+    let single = old(&sky());
+    let noon = evening(&single, 45.0);
+    let night = evening(&single, -14.0);
+    let ground_nits = |ty: WeatherType, clock: SkyClock| Budget::new(&single, clock, &weather(&book, ty, clock)).ground;
+
+    let clear = ground_nits(WeatherType::Clear, noon);
+    let overcast = ground_nits(WeatherType::Overcast, noon);
+    let storm = ground_nits(WeatherType::Thunderstorm, noon);
+    let night_clear = ground_nits(WeatherType::Clear, night);
+
+    assert!(clear > overcast * 1.5, "clear noon ({clear}) > overcast ({overcast})");
+    assert!(overcast > storm, "overcast noon ({overcast}) > thunderstorm ({storm})");
+    assert!(storm > night_clear * 2.0, "daytime storm ({storm}) stays well above night ({night_clear}) without flat cloud ambient");
+    assert!(night_clear > 0.0, "night floor stays positive ({night_clear})");
+}

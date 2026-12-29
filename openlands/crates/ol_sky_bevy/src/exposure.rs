@@ -16,7 +16,11 @@ use bevy_asset::{Assets, Handle, RenderAssetUsages};
 use bevy_camera::{Camera3d, Exposure};
 use bevy_ecs::prelude::*;
 use bevy_image::Image;
-use bevy_post_process::auto_exposure::{AutoExposure, AutoExposureAnchor, AutoExposurePlugin, AutoExposureState};
+use bevy_curve::cubic_splines::LinearSpline;
+use bevy_math::Vec2;
+use bevy_post_process::auto_exposure::{
+    AutoExposure, AutoExposureAnchor, AutoExposureCompensationCurve, AutoExposurePlugin, AutoExposureState,
+};
 use bevy_render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use ol_sky::enclosure::{self, EnclosureSettings};
 use ol_sky::exposure::{self, Anchor, ExposureMode, ExposurePlace, ExposureSettings, meter_weight};
@@ -156,19 +160,30 @@ fn metering_mask(centre: f32) -> Image {
     Image::new(size, TextureDimension::D2, data, TextureFormat::R8Unorm, RenderAssetUsages::RENDER_WORLD)
 }
 
-/// The GPU adaptation around `anchor` (vendored `AutoExposure`).
-fn auto_exposure(s: &ExposureSettings, anchor: Anchor, range: ExposureRange, mask: Handle<Image>, pre_exposure: bool) -> AutoExposure {
+/// The GPU adaptation around `anchor` (vendored `AutoExposure`), or unanchored standard
+/// histogram auto-exposure (`ExposureMode::Standard`) using `compensation_curve`.
+fn auto_exposure(
+    s: &ExposureSettings,
+    mode: ExposureMode,
+    anchor: Anchor,
+    range: ExposureRange,
+    mask: Handle<Image>,
+    compensation_curve: Handle<AutoExposureCompensationCurve>,
+    pre_exposure: bool,
+) -> AutoExposure {
     let a = &s.adaptation;
     let reference = anchor.reference_ev100;
+    let standard = mode == ExposureMode::Standard;
     AutoExposure {
         filter: s.trim[0]..=1.0 - s.trim[1],
         speed_brighten: s.speeds.bright,
         speed_darken: s.speeds.dark,
         exponential_transition_distance: s.speeds.ease_stops,
         metering_mask: mask,
+        compensation_curve,
         // Relative to the camera's `Exposure`, positive brighter.
         correction_range: reference - range.max_ev100.max(range.min_ev100)..=reference - range.min_ev100,
-        anchor: Some(AutoExposureAnchor {
+        anchor: (!standard).then_some(AutoExposureAnchor {
             expected_ev100: anchor.expected_ev100,
             dark: [a.dark_near, a.dark_far],
             bright: [a.bright_near, a.bright_far],
@@ -177,6 +192,13 @@ fn auto_exposure(s: &ExposureSettings, anchor: Anchor, range: ExposureRange, mas
         pre_exposure,
         ..AutoExposure::default()
     }
+}
+
+/// Builds a standard compensation curve asset from `ol_sky::local_exposure::standard_compensation_points`.
+fn standard_curve(compensation_stops: f32) -> AutoExposureCompensationCurve {
+    let pts = ol_sky::local_exposure::standard_compensation_points(compensation_stops)
+        .map(|(x, y)| Vec2::new(x, y));
+    AutoExposureCompensationCurve::from_curve(LinearSpline::new(pts)).expect("standard compensation curve is monotone")
 }
 
 /// The camera this module drives, and what it writes on it.
@@ -207,23 +229,34 @@ type Inputs<'w> = (
 
 /// Writes every driven camera's exposure (module docs).
 #[expect(clippy::float_cmp, reason = "exact: the mask's own input")]
+#[allow(clippy::too_many_arguments)]
 fn drive(
     (config, enclosure, sky_config, sky, path, support, fade): Inputs,
     mut request: ResMut<ExposureCut>,
     mut cameras: Query<CameraItem, Driven>,
     images: Option<ResMut<Assets<Image>>>,
+    curves: Option<ResMut<Assets<AutoExposureCompensationCurve>>>,
     mut mask: Local<Option<(f32, Handle<Image>)>>,
+    mut curve_cache: Local<Option<(f32, Handle<AutoExposureCompensationCurve>)>>,
     mut commands: Commands,
 ) {
     let (s, range) = (&config.0, &sky_config.0.exposure_range);
-    let mode = if s.mode == ExposureMode::Auto && !support.0 { ExposureMode::Schedule } else { s.mode };
+    let metered_mode = matches!(s.mode, ExposureMode::Auto | ExposureMode::Standard);
+    let mode = if metered_mode && !support.0 { ExposureMode::Schedule } else { s.mode };
+    let is_metered = matches!(mode, ExposureMode::Auto | ExposureMode::Standard);
     let black = fade.is_some_and(|f| matches!(f.phase(), FadePhase::Cut | FadePhase::Hold { .. }));
     let asked = std::mem::take(&mut request.bypass_change_detection().0);
-    if mode == ExposureMode::Auto
+    if is_metered
         && let Some(mut images) = images
         && mask.as_ref().is_none_or(|(centre, _)| *centre != s.centre)
     {
         *mask = Some((s.centre, images.add(metering_mask(s.centre))));
+    }
+    if mode == ExposureMode::Standard
+        && let Some(mut curves) = curves
+        && curve_cache.as_ref().is_none_or(|(bias, _)| *bias != s.compensation_stops)
+    {
+        *curve_cache = Some((s.compensation_stops, curves.add(standard_curve(s.compensation_stops))));
     }
     for (entity, sky_camera, place, sky_share, mut exposure, mut readout, auto, state) in &mut cameras {
         if place.is_none() && sky_camera.is_some_and(|c| !c.exposure) {
@@ -241,16 +274,25 @@ fn drive(
         let last = *readout;
         let jumped = (anchor.reference_ev100 - last.anchor.reference_ev100).abs() >= s.cut_stops;
         let cut = black || asked || jumped || place != last.place;
-        let inside = if place == CameraPlace::Sky { sky_share.map_or(0.0, |s| enclosure.0.inside(s.0)) } else { 0.0 };
+        let inside = if place == CameraPlace::Sky && mode == ExposureMode::Auto {
+            sky_share.map_or(0.0, |s| enclosure.0.inside(s.0))
+        } else {
+            0.0
+        };
         let mut now = ExposureReadout { mode, place, anchor, metered_ev100: None, camera_ev100: wanted, inside, cuts: last.cuts + u32::from(cut) };
-        if mode == ExposureMode::Auto {
+        if is_metered {
             let handle = mask.as_ref().map(|(_, h)| h.clone()).unwrap_or_default();
+            let comp_curve = if mode == ExposureMode::Standard {
+                curve_cache.as_ref().map(|(_, h)| h.clone()).unwrap_or_default()
+            } else {
+                Handle::default()
+            };
             // Ray Reconstruction isn't told a pre-exposure: there the image is corrected at tonemapping.
             let mut own = *s;
-            if place == CameraPlace::Sky {
+            if place == CameraPlace::Sky && mode == ExposureMode::Auto {
                 own.adaptation = enclosure.0.eye(own.adaptation.dark_share(sky.0.deck.eye_dark), inside);
             }
-            let mut settings = auto_exposure(&own, anchor, *range, handle, path.0 == RenderPath::Raster);
+            let mut settings = auto_exposure(&own, mode, anchor, *range, handle, comp_curve, path.0 == RenderPath::Raster);
             settings.reset = cut;
             match auto {
                 Some(mut auto) => {

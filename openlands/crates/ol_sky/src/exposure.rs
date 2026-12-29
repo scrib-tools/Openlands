@@ -18,8 +18,8 @@ const fn post(d: Def<f32>) -> Def<f32> {
 
 /// `exposure.mode`: [`ExposureMode`].
 pub const MODE: Def<&'static str> = def!(choice "exposure.mode" = "auto")
-    .choices(&["auto", "schedule", "fixed"])
-    .help("Camera exposure: auto (the eye adapts around each place's reference), schedule (the reference itself: sun curve outdoors, the indoor value inside), fixed (exposure.fixed_ev100)")
+    .choices(&["auto", "standard", "schedule", "fixed"])
+    .help("Camera exposure: auto (anchored around each place's reference), standard (pure histogram auto-exposure with compensation curve, zero sun anchoring), schedule (the reference itself), fixed (exposure.fixed_ev100)")
     .source(Source::Owner("2026-12-08: eye adaptation in interactive play; measurements keep the schedule"))
     .group(Group::Post)
     .scope(Scope::Player)
@@ -224,6 +224,9 @@ pub enum ExposureMode {
     /// The eye adapts around the place's reference.
     #[default]
     Auto,
+    /// Standard unanchored histogram auto-exposure with a compensation curve over metered EV100
+    /// (`lighting-v2.md` Stage 4b; zero sun anchoring or camera enclosure raycasts).
+    Standard,
     /// The place's reference itself.
     Schedule,
     /// One value everywhere.
@@ -235,6 +238,7 @@ impl ExposureMode {
     pub fn parse(name: &str) -> Option<Self> {
         match name {
             "auto" => Some(Self::Auto),
+            "standard" => Some(Self::Standard),
             "schedule" => Some(Self::Schedule),
             "fixed" => Some(Self::Fixed),
             _ => None,
@@ -244,6 +248,7 @@ impl ExposureMode {
     pub fn name(self) -> &'static str {
         match self {
             Self::Auto => "auto",
+            Self::Standard => "standard",
             Self::Schedule => "schedule",
             Self::Fixed => "fixed",
         }

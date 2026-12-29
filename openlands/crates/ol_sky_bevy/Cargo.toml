@@ -28,6 +28,7 @@ bevy_app = { workspace = true, features = ["std"] }
 bevy_asset.workspace = true
 bevy_camera.workspace = true
 bevy_core_pipeline.workspace = true
+bevy_curve = "0.20"
 bevy_image.workspace = true
 bevy_color = { workspace = true, features = ["std"] }
 bevy_ecs = { workspace = true, features = ["std"] }

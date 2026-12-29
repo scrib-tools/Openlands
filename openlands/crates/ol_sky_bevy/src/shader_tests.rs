@@ -731,3 +731,14 @@ fn stable_shadow_kernels_link_in_both_filter_variants() {
     assert!(stable.contains("directional_kernel_rotation"), "the sun's kernels go through the anchored rotation");
     compile("bevy_pbr::render::pbr", &temporal).expect("temporal lit shader");
 }
+
+/// Stage 4b (`lighting-v2.md`, `exposure-tonemap.md` Slice 3): Patry bilateral-grid Local Exposure
+/// grid compute passes (`clear_grid`, `splat_grid`, `blur_grid`) and fullscreen `fragment` pass
+/// link and pass Naga validation cleanly.
+#[test]
+fn local_exposure_shaders_compile_and_validate() {
+    let grid = compile("ol_sky_bevy::local_exposure_grid", &[]).unwrap_or_else(|e| panic!("{e}"));
+    assert!(grid.contains("fn clear_grid") && grid.contains("fn splat_grid") && grid.contains("fn blur_grid"));
+    let apply = compile("ol_sky_bevy::local_exposure_apply", &[]).unwrap_or_else(|e| panic!("{e}"));
+    assert!(apply.contains("fn local_exposure_gain") && apply.contains("fn fragment"));
+}
