@@ -18,7 +18,11 @@ use bevy_ecs::schedule::{IntoSystemSet, SystemSet};
 use bevy_image::Image;
 use bevy_math::{DVec2, IVec2, Mat4, UVec2, Vec2, Vec3, Vec4};
 use bevy_pbr::resources::{AtmosphereSampler, AtmosphereTextures, AtmosphereTransform, AtmosphereTransforms, AtmosphereTransformsOffset, GpuAtmosphere};
-use bevy_pbr::{main_transmissive_pass_3d, ExtractedAtmosphere, GpuAtmosphereSettings, GpuLights, GpuScatteringMedium, LightMeta, ScatteringMediumSampler, ShadowSamplers, ViewLightsUniformOffset, ViewShadowBindings};
+use bevy_pbr::{
+    main_transmissive_pass_3d, ExtractedAtmosphere, GiProbeVolumeUniform, GiProbeVolumeView, GpuAtmosphereSettings,
+    GpuLights, GpuScatteringMedium, LightMeta, ScatteringMediumSampler, ShadowSamplers, ViewLightsUniformOffset,
+    ViewShadowBindings,
+};
 use bevy_render::camera::{ExtractedCamera, TemporalJitter};
 use bevy_render::diagnostic::RecordDiagnostics;
 use bevy_render::extract_component::{ComponentUniforms, DynamicUniformIndex};
@@ -663,6 +667,10 @@ impl FromWorld for CloudPipelines {
                         texture_storage_3d(FROXEL, StorageTextureAccess::WriteOnly),
                         // The valley fog's map.
                         texture_2d(TextureSampleType::default()),
+                        // Unified GI probe volume sky visibility (lighting-v2 Stage 2b).
+                        uniform_buffer::<GiProbeVolumeUniform>(false),
+                        texture_2d(TextureSampleType::default()),
+                        sampler(SamplerBindingType::Filtering),
                     ),
                 ),
             ),
@@ -1166,6 +1174,7 @@ type ViewItem = (
     Option<&'static crate::sun_visibility::SunVisView>,
     &'static crate::fog_map::ValleyFogView,
     Has<bevy_pbr::AtmosphereEnvironmentMap>,
+    Option<&'static GiProbeVolumeView>,
 );
 
 #[allow(clippy::too_many_arguments, clippy::too_many_lines)]
@@ -1225,7 +1234,7 @@ fn prepare_views(
         }
     }
     let mut env_live = Vec::new();
-    for (entity, view, atmosphere, luts, depth, msaa, resolution, camera, shadow_maps, jitter, sun_vis, valley, has_env) in &views {
+    for (entity, view, atmosphere, luts, depth, msaa, resolution, camera, shadow_maps, jitter, sun_vis, valley, has_env, gi_probes) in &views {
         if media.get(atmosphere.medium).is_none() { continue }
         let Some(depth_view) = depth.attachment.depth_stencil_views().depth_only_view() else { continue };
         let full = resolution.map_or(UVec2::new(view.viewport.z, view.viewport.w), |r| r.0).max(UVec2::ONE);
@@ -1512,6 +1521,19 @@ fn prepare_views(
                 let (a, b) = (cached_3d(&mut textures, &device, "atmos_froxels_a", size), cached_3d(&mut textures, &device, "atmos_froxels_b", size));
                 let (write, read) = if even { (a, b) } else { (b, a) };
                 let far_map = frame.far_map.as_ref().and_then(|(image, _)| images.get(image)).map_or(&cloud_shadow.texture_view, |g| &g.texture_view);
+                let gi_none = gi_probes.is_none().then(|| {
+                    let mut buffer = UniformBuffer::from(GiProbeVolumeUniform::default());
+                    buffer.write_buffer(&device, &queue);
+                    buffer
+                });
+                let (gi_uniform, gi_irradiance, gi_sampler) = match gi_probes {
+                    Some(gi) => (gi.0.uniform.as_entire_binding(), &gi.0.irradiance, &gi.0.sampler),
+                    None => (
+                        gi_none.as_ref().and_then(UniformBuffer::binding).expect("gi stand-in uniform"),
+                        &fog_map.view,
+                        &pipelines.linear_sampler,
+                    ),
+                };
                 let inject = device.create_bind_group(
                     "atmos_froxel_inject",
                     &cache.get_bind_group_layout(&pipelines.froxel_inject),
@@ -1529,6 +1551,9 @@ fn prepare_views(
                         &read.default_view,
                         &write.default_view,
                         &fog_map.view,
+                        gi_uniform,
+                        gi_irradiance,
+                        gi_sampler,
                     )),
                 );
                 let integrate = device.create_bind_group(

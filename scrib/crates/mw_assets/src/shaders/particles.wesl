@@ -36,7 +36,7 @@ import bevy_pbr::render::{
     forward_io::{Vertex, VertexOutput, FragmentOutput},
     view_transformations::position_world_to_clip,
     pbr_fragment::pbr_input_from_standard_material,
-    pbr_functions::{alpha_discard, main_pass_post_lighting_processing, visibility_range_dither},
+    pbr_functions::{alpha_discard, indirect_sky_visibility, main_pass_post_lighting_processing, visibility_range_dither},
     pbr_lighting as lighting,
     pbr_lighting::LAYER_BASE,
     pbr_ambient as ambient,
@@ -148,17 +148,24 @@ fn saturated_light(scene: vec3<f32>, lamps: vec3<f32>, tint: vec3<f32>) -> vec3<
 
 // Diffuse indirect light (Bevy's priority: GI probes, irradiance volume, then
 // the environment map; plus the flat ambient), averaged over up and down: a
-// volume's non-directional irradiance.
+// volume's non-directional irradiance. Occluded by sky visibility so smoke and
+// steam inside closed rooms never glow with full outdoor sky light (lighting-v2 Stage 2b).
 fn indirect_light(pbr: PbrInput, diffuse: vec3<f32>, ranges: ptr<function, ClusterableObjectIndexRanges>) -> vec3<f32> {
     let P = pbr.world_position.xyz;
+    let alpha_mode = pbr.material.flags & STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
     var light = vec3<f32>(0.0);
     var found = false;
     var ambient_scale = 1.0;
-    @if(GI_PROBES)
-    if gi_probes::gi_probe_inside(P) {
-        light += 0.5 * (gi_probes::gi_probe_irradiance(P, UP, pbr.V) + gi_probes::gi_probe_irradiance(P, -UP, pbr.V)) * diffuse;
-        found = true;
-        ambient_scale = gi_probes::gi_probe_ambient_scale();
+    var sky_vis = indirect_sky_visibility(pbr.frag_coord.xy, pbr.frag_coord.z, alpha_mode);
+    @if(GI_PROBES) {
+        let up = gi_probes::gi_probe_sample(P, UP, pbr.V);
+        let down = gi_probes::gi_probe_sample(P, -UP, pbr.V);
+        if up.valid || down.valid {
+            light += 0.5 * (up.irradiance + down.irradiance) * diffuse;
+            found = true;
+            ambient_scale = gi_probes::gi_probe_ambient_scale();
+            sky_vis = 0.5 * (up.sky_visibility + down.sky_visibility);
+        }
     }
     @if(IRRADIANCE_VOLUME)
     if !found {
@@ -166,12 +173,14 @@ fn indirect_light(pbr: PbrInput, diffuse: vec3<f32>, ranges: ptr<function, Clust
         found = true;
     }
 @if(ENVIRONMENT_MAP) {
-    var above = facing(P, UP, diffuse);
-    var below = facing(P, -UP, diffuse);
-    light += 0.5 * (environment_map::environment_map_light(&above, ranges, found).diffuse
-        + environment_map::environment_map_light(&below, ranges, found).diffuse);
+    if !found {
+        var above = facing(P, UP, diffuse);
+        var below = facing(P, -UP, diffuse);
+        light += 0.5 * (environment_map::environment_map_light(&above, ranges, false).diffuse
+            + environment_map::environment_map_light(&below, ranges, false).diffuse) * sky_vis;
+    }
 }
-    light += ambient::ambient_light(pbr.world_position, UP, UP, 1.0, diffuse, vec3<f32>(0.0), 1.0, vec3<f32>(1.0)) * ambient_scale;
+    light += ambient::ambient_light(pbr.world_position, UP, UP, 1.0, diffuse, vec3<f32>(0.0), 1.0, vec3<f32>(1.0)) * ambient_scale * sky_vis;
     return light;
 }
 

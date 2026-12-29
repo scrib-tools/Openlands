@@ -36,12 +36,12 @@ import super::water_local_swell::ocean_attenuation;
 import super::water_crest_light::{crest_share, crest_toward};
 @if(WATER_FALL) import package::shaders::water_fall::{Strands, fall_air, fall_strands, fall_torn};
 import bevy_pbr::render::mesh_types::MESH_FLAGS_SHADOW_RECEIVER_BIT;
-import bevy_pbr::render::pbr_types::{PbrInput, pbr_input_new};
-import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, calculate_F0_dielectric};
+import bevy_pbr::render::pbr_types::{PbrInput, pbr_input_new, STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS};
+import bevy_pbr::render::pbr_functions::{apply_pbr_lighting, calculate_F0_dielectric, indirect_sky_specular_factor, indirect_sky_visibility};
 import bevy_pbr::render::pbr_lighting::{F_AB, LAYER_BASE, LayerLightingInput, LightingInput, perceptualRoughnessToRoughness};
 import bevy_pbr::render::clustered_forward::{view_fragment_cluster_index, unpack_clusterable_object_index_ranges};
 @if(ENVIRONMENT_MAP) import bevy_pbr::light_probe::environment_map;
-@if(SURFACE_WEATHER) import ol_surface_bevy::view::surface_sky_visibility;
+@if(GI_PROBES) import bevy_pbr::render::gi_probes;
 @if(WATER_MESH) import bevy_pbr::render::mesh_functions::get_world_from_local;
 
 @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<uniform> water: WaterParams;
@@ -414,10 +414,18 @@ fn environment_specular(pbr: PbrInput, R: vec3<f32>) -> vec3<f32> {
         input.F_ab = F_AB(pbr.material.perceptual_roughness, NdotV);
         let view_z = dot(vec4(view.view_from_world[0].z, view.view_from_world[1].z, view.view_from_world[2].z, view.view_from_world[3].z), pbr.world_position);
         var ranges = unpack_clusterable_object_index_ranges(view_fragment_cluster_index(pbr.frag_coord.xy, view_z, false));
-        var sky = 1.0;
-        @if(SURFACE_WEATHER)
-        sky = surface_sky_visibility(pbr.frag_coord.xy, view.main_pass_viewport, view.clip_from_view[3][2] / pbr.frag_coord.z);
-        out = environment_map::environment_map_light(&input, &ranges, true).specular * pbr.specular_occlusion * sky;
+        let env = environment_map::environment_map_light(&input, &ranges, true);
+        let alpha_mode = pbr.material.flags & STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
+        let sky_spec = indirect_sky_specular_factor(
+            pbr.world_position.xyz,
+            pbr.N,
+            pbr.V,
+            pbr.frag_coord.xy,
+            pbr.frag_coord.z,
+            alpha_mode,
+            env.radiance,
+        );
+        out = env.specular * pbr.specular_occlusion * sky_spec;
     }
     return out;
 }
@@ -475,7 +483,7 @@ fn window_weight(xz: vec2<f32>) -> f32 {
     return smoothstep(0.1, 3.0, 0.5 * frame.z - max(abs(local.x), abs(local.y))) * fade;
 }
 
-fn swash_foam_look(xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>, depth: f32, normal: vec3<f32>, view_dir: vec3<f32>, frag: vec2<f32>, world: vec4<f32>) -> vec4<f32> {
+fn swash_foam_look(xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>, depth: f32, normal: vec3<f32>, view_dir: vec3<f32>, frag: vec3<f32>, world: vec4<f32>) -> vec4<f32> {
     let frame = water.shore_frame;
     let fade = water.foam_look7.y;
     if frame.z <= 0.0 || frame.w <= 0.0 || fade <= 0.0 {
@@ -526,21 +534,39 @@ fn swash_foam_look(xz: vec2<f32>, dx: vec2<f32>, dy: vec2<f32>, depth: f32, norm
         var shadow = 1.0;
         if (light.flags & DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT) != 0u {
             let view_z = dot(vec4<f32>(view.view_from_world[0].z, view.view_from_world[1].z, view.view_from_world[2].z, view.view_from_world[3].z), world);
-            shadow = fetch_directional_shadow(li, world, normal, view_z, frag);
+            shadow = fetch_directional_shadow(li, world, normal, view_z, frag.xy);
         }
         sun_light = light.color.rgb * shadow;
     }
-    var sky_light = lights.ambient_color.rgb;
+    var sky_vis = indirect_sky_visibility(frag.xy, frag.z, 0u);
+    var gi_covered = false;
+    var gi_diffuse = vec3<f32>(0.0);
+    var ambient_scale = 1.0;
+    @if(GI_PROBES) {
+        let gi = gi_probes::gi_probe_sample(world.xyz, normal, view_dir);
+        if gi.valid {
+            gi_covered = true;
+            gi_diffuse = gi.irradiance;
+            sky_vis = gi.sky_visibility;
+            ambient_scale = gi_probes::gi_probe_ambient_scale();
+        }
+    }
+    var sky_light = lights.ambient_color.rgb * ambient_scale * sky_vis;
+    if gi_covered {
+        sky_light += gi_diffuse;
+    }
     @if(ENVIRONMENT_MAP) {
-        var layer: LayerLightingInput;
-        layer.N = normal;
-        layer.R = normal;
-        layer.NdotV = 1.0;
-        layer.perceptual_roughness = 1.0;
-        layer.roughness = 1.0;
-        let view_z = dot(vec4<f32>(view.view_from_world[0].z, view.view_from_world[1].z, view.view_from_world[2].z, view.view_from_world[3].z), world);
-        var ranges = unpack_clusterable_object_index_ranges(view_fragment_cluster_index(frag, view_z, false));
-        sky_light += environment_map::compute_radiances(layer, &ranges, world.xyz, false).irradiance;
+        if !gi_covered {
+            var layer: LayerLightingInput;
+            layer.N = normal;
+            layer.R = normal;
+            layer.NdotV = 1.0;
+            layer.perceptual_roughness = 1.0;
+            layer.roughness = 1.0;
+            let view_z = dot(vec4<f32>(view.view_from_world[0].z, view.view_from_world[1].z, view.view_from_world[2].z, view.view_from_world[3].z), world);
+            var ranges = unpack_clusterable_object_index_ranges(view_fragment_cluster_index(frag.xy, view_z, false));
+            sky_light += environment_map::compute_radiances(layer, &ranges, world.xyz, false).irradiance * sky_vis;
+        }
     }
     let sun = select(sun_dir, vec3<f32>(0.0, 1.0, 0.0), length(sun_dir) < 1e-5);
     i.sun = sun;
@@ -1202,7 +1228,7 @@ fn fragment(in: WaterVarying, @builtin(front_facing) is_front: bool) -> @locatio
         foam = 0.0;
         // Swash's look is the window's simulation: past the window's border the cut look draws the foam (`foam_past_window`).
         if swash_style {
-            swash_foam = swash_foam_look(in.lagrangian, foam_dx, foam_dy, max(ms.level - ms.ground, 0.0), N, V, in.position.xy, in.world_position);
+            swash_foam = swash_foam_look(in.lagrangian, foam_dx, foam_dy, max(ms.level - ms.ground, 0.0), N, V, in.position.xyz, in.world_position);
             amount = foam_past_window(amount, window_weight(in.lagrangian));
         }
         // A river's foam rides the current itself, two copies overlaid as the ripples are; anything else its own points.

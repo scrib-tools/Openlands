@@ -1400,17 +1400,19 @@ fn velocity_depth_test_is_a_superset_of_the_shader_test() {
     }
 }
 
-/// BG-279: where the SSPR hits, the water takes out the environment specular `apply_pbr_lighting` added,
-/// sky visibility included (taking out more darkened the reflections under bridges), and its pipelines
-/// read the sky visibility of their own surface (`REFRACTIVE_DEF`), not of the bed behind it.
+/// BG-279 + lighting-v2 Stage 2b: where the SSPR hits, the water takes out the environment specular
+/// `apply_pbr_lighting` added through the shared `indirect_sky_specular_factor` helper (covering GI
+/// probes, sky visibility and shade bounce identically), and its pipelines read the sky visibility
+/// of their own surface (`REFRACTIVE_DEF`), not of the bed behind it.
 #[test]
 fn sspr_takes_out_the_sky_term_apply_added() {
     let src = include_str!("shaders/water_material.wesl");
     let env = src.split("fn environment_specular(").nth(1).unwrap().split("\n}\n").next().unwrap();
-    assert!(env.contains("sky = surface_sky_visibility(pbr.frag_coord.xy, view.main_pass_viewport, view.clip_from_view[3][2] / pbr.frag_coord.z);"));
-    assert!(env.contains(".specular * pbr.specular_occlusion * sky;"));
+    assert!(env.contains("indirect_sky_specular_factor("), "uses the shared specular sky factor");
+    assert!(env.contains("env.specular * pbr.specular_occlusion * sky_spec;"));
     let vendored = include_str!("../../../vendor/bevy_pbr/src/render/pbr_functions.wesl");
-    assert!(vendored.contains("let sky_view_z = view_bindings::view.clip_from_view[3][2] / in.frag_coord.z;"), "the same view depth as apply_pbr_lighting");
+    assert!(vendored.contains("fn indirect_sky_visibility(") && vendored.contains("fn indirect_sky_specular_factor("));
+    assert!(vendored.contains("let sky_view_z = view_bindings::view.clip_from_view[3][2] / frag_depth;"), "same view depth in shared helper");
     // Water is blended, so it is lit through this one: with its def that is the same function.
     let view = include_str!("../../ol_surface_bevy/src/view.wesl");
     let through = view.split("fn surface_sky_visibility_through(").nth(1).unwrap().split("\n}\n").next().unwrap();

@@ -28,7 +28,7 @@ import ol_surface_bevy::view::{apply_surface_weather, surface_puddles_on, surfac
 import ol_bigworld_bevy::shaders::canopy::{canopy_lift, canopy_surface};
 import bevy_pbr::render::{
     pbr_types::{PbrInput, pbr_input_new, STANDARD_MATERIAL_FLAGS_FOG_ENABLED_BIT},
-    pbr_functions::{apply_pbr_lighting, main_pass_post_lighting_processing, calculate_view},
+    pbr_functions::{apply_pbr_lighting, indirect_sky_visibility, main_pass_post_lighting_processing, calculate_view},
     mesh_bindings::mesh,
     mesh_view_bindings::{view, lights},
     mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT,
@@ -39,6 +39,8 @@ import bevy_pbr::render::{
 };
 @if(ENVIRONMENT_MAP)
 import bevy_pbr::light_probe::environment_map;
+@if(GI_PROBES)
+import bevy_pbr::render::gi_probes;
 @if(SCREEN_SPACE_AMBIENT_OCCLUSION)
 import bevy_pbr::render::mesh_view_bindings::screen_space_ambient_occlusion_texture;
 @if(SCREEN_SPACE_AMBIENT_OCCLUSION)
@@ -368,9 +370,18 @@ fn fragment(in: TerrainVertexOutput) -> @location(0) vec4<f32> {
             sun_light = light.color.rgb * shadow;
         }
         let eye = pbr.V;
-        var sky_vis = 1.0;
-        @if(SURFACE_WEATHER) {
-            sky_vis = surface_sky_visibility(in.position.xy, view.main_pass_viewport, view.clip_from_view[3][2] / in.position.z);
+        var sky_vis = indirect_sky_visibility(in.position.xy, in.position.z, 0u);
+        var gi_covered = false;
+        var gi_diffuse = vec3<f32>(0.0);
+        var ambient_scale = 1.0;
+        @if(GI_PROBES) {
+            let gi = gi_probes::gi_probe_sample(in.world_position.xyz, pbr.N, eye);
+            if gi.valid {
+                gi_covered = true;
+                gi_diffuse = gi.irradiance;
+                sky_vis = gi.sky_visibility;
+                ambient_scale = gi_probes::gi_probe_ambient_scale();
+            }
         }
         if sand_mode > 1.5 {
             // `texture`: Swash's film and its sky mirror over the lit layer texture (`sand_wetting` set the film).
@@ -393,11 +404,16 @@ fn fragment(in: TerrainVertexOutput) -> @location(0) vec4<f32> {
                 wxz, wpos.y, dpx.xz, dpy.xz, macro_slope, sand_state, sea, sand_under, wind, sand_env.y, sun_dir, eye,
                 sand_grain_color, sand_grain_shape, sand_detail_color, sand_detail_shape, sand_noise, sand_ripple, sand_sampler,
             );
-            var sky_light = lights.ambient_color.rgb;
+            var sky_light = lights.ambient_color.rgb * ambient_scale * sky_vis;
             var sky_mirror = vec3<f32>(0.0);
             var film_mirror = vec3<f32>(0.0);
+            if gi_covered {
+                sky_light += gi_diffuse;
+            }
             @if(ENVIRONMENT_MAP) {
-                sky_light += sand_sky_irradiance(in.world_position.xyz, look.normal, in.position.xy) * sky_vis;
+                if !gi_covered {
+                    sky_light += sand_sky_irradiance(in.world_position.xyz, look.normal, in.position.xy) * sky_vis;
+                }
                 sky_mirror = sand_sky_radiance(in.world_position.xyz, reflect(-eye, look.normal), look.surface.roughness, in.position.xy) * sky_vis;
                 film_mirror = sand_sky_radiance(in.world_position.xyz, reflect(-eye, look.skin), 0.0, in.position.xy) * sky_vis;
             }
