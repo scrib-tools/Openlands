@@ -385,6 +385,31 @@ pub(crate) fn solari_verdict(mesh: &Mesh) -> Option<Verdict> {
     })
 }
 
+/// An app without a renderer (`scrib playtest`, headless whole-game tests) carries the plugin too:
+/// outdoor starts register it since lighting-v2 slice 1b.
+#[cfg(test)]
+mod headless_tests {
+    use super::*;
+    use bevy_asset::AssetApp;
+
+    #[test]
+    fn the_plugin_finishes_and_runs_without_a_render_app() {
+        let mut app = App::new();
+        app.add_plugins((bevy_app::TaskPoolPlugin::default(), bevy_time::TimePlugin, bevy_asset::AssetPlugin::default()))
+            .init_asset::<bevy_shader::Shader>()
+            .add_plugins(GiPlugin);
+        assert!(app.is_plugin_added::<RaytracingScenePlugin>(), "Solari's scene plugin comes with it");
+        assert!(app.get_sub_app(RenderApp).is_none(), "the case under test");
+        app.world_mut().spawn(GiVolume::default());
+        app.finish();
+        app.cleanup();
+        app.update();
+        app.update();
+        assert!(!app.world().resource::<GiSupport>().0, "no device: no support");
+        assert!(!app.world().resource::<GiReadiness>().pending, "nothing will trace the volume: no reveal waits");
+    }
+}
+
 /// W4b1-fix: [`GiReadiness`] is pending exactly while a volume that will be traced is not shown,
 /// plus its tail; GI off (no support, switched off, pipeline failed, no volume) never holds.
 #[cfg(test)]

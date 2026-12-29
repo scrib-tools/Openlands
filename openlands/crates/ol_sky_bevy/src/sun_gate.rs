@@ -2,7 +2,7 @@
 //! state machine are `ol_sky::sun_gate`). Off ([`SunShadowGating`]): the lights carry neither [`ShadowGateState`] nor `DirectionalLightShadowFade` and
 //! [`crate::SkyPlugin`] writes them exactly as before.
 //!
-//! The sun above the horizon is never gated (`ol_sky::sun_gate::never_gated`, BG-686).
+//! The sun is never gated while any of its disc gives direct light (`ol_sky::sun_gate::never_gated`, BG-686).
 //!
 //! On: each frame `apply_lights` asks [`gate_light`] for the light the elevation rule lets
 //! cast. Its shadow contrast on a receiver facing it (`ol_sky::sun_gate::contrasts`: direct light
@@ -59,8 +59,8 @@ pub(crate) fn build(app: &mut App) {
 pub(crate) type GatedLight<'a> = (Entity, Option<Mut<'a, ShadowGateState>>, Option<Mut<'a, DirectionalLightShadowFade>>);
 
 /// One light's gate this frame: `base` is the elevation rule's answer (and the light is
-/// outdoors on the raster path), `never_gated` keeps it at full strength (the sun above the
-/// horizon), `contrast` its shadow contrast. Returns whether the gate
+/// outdoors on the raster path), `never_gated` keeps it at full strength (the sun while its
+/// beam reaches the ground), `contrast` its shadow contrast. Returns whether the gate
 /// drops its maps and the strength to report. Off: removes leftover gate components (a live
 /// switch) and drops nothing.
 pub(crate) fn gate_light(

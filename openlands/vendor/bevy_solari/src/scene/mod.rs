@@ -45,7 +45,11 @@ impl Plugin for RaytracingScenePlugin {
     }
 
     fn finish(&self, app: &mut App) {
-        let render_app = app.sub_app_mut(RenderApp);
+        // openlands patch (own: headless RaytracingScenePlugin): an app without a renderer (headless
+        // runs) has no render world to trace in; the plugin does nothing there.
+        let Some(render_app) = app.get_sub_app_mut(RenderApp) else {
+            return;
+        };
 
         let render_device = render_app.world().resource::<RenderDevice>();
         let features = render_device.features();
