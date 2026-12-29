@@ -11,7 +11,8 @@
 //! - **Fan.** From each shoulder, [`BRACE_FAN`] rays from straight ahead to that hand's side
 //!   find the nearest near-vertical face turned toward the character. The fan reaches the arm
 //!   plus a band that grows with the speed into the wall ([`BRACE_LOOKAHEAD`]), so a hand
-//!   running into a wall rises before the impact.
+//!   running into a wall rises before the impact. A face counts only when it goes on
+//!   [`BRACE_WALL_DOWN`] lower: the step of a stair ahead is no wall.
 //! - **Target.** The wrist sits [`BRACE_PALM_GAP`] off the face, the arm at [`BRACE_BEND`] of
 //!   its length (slightly bent): on the face, offset from the shoulder's foot point toward a
 //!   preferred direction (down, out to the hand's side, a little forward; reaching ahead along
@@ -52,6 +53,9 @@ use crate::grip::{LEFT, RIGHT};
 
 /// Fan ray yaws from straight ahead out to the hand's side, radians (0°, 35°, 70°, 90°).
 pub const BRACE_FAN: [f32; 4] = [0.0, 0.61, 1.22, std::f32::consts::FRAC_PI_2];
+/// A wall also stands this far under the shoulder, m, its face there no farther off its plane than the second (as much as
+/// [`BRACE_MAX_NORMAL_Y`] lets it lean). A stair as steep as a ladder (60 degrees) is 0.29 m nearer there.
+pub const BRACE_WALL_DOWN: (f32, f32) = (0.5, 0.16); // tunables: const (what a wall is, over any step a person climbs)
 /// The wrist joint's distance off the face (the palm's thickness under it), m.
 pub const BRACE_PALM_GAP: f32 = 0.03;
 /// Shoulder-to-wrist distance of a braced arm, fraction of the arm's length.
@@ -271,13 +275,19 @@ fn solve(frame: &CharacterFrame, probe: &(impl GroundProbe + ?Sized), body: &Bra
 
     // The fan, one batch for both hands.
     let fan = BRACE_FAN.len();
-    let mut queries = Vec::with_capacity(2 * fan);
+    let mut queries = Vec::with_capacity(4 * fan);
     for (i, side) in [(LEFT, 1.0), (RIGHT, -1.0)] {
         let reach = BRACE_BEND * body.arms[i] + band_max;
         for &a in &BRACE_FAN {
             let dir = Vec3::new(side * a.sin(), 0.0, a.cos());
             queries.push(ProbeQuery::ray(frame.to_world(body.shoulders[i]), rot * dir, reach));
         }
+    }
+    // The same lower down: whether what they find is a wall.
+    let down = Vec3::NEG_Y * BRACE_WALL_DOWN.0;
+    for i in 0..2 * fan {
+        let from = frame.to_world(body.shoulders[if i < fan { LEFT } else { RIGHT }] + down);
+        queries.push(ProbeQuery::ray(from, queries[i].dir, queries[i].max));
     }
     let mut hits = vec![None; queries.len()];
     probe.probe(&queries, &mut hits);
@@ -291,16 +301,17 @@ fn solve(frame: &CharacterFrame, probe: &(impl GroundProbe + ?Sized), body: &Bra
         let shoulder = body.shoulders[i];
         let face = hits[i * fan..(i + 1) * fan]
             .iter()
+            .zip(&hits[(i + 2) * fan..(i + 3) * fan])
             .zip(&queries[i * fan..(i + 1) * fan])
-            .filter_map(|(h, q)| h.map(|h| (local_hit(frame, &h), frame.dir_to_local(q.dir))))
-            .filter(|((p, n), dir)| p.is_finite() && n.y.abs() < BRACE_MAX_NORMAL_Y && n.dot(*dir) < -0.2)
-            .map(|((p, n), _)| {
+            .filter_map(|((h, low), q)| Some((local_hit(frame, h.as_ref()?), local_hit(frame, low.as_ref()?).0, frame.dir_to_local(q.dir))))
+            .filter(|((p, n), _, dir)| p.is_finite() && n.y.abs() < BRACE_MAX_NORMAL_Y && n.dot(*dir) < -0.2)
+            .map(|((p, n), low, _)| {
                 let n = Vec3::new(n.x, 0.0, n.z).normalize_or_zero();
-                (p, n, (shoulder - p).dot(n))
+                (p, n, (shoulder - p).dot(n), (low - p).dot(n))
             })
-            .filter(|(_, n, d)| *n != Vec3::ZERO && *d > 0.0)
+            .filter(|(_, n, d, off)| *n != Vec3::ZERO && *d > 0.0 && off.abs() <= BRACE_WALL_DOWN.1)
             .min_by(|a, b| a.2.total_cmp(&b.2));
-        let Some((_, n, d)) = face else { continue };
+        let Some((_, n, d, _)) = face else { continue };
         let bent = BRACE_BEND * body.arms[i];
         let reach = d - BRACE_PALM_GAP; // shoulder to the wrist's plane
         let v_in = into(n);

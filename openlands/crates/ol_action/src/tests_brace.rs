@@ -104,6 +104,28 @@ fn running_into_a_wall_plants_both_palms_on_the_face() {
     }
 }
 
+/// Stairs up ahead, from a low step to one as high as people climb, walked and sprinted at from every distance: the hands stay down
+/// (BG-685). The wall at their top still takes them.
+#[test]
+fn the_steps_of_a_stair_are_no_wall() {
+    #[allow(clippy::cast_precision_loss)]
+    let stair = |rise: f32, tread: f32, from: f32| {
+        Boxes((0..20).map(|k| (Vec3::new(-3.0, 0.0, from + tread * k as f32), Vec3::new(3.0, rise * (k + 1) as f32, from + 20.0))).collect())
+    };
+    for (rise, tread) in [(0.12, 0.4), (0.17, 0.29), (0.25, 0.25), (0.4, 0.4), (0.3, 0.2)] {
+        for speed in [1.5, 4.5, 7.0] {
+            for k in 0..20u8 {
+                let from = 0.05 + 0.1 * f32::from(k);
+                let brace = run(&stair(rise, tread, from), &body(Vec3::Z * speed, Vec3::Z * speed), 60);
+                // The feet stand on the ground in front of it; a step higher than the shoulders that close is a wall to them.
+                assert!(brace.hands.iter().all(|h| h.weight == 0.0), "step {rise} x {tread} at {from}, {speed} m/s: {:?}", brace.hands);
+            }
+        }
+    }
+    let brace = run(&wall_ahead(0.45), &body(Vec3::Z * 4.5, Vec3::ZERO), 60);
+    assert!(brace.hands.iter().all(|h| h.weight > 0.9));
+}
+
 /// Wall faces ahead within the bent arm (shoulder 0.27-0.47 m off the wrist plane).
 const HEAD_ON_WALLS: [f32; 4] = [0.3, 0.38, 0.45, 0.5];
 
