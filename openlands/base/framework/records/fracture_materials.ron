@@ -1,0 +1,64 @@
+// What breakable things are made of (`ol.fracture.material`, breakables.md): how it comes apart and how it looks inside.
+//   define(kind: "ol.fracture.material", id: "ice", value: (...))      one more material is one more record
+//
+// `breaks`: `pattern` courses (bricks), grain (splinters along the longer way), aggregate (lumps, shards) or radial (one pane, a fan of shards
+// from the point of a hit: for walls and windows only); `strength` J that frees the first piece; `pitch` about how wide a piece is, m;
+// `reach` how far a blow of twice the strength goes, m; `dust` 1 is a brick's; `splinters` chips of one broken piece; `density` kg/m3;
+// `support` the sides that carry it; `limit` the most pieces; `life` how long they lie about, s; `crumb` a piece smaller than a cube of
+// this side goes to grit, m; `crush` a blow of this many times the strength grinds the piece it lands on, 0 never.
+// `wall_m`: how thick the wall of a hollow thing is. `inside`: `colour` sRGB, `grain` fibres, mineral or left out (smooth), `relief` how deep.
+[
+  // Overclock.js e2c84df: destruction/materials.js, physics/matter.js, destruction/surface.js. The walls are ours.
+  define(kind: "ol.fracture.material", id: "brick", value: (
+    breaks: (pattern: courses, strength: 85.0, pitch: 0.24, reach: 0.31, dust: 1.0, splinters: 8, density: 1900.0, friction: 0.65,
+      bounce: 0.2, support: [base], limit: 512, life: 10.0, crumb: 0.048, crush: 3.0),
+    wall_m: 0.1, inside: (colour: (208, 140, 100), grain: mineral, relief: 1.65, roughness: 0.96),
+  )),
+  define(kind: "ol.fracture.material", id: "wood", value: (
+    breaks: (pattern: grain, strength: 55.0, pitch: 0.095, reach: 0.46, dust: 0.32, splinters: 34, density: 600.0, friction: 0.45,
+      bounce: 0.35, support: [base], limit: 512, life: 10.0, crumb: 0.048, crush: 6.0),
+    wall_m: 0.03, inside: (colour: (231, 187, 130), grain: fibres, relief: 1.65, roughness: 0.96),
+  )),
+  define(kind: "ol.fracture.material", id: "glass", value: (
+    breaks: (pattern: radial, strength: 6.0, pitch: 0.21, reach: 0.55, dust: 0.04, splinters: 26, density: 2500.0, friction: 0.45,
+      bounce: 0.65, support: [left, right, top, base], limit: 512, life: 10.0, crumb: 0.048, crush: 3.0),
+    wall_m: 0.005, inside: (colour: (196, 255, 245), roughness: 0.24, metalness: 0.12),
+  )),
+  define(kind: "ol.fracture.material", id: "concrete", value: (
+    breaks: (pattern: aggregate, strength: 160.0, pitch: 0.21, reach: 0.38, dust: 1.5, splinters: 12, density: 2400.0, friction: 0.65,
+      bounce: 0.2, support: [base], limit: 512, life: 10.0, crumb: 0.048, crush: 3.0),
+    wall_m: 0.1, inside: (colour: (113, 108, 101), grain: mineral, relief: 1.65, roughness: 0.96),
+  )),
+  define(kind: "ol.fracture.material", id: "stone", value: (
+    breaks: (pattern: aggregate, strength: 220.0, pitch: 0.32, reach: 0.37, dust: 0.8, splinters: 8, density: 2650.0, friction: 0.65,
+      bounce: 0.3, support: [base], limit: 512, life: 10.0, crumb: 0.048, crush: 3.0),
+    wall_m: 0.06, inside: (colour: (177, 169, 155), grain: mineral, relief: 1.65, roughness: 0.96),
+  )),
+
+  // Thin-walled things, ours: guesses beside the original's nearest kind (its brick, its glass, its cloth and metal for the weight).
+  define(kind: "ol.fracture.material", id: "clay", value: (
+    breaks: (pattern: aggregate, strength: 12.0, pitch: 0.09, reach: 0.31, dust: 0.5, splinters: 8, density: 1900.0, friction: 0.65,
+      bounce: 0.2, support: [base], limit: 160, life: 10.0, crumb: 0.018, crush: 3.0),
+    wall_m: 0.012, inside: (colour: (208, 140, 100), grain: mineral, relief: 1.65, roughness: 0.96),
+  )),
+  define(kind: "ol.fracture.material", id: "glassware", value: (
+    breaks: (pattern: aggregate, strength: 6.0, pitch: 0.05, reach: 0.55, dust: 0.04, splinters: 26, density: 2500.0, friction: 0.45,
+      bounce: 0.65, support: [base], limit: 96, life: 10.0, crumb: 0.008, crush: 3.0),
+    wall_m: 0.004, inside: (colour: (196, 255, 245), roughness: 0.24, metalness: 0.12),
+  )),
+  define(kind: "ol.fracture.material", id: "cloth", value: (
+    breaks: (pattern: aggregate, strength: 20.0, pitch: 0.2, reach: 0.4, dust: 0.3, splinters: 4, density: 300.0, friction: 0.55,
+      bounce: 0.0, support: [base], limit: 64, life: 10.0, crumb: 0.02, crush: 0.0),
+    wall_m: 0.004, inside: (colour: (178, 160, 125), grain: fibres, relief: 1.0, roughness: 0.96),
+  )),
+  define(kind: "ol.fracture.material", id: "straw", value: (
+    breaks: (pattern: grain, strength: 15.0, pitch: 0.06, reach: 0.4, dust: 0.3, splinters: 30, density: 150.0, friction: 0.6,
+      bounce: 0.1, support: [base], limit: 128, life: 10.0, crumb: 0.015, crush: 0.0),
+    wall_m: 0.01, inside: (colour: (214, 190, 130), grain: fibres, relief: 1.65, roughness: 0.96),
+  )),
+  define(kind: "ol.fracture.material", id: "iron", value: (
+    breaks: (pattern: aggregate, strength: 400.0, pitch: 0.3, reach: 0.2, dust: 0.0, splinters: 0, density: 7850.0, friction: 0.45,
+      bounce: 0.4, support: [base], limit: 32, life: 10.0, crumb: 0.01, crush: 0.0),
+    wall_m: 0.004, inside: (colour: (70, 66, 62), grain: mineral, relief: 1.0, roughness: 0.6, metalness: 1.0),
+  )),
+]

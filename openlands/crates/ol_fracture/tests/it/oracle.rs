@@ -7,7 +7,7 @@ use serde_json::Value;
 
 const NEAR: f64 = 1e-9;
 
-fn oracle() -> Value {
+pub(crate) fn oracle() -> Value {
     serde_json::from_str(include_str!("../../oracle/oracle.json")).unwrap()
 }
 

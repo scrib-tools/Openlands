@@ -13,6 +13,7 @@ doctest = false
 
 [dependencies]
 glam = { workspace = true, features = ["serde"] }
+ol_records.workspace = true
 serde.workspace = true
 
 [dev-dependencies]

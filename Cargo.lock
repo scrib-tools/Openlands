@@ -8476,6 +8476,7 @@ name = "ol_fracture"
 version = "0.1.0"
 dependencies = [
  "glam 0.33.12",
+ "ol_records",
  "postcard",
  "serde",
  "serde_json",

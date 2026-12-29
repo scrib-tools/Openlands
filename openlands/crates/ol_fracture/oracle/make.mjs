@@ -6,8 +6,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url'
 
 const from = join(resolve(process.argv[2]), 'engine/src/destruction')
 const load = name => import(pathToFileURL(join(from, name)))
-const [{cookCells}, {recipe}, {createStructure}, {groups, worldPoint}, {createDestruction}, {turnVector}] =
-  await Promise.all(['cells.js', 'materials.js', 'structure.js', 'bodies.js', 'destruction.js', '../physics/turns.js'].map(load))
+const [{cookCells}, {recipe}, {createStructure}, {groups, worldPoint}, {createDestruction}, {turnVector}, {surfaces}] =
+  await Promise.all(['cells.js', 'materials.js', 'structure.js', 'bodies.js', 'destruction.js', '../physics/turns.js', 'surface.js'].map(load))
 
 const ids = list => list.map(c => c.id)
 const whole = c => ({at: c.at, lo: c.lo, hi: c.hi, volume: c.volume, links: c.links, sides: c.sides,
@@ -82,8 +82,16 @@ const breaks = BREAKS.map(([material, size, seed, maxMoving, orders]) => {
   })}
 })
 
+// The pictures of the inside: every 131st texel, and the sum of each channel.
+const made = surfaces(), pictures = [['fibres', 'wood'], ['mineral', 'stone']].map(([grain, kind]) => {
+  const {map, normalMap} = made.get({kind}, true), show = ({image: {data}}) => ({
+    sums: [0, 1, 2].map(k => data.reduce((s, v, i) => i % 4 === k ? s + v : s, 0)),
+    texels: Array.from({length: Math.ceil(data.length / 4 / 131)}, (_, i) => Array.from(data.slice(i * 524, i * 524 + 3)))})
+  return {grain, colour: show(map), normal: show(normalMap)}
+})
+
 const out = join(dirname(fileURLToPath(import.meta.url)), 'oracle.json')
-writeFileSync(out, JSON.stringify({source: 'Overclock.js e2c84df', cells, damage, clumps, breaks}) + '\n')
+writeFileSync(out, JSON.stringify({source: 'Overclock.js e2c84df', cells, damage, clumps, breaks, pictures}) + '\n')
 console.log(out, cells.map(c => `${c.material} ${c.cells.length}`).join(', '))
 for (const b of breaks) console.log(b.material, b.orders.map(o => `${o.bodies.length} bodies, ${o.crumbs.length} crumbs`).join(' | '))
 for (const d of damage) console.log(d.material, d.orders.map(o => `${o.broken.length}/${o.fall.length}`).join(' | '))

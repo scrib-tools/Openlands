@@ -6,6 +6,8 @@
 //!   glass fan from the point of the hit.
 //! - [`structure`]: what an [`Order`] (a blow, a cut, a support gone) frees, what is left without support and falls, and the state to save.
 //! - [`shell`]: a hollow object of any form as pieces of its own mesh (ours).
+//! - [`surface`]: the pictures of the inside, made in code.
+//! - [`data`]: a material as a record (`ol.fracture.material`), its look included.
 //! - [`bodies`]: which cells crumble, which stay together in a clump, how each clump is thrown, and its collision shape.
 //!
 //! Everything is `f64` in the order of the original's own sums, so its answers can be checked against it (`oracle/make.mjs`,
@@ -16,14 +18,18 @@
 
 pub mod bodies;
 pub mod cells;
+pub mod data;
 pub mod matter;
 pub mod shell;
 mod stream;
 pub mod structure;
+pub mod surface;
 
 pub use bodies::{Breakage, Clump, Form, Launch, Pile, Pose};
 pub use cells::{Cell, Face, Side, cook};
+pub use data::{Inside, MATERIAL_RECORD, Material, register_kinds};
 pub use matter::{Matter, Pattern, Recipe, RecipeError};
 pub use shell::{Corner, Cut, Part, Shard, Skin, arrange, shards};
 pub use stream::Stream;
 pub use structure::{Order, Outcome, State, StateError, Structure};
+pub use surface::{Grain, Maps, maps};
