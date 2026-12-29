@@ -8472,6 +8472,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "ol_fracture"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "postcard",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "ol_fx"
 version = "0.1.0"
 dependencies = [
