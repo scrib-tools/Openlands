@@ -138,6 +138,8 @@ mod see_through_tests;
 #[cfg(test)]
 mod sky_light_tests;
 #[cfg(test)]
+mod gi_rooms_tests;
+#[cfg(test)]
 mod steps_reach_tests;
 #[cfg(test)]
 mod life_actions_reach_tests;

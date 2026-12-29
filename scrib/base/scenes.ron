@@ -2013,6 +2013,29 @@
             flags: ["--weather", "clear", "--set", "gi.sky.enabled=true", "--set", "gi.bounce.enabled=true", "--set", "gi.bounce.sun=1"],
             checks: ["GI-shade-1"],
         ),
+        // ---- Unified Cascaded DDGI lab (lighting-v2.md Stage 3c, GI-v2-1 & GI-v2-2) ----
+        (
+            name: "level-gi-rooms",
+            level: "gi-rooms",
+            camera: "sealed-inside",
+            hour: 12.0,
+            spec: "openlands/docs/specs/lighting-v2.md",
+            description: "Synthetic thin-wall & multi-story GI lab at clear noon: sealed 0.15 m box, windowed room with warm lamp, open overhang, and two-story house; Alt+5 flips Cascaded DDGI (new) vs O1 heightmap (old)",
+            look_for: "sealed 0.15 m box is dark with zero sky/specular leak under DDGI; windowed room has warm floor-to-ceiling bounce and lit lamp; two-story ground floor is shaded under the upper slab",
+            flags: ["--weather", "clear", "--set", "gi.cascades.enabled=true", "--set", "gi.sky.enabled=true"],
+            checks: ["GI-v2-1"],
+        ),
+        (
+            name: "level-hlaalu-gi",
+            level: "hlaalu-house",
+            camera: "new inside",
+            hour: 11.0,
+            spec: "openlands/docs/specs/lighting-v2.md",
+            description: "Remade seamless Hlaalu house at 11:00 clear with Unified Cascaded DDGI active; Alt+5 flips live between Cascaded DDGI (new) and legacy O1 heightmap (old)",
+            look_for: "no blue sheen on indoor wood/furniture, no pale uniform glow, lamps visibly warm the room, and smooth walk-in from street to room across noon and dusk (18:00-19:00)",
+            flags: ["--weather", "clear", "--set", "gi.cascades.enabled=true", "--set", "gi.sky.enabled=true"],
+            checks: ["GI-v2-2"],
+        ),
         // A real town with the same kit (`kit:`; GI-sky-1's open point, LOOK-1 in context). Camera: ph-balmora-colliders' (street by
         // the Odai bridge, walls, stairs and canal edges in view), lowered to eye height.
         (

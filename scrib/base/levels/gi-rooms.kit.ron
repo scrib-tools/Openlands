@@ -1,0 +1,24 @@
+// Controls for `level-gi-rooms` (lighting-v2.md Stage 3c, check GI-v2-1).
+// Alt+5 switches live between Unified Cascaded DDGI (new) and legacy 2.5D O1 sky visibility (old).
+Kit(
+  title: "GI rooms (DDGI vs O1)",
+  sections: [
+    ( name: "Unified GI", rows: [
+      Ab( id: "gi-mode", label: "Indirect light", key: "Alt+5", tunable: "gi.cascades.enabled", a: ( value: "true", label: "Cascaded DDGI (new)" ), b: ( value: "false", label: "O1 heightmap (old)" ) ),
+      Toggle( id: "relocation", label: "Probe relocation & backface seal", tunable: "gi.relocation.enabled" ),
+      Toggle( id: "o1-sky", label: "Legacy O1 sky visibility (when DDGI off)", tunable: "gi.sky.enabled" ),
+      Slider( id: "gi-intensity", label: "DDGI intensity", tunable: "gi.cascades.intensity", min: 0.25, max: 3.0, step: 0.05 ),
+      Slider( id: "gi-ambient", label: "DDGI ambient floor", tunable: "gi.cascades.ambient_scale", min: 0.0, max: 0.5, step: 0.02 ),
+      Choice( id: "camera-pick", label: "Go to camera", action: "camera-go", options_from: "cameras" ),
+    ]),
+  ],
+  checks: [
+    ( id: "GI-v2-1", look_for: "start in `sealed-inside` at clear noon, flip Alt+5 between Cascaded DDGI (new) and O1 heightmap (old); then visit `window-inside`, `overhang`, `two-story-lower`, and `two-story-upper`", questions: [
+      "In `sealed-inside` with Cascaded DDGI (new): is the 0.15 m thin-wall room completely dark with zero sky leak on the walls, white block, or metal block?",
+      "In `window-inside`: does daylight enter cleanly from the window with warm bounce on the ceiling and walls, while the warm interior lamp reads clearly even at noon?",
+      "In `overhang`: is the shade warm/neutral instead of blue?",
+      "In `two-story-lower` vs `two-story-upper`: is the ground floor under the upper slab genuinely shaded while the upper story stays brightly lit?",
+      "Flip `Probe relocation & backface seal` off and on inside `sealed-inside`: does relocation visibly stop thin-wall leaks?",
+    ]),
+  ],
+)
