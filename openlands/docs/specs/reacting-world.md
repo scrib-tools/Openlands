@@ -47,7 +47,9 @@ stage** with its own research pass, shared with water and weather"; "In co-op, s
 - **Slippery ground:** `MoverParams::grip`: velocity half-lives / grip, no rate-capped steering; the body still turns at its own pace.
 - **Slowing** is the state's own field, `pace` (`MoverParams::pace`: a share of the asked velocity), not an effect's: no stat has to exist for it.
 
-## Burning grass (IN40; built 2026-12-25 but for the blades; awaiting the owner's look)
+## Burning grass (IN40; built 2026-12-25 but for the blades; FAILED the owner's look 2026-12-29, BG-691)
+
+**Replaced by [burning-grass.md](burning-grass.md)** (spec, not built). What follows is what stands in the code until then.
 
 **Industry comparison** (opened 2026-12-25, commits as in the table above). Brogue CE `Globals.c` `tileCatalog`: grass is a layer of its own over
 the ground with a chance to catch fire (grass 15, dead grass 40, hay 50) and is used up by the fire (`TM_VANISHES_UPON_PROMOTION`). Luanti `fire/init.lua`: a flame
@@ -76,6 +78,6 @@ the exterior worldspace, so no plants grow on a level; there a flat object tagge
 
 ## Next
 
-1. Blades of grass that go where it is scorched (**Open** above); a scorched look for the ground.
+1. Burning grass anew: [burning-grass.md](burning-grass.md).
 2. Later, by the owner's word: B (burning people run for water and light what they touch, wind drives fire), lakes that freeze.
 3. Lightning in water, states in saves, a look for ice and burnt surfaces.
