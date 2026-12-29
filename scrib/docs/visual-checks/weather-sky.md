@@ -702,10 +702,10 @@ weather against RDR2 references by live tuning.
 
 ### LH-1 Lamps by day and in bad weather (2026-12-28, BG-684)
 
-- **Scene:** `scene level-hlaalu-house` (11:00, clear; camera `new inside`, or walk in at the left house). Panel (Insert): weather, hour, switch "Lamps out on a clear day".
+- **Scene:** `scene level-hlaalu-house --profile hlaalu-house --cache "%LOCALAPPDATA%\scrib-hlaalu-house\bake"` (`--profile` first, BG-682; without it the left house is missing; 11:00, clear; camera `new inside`, or walk in at the left house). Panel (Insert): weather, hour, switch "Lamps out on a clear day".
 - **Look for:** candles and lamp of the room and the street lamp of the right house dark, no flame, no glow; on, one after another within
   about 6 s, once rain has set in; on in the evening and at night.
 - **Questions:** Everything out by day, flames too? Do they come back in rain and thunder? Is one after another right, or too slow? Is the room too dark by day?
 - **Reach:** `lamps_under_the_sky_rest_by_day_and_fires_do_not` (`mw_interaction_bevy` `tests_light.rs`), `bad_weathers_ask_for_lamps_and_fair_ones_do_not` (`mw_exterior_bevy`).
 - **Log:** no record error for `lamp_hours.ron`. Cost: `ab interact.lamp_hours.enabled false,true`, camera still, after the look.
-- Status: awaiting owner. Never run in a window.
+- Status: FAILED 2026-12-28: "rain and then thunderstom do light the candles etc, but not their associated lights". Thunderstorm: room almost black at 15:30, well lit at about 19:30 (BG-684, BG-686). Not answered: one after another, everything out on a clear day.

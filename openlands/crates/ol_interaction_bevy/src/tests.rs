@@ -298,6 +298,10 @@ fn def_defaults_are_the_struct_defaults() {
         (&LADDER_END_M, d.ladder_end_m),
         (&FOCUS_POINT_PX_PER_ROW, d.focus_point_px_per_row),
         (&FOCUS_POINT_STICK_ROWS_PER_S, d.focus_point_stick_rows_per_s),
+        (&LAMP_HOURS_SPREAD_S, d.lamp_hours.spread_s),
+        (&LAMP_HOURS_WEATHER_ON, d.lamp_hours.weather_on),
+        (&LAMP_HOURS_WEATHER_OFF, d.lamp_hours.weather_off),
+        (&LAMP_HOURS_TENDED_GRACE_H, d.lamp_hours.tended_grace_h),
     ];
     let counts = [
         (&PRIORITY_AMBIENT, d.priority_ambient),
@@ -323,8 +327,9 @@ fn def_defaults_are_the_struct_defaults() {
     );
     assert_eq!(IMPACT_HURTS_PEOPLE.default_value(), d.impact_hurts_people, "interact.impact.hurts_people");
     assert_eq!(MOTION_ENABLED.default_value(), d.motion_enabled, "interact.motion.enabled");
+    assert_eq!(LAMP_HOURS_ENABLED.default_value(), d.lamp_hours.enabled, "interact.lamp_hours.enabled");
     assert!((MOTION_MOVE_S.default_value() - d.motion_move_s).abs() < f32::EPSILON, "interact.motion.move_s");
-    assert_eq!(floats.len() + counts.len() + 9, TUNABLES.len(), "one def per field but tick_hz");
+    assert_eq!(floats.len() + counts.len() + 10, TUNABLES.len(), "one def per field but tick_hz");
     for (def, field) in floats {
         assert!((def.default_value() - field).abs() < f32::EPSILON, "{}", def.name());
     }

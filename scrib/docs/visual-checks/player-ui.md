@@ -73,7 +73,7 @@ Open visual checks: player, inventory, saves, input, dialogue and journal, conso
 - Questions: (1) do the arms look right in a sprint? (2) in the corridor and at the wall, is all you see free of shoulders and cut-open arms? (3) looking down, do chest and legs look right? (4) turning on the spot while looking down, are the sliding feet acceptable?
 - Known: the feet slide in such a turn, since this body goes round the eye; the shadow stays that of the real body, up to 0.3 m ahead of it, and can fall on the legs one sees.
 - Reach: `the_own_body_stays_behind_the_eye`, `a_bracing_hand_stays_on_the_wall_and_no_shoulder_shows`, `the_first_person_panel_binds_the_game`.
-- Status: owner 2026-12-28 (house): shoulders, walls, looking down passed; no arms in a sprint, bent fingers and wrist at a wall (BG-685). Fixed since: look again at questions 1 and 2, and at a hand on a wall in third person.
+- Status: owner 2026-12-28 (house): shoulders, walls, looking down passed; no arms in a sprint, bent fingers and wrist at a wall (BG-685). Seen again the same day: "okay but we have a few issues": arms come up on stairs, hands always curled (BG-685).
 
 ### FR-1: Screen edges: sprint, hurt, hidden (`scrib scene level-screen-edges`, noon, clear; first-person-eye.md "Screen edges")
 - Kind: test scene, player mode. F11 drops the player, Tab = first person, Insert = panel (four blows, health nearly dead / full, the three strengths, the hour).
