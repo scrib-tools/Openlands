@@ -371,7 +371,13 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
             h = min(h, gi.sun_irradiance.w);
         }
         wg_probe_hysteresis = h;
-        wg_probe_has_history = select(0u, 1u, !reset && irradiance_history[global_probe * IRR_COUNT].w > 0.0);
+        // Drop prior history if freshly scrolled OR previously trapped inside geometry (`prev_state.w < 0`)
+        // so a probe that just relocated out of a thin wall snaps immediately to real light.
+        wg_probe_has_history = select(
+            0u,
+            1u,
+            !reset && prev_state.w >= 0.0 && irradiance_history[global_probe * IRR_COUNT].w > 0.0,
+        );
     }
     workgroupBarrier();
 

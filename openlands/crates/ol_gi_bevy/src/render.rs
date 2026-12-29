@@ -681,6 +681,9 @@ fn prepare(
             .flat_map(f32::to_le_bytes)
             .collect();
         queue.write_buffer(&atlases.bindings.states, 0, &inactive);
+        if !traced.0.load(Ordering::Relaxed) {
+            gi.covered = 0;
+        }
     }
 
     // Refresh view uniform whenever cascades scrolled, floating origin shifted, or tunables changed.
