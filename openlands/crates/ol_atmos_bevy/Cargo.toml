@@ -33,7 +33,7 @@ ol_atmos = { path = "../ol_atmos", version = "0.1.0" }
 # The world weather map (WE4b): `WeatherMap`, the resolve shader `MAP_WGSL`.
 ol_weather = { path = "../ol_weather", version = "0.1.0" }
 ol_render_order_bevy = { path = "../ol_render_order_bevy", version = "0.1.0" }
-# The far-shadow visibility and aerial-shadow tunables (`sky.far_shadow.*`, `sky.aerial.shadow`).
+# The far-shadow rule's tunables (`sky.far_shadow.*`).
 ol_tunables.workspace = true
 ol_tunables_bevy.workspace = true
 workspace-hack.workspace = true

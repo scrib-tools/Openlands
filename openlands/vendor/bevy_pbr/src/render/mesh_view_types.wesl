@@ -253,15 +253,24 @@ struct ClusteredDecals {
     decals: array<ClusteredDecal>,
 }
 
-// openlands patch (own, GI): GiProbeVolumeUniform (render/gi_probes.rs).
-struct GiProbeVolume {
-    // xyz: grid min corner, w: spacing (m).
+// openlands patch (own, GI): GiCascadeUniform & GiProbeVolumeUniform (render/gi_probes.rs).
+struct GiCascade {
+    // xyz: grid min corner in render space, w: spacing (m).
     origin_spacing: vec4<f32>,
-    // xyz: probes per axis, w: interior texels per irradiance tile side.
-    dims: vec4<u32>,
-    // x: self-shadow bias (m), y: intensity, z: interior texels per visibility tile side,
-    // w: ambient light scale inside the volume.
-    bias_intensity: vec4<f32>,
+    // xyz: probes per axis, w: atlas tile row offset (tiles along Y).
+    dims_row_offset: vec4<u32>,
+    // xyz: toroidal scroll offset (0..dims), w: base index in gi_probe_states.
+    scroll_base: vec4<u32>,
+}
+
+struct GiProbeVolume {
+    // x: self-shadow bias factor (scaled by cascade spacing), y: intensity,
+    // z: interior texels per visibility tile side, w: ambient light scale inside the volume.
+    params: vec4<f32>,
+    // x: active cascade count (0 absent, 1..=4 active), y: interior texels per irradiance tile,
+    // z: flags (bit 0: relocation active), w: reserved.
+    counts: vec4<u32>,
+    cascades: array<GiCascade, 4u>,
 }
 
 // openlands patch (own, CW-13b: 2D point shadow atlas): GpuShadowAtlasTile (render/point_shadow_atlas.rs).

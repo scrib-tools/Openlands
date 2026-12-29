@@ -73,7 +73,7 @@ pub struct CascadeHoldStats {
 }
 
 /// A shadow caster whose shape moves while its transform stays (cloth, bent by its vertex shader): a mover to the hold, as a skinned
-/// mesh is. The lamps' shadow cache has a mark of its own (`lamp_cache::LampShadowMobility::Movable`).
+/// mesh is. The lamps' shadows have a mark of their own (`LampShadowMobility::Movable`).
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct MovesInPlace;
 

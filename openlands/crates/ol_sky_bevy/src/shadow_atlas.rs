@@ -3,9 +3,8 @@
 //! Policy and buddy allocator live Bevy-free in [`ol_sky::shadow_atlas`]; the render-world atlas
 //! pass and shader live in vendored `bevy_pbr::point_shadow_atlas`. This module declares the Bevy
 //! resources, live tunable bindings (`shadow.lamp.atlas.*` and `shadow.lamp.contact_max`), and
-//! diagnostics gauges (`shadow_atlas/*`, `shadow_atlas/render/*`). The per-lamp caster tracking
-//! and plan emission share [`crate::lamp_cache`]'s caster tracker so both CW-4 and CW-13b reuse
-//! one battle-tested invalidation/classification pipeline.
+//! diagnostics gauges (`shadow_atlas/render/*`). The per-lamp caster tracking and the plans are
+//! [`crate::local_shadows`]' (its gauges: `local_shadows/*`).
 
 use bevy_app::{App, PostUpdate};
 use bevy_ecs::prelude::*;
@@ -15,7 +14,7 @@ use bevy_pbr::{
 };
 use bevy_render::{Render, RenderApp, RenderSystems};
 use ol_diag_bevy::DiagCounters;
-use ol_sky::shadow_atlas::{self as policy, AtlasStats, ShadowAtlasConfig};
+use ol_sky::shadow_atlas::{self as policy, ShadowAtlasConfig};
 use ol_tunables_bevy::TunablesAppExt;
 
 use crate::shadow_budget::{PointShadowBudget, budget_shadows};
@@ -25,26 +24,15 @@ use crate::shadow_budget::{PointShadowBudget, budget_shadows};
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct LampShadowAtlas {
     /// `shadow.lamp.atlas.enabled`: budgeted point lights use the unified Static + Live 2D Shadow
-    /// Atlas instead of Bevy's cube array (supersedes CW-4 cube cache while enabled).
+    /// Atlas instead of Bevy's cube array.
     pub enabled: bool,
     pub config: ShadowAtlasConfig,
 }
 
-/// Optional test/host feedback injection (mirrors [`crate::LampCacheReports`]).
+/// Render-world reports from elsewhere (a host's own renderer, tests), read with
+/// `bevy_pbr::PointShadowAtlasFeedback`.
 #[derive(Resource, Default)]
 pub struct LampShadowAtlasReports(pub Vec<(Entity, AtlasPointShadowReport)>);
-
-/// Main-world diagnostics snapshot (`shadow_atlas/*` gauges).
-#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
-pub struct LampShadowAtlasStats {
-    pub atlas: AtlasStats,
-    pub views: u32,
-    pub moving_lamps: u32,
-    pub movers: u32,
-    pub captures: u32,
-    pub mover_draws: u32,
-    pub scans: u64,
-}
 
 pub(crate) fn add(app: &mut App) {
     app.register_tunables(policy::TUNABLES);
@@ -60,7 +48,6 @@ pub(crate) fn add(app: &mut App) {
     bind(app, &policy::TIER_512_M, |a, v| a.config.tier_512_m = v);
     bind(app, &policy::TIER_256_M, |a, v| a.config.tier_256_m = v);
     bind(app, &policy::TIER_HYSTERESIS, |a, v| a.config.tier_hysteresis = v);
-    bind(app, &policy::RESIZE_COOLDOWN_S, |a, v| a.config.resize_cooldown_s = v);
     bind(app, &policy::MAX_LAMPS, |a, v| a.config.max_lamps = v);
     bind(app, &policy::HANDOVER_SPARES, |a, v| a.config.handover_spares = v);
     bind(app, &policy::SOFT_PCF_RADIUS, |a, v| a.config.soft_pcf_radius = v);
@@ -77,7 +64,6 @@ pub(crate) fn add(app: &mut App) {
 
     app.init_resource::<LampShadowAtlas>()
         .init_resource::<LampShadowAtlasReports>()
-        .init_resource::<LampShadowAtlasStats>()
         .init_resource::<PointShadowAtlasConfig>()
         .init_resource::<PointShadowAtlasFeedback>()
         .add_systems(PostUpdate, sync_atlas_render_config.run_if(resource_changed::<LampShadowAtlas>).before(budget_shadows));
@@ -123,36 +109,6 @@ fn sync_atlas_render_config(
         merge_passes: atlas.config.merge_passes,
     };
     render_cfg.set_if_neq(desired);
-}
-
-pub(crate) fn publish_atlas_gauges(counters: &DiagCounters, s: &LampShadowAtlasStats) {
-    let count = ol_diag_bevy::ol_diag::unit::COUNT;
-    let pct = "%";
-    for (name, value) in [
-        ("lamps", s.atlas.lamps),
-        ("static_tiles", s.atlas.static_tiles),
-        ("live_tiles", s.atlas.live_tiles),
-        ("empty_faces", s.atlas.empty_faces),
-        ("alloc_failures", s.atlas.alloc_failures),
-        ("resizes", s.atlas.resizes),
-        ("upgrade_failures", s.atlas.upgrade_failures),
-        ("step_downs", s.atlas.step_downs),
-        ("lamps_128", s.atlas.lamps_by_tier[0]),
-        ("lamps_256", s.atlas.lamps_by_tier[1]),
-        ("lamps_512", s.atlas.lamps_by_tier[2]),
-        ("lamps_1024", s.atlas.lamps_by_tier[3]),
-        ("views", s.views),
-        ("moving_lamps", s.moving_lamps),
-        ("movers", s.movers),
-        ("captures", s.captures),
-        ("mover_draws", s.mover_draws),
-    ] {
-        counters.set_named(&format!("shadow_atlas/{name}"), count, f64::from(value));
-    }
-    #[allow(clippy::cast_precision_loss)]
-    let pct_of = |used: u64, total: u64| if total > 0 { (used as f64 / total as f64) * 100.0 } else { 0.0 };
-    counters.set_named("shadow_atlas/static_occ_pct", pct, pct_of(s.atlas.static_used_texels, s.atlas.static_total_texels));
-    counters.set_named("shadow_atlas/live_occ_pct", pct, pct_of(s.atlas.live_used_texels, s.atlas.live_total_texels));
 }
 
 fn render_atlas_gauges(

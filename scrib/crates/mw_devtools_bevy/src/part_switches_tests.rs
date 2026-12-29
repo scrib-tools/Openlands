@@ -7,8 +7,6 @@ use ol_tunables_bevy::ol_tunables::{Availability, def};
 const GROUNDCOVER: Def<bool> = def!(bool "groundcover.enabled" = true);
 const FROXELS: Def<bool> = def!(bool "sky.froxels.enabled" = true);
 const SUN_VIS: Def<bool> = def!(bool "sky.sun_vis.enabled" = true);
-const SHAFTS: Def<bool> = def!(bool "sky.shafts.enabled" = true);
-const AERIAL: Def<bool> = def!(bool "sky.aerial.shadow" = true);
 const SSAO: Def<&'static str> = def!(choice "render.ssao.quality" = "low").choices(&["off", "low"]);
 const CONTACT: Def<bool> = def!(bool "shadow.contact" = true);
 const SOFT: Def<bool> = def!(bool "shadow.sun.soft" = true);
@@ -27,11 +25,9 @@ const MOVER_REDRAW: Def<bool> = def!(bool "shadow.lamp.mover_redraw.enabled" = t
 const GI: Def<bool> = def!(bool "render.gi" = false);
 
 static GROUNDCOVER_SW: FeatureSwitch = FeatureSwitch::new(&GROUNDCOVER);
-static STAND_INS: [FeatureSwitch; 19] = [
+static STAND_INS: [FeatureSwitch; 17] = [
     FeatureSwitch::new(&FROXELS),
     FeatureSwitch::new(&SUN_VIS),
-    FeatureSwitch::new(&SHAFTS),
-    FeatureSwitch::new(&AERIAL),
     FeatureSwitch::choice(&SSAO, "off"),
     FeatureSwitch::new(&CONTACT),
     FeatureSwitch::new(&SOFT),
@@ -53,7 +49,7 @@ static STAND_INS: [FeatureSwitch; 19] = [
 /// the same names); `groundcover` false leaves its switch out (as `--off groundcover` does).
 fn app(groundcover: bool) -> App {
     let mut app = App::new();
-    app.register_tunables(&[&FROXELS, &SUN_VIS, &SHAFTS, &AERIAL, &SSAO, &CONTACT, &SOFT, &BLOOM, &SHELTER, &PUDDLES, &UNDERWATER, &WATERLINE, &BELOW, &LENS, &CAUSTICS, &WATER_SHAFTS, &PARTICLES, &LOCAL_LIGHTS, &MOVER_REDRAW]);
+    app.register_tunables(&[&FROXELS, &SUN_VIS, &SSAO, &CONTACT, &SOFT, &BLOOM, &SHELTER, &PUDDLES, &UNDERWATER, &WATERLINE, &BELOW, &LENS, &CAUSTICS, &WATER_SHAFTS, &PARTICLES, &LOCAL_LIGHTS, &MOVER_REDRAW]);
     for switch in &STAND_INS {
         app.add_feature_switch(switch);
     }
@@ -86,7 +82,7 @@ fn availability(app: &App, name: &str) -> Option<String> {
 #[test]
 fn every_part_is_mapped_or_has_a_row() {
     let parts: Vec<Part> = Part::all().collect();
-    assert_eq!(parts.len(), 87, "a new Part needs a row in PART_ROWS (and maybe MAPPED)");
+    assert_eq!(parts.len(), 85, "a new Part needs a row in PART_ROWS (and maybe MAPPED)");
     assert_eq!(PART_ROWS.len(), parts.len());
     for (row, part) in PART_ROWS.iter().zip(&parts) {
         assert_eq!(row.part, *part, "PART_ROWS in Part order");
@@ -213,7 +209,7 @@ fn off_caustics_writes_its_live_switch_off() {
 }
 
 /// U6b2: `--off watershafts` is listed and reaches its live switch (the Features panel brings the
-/// volume back), no `part.` row; the sky's `shafts` part stays on.
+/// volume back), no `part.` row.
 #[test]
 fn off_watershafts_writes_its_live_switch_off() {
     assert_eq!(Part::from_name("watershafts"), Some(Part::WaterShafts));
@@ -223,6 +219,5 @@ fn off_watershafts_writes_its_live_switch_off() {
     assert_eq!(availability(&app, "water.shafts").as_deref(), Some("available"));
     assert_eq!(value(&app, "water.shafts"), (false, SetBy::CommandLine));
     assert_eq!(availability(&app, "part.watershafts"), None, "no row beside the live switch");
-    assert_eq!(value(&app, "sky.shafts.enabled"), (true, SetBy::Default), "not the sky's shafts");
     assert_eq!(value(&app, "water.caustics"), (true, SetBy::Default), "only its own switch");
 }

@@ -217,7 +217,7 @@ Smaller design, decided by the agents, owner to confirm.
 ## 4. Deleted (L4)
 
 The stock cube path's shadow patches in the vendored `light.rs` (per-face hashing, 1-light LRU, moved vote,
-out-of-view skip, cube face cull), the CW-4 cube cache (`point_shadow_cache.rs`, spec `lamp-shadow-cache.md` to
+out-of-view skip, cube face cull), the CW-4 cube cache (`point_shadow_cache.rs`, spec `archive/lamp-shadow-cache.md` to
 `archive/`), the CW-13a batched pass, `ol_sky::lamp_cache`, `ol_sky_bevy::lamp_cache`, `ShadowAtlasManager` (settle,
 hand-over, retiring and spare logic; `BuddyAtlas` and `pick_tile_size` stay), `drop_stale_light_views` once nothing
 shadowed uses cube views. Tunables removed with them. Each deletion tagged `dead/<name>`. The stock path stays

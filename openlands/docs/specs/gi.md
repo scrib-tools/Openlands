@@ -78,8 +78,8 @@ exist, the shader hunk is compiled out (`GI_PROBES` define).
   `ol_sky_bevy::GiEnabled` (console `render.gi`, `on|off|flip gi`): off drops the volumes' GPU state (not traced or
   shown), keeps the entities and the ray-traced scene; on re-traces from scratch. The glue could move into `ol_gi_bevy`
   (generic: directory + active worldspace) once it depends on `ol_world_bevy`. Not yet: no flat cell-ambient start
-  (probes start black until traced; hidden behind the fade), exterior starts have no GI plugin (so no interior GI after
-  entering from outside).
+  (probes start black until traced; hidden behind the fade), exteriors have no volume (outdoor starts carry
+  the plugin since 2026-12-29, so an interior entered through a door gets its own).
 - **Exteriors:** 3-5 camera-following cascades (e.g. 16x8x16 probes each at 2, 4, 8, 16, 32 m; AC Shadows uses 5
   cascades at 2-32 m). Cascades scroll in whole probe steps (toroidal addressing, no reconvergence on scroll).
 - **Lookup:** finest cascade containing the point wins, blended into the next at the edge; outside all cascades the sky

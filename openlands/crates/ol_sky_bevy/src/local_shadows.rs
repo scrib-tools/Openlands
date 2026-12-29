@@ -2,8 +2,8 @@
 //! policy is [`ol_sky::local_shadows`] (L1); the render side is the vendored atlas (`bevy_pbr`
 //! patches "own, CW-13b" and "own, local-shadows v2 L2": every drawn face reported).
 //!
-//! Active while `shadow.lamp.v2` and `shadow.lamp.atlas.enabled` are both on ([`v2_active`]); the
-//! v1 lamp cache then stands down. Each frame:
+//! The one driver of the 2D atlas: active while `shadow.lamp.atlas.enabled` is on ([`active`]); off,
+//! lamps use Bevy's own cube maps. Each frame:
 //! 1. **Holders.** A [`BudgetedShadow`] light holding a budget slot gets `AtlasPointShadowMap` and
 //!    [`ShadowMapCached`] (`ready` from the plan); one that loses its slot loses both.
 //! 2. **Casters per face.** One scan when a light becomes a holder or moves (1 mm, floating
@@ -61,8 +61,8 @@ use ol_world_bevy::{
 use crate::caster_grid::CasterGrid;
 use crate::caster_table::{batch_caster, Caster, CasterTable, Kind};
 use crate::gpu_culled_casters::{caster_faces, list_gpu_culled_casters};
-use crate::lamp_cache::{
-    cube_frusta_fov, shadowed_reach, tier_input, CarriedLight, LampCaptureWarmup, LampAdmission, LampFixture,
+use crate::lamp_common::{
+    cube_frusta_fov, shadowed_reach, tier_input, CarriedLight, LampAdmission, LampCaptureWarmup, LampEnclosure, LampFixture,
     LampShadowMobility, OriginShifts, Viewer,
 };
 use crate::lamp_shadow_switch::{LampShadowTurn, awake, fell_asleep};
@@ -89,10 +89,9 @@ pub const MOVER_REDRAW_SWITCH: FeatureSwitch = FeatureSwitch::new(&policy::MOVER
     .requires(&["shadow.lamp.enabled"])
     .at(file!(), line!());
 
-/// `shadow.lamp.v2`, the two per-frame limits and the fit tunables, bound live.
+/// The two per-frame limits and the fit tunables, bound live.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct LocalShadowsSettings {
-    pub v2: bool,
     pub draws_per_frame: u32,
     pub static_faces_per_frame: u32,
     pub mover_redraw: bool,
@@ -105,20 +104,19 @@ pub struct LocalShadowsStats {
     pub frame: FrameStats,
     /// Caster entries over all holders' tables.
     pub casters: u32,
-    /// Full caster scans since v2 went on.
+    /// Full caster scans since the atlas went on.
     pub scans: u64,
     /// The budget's pick this frame (candidates, picked, faded at its edge).
     pub budget: crate::shadow_budget::PointShadowBudgetStats,
 }
 
-/// This module drives the lamp shadows: `shadow.lamp.v2` and the atlas both on.
-pub(crate) fn v2_active(settings: Option<Res<LocalShadowsSettings>>, atlas: Option<Res<LampShadowAtlas>>) -> bool {
-    settings.is_some_and(|s| s.v2) && atlas.is_some_and(|a| a.enabled)
+/// This module draws the lamp shadows: the atlas is on.
+pub(crate) fn active(atlas: Option<Res<LampShadowAtlas>>) -> bool {
+    atlas.is_some_and(|a| a.enabled)
 }
 
 pub(crate) fn add(app: &mut App) {
     app.register_tunables(policy::TUNABLES);
-    let _v2 = app.add_tunable(&policy::V2).bind_resource(|s: &mut LocalShadowsSettings, v| s.v2 = v);
     let _draws = app.add_tunable(&policy::DRAWS_PER_FRAME).bind_resource(|s: &mut LocalShadowsSettings, v| s.draws_per_frame = v);
     let _faces = app
         .add_tunable(&policy::STATIC_FACES_PER_FRAME)
@@ -134,9 +132,9 @@ pub(crate) fn add(app: &mut App) {
         .add_systems(
             PostUpdate,
             (
-                stand_down.after(LampShadowTurn).before(LampAdmission).run_if(fell_asleep.or_else(awake.and_then(not(v2_active)))),
+                stand_down.after(LampShadowTurn).before(LampAdmission).run_if(fell_asleep.or_else(awake.and_then(not(active)))),
                 local_shadows
-                    .run_if(awake.and_then(v2_active))
+                    .run_if(awake.and_then(active))
                     .after(LampShadowTurn)
                     .after(budget_shadows)
                     .after(LampAdmission)
@@ -156,15 +154,6 @@ struct ViewKey {
     near: u32,
     layers: RenderLayers,
 }
-
-/// On a [`BudgetedShadow`] point light with a [`LampFixture`]: the parts of that fixture that
-/// enclose the light (its flame, glass, shade), each with its subtree. With the fixture out of its
-/// shadow (`shadow.lamp.fixture_out`, `shadow.lamp.bias.texel`) only these are left out and the
-/// rest of the fixture (holder, bracket, chain) casts (BG-119; UE "Ray End Bias ... a lamp's
-/// enclosure mesh", Godot `Light3D.shadow_caster_mask`: a per-light exclusion). How the parts were
-/// found is the game's business.
-#[derive(Component, Clone, Debug, Default, PartialEq, Eq)]
-pub struct LampEnclosure(pub Vec<Entity>);
 
 struct Light {
     /// Where it last moved to, moved along with floating-origin shifts.
@@ -459,7 +448,7 @@ fn local_shadows(
         max_tile: cfg.max_tile(),
     };
     let core = state.core.get_or_insert_with(|| {
-        log::info!("local shadows v2: on (static atlas {} px, live atlas {} px)", sizes.static_px, sizes.live_px);
+        log::info!("local shadows: on (static atlas {} px, live atlas {} px)", sizes.static_px, sizes.live_px);
         LocalShadows::new(sizes)
     });
     core.configure(sizes);
@@ -514,7 +503,7 @@ fn local_shadows(
         h.face_tan = (fov_y * 0.5).tan();
         let tier = tier_input(&views.viewers, pos, reach);
         if tier.distance_m.is_finite() || h.tile_px.is_none() {
-            h.tile_px = Some(pick_tile_size(tier, prio.priority, h.tile_px, f32::INFINITY, &cfg));
+            h.tile_px = Some(pick_tile_size(tier, prio.priority, h.tile_px, &cfg));
         }
         light_inputs.push((entity, carried || moved, slot.map_or(0.0, |s| s.importance), views.seen(pos, reach)));
     }
@@ -735,7 +724,7 @@ fn atlas_map(plan: &LightPlan, plan_no: u64) -> AtlasPointShadowMap {
     }
 }
 
-/// v2 went off (or the atlas did, or lamp shadows as a whole): every holder back to the v1 path, the gauges zeroed once.
+/// The atlas went off, or lamp shadows as a whole: every holder back to the stock cube maps, the gauges zeroed once.
 fn stand_down(
     mut commands: Commands,
     mut state: ResMut<HostState>,
@@ -753,7 +742,7 @@ fn stand_down(
     if let Some(counters) = counters.as_deref() {
         publish(counters, &gauges);
     }
-    log::info!("local shadows v2: off");
+    log::info!("local shadows: off");
 }
 
 fn publish(counters: &DiagCounters, s: &LocalShadowsStats) {

@@ -29,7 +29,7 @@ use ol_fx_bevy::ol_fx::Sheds;
 use ol_fx_bevy::{FxLibrary, FxPlugin};
 use ol_records::RecordDb;
 use ol_sky_bevy::MovesInPlace;
-use ol_sky_bevy::lamp_cache::LampShadowMobility;
+use ol_sky_bevy::LampShadowMobility;
 
 mod heat;
 mod human;

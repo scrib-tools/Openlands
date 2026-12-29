@@ -594,21 +594,22 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         tunables.read(tunables.id_of(&ol_sky_bevy::quality::CONTACT).expect("registered"))
     };
     app.insert_resource(sun_quality);
-    // Dynamic probe GI (gi.md, slice 1): High and Ultra on the raster path, interiors only for
-    // now, `--off gi` for the A/B. Before the sky, so it brings Solari's scene plugin alone
+    // Dynamic probe GI (gi.md, slice 1): High and Ultra on the raster path, `--off gi` for the A/B.
+    // Outdoor starts too: only interiors get a volume, also one entered later through a door. Before the sky, so it brings Solari's scene plugin alone
     // (the sky adds the full `SolariPlugins` otherwise). Absent on GPUs without ray queries.
     let gi = !off_parts.has(Part::Gi)
         && start_values.gi
-        && render.path != ol_sky_bevy::ol_sky::RenderPath::RayTraced
-        && options.worldspace != ext;
+        && render.path != ol_sky_bevy::ol_sky::RenderPath::RayTraced;
     if gi {
         app.add_plugins(ol_gi_bevy::GiPlugin);
         // One volume per interior, fitted to its bounds and rebuilt at door teleports.
         crate::gi_volume::build(&mut app);
     }
-    // Ray-tracing mesh variants for streamed interiors (gi.md "Scene and lights", slice 1b),
-    // once the GPU's support is known (plugin `finish`), before streaming's first load.
-    app.add_systems(Startup, ray_tracing_variants);
+    // Ray-tracing mesh variants (gi.md "Scene and lights", lighting-v2.md Stage 3b),
+    // once the GPU's support is known (plugin `finish`), before streaming's first load,
+    // and kept synced when `gi.cascades.enabled` flips live.
+    app.add_systems(Startup, ray_tracing_variants)
+        .add_systems(Update, sync_ray_tracing_variants);
     // The content's calendar (clock.md "Calendar (C3)"): the sky and the MWScript date globals
     // read it; `SkyPlugin` keeps the framework default when there's none or it doesn't validate.
     if let Some(db) = options.actors.as_deref() {
@@ -769,20 +770,6 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         app.insert_resource(ol_atmos_bevy::CloudEdgeStable(!perf.off.has(Part::CloudEdge)));
         // S3 (WE-15): `--off cbshape` keeps the old storm cloud profile (the extruded footprint).
         app.insert_resource(ol_atmos_bevy::CumulonimbusShape(!perf.off.has(Part::CbShape)));
-        // AS (FG-12, aerial-shadow.md): `--off aerialshadow` = stock Bevy aerial perspective, the
-        // tunable `sky.aerial.shadow` off at the command-line layer (registered by `CloudsPlugin`).
-        if perf.off.has(Part::AerialShadow) {
-            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
-            let id = tunables.id_of(&ol_atmos_bevy::AERIAL_SHADOW).expect("registered by CloudsPlugin");
-            let _ = tunables.set_noted(id.untyped(), false.into(), ol_tunables_bevy::SetBy::CommandLine, Some("--off aerialshadow".to_owned()));
-        }
-        // LSO (FG-12 S3a, aerial-shadow.md "S3"): `--off shafts` = stock haze toward a hidden sun,
-        // the tunable `sky.shafts.enabled` off at the command-line layer (registered by `CloudsPlugin`).
-        if perf.off.has(Part::Shafts) {
-            let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
-            let id = tunables.id_of(&ol_atmos_bevy::SHAFTS_ENABLED).expect("registered by CloudsPlugin");
-            let _ = tunables.set_noted(id.untyped(), false.into(), ol_tunables_bevy::SetBy::CommandLine, Some("--off shafts".to_owned()));
-        }
         // A2 (FG-12, aerial-shadow.md "Architecture review"): `--off sunvis` = no per-pixel sun
         // visibility, the tunable `sky.sun_vis.enabled` off at the command-line layer.
         if perf.off.has(Part::SunVis) {
@@ -1114,9 +1101,9 @@ impl NifSpawner {
 /// fixtures; their NIF-animated nodes are marked movable, the nearest mark wins). Left unmarked: what a use moves,
 /// doors (they swing), actors (characters mark themselves), markers, and physics items, whose
 /// pivot carries the mark and follows the body's sleep (`item_lamp_mobility`).
-pub(crate) fn lamp_shadow_mobility(class: PlacementClass, item: bool) -> Option<ol_sky_bevy::lamp_cache::LampShadowMobility> {
+pub(crate) fn lamp_shadow_mobility(class: PlacementClass, item: bool) -> Option<ol_sky_bevy::LampShadowMobility> {
     let moves = item || matches!(class, PlacementClass::Door | PlacementClass::Actor | PlacementClass::Marker);
-    (!moves).then_some(ol_sky_bevy::lamp_cache::LampShadowMobility::Static)
+    (!moves).then_some(ol_sky_bevy::LampShadowMobility::Static)
 }
 
 /// Whether visuals under `parent` move with it: an item's pivot, or that of an object a use moves (`motions`).
@@ -1143,7 +1130,7 @@ impl PlacementSpawner for LampMarkSpawner {
         // Children are appended in spawn order: the new ones are the tail.
         let fresh: Vec<Entity> = world.get::<Children>(cx.parent).map(|c| c.iter().skip(before).collect()).unwrap_or_default();
         for entity in fresh {
-            if world.get::<ol_sky_bevy::lamp_cache::LampShadowMobility>(entity).is_none() {
+            if world.get::<ol_sky_bevy::LampShadowMobility>(entity).is_none() {
                 world.entity_mut(entity).insert(mark);
             }
         }
@@ -1779,20 +1766,48 @@ fn counters(
     }
 }
 
-/// Streamed interiors load with ray-tracing variants while something traces them: probe GI on
-/// a GPU that runs it, or the ray-traced path. Exteriors stay without (BLAS memory; GI
-/// cascades are a later slice).
+/// Streamed worldspaces load with ray-tracing variants while something traces them: probe GI on
+/// a GPU that runs it, or the ray-traced path. When `gi.cascades.enabled` (or `RenderPath::RayTraced`)
+/// is active, exteriors load variants too (`RayTracedWorldspaces::All`).
 fn ray_tracing_variants(
     mut commands: Commands,
     gi: Option<Res<ol_gi_bevy::GiSupport>>,
+    gi_cfg: Option<Res<ol_gi_bevy::GiRuntimeConfig>>,
     path: Res<ol_sky_bevy::ActiveRenderPath>,
 ) {
     let traced = gi.is_some_and(|s| s.0) || path.0 == ol_sky_bevy::ol_sky::RenderPath::RayTraced;
     if traced {
+        let worldspaces = if path.0 == ol_sky_bevy::ol_sky::RenderPath::RayTraced
+            || gi_cfg.is_some_and(|c| c.cascades_enabled)
+        {
+            ol_world::RayTracedWorldspaces::All
+        } else {
+            ol_world::RayTracedWorldspaces::Single
+        };
         commands.insert_resource(ol_world_bevy::RayTracingVariants {
-            worldspaces: ol_world::RayTracedWorldspaces::Single,
+            worldspaces,
             lod: mw_assets::cooked::RAY_TRACING_LOD,
         });
+    }
+}
+
+/// Keeps `RayTracingVariants::worldspaces` synced when `gi.cascades.enabled` toggles live.
+fn sync_ray_tracing_variants(
+    gi_cfg: Option<Res<ol_gi_bevy::GiRuntimeConfig>>,
+    path: Res<ol_sky_bevy::ActiveRenderPath>,
+    variants: Option<ResMut<ol_world_bevy::RayTracingVariants>>,
+) {
+    let (Some(cfg), Some(mut variants)) = (gi_cfg, variants) else { return };
+    if !cfg.is_changed() {
+        return;
+    }
+    let want = if path.0 == ol_sky_bevy::ol_sky::RenderPath::RayTraced || cfg.cascades_enabled {
+        ol_world::RayTracedWorldspaces::All
+    } else {
+        ol_world::RayTracedWorldspaces::Single
+    };
+    if variants.worldspaces != want {
+        variants.worldspaces = want;
     }
 }
 
@@ -1825,7 +1840,7 @@ pub(crate) fn far_emitter_terms(mut far: ResMut<ol_lod_bevy::FarEmitterTerms>, m
 /// A model node its NIF animates moves for the lamp shadows, under a static placement too (a
 /// banner, a wheel): drawn over the static layer, so it never redraws that layer every frame.
 fn animated_nodes_move(add: On<Add<mw_assets::NodeAnimation>>, mut commands: Commands) {
-    commands.entity(add.entity).try_insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Movable);
+    commands.entity(add.entity).try_insert(ol_sky_bevy::LampShadowMobility::Movable);
 }
 
 /// Far proxies stay out of the rain occlusion map.

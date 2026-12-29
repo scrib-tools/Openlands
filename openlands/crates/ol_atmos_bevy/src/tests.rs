@@ -356,27 +356,25 @@ fn froxels_history_restarts_after_the_switch() {
     assert_eq!(valid, [false, true, false, false, true]);
 }
 
-/// FS-2b: the switches `CloudsPlugin` registers (froxels, sun visibility, light shafts, aerial shadow)
+/// FS-2b: the switches `CloudsPlugin` registers (froxels, sun visibility)
 /// are in `FeatureSwitches` after its build functions ran, and one follows a console-layer set.
 #[test]
 fn feature_switches_registered() {
     let mut app = App::new();
     app.add_plugins((bevy::MinimalPlugins, ol_tunables_bevy::TunablesPlugin)).init_resource::<FogShadowHeights>();
     add_froxel_switch(&mut app);
-    aerial_shadow::build(&mut app);
-    shafts::build(&mut app);
     sun_visibility::build(&mut app);
     app.finish();
     app.cleanup();
     app.update();
-    let names = ["sky.froxels.enabled", "sky.sun_vis.enabled", "sky.shafts.enabled", "sky.aerial.shadow"];
+    let names = ["sky.froxels.enabled", "sky.sun_vis.enabled"];
     let running = |app: &App, name: &str| {
         let switches = app.world().resource::<ol_tunables_bevy::FeatureSwitches>();
         assert!(switches.get(name).is_some(), "{name} registered");
         switches.running(&app.world().resource::<ol_tunables_bevy::Tunables>().0, name)
     };
     let defaults: Vec<bool> = names.iter().map(|n| running(&app, n)).collect();
-    assert_eq!(defaults, [true, true, false, false], "on as their tunables' defaults");
+    assert_eq!(defaults, [true, true], "on as their tunables' defaults");
     app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("sky.sun_vis.enabled", "false", ol_tunables_bevy::SetBy::Console));
     app.update();
     assert!(!running(&app, "sky.sun_vis.enabled"), "off at the console layer");

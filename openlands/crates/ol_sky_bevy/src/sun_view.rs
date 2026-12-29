@@ -33,7 +33,7 @@
 //! what was missing is there and not before (no redraw that would be empty too). Casters whose mesh
 //! or material is still loading don't hold a capture back (the map is right for what is loaded);
 //! the report says when one of them has arrived, which is a caster streaming in. The vendored lamp
-//! shadow cache confirms its faces by the same conditions (`point_shadow_cache.rs`, SH-44).
+//! shadow atlas confirms its faces by the same conditions (`point_shadow_atlas.rs`, SH-44).
 //!
 //! Invariant (`bevy_pbr`'s shadow queue panics with "Failed to get directional
 //! light visible entities" otherwise): a view tagged

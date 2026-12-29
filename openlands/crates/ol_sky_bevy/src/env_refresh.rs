@@ -14,6 +14,7 @@
 use bevy_app::App;
 use bevy_ecs::entity::EntityHashSet;
 use bevy_ecs::prelude::*;
+use bevy_math::Vec3;
 use bevy_pbr::generate::RenderEnvironmentMap;
 use bevy_render::extract_resource::{ExtractResource, ExtractResourcePlugin};
 use bevy_render::{Render, RenderApp, RenderSystems};
@@ -37,8 +38,33 @@ impl Default for EnvMapRefresh {
     }
 }
 
+/// Render-world snapshot of sky exposure and sun direction so clock or weather jumps force an
+/// immediate environment-map re-filter instead of waiting up to `EnvMapRefresh` frames.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+struct EnvMapSkyStamp {
+    ev100: f32,
+    sun_dir: Vec3,
+}
+
+impl ExtractResource<RenderApp> for EnvMapSkyStamp {
+    type Source = crate::CurrentSky;
+
+    fn extract_resource(source: &Self::Source) -> Self {
+        Self { ev100: source.0.ev100, sun_dir: source.0.sun.direction }
+    }
+}
+
+fn sky_stamp_jumped(prev: EnvMapSkyStamp, curr: EnvMapSkyStamp) -> bool {
+    (curr.ev100 - prev.ev100).abs() > 0.25
+        || curr.sun_dir.normalize_or_zero().dot(prev.sun_dir.normalize_or_zero()) < 0.9985
+}
+
 pub(crate) fn build(app: &mut App) {
-    app.init_resource::<EnvMapRefresh>().add_plugins(ExtractResourcePlugin::<EnvMapRefresh>::default());
+    app.init_resource::<EnvMapRefresh>()
+        .add_plugins((
+            ExtractResourcePlugin::<EnvMapRefresh>::default(),
+            ExtractResourcePlugin::<EnvMapSkyStamp>::default(),
+        ));
     if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
         render_app.add_systems(Render, skip_env_map_filtering.in_set(RenderSystems::CreateViews));
     }
@@ -47,16 +73,51 @@ pub(crate) fn build(app: &mut App) {
 fn skip_env_map_filtering(
     mut commands: Commands,
     refresh: Option<Res<EnvMapRefresh>>,
+    stamp: Option<Res<EnvMapSkyStamp>>,
     maps: Query<Entity, With<RenderEnvironmentMap>>,
     mut frame: Local<u32>,
     mut seen: Local<EntityHashSet>,
+    mut prev_stamp: Local<Option<EnvMapSkyStamp>>,
 ) {
     let every = refresh.map_or(1, |r| r.0.max(1));
-    let due = frame.is_multiple_of(every);
+    let jumped = match (stamp.as_deref().copied(), *prev_stamp) {
+        (Some(curr), Some(prev)) => sky_stamp_jumped(prev, curr),
+        _ => false,
+    };
+    if let Some(curr) = stamp.as_deref().copied() {
+        *prev_stamp = Some(curr);
+    }
+    let due = jumped || frame.is_multiple_of(every);
     *frame = frame.wrapping_add(1);
     for entity in &maps {
         if !seen.insert(entity) && !due {
             commands.entity(entity).remove::<RenderEnvironmentMap>();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sky_stamp_jump_triggers_immediate_env_map_refresh() {
+        let noon = EnvMapSkyStamp { ev100: 14.0, sun_dir: Vec3::Y };
+        let night = EnvMapSkyStamp { ev100: 4.5, sun_dir: Vec3::NEG_Y };
+        let tiny_drift = EnvMapSkyStamp {
+            ev100: 14.05,
+            sun_dir: Vec3::new(1f32.to_radians().sin(), 1f32.to_radians().cos(), 0.0),
+        };
+        let sun_snap = EnvMapSkyStamp {
+            ev100: 14.0,
+            sun_dir: Vec3::new(5f32.to_radians().sin(), 5f32.to_radians().cos(), 0.0),
+        };
+        let ev_jump = EnvMapSkyStamp { ev100: 13.5, sun_dir: Vec3::Y };
+
+        assert!(!sky_stamp_jumped(noon, noon));
+        assert!(!sky_stamp_jumped(noon, tiny_drift));
+        assert!(sky_stamp_jumped(noon, night));
+        assert!(sky_stamp_jumped(noon, sun_snap));
+        assert!(sky_stamp_jumped(noon, ev_jump));
     }
 }

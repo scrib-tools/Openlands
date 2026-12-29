@@ -6,7 +6,7 @@
 //!
 //! Per view with Bevy's `AtmosphereSettings` and a sun (the [`CloudShadowLight`](crate::CloudShadowLight), [`ShaftsSun`]),
 //! while [`SUN_VIS_ENABLED`], at half the internal resolution (the `(internal + 1) / 2` size the
-//! clouds and the light shafts use), `Core3d` after the opaque and transmissive passes, in
+//! clouds use), `Core3d` after the opaque and transmissive passes, in
 //! `RenderSkyInputs` (before `render_sky`), before the transparents. GPU timer `sun_visibility`.
 //!
 //! 1. `sun_vis_march`: each pixel marches its view ray to min(scene depth, [`SUN_VIS_MAX_DISTANCE`])
@@ -27,17 +27,18 @@
 //! Consumers: Bevy's aerial perspective through the vendored hook `bevy_pbr::AtmosphereLightShafts`
 //! (texture = the output, whose red is `V_atmo`; `light_dir` = the sun, `darkness` 1, `lobe_g` 0:
 //! no lobe), and the cloud composite's fog sun term (`V_fog`, `cloud_composite.wesl`). With the pass
-//! off, the light shaft occlusion (`sky.shafts.enabled`, the A/B arm) keeps both hooks.
+//! off both hooks are stock: the haze and the fog are lit through the terrain.
 
 use std::collections::HashMap;
 
-use bevy_app::App;
+use bevy_app::{App, PostUpdate};
 use bevy_asset::{load_embedded_asset, Handle};
 use bevy_camera::MainPassResolutionOverride;
 use bevy_core_pipeline::core_3d::{main_opaque_pass_3d, main_transparent_pass_3d};
 use bevy_core_pipeline::schedule::Core3d;
 use bevy_core_pipeline::FullscreenShader;
 use bevy_ecs::prelude::*;
+use bevy_light::DirectionalLight;
 use bevy_math::{DVec3, Mat4, UVec2, Vec2, Vec3, Vec4};
 use bevy_pbr::resources::AtmosphereTextures;
 use bevy_pbr::{main_transmissive_pass_3d, AtmosphereLightShafts, AtmosphereSettings, ExtractedAtmosphere, GpuAtmosphereLightShafts, GpuAtmosphereSettings, RenderSkyInputs, ShadowSamplers, ViewShadowBindings};
@@ -56,12 +57,13 @@ use bevy_render::texture::{CachedTexture, GpuImage, TextureCache};
 use bevy_render::view::{ExtractedView, Msaa, ViewDepthStencilTexture};
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
+use bevy_transform::components::GlobalTransform;
+use bevy_transform::TransformSystems;
 use ol_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
 use ol_tunables_bevy::TunablesAppExt;
 
 use crate::render::{AtmosphereOffsets, AtmosphereResources, FogUniform};
-use crate::shafts::{LightShafts, ShaftsSun};
-use crate::CloudFrame;
+use crate::{CloudFrame, CloudShadowLight};
 
 /// `sky.sun_vis.enabled`: the sun-visibility pass. `--off sunvis` sets it false at the
 /// command-line layer.
@@ -71,7 +73,7 @@ pub const SUN_VIS_ENABLED: Def<bool> = def!(bool "sky.sun_vis.enabled" = true)
     .group(Group::Sky);
 
 /// The feature switch on [`SUN_VIS_ENABLED`] (slice FS-2b). Off skips the pass; the aerial and fog
-/// hooks fall back to the light shafts when those run, else to the unshadowed haze.
+/// hooks fall back to the unshadowed haze.
 pub const SUN_VIS: FeatureSwitch = FeatureSwitch::new(&SUN_VIS_ENABLED)
     .label("Sun shadows in the haze and fog")
     .effect(Effect::Skips)
@@ -169,9 +171,20 @@ const RAW: TextureFormat = TextureFormat::Rgba16Float;
 /// from a geometry ray's (BG-291).
 pub(crate) const OUTPUT: TextureFormat = TextureFormat::Rgba16Float;
 
-/// Registers the tunables, binds them and adds the render passes.
+/// Toward the sun (world space, unit): the [`CloudShadowLight`]'s direction; `None` without one.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
+pub struct ShaftsSun(pub Option<Vec3>);
+
+/// Copies the [`CloudShadowLight`]'s direction into [`ShaftsSun`] (written only when it changes).
+pub fn track_sun(lights: Query<&GlobalTransform, (With<CloudShadowLight>, With<DirectionalLight>)>, mut sun: ResMut<ShaftsSun>) {
+    let dir = lights.iter().next().and_then(|t| t.back().as_vec3().try_normalize());
+    sun.set_if_neq(ShaftsSun(dir));
+}
+
+/// Registers the tunables, binds them, tracks the sun and adds the render passes.
 pub(crate) fn build(app: &mut App) {
-    app.init_resource::<SunVisibility>();
+    app.init_resource::<SunVisibility>().init_resource::<ShaftsSun>();
+    app.add_systems(PostUpdate, track_sun.after(TransformSystems::Propagate));
     let _bound = app.add_tunable(&SUN_VIS_ENABLED).bind_resource(|s: &mut SunVisibility, v| s.enabled = v);
     app.add_feature_switch(&SUN_VIS);
     let _bound = app.add_tunable(&SUN_VIS_SAMPLES).bind_resource(|s: &mut SunVisibility, v| s.samples = v);
@@ -213,11 +226,12 @@ pub(crate) fn build(app: &mut App) {
 
 /// The main world's [`SunVisibility`] (while on, with a sun) and [`ShaftsSun`], extracted.
 #[derive(Resource, Clone, Copy, Debug, Default)]
-struct SunVisFrame {
+pub(crate) struct SunVisFrame {
     settings: Option<SunVisibility>,
     sun: Option<Vec3>,
-    /// The pass is on (sun or not): its pipelines are planned for the catalog's views (BG-233).
-    enabled: bool,
+    /// The pass is on (sun or not): its pipelines and the sky's occluded variant (the vendored
+    /// hook) are planned for the catalog's views (BG-233).
+    pub(crate) enabled: bool,
 }
 
 /// A render-world camera that gets the sun-visibility pass (while [`SunVisibility::enabled`], with
@@ -501,24 +515,18 @@ pub(crate) fn extract(
     mut commands: Commands,
     settings: Extract<Res<SunVisibility>>,
     sun: Extract<Res<ShaftsSun>>,
-    shafts: Extract<Option<Res<LightShafts>>>,
     cameras: Extract<Query<CameraItem, With<bevy_camera::Camera3d>>>,
     mut history: ResMut<SunVisHistory>,
 ) {
     let on = settings.enabled && sun.0.is_some();
-    let shafts_on = shafts.as_ref().is_some_and(|s| s.enabled) && sun.0.is_some();
     commands.insert_resource(SunVisFrame { settings: on.then_some(**settings), sun: sun.0, enabled: settings.enabled });
     for (entity, atmosphere) in &cameras {
         let mut e = commands.entity(entity);
         if on && atmosphere {
             e.insert(SunVisCamera);
         } else {
-            e.remove::<(SunVisCamera, SunVisView, SunVisBindGroups)>();
-            // The light shaft occlusion (the A/B arm) owns the vendored hook while it is on; else
-            // the vendored `render_sky` falls back to its stock pipeline the same frame.
-            if !(shafts_on && atmosphere) {
-                e.remove::<AtmosphereLightShafts>();
-            }
+            // Without the hook the vendored `render_sky` falls back to its stock pipeline the same frame.
+            e.remove::<(SunVisCamera, SunVisView, SunVisBindGroups, AtmosphereLightShafts)>();
             history.0.remove(&entity);
         }
     }
@@ -532,6 +540,9 @@ fn queue_pipelines(
     frame: Res<SunVisFrame>,
     mut plan: Option<ResMut<bevy_pbr::precache::ViewPipelinePlan>>,
 ) {
+    if let Some(p) = plan.as_deref_mut() {
+        p.set_light_shafts(frame.enabled);
+    }
     let Some(pipelines) = pipelines else { return };
     // BG-233: while the pass is on, the planned camera targets too (a session that starts indoors,
     // with no sun, exits with them built).

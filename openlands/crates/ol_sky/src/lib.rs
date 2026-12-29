@@ -20,8 +20,7 @@
 //! - [`cascade_hold`]: the far sun-cascade hold (decision and padded fit).
 //! - [`sun_gate`]: sun/moon cascades by the direct light's visible contribution (CW-8).
 //! - [`sun_step`]: the sun and moon light directions turn in discrete steps (stable shadow maps, BG-2).
-//! - [`lamp_cache`]: the static lamp shadow cache policy (face states, capture queue, store
-//!   pool, mover rate tiers; `docs/specs/lamp-shadow-cache.md`).
+//! - [`local_shadows`]: the lamp shadow policy over the 2D atlas (`docs/specs/local-shadows.md`).
 //! - [`shadow_atlas`]: the 2D shadow atlas buddy allocator, resolution-tier policy, guard-band
 //!   math, and tunables.
 //!
@@ -37,8 +36,8 @@ pub mod exposure;
 pub mod face_light;
 pub mod fill;
 pub mod glare;
-pub mod lamp_cache;
 pub mod lamp_sight;
+pub mod local_exposure;
 pub mod local_shadows;
 mod night;
 pub mod shadow_atlas;
@@ -60,6 +59,7 @@ pub use curve::KeyCurve;
 pub use enclosure::{EnclosureSettings, SkyShare};
 pub use exposure::{ExposureMode, ExposurePlace, ExposureSettings};
 pub use fill::{CloudAmbient, TwilightHold};
+pub use local_exposure::LocalExposureSettings;
 pub use night::{
     MAX_MOONS, MOON_GLOW, MOON_GLOW_SIZE, MOON_GLOW_TUNABLES, Moon, MoonDrive, MoonDriver, MoonGlow, MoonPath, MoonState, Moonlight, NIGHT_GLOW_RATIO, NIGHT_SKY_GLOW_RATIO, NIGHT_SKY_HORIZON_RATIO, NightGlow, NightSky, StarField, SunDiskLook, phase_light,
 };

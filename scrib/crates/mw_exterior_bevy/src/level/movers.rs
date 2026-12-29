@@ -10,7 +10,7 @@ use ol_coords::WorldPos;
 use ol_level::{Level, LevelMover};
 use ol_scenekit_bevy::KitAppExt;
 use ol_scenekit_bevy::ol_scenekit::KitValue;
-use ol_sky_bevy::lamp_cache::LampShadowMobility;
+use ol_sky_bevy::LampShadowMobility;
 use ol_world::WorldspaceId;
 use ol_world_bevy::big_space::prelude::CellCoord;
 use ol_world_bevy::{WorldspaceRegistry, to_grid};

@@ -219,8 +219,6 @@ impl Plugin for PbrPlugin {
             .init_resource::<AmbientLightSpecular>()
             // openlands patch (own, F1): one command encoder per sun cascade
             .init_resource::<ShadowCascadeEncoders>()
-            // openlands patch (own, CW-13a: batched point shadow pass)
-            .init_resource::<PointShadowBatchedPass>()
             // openlands patch (own, CW-13b: 2D point shadow atlas)
             .init_resource::<PointShadowAtlasConfig>()
             .add_plugins((
@@ -268,8 +266,6 @@ impl Plugin for PbrPlugin {
                 ExtractResourcePlugin::<AmbientLightSpecular>::default(),
                 // openlands patch (own, F1): one command encoder per sun cascade
                 ExtractResourcePlugin::<ShadowCascadeEncoders>::default(),
-                // openlands patch (own, CW-13a: batched point shadow pass)
-                ExtractResourcePlugin::<PointShadowBatchedPass>::default(),
                 // openlands patch (own, CW-13b: 2D point shadow atlas)
                 ExtractResourcePlugin::<PointShadowAtlasConfig>::default(),
             ));
@@ -380,11 +376,6 @@ impl Plugin for PbrPlugin {
             }
         }
 
-        // openlands patch (own, CW-4: lamp shadow cache): render-world reports for the host.
-        let cache_feedback = app
-            .world_mut()
-            .get_resource_or_init::<PointShadowCacheFeedback>()
-            .clone();
         // openlands patch (own, CW-13b: 2D point shadow atlas): render-world reports for the host.
         let atlas_feedback = app
             .world_mut()
@@ -422,8 +413,6 @@ impl Plugin for PbrPlugin {
                     // extract_lights so extract_lights can skip unchanged visible-entity lists.
                     extract_shadow_caster_changes,
                     extract_lights.after(extract_shadow_caster_changes),
-                    // openlands patch (own, CW-4: lamp shadow cache)
-                    extract_cached_point_shadow_maps,
                     // openlands patch (own, CW-13b: 2D point shadow atlas)
                     extract_atlas_point_shadow_maps,
                     extract_ambient_light_resource,
@@ -467,26 +456,14 @@ impl Plugin for PbrPlugin {
             .init_resource::<ShadowCasterChanges>()
             // openlands patch (own: point shadow face culling)
             .init_resource::<PointShadowFaceStats>()
-            // openlands patch (own, CW-4: lamp shadow cache)
-            .init_resource::<PointShadowCacheGpu>()
-            .init_resource::<PointShadowCacheStats>()
             // openlands patch (own, CW-13b: 2D point shadow atlas)
             .init_resource::<PointShadowAtlasGpu>()
             .init_resource::<PointShadowAtlasStats>()
             .init_resource::<bevy_render::view::RenderViewLodOrigins>()
-            .insert_resource(cache_feedback)
             .insert_resource(atlas_feedback)
             .add_systems(
                 bevy_render::renderer::RenderGraph,
                 (
-                    record_cached_point_shadow_copies
-                        .in_set(bevy_render::renderer::RenderGraphSystems::Render)
-                        .before(bevy_core_pipeline::schedule::camera_driver),
-                    // openlands patch (own, CW-13a: batched point shadow pass)
-                    record_batched_point_shadows
-                        .in_set(bevy_render::renderer::RenderGraphSystems::Render)
-                        .after(record_cached_point_shadow_copies)
-                        .before(bevy_core_pipeline::schedule::camera_driver),
                     // openlands patch (own, local-shadows v2 fit): completeness once the
                     // preprocess bind groups of this frame exist.
                     report_point_shadow_atlas_draws
@@ -495,7 +472,6 @@ impl Plugin for PbrPlugin {
                     // openlands patch (own, CW-13b: 2D point shadow atlas)
                     record_point_shadow_atlas
                         .in_set(bevy_render::renderer::RenderGraphSystems::Render)
-                        .after(record_batched_point_shadows)
                         .before(bevy_core_pipeline::schedule::camera_driver),
                 ),
             );
@@ -623,8 +599,6 @@ impl SyncComponent<RenderApp, PbrPlugin> for PointLight {
         Self,
         ExtractedPointLight,
         PointAndSpotLightViewEntities,
-        // openlands patch (own, CW-4: lamp shadow cache)
-        ExtractedCachedPointShadowMap,
         // openlands patch (own, CW-13b: 2D point shadow atlas)
         ExtractedAtlasPointShadowMap,
     );

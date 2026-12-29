@@ -13,6 +13,13 @@
 //! strength is above 0. A light that starts casting (the sky hands shadows from the sun to
 //! the moon, the viewer walks outdoors) starts at its weight, as the elevation rule did.
 //!
+//! **The sun is never gated while any of its disc gives direct light** ([`never_gated`],
+//! [`SunShadowGate::step_light`]): its cascades stay on at full strength, however little contrast is
+//! left. Shadow maps are also what keeps its beam out of buildings drawn in the same world: a
+//! dusk or storm sun without them shone through the walls (BG-686). That includes the short band
+//! at sunset with its centre just below the horizon and its upper edge still above. The gate is for
+//! the moon, and for the sun once its whole disc has set, where it has no direct light.
+//!
 //! Industry: Unity (`Light.shadowStrength`) and UE (`ShadowAmount`) expose a directional
 //! shadow strength; engines drop shadow work that doesn't show (UE's per-light shadow
 //! fade-out by screen size, the owner's 1.23 rule "lamp shadows by perceptual value"). A
@@ -25,7 +32,7 @@ use crate::sky::{SkyLight, SkyState};
 
 /// `shadow.sun.gate`: [`SunShadowGate::enabled`].
 pub const GATE: Def<bool> = def!(bool "shadow.sun.gate" = true)
-    .help("Sun and moon cascades fade out and turn off when their direct light is drowned by the sky's fill")
+    .help("Moon shadows fade out and turn off when the moonlight is drowned by the ambient light; the sun keeps its shadows while it is above the horizon")
     .source(Source::Owner("2026-11-17: on by default after the owner's play session with every gate on; A/B docs/ledger/perf.md 2026-11-17"))
     .group(Group::Shadows);
 
@@ -137,6 +144,22 @@ impl SunShadowGate {
         };
         GateState::casting(strength.clamp(0.0, 1.0))
     }
+
+    /// [`Self::step`] for `light`: one that must not leak ([`never_gated`]) and that the elevation
+    /// rule lets cast has full strength at once, with no fade in either (at sunrise too).
+    #[must_use]
+    pub fn step_light(&self, state: GateState, casts: bool, never_gated: bool, contrast: f32, dt: f32) -> GateState {
+        if casts && never_gated { GateState::casting(1.0) } else { self.step(state, casts, contrast, dt) }
+    }
+}
+
+/// The sun rule: some of `sun`'s beam reaches the ground ([`SkyLight::ground_illuminance`], which
+/// holds the visible share of its disc), so its shadow maps stay on at full strength (without them it
+/// shines through the walls of buildings in the same world, BG-686). Not its elevation: that is the
+/// disc's centre, and the upper edge still shines when the centre has set.
+#[must_use]
+pub fn never_gated(sun: &SkyLight) -> bool {
+    sun.ground_illuminance() > 0.0
 }
 
 /// A light's direct illuminance on level ground, lux: ground illuminance times
@@ -234,6 +257,61 @@ mod tests {
         assert!(run(&g, state, sun, 5.0).iter().all(|s| *s == state));
     }
 
+    /// BG-686: a dusk, hazy or stormy sun that gives direct light keeps full cascades, also from a state
+    /// the gate had dropped; once its disc has set it fades out as before.
+    #[test]
+    fn a_sun_above_the_horizon_is_never_gated() {
+        let (s, g, dt) = (SkySettings::default(), gate(), 1.0 / 60.0);
+        let (mut drowned, mut set) = (0, 0);
+        for w in [Weather::default(), Weather { haze: 48.0, cloud_cover: 1.0, ..Weather::default() }] {
+            let mut state = GateState::default();
+            for i in 0..240 {
+                let k = sky(&s, 16.0 + f64::from(i) / 60.0, &w);
+                let (c, _) = contrasts(&k, 0.0, 10.0);
+                let before = state;
+                state = g.step_light(state, k.sun.casts_shadows, never_gated(&k.sun), c, dt);
+                if never_gated(&k.sun) {
+                    assert!(k.sun.casts_shadows, "the elevation rule casts above the horizon");
+                    assert_eq!(state, GateState::casting(1.0), "minute {i}, contrast {c}");
+                    assert_eq!(g.step_light(GateState::casting(0.0), true, true, c, dt), GateState::casting(1.0), "no fade in");
+                    drowned += u32::from(g.weight(c, true) == 0.0);
+                } else if k.sun.casts_shadows {
+                    assert!(state.strength < before.strength, "with its disc set it fades");
+                    set += 1;
+                }
+            }
+        }
+        assert!(drowned > 0 && set > 0, "the test reaches a drowned sun ({drowned}) and a set one ({set})");
+    }
+
+    /// The sunset band: with an observer above sea level (or any sun whose centre is below 0° while
+    /// its beam still reaches the ground), the sun keeps full cascades until `ground_illuminance()`
+    /// reaches 0, and loses the rule once no beam remains.
+    #[test]
+    fn a_setting_disc_keeps_its_cascades_until_its_beam_is_gone() {
+        let s = SkySettings { observer_altitude: 200.0, ..SkySettings::default() };
+        let (g, dt) = (gate(), 1.0 / 60.0);
+        let (mut band, mut gone) = (0, 0);
+        // Every two seconds of the evening: the disc crosses 0° and then the depressed horizon.
+        for i in 0..14_400 {
+            let k = sky(&s, 15.0 + f64::from(i) / 1_800.0, &Weather::default());
+            if k.sun.elevation > 0.0 || !k.sun.casts_shadows {
+                continue;
+            }
+            let (c, _) = contrasts(&k, 1.0, 0.0);
+            assert_eq!(c, 0.0, "the contrast alone would drop the maps");
+            if k.sun.ground_illuminance() > 0.0 {
+                assert!(never_gated(&k.sun), "elevation {} rad still shines", k.sun.elevation);
+                assert_eq!(g.step_light(GateState::casting(0.0), true, never_gated(&k.sun), c, dt), GateState::casting(1.0));
+                band += 1;
+            } else {
+                assert!(!never_gated(&k.sun), "nothing left to shadow at {} rad", k.sun.elevation);
+                gone += 1;
+            }
+        }
+        assert!(band > 0 && gone > 0, "the test reaches the band ({band}) and a set disc ({gone})");
+    }
+
     /// A drowned direct light (heavy haze, full cover, a cloud shadow texture letting a fifth
     /// through, low sun) fades out over `fade_seconds`, monotonically, then turns its maps off.
     #[test]
@@ -316,7 +394,7 @@ mod tests {
         let (_, moon) = contrasts(&k, 1.0, std::f32::consts::PI * 4.0);
         let g = gate();
         assert!(moon < g.contrast_off, "moon contrast {moon}");
-        assert_eq!(g.step(GateState::default(), true, moon, 0.1), GateState::casting(0.0));
+        assert_eq!(g.step_light(GateState::default(), true, false, moon, 0.1), GateState::casting(0.0));
         assert_eq!(g.step(GateState::casting(1.0), false, 1.0, 0.1), GateState::default());
     }
 

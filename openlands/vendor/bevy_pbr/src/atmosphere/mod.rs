@@ -41,7 +41,7 @@ mod node;
 pub mod resources;
 
 use bevy_app::{App, Plugin};
-use bevy_asset::{embedded_asset, AssetId, Handle};
+use bevy_asset::{embedded_asset, AssetId};
 use bevy_camera::{Camera3d, Hdr};
 use bevy_core_pipeline::{
     core_3d::{main_opaque_pass_3d, main_transparent_pass_3d},
@@ -56,12 +56,11 @@ use bevy_ecs::{
     schedule::SystemSet,
     system::{Commands, Query},
 };
-use bevy_image::Image;
 use bevy_light::{atmosphere::ScatteringMedium, Atmosphere};
-use bevy_math::{Mat4, Quat, UVec2, UVec3, Vec3, Vec4};
+use bevy_math::{Mat4, Quat, UVec2, UVec3, Vec3};
 use bevy_reflect::{std_traits::ReflectDefault, Reflect};
 use bevy_render::{
-    extract_component::{DynamicUniformIndex, ExtractComponentPlugin, UniformComponentPlugin},
+    extract_component::{ExtractComponentPlugin, UniformComponentPlugin},
     render_resource::{DownlevelFlags, ShaderType, SpecializedRenderPipelines},
     renderer::RenderDevice,
     sync_component::{SyncComponent, SyncComponentPlugin},
@@ -123,8 +122,6 @@ impl Plugin for AtmospherePlugin {
             SyncComponentPlugin::<AtmosphereSettings>::default(),
             UniformComponentPlugin::<GpuAtmosphere>::default(),
             UniformComponentPlugin::<GpuAtmosphereSettings>::default(),
-            // openlands patch (own, AS: aerial shadow)
-            UniformComponentPlugin::<GpuAtmosphereHeightShadow>::default(),
         ))
         .add_observer(on_insert_atmosphere_environment_map_light)
         .add_observer(on_remove_atmosphere_environment_map_light);
@@ -226,75 +223,6 @@ impl Plugin for AtmospherePlugin {
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct SkyOccluded;
 
-/// openlands patch (own, AS: aerial shadow), `openlands/docs/specs/aerial-shadow.md`: a
-/// camera component giving the aerial view LUT a top-down height-field shadow for one directional
-/// light, so haze in front of terrain the light cannot reach stops glowing. Only that light's
-/// single scattering is shadowed (the multiple-scattering term is the sky's isotropic fill and stays
-/// unshadowed); the sky-view LUT and the raymarched sky are unchanged. Absent (or `params.z` 0) =
-/// the stock aerial view LUT pipeline.
-///
-/// Per LUT sample at render-space point `p` and camera `c`: `uv = (p.xz - params.xy) * params.z`,
-/// texel `t = (shadow height - params.w, occluder distance)`; lit = `smoothstep(h - w, h + w, p.y +
-/// bias + |p - c| * bias_per_m)` with `h = t.x + params.w`, `w = t.y * penumbra_per_m + penumbra_min`,
-/// faded to lit from `fade_start` (fraction of the half extent) to the map's border.
-#[derive(Clone, Component, Debug, PartialEq)]
-pub struct AtmosphereHeightShadow {
-    /// A filterable two-channel float texture (`Rg16Float`): (shadow height - base height,
-    /// occluder distance), meters; texel (0, 0) at the map's min corner.
-    pub image: Handle<Image>,
-    /// Render space: (min x, min z, 1 / extent (1/m; 0 = none), base height).
-    pub params: Vec4,
-    /// Toward the light the map was made for (world space, unit). The directional light whose
-    /// `direction_to_light` is within `dot > 0.99` of it is the one shadowed.
-    pub light_dir: Vec3,
-    /// Penumbra half width per meter of occluder distance.
-    pub penumbra_per_m: f32,
-    /// Penumbra half width floor, meters.
-    pub penumbra_min: f32,
-    /// Height bias, meters.
-    pub bias: f32,
-    /// Height bias growth per meter of distance from the camera.
-    pub bias_per_m: f32,
-    /// Where the fade to lit starts, as a fraction of the map's half extent (`0..1`).
-    pub fade_start: f32,
-}
-
-/// openlands patch (own, AS: aerial shadow): the render-world uniform of
-/// [`AtmosphereHeightShadow`] (`aerial_view_lut.wesl` `AtmosphereHeightShadow`; field order is
-/// the layout).
-#[derive(Clone, Component, ShaderType, Debug, PartialEq)]
-pub struct GpuAtmosphereHeightShadow {
-    pub params: Vec4,
-    pub light_dir: Vec3,
-    pub penumbra_per_m: f32,
-    pub penumbra_min: f32,
-    pub bias: f32,
-    pub bias_per_m: f32,
-    pub fade_start: f32,
-}
-
-impl From<&AtmosphereHeightShadow> for GpuAtmosphereHeightShadow {
-    fn from(s: &AtmosphereHeightShadow) -> Self {
-        Self {
-            params: s.params,
-            light_dir: s.light_dir,
-            penumbra_per_m: s.penumbra_per_m,
-            penumbra_min: s.penumbra_min,
-            bias: s.bias,
-            bias_per_m: s.bias_per_m,
-            fade_start: s.fade_start,
-        }
-    }
-}
-
-/// openlands patch (own, AS: aerial shadow): the render-world image of
-/// [`AtmosphereHeightShadow`] (bound with its own sampler; not yet uploaded = stock pass).
-#[derive(Clone, Copy, Component, Debug, PartialEq, Eq)]
-pub struct AtmosphereHeightShadowImage(pub AssetId<Image>);
-
-/// openlands patch (own, AS: aerial shadow): the shader def of the shadowed aerial view LUT.
-pub const ATMOSPHERE_HEIGHT_SHADOW_DEF: &str = "ATMOSPHERE_HEIGHT_SHADOW";
-
 /// openlands patch (own, LSO: light shaft occlusion), `openlands/docs/specs/aerial-shadow.md`
 /// "S3": a render-world view component giving `render_sky` a screen-space light shaft occlusion
 /// (UE "Light Shaft Occlusion", Mitchell 2007): `occlusion` is a filterable float texture over the
@@ -341,8 +269,7 @@ pub const ATMOSPHERE_LIGHT_SHAFTS_DEF: &str = "ATMOSPHERE_LIGHT_SHAFTS";
 
 /// openlands patch (own, LSO: light shaft occlusion, A3 key split): the shader def of the
 /// aerial view LUT that also writes the key light's single scattering (views with an
-/// [`AtmosphereLightShafts`]; combines with [`ATMOSPHERE_HEIGHT_SHADOW_DEF`], whose height shadow
-/// the key LUT then carries too, so `total - key` stays the unmasked rest).
+/// [`AtmosphereLightShafts`]).
 pub const ATMOSPHERE_KEY_SINGLE_DEF: &str = "ATMOSPHERE_KEY_SINGLE";
 
 /// openlands patch (own, LSO: light shaft occlusion): `Core3d` systems that write what
@@ -362,8 +289,6 @@ pub fn extract_atmosphere(
                 RenderEntity,
                 Option<&AtmosphereSettings>,
                 &GlobalTransform,
-                // openlands patch (own, AS: aerial shadow)
-                Option<&AtmosphereHeightShadow>,
             ),
             With<Camera3d>,
         >,
@@ -374,24 +299,7 @@ pub fn extract_atmosphere(
     let candidates: Vec<(Entity, &Atmosphere, &GlobalTransform)> =
         atmosphere_entities.iter().collect();
 
-    for (render_entity, settings, cam_global, height_shadow) in &cameras {
-        // openlands patch (own, AS: aerial shadow): the view's height shadow, or none (a map
-        // with no extent is none); a stale one (and its uniform index) never outlives it.
-        match height_shadow.filter(|s| s.params.z > 0.0 && settings.is_some()) {
-            Some(s) => {
-                commands.entity(render_entity).insert((
-                    GpuAtmosphereHeightShadow::from(s),
-                    AtmosphereHeightShadowImage(s.image.id()),
-                ));
-            }
-            None => {
-                commands.entity(render_entity).try_remove::<(
-                    GpuAtmosphereHeightShadow,
-                    AtmosphereHeightShadowImage,
-                    DynamicUniformIndex<GpuAtmosphereHeightShadow>,
-                )>();
-            }
-        }
+    for (render_entity, settings, cam_global) in &cameras {
         // Remove any stale render-world state when AtmosphereSettings is removed or candidates is empty
         let (Some(settings), false) = (settings, candidates.is_empty()) else {
             commands.entity(render_entity).try_remove::<(

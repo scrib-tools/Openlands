@@ -9,7 +9,7 @@ use bevy_asset::{AssetId, AssetServer, Assets, Handle, LoadState, RecursiveDepen
 use bevy_ecs::prelude::Resource;
 use bevy_mesh::Mesh;
 use bevy_pbr::StandardMaterial;
-use ol_model_bevy::{CookedModelAsset, baked_path};
+use ol_model_bevy::{CookedModelAsset, OlMeshLoaderSettings, baked_path};
 use ol_scene::{CHAINS_EXT, CHAINS_STEP, ChainEntry};
 use ol_world_bevy::ModelMaterials;
 
@@ -19,6 +19,9 @@ pub struct ChainAssets {
     pub product: Handle<CookedModelAsset>,
     /// One mesh per chain level, finest first.
     pub levels: Vec<Handle<Mesh>>,
+    /// Uncompressed Solari-compatible mesh variant built at load time when ray-tracing variants
+    /// were requested for this worldspace (`lighting-v2.md` Stage 3b).
+    pub ray_tracing: Option<Handle<Mesh>>,
     /// The chain's material ([`chain_material`]), made when its product
     /// resolves. `None` only in an app without `Assets<StandardMaterial>`.
     pub material: Option<Handle<StandardMaterial>>,
@@ -100,9 +103,24 @@ pub fn join_model_heights(chains: &mut [(ChainEntry, ChainAssets)]) {
     }
 }
 
-/// Starts loading a chain's product.
-pub fn load_product(asset_server: &AssetServer, entry: &ChainEntry) -> Handle<CookedModelAsset> {
-    asset_server.load(baked_path(CHAINS_STEP, &entry.source.subject(), Some(CHAINS_EXT)))
+/// Starts loading a chain's product, optionally requesting a Solari-compatible ray-tracing
+/// mesh variant at `ray_tracing_lod` (`lighting-v2.md` Stage 3b).
+pub fn load_product(
+    asset_server: &AssetServer,
+    entry: &ChainEntry,
+    ray_tracing_lod: Option<usize>,
+) -> Handle<CookedModelAsset> {
+    let path = baked_path(CHAINS_STEP, &entry.source.subject(), Some(CHAINS_EXT));
+    if let Some(lod) = ray_tracing_lod {
+        asset_server
+            .load_builder()
+            .with_settings(move |settings: &mut OlMeshLoaderSettings| {
+                settings.ray_tracing_lod = Some(lod);
+            })
+            .load(path)
+    } else {
+        asset_server.load(path)
+    }
 }
 
 /// Where a chain product's load stands.
@@ -157,5 +175,6 @@ pub fn chain_assets(
         }
         None => (None, false),
     };
-    Ok(ChainAssets { product: handle.clone(), levels, material, transmits, model: entry.source.model.as_str().into(), y: (asset.bounds.min[1], asset.bounds.max[1]) })
+    let ray_tracing = asset.ray_tracing.as_ref().and_then(|rt| rt.meshes.first().cloned());
+    Ok(ChainAssets { product: handle.clone(), levels, ray_tracing, material, transmits, model: entry.source.model.as_str().into(), y: (asset.bounds.min[1], asset.bounds.max[1]) })
 }

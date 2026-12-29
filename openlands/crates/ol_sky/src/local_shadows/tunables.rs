@@ -2,13 +2,6 @@
 
 use ol_tunables::{AnyDef, Def, Group, Source, Unit, def};
 
-/// `shadow.lamp.v2`: lamp shadows through this policy (on) or the v1 lamp cache (off). Goes with
-/// the v1 cache in slice L4.
-pub const V2: Def<bool> = def!(bool "shadow.lamp.v2" = true)
-    .help("Lamp shadows use the one-rule atlas policy (local-shadows v2) instead of the v1 lamp cache (off)")
-    .source(Source::Owner("2026-11-30 SH-46/49/50/51 PASS: v2 more complete than v1 in the lab, a street, a tavern and a cave"))
-    .group(Group::Shadows);
-
 /// `shadow.lamp.draws_per_frame`: casters drawn into static lamp shadow layers per frame at most (a
 /// layer's cost is the casters it draws; the first stale static layer of a frame always draws).
 /// Dynamic layers neither wait for it nor use it up (BG-116, BG-235).
@@ -65,4 +58,4 @@ pub const MOVER_REDRAW: Def<bool> = def!(bool "shadow.lamp.mover_redraw.enabled"
     .group(Group::Shadows);
 
 /// Every def above, for registration.
-pub const TUNABLES: &[&dyn AnyDef] = &[&V2, &DRAWS_PER_FRAME, &STATIC_FACES_PER_FRAME, &FIT_FILL, &FIT_HYSTERESIS, &QUEUE_FLOOR, &MOVER_REDRAW];
+pub const TUNABLES: &[&dyn AnyDef] = &[&DRAWS_PER_FRAME, &STATIC_FACES_PER_FRAME, &FIT_FILL, &FIT_HYSTERESIS, &QUEUE_FLOOR, &MOVER_REDRAW];

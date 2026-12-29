@@ -36,7 +36,7 @@ use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Id, Lifetime,
 use ol_tunables_bevy::{TunableSystems, Tunables, TunablesAppExt};
 
 use crate::shadow_budget::{
-    BATCHED_PASS, DAY_GATE, DAY_GATE_BY_SIGHT, DAY_GATE_CONTRAST, DAY_GATE_RECEIVER, FACE_CULL, LAMP_CONTACT, LAMP_COUNT, LAMP_FADE,
+    DAY_GATE, DAY_GATE_BY_SIGHT, DAY_GATE_CONTRAST, DAY_GATE_RECEIVER, FACE_CULL, LAMP_CONTACT, LAMP_COUNT, LAMP_FADE,
     LAMP_FADE_TIME, LAMP_HYSTERESIS, LAMP_MAP_SIZE,
 };
 use crate::{
@@ -265,7 +265,6 @@ impl Plugin for ShadowQualityPlugin {
             (b.contrast_gate.contrast_off, b.contrast_gate.contrast_full) = (off, full);
         });
         bind(app, &FACE_CULL, |c: &mut bevy_pbr::PointShadowFaceCull, v| c.enabled = v);
-        bind(app, &BATCHED_PASS, |b: &mut bevy_pbr::PointShadowBatchedPass, v| b.0 = v);
         // The sun/moon shadow gate.
         bind(app, &sun::GATE, |g: &mut SunShadowGating, v| g.0.enabled = v);
         bind(app, &sun::CONTRAST, |g: &mut SunShadowGating, [off, full]| (g.0.contrast_off, g.0.contrast_full) = (off, full));

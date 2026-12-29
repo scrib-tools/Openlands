@@ -39,8 +39,8 @@ cover, fog, precipitation and wind, so changes glide. Volumetric clouds, fog and
   blue (0 = sky): `render_sky` (`light_shaft_open`) and the composite (`sun_vis_common.wesl` `sun_vis_read`) take the texels of
   the pixel's own kind, sky or geometry by depth, and the resolve never blends the two kinds (BG-291, twin
   `ol_atmos::sun_visibility::{tap_weight, read, resolve_kinds}`).
-  `--off sunvis` = stock. The older AS (LUT x far map, blocky) and LSO (screen-space mask, dark disc) are off, A/B arms
-  (`sky.aerial.shadow`, `sky.shafts.enabled`). Spec: aerial-shadow.md "Architecture review".
+  `--off sunvis` = stock. The older AS (LUT x far map, blocky) and the screen-space shafts (dark disc) failed the look and were
+  removed 2026-12-29; their vendored hook (`AtmosphereLightShafts`, key LUT) and `far_shadow.rs` (`sky.far_shadow.*`) serve this pass. Spec: aerial-shadow.md "Architecture review".
   Sky shafts (FG-13, `sky.sun_vis.sky`, cloud lab K): sky rays march to 32 km and `render_sky` masks their key light;
   the clouds composite masks the haze in front of a cloud the same way (`cloud_composite.wesl`, key LUT at the cloud's
   depth, twin `ol_atmos::sun_visibility::mask_cloud_front`). Spec: aerial-shadow.md "Sky shafts".

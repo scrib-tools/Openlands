@@ -14,7 +14,7 @@ use ol_tunables::Type;
 use ol_tunables_bevy::Tunables;
 
 use super::*;
-use crate::lamp_cache::LampShadowMobility;
+use crate::LampShadowMobility;
 use crate::{LampShadowAtlasReports, PointShadowPlugin};
 
 /// Frames in which the chain ran.

@@ -54,9 +54,9 @@ use ol_scene::{
     BatchId, BatchKey, CELLS_EXT, CELLS_STEP, CellPlan, ChainEntry, ChainKey, ChainSlot, NO_SLOT, SceneError, SceneSpace, SlotRange,
     SlotWrite, SpaceConfig, SpaceId, cell_subject,
 };
-use ol_world::{PlacementId, WorldspaceId};
+use ol_world::{Partition, PlacementId, WorldspaceId};
 use ol_world_bevy::matclass::FoldRules;
-use ol_world_bevy::{CellScene, ModelMaterials, SceneCellCx, Streaming, WorldOrigin, WorldOverlay, WorldspaceRegistry};
+use ol_world_bevy::{CellScene, ModelMaterials, RayTracingVariants, SceneCellCx, Streaming, WorldOrigin, WorldOverlay, WorldspaceRegistry};
 
 use crate::chains::{
     ChainAssets, ChainMaterials, MaterialMaker, ProductState, chain_assets, load_product, product_state,
@@ -532,12 +532,13 @@ struct Cx<'a> {
     products: Option<&'a Assets<CookedModelAsset>>,
     frame: u64,
     counters: Option<&'a Counters>,
+    ray_tracing_lod: Option<usize>,
 }
 
 /// `Update`, after `StreamingSystems::Drive`: picks up acquired cells and moves
 /// every undecided one through the gate, planning it when it clears (§4.3
 /// steps 1-4). Several phases may pass in one frame.
-#[allow(clippy::too_many_arguments)] // one system, fifteen parameters
+#[allow(clippy::too_many_arguments)] // one system, sixteen parameters
 pub fn poll_cell_loads(
     asset_server: Res<AssetServer>,
     tables: Res<Assets<SceneTableAsset>>,
@@ -553,6 +554,7 @@ pub fn poll_cell_loads(
     mut chain_materials: ResMut<ChainMaterials>,
     mapper: Option<Res<ModelMaterials>>,
     streaming: Option<Res<Streaming>>,
+    rt_variants: Option<Res<RayTracingVariants>>,
     budget: Res<SceneLoadBudget>,
 ) {
     let mapper = mapper.as_deref().cloned().unwrap_or_default();
@@ -574,12 +576,14 @@ pub fn poll_cell_loads(
         // A second acquire of a cell still loading keeps the first load.
         state.loading.entry(cell).or_insert(CellLoad { table, phase: LoadPhase::Table });
     }
+    let ray_tracing_lod = rt_variants.as_deref().and_then(|v| v.lod_for(Partition::STREAMING));
     let cx = Cx {
         asset_server: &asset_server,
         tables: &tables,
         products: products.as_deref(),
         frame: frame.0,
         counters: counters.as_deref().map(|c| &*c.0),
+        ray_tracing_lod,
     };
     let cx_counters = cx.counters;
     let slabs = &mut *slabs;
@@ -722,7 +726,7 @@ fn table_step(cx: &Cx<'_>, worldspace: &WorldspaceId, cell: IVec3, table: &Handl
     // Every chain of the table, resident or not: the asset server hands back the live handle of
     // a product another cell already loaded, so a shared chain resolves at once.
     let products = entries.into_iter().map(|e| {
-        let handle = load_product(cx.asset_server, &e);
+        let handle = load_product(cx.asset_server, &e, cx.ray_tracing_lod);
         (e, handle)
     });
     Some(LoadPhase::Chains { products: products.collect() })

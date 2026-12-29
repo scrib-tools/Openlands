@@ -12,13 +12,23 @@
 
 use glam::{Mat3, Quat, UVec3, Vec3};
 
+mod cascades;
 mod ddgi;
 mod fit;
 mod lights;
 
+pub use cascades::{
+    pack_dispatch, unpack_dispatch, CascadeDesc, CascadeRig, CascadeState, ScrollResult, CASCADE_WEIGHTS,
+    DEFAULT_CASCADE_DIMS, DEFAULT_CASCADE_SPACINGS, DISPATCH_CASCADE_SHIFT, DISPATCH_RESET_BIT, DISPATCH_SLOT_MASK,
+    MAX_CASCADES,
+};
 pub use ddgi::{
-    border_source, chebyshev, hysteresis_blend, irradiance_texel, max_ray_distance, oct_decode, oct_encode, oct_texel_dir,
-    self_shadow_bias, texel_weights, AtlasLayout, DEPTH_SHARPNESS, IRRADIANCE_TEXELS, SELF_SHADOW_BIAS, VISIBILITY_TEXELS,
+    adaptive_hysteresis, border_source, chebyshev, classify_probe, decode_history_meta, decode_history_sky_vis,
+    encode_history_meta, encode_history_sky_vis, hysteresis_blend, irradiance_texel, max_ray_distance, oct_decode,
+    oct_encode, oct_texel_dir, relocate_probe, self_shadow_bias, sky_visibility_texel, texel_weights, AtlasLayout,
+    ProbeRayHit, BACKFACE_EMA_ALPHA, BACKFACE_ENTER_THRESHOLD, BACKFACE_EXIT_THRESHOLD, BACKFACE_THRESHOLD,
+    DEPTH_SHARPNESS, IRRADIANCE_TEXELS, MAX_SAMPLE_COUNT, RELOCATION_MAX_FACTOR, RELOCATION_MIN_BACKFACE_DIST,
+    RELOCATION_MIN_FRONTFACE_DIST, SELF_SHADOW_BIAS, STATE_ACTIVE, STATE_INACTIVE, VISIBILITY_TEXELS,
 };
 pub use fit::{fit_volume, VolumeBudget, VolumeFit};
 
@@ -28,8 +38,44 @@ pub use lights::{
     POWER_CHANGE,
 };
 
-/// Rays per probe update at most: the shader's workgroup size (one ray per thread).
-pub const MAX_RAYS: u32 = 64;
+/// Rays per probe update at most (2 rays per thread in the 64-lane compute workgroup).
+// tunables: const (workgroup shared-memory array bound shared with probe_update.wesl)
+pub const MAX_RAYS: u32 = 128;
+
+/// Unrotated fixed rays reserved at the start of every probe's ray buffer for deterministic
+/// relocation and backface classification (NVIDIA RTXGI `RTXGI_DDGI_NUM_FIXED_RAYS = 32`).
+// tunables: const (fixed Fibonacci ray prefix for deterministic probe relocation/classification)
+pub const FIXED_RAYS: u32 = 32;
+
+/// Number of unrotated fixed rays for a given total `rays` budget: [`FIXED_RAYS`] when `rays >= 64`,
+/// otherwise `rays / 2` (so at least half of small budgets remain rotated).
+#[must_use]
+pub fn fixed_ray_count(rays: u32) -> u32 {
+    if rays >= FIXED_RAYS * 2 {
+        FIXED_RAYS
+    } else {
+        rays / 2
+    }
+}
+
+/// Builds the per-probe direction buffer for `rays` total rays: `fixed_ray_count(rays)` unrotated
+/// spherical Fibonacci directions followed by `rays - fixed` spherical Fibonacci directions that
+/// `probe_update.wesl` rotates each frame. Both halves are uniform on the sphere, so their union
+/// is an unbiased Monte Carlo estimator while keeping relocation & classification 100% deterministic.
+#[must_use]
+pub fn probe_directions(rays: u32) -> Vec<Vec3> {
+    let total = rays.clamp(1, MAX_RAYS);
+    let fixed = fixed_ray_count(total);
+    let rotated = total - fixed;
+    let mut dirs = Vec::with_capacity(total as usize);
+    if fixed > 0 {
+        dirs.extend(fibonacci_sphere(fixed));
+    }
+    if rotated > 0 {
+        dirs.extend(fibonacci_sphere(rotated));
+    }
+    dirs
+}
 
 /// Per-volume settings (spec "Spike": 16x8x16 probes at 1 m, 64 rays, 512 per frame, 0.95;
 /// slice 2: 0.8 for probes near a changed light, 64 lights).

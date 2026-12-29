@@ -121,13 +121,6 @@ pub const TIER_HYSTERESIS: Def<f32> = def!(float "shadow.lamp.atlas.tier_hystere
     .help("Ratio a lamp's screen size (or, screen_tiers off, its distance) must pass beyond a tier's bound before its tile tier drops")
     .group(Group::Shadows);
 
-/// `shadow.lamp.atlas.resize_cooldown_s`: minimum seconds between tier resizes for a lamp.
-pub const RESIZE_COOLDOWN_S: Def<f32> = def!(float "shadow.lamp.atlas.resize_cooldown_s" = 2.0)
-    .range(0.0, 30.0)
-    .unit(Unit::Seconds)
-    .help("Minimum seconds a lamp keeps its current shadow atlas tile tier before resizing again")
-    .group(Group::Shadows);
-
 /// `shadow.lamp.atlas.max_lamps`: maximum simultaneous shadow-atlas lamps.
 pub const MAX_LAMPS: Def<u32> = def!(count "shadow.lamp.atlas.max_lamps" = 48)
     .range(1, 128)
@@ -239,7 +232,6 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &TIER_512_M,
     &TIER_256_M,
     &TIER_HYSTERESIS,
-    &RESIZE_COOLDOWN_S,
     &MAX_LAMPS,
     &HANDOVER_SPARES,
     &SOFT_PCF_RADIUS,
@@ -277,8 +269,6 @@ pub struct ShadowAtlasConfig {
     pub tier_256_m: f32,
     /// Hysteresis multiplier on tier downgrades (`>= 1.0`).
     pub tier_hysteresis: f32,
-    /// Minimum seconds between tile-tier resizes for a lamp.
-    pub resize_cooldown_s: f32,
     /// Maximum simultaneous lamps tracked by the shadow atlas.
     pub max_lamps: u32,
     /// Number of 6-face 256 px handover spare budgets reserved in the static atlas.
@@ -317,7 +307,6 @@ impl Default for ShadowAtlasConfig {
             tier_512_m: TIER_512_M.default_value(),
             tier_256_m: TIER_256_M.default_value(),
             tier_hysteresis: TIER_HYSTERESIS.default_value(),
-            resize_cooldown_s: RESIZE_COOLDOWN_S.default_value(),
             max_lamps: MAX_LAMPS.default_value(),
             handover_spares: HANDOVER_SPARES.default_value(),
             soft_pcf_radius: SOFT_PCF_RADIUS.default_value(),
@@ -347,7 +336,6 @@ impl ShadowAtlasConfig {
             tier_512_m: t.read(t.id_of(&TIER_512_M)?),
             tier_256_m: t.read(t.id_of(&TIER_256_M)?),
             tier_hysteresis: t.read(t.id_of(&TIER_HYSTERESIS)?),
-            resize_cooldown_s: t.read(t.id_of(&RESIZE_COOLDOWN_S)?),
             max_lamps: t.read(t.id_of(&MAX_LAMPS)?),
             handover_spares: t.read(t.id_of(&HANDOVER_SPARES)?),
             soft_pcf_radius: t.read(t.id_of(&SOFT_PCF_RADIUS)?),

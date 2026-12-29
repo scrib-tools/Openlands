@@ -67,3 +67,43 @@
 - First look (owner 2026-12-27, `level-shade-colour`): "huh that wasn't the good test place to see the effect". Moved to where they saw the sheen:
   `bash scrib/tools/owner_launch.sh scene level-shade-house --profile hlaalu-house --cache "C:\\Users\\leogloglo\\AppData\\Local\\scrib-hlaalu-house\\bake"` (11:00, sunlight starts at 1).
 - Status: awaiting owner. After a yes: `ab gi.bounce.enabled` for the cost, then the default.
+
+### GI-v2-1: Unified zero-bake cascaded DDGI — thin walls, windowed room, overhang, two-story (`lighting-v2.md` Stage 3)
+- Kind: test scene, dev build. Run: `bash scrib/tools/owner_launch.sh scene level-gi-rooms` (clear noon, starts inside the 0.15 m thin-wall sealed box with `gi.cascades.enabled=true`).
+- Panel (Insert) / Key: `Alt+5` flips live between **Cascaded DDGI (new)** and **O1 heightmap (old)**; panel also has `Probe relocation & backface seal`, `DDGI intensity`, `DDGI ambient floor`, and camera picker (`sealed-inside`, `sealed-outside`, `window-inside`, `overhang`, `two-story-lower`, `two-story-upper`).
+- Do:
+  1. In `sealed-inside`, flip `Alt+5` (DDGI vs O1) and flip `Probe relocation & backface seal` off/on.
+  2. Visit `window-inside`, `overhang`, `two-story-lower`, and `two-story-upper`; flip `Alt+5` in each.
+- Questions:
+  - In `sealed-inside` with Cascaded DDGI (new): is the 0.15 m sealed box dark with zero sky/sun leak on walls, white block, or metal block?
+  - In `window-inside`: is there a natural daylight gradient from the window, warm bounce off the orange floor onto the ceiling, and a visibly lit warm lamp at noon?
+  - In `overhang`: is the shade warm/neutral without blue sheen?
+  - In `two-story-lower` vs `two-story-upper`: is the lower room under the second-story slab shaded independently of the bright upper story?
+- Reachable (headless): `mw_exterior_bevy` `level::gi_rooms_tests` (all 4 rigs, 0.15 m walls, exact Solari BLAS attribute layout on every spawned mesh, kit + scenes wiring).
+- Status: **FAIL** (owner 2026-12-29, branch `refactor/lighting-v2` at `c3e5e7afd` / `7b74bd20d`):
+  - Z-fighting fixed, grey room mist removed, metal block in `sealed-inside` dark, and `gi/probe_update` measured ~0.10 ms.
+  - **Still broken:**
+    1. `sealed-inside` does not read as pitch black: hairline corner leaks along the 0.15 m roof/wall junctions + auto-exposure boosts the dark room unbounded (`metered EV100 2.09`, `camera 6.15`).
+    2. Viewing the open windowed room from outside shows a visible pattern at the wall/roof seam that disappears/changes as you walk closer (cascade handoff / coarse cascade bias across walls).
+    3. Visible lighting/"texture" change on walls when walking closer/farther (Cascade 0 ↔ Cascade 1 transition).
+
+### GI-v2-2: Unified cascaded DDGI + single-source sky IBL + Patry local exposure in the seamless Hlaalu house (`lighting-v2.md` Stages 3 & 4a/4b)
+- Kind: test scene, dev build. Run: `bash scrib/tools/owner_launch.sh scene level-hlaalu-gi --profile hlaalu-house --cache "C:\\Users\\leogloglo\\AppData\\Local\\scrib-hlaalu-house\\bake"` (11:00, clear, starts in `new inside` with `gi.cascades.enabled=true`, `sky.clouds.env.enabled=true`, `exposure.local.enabled=true`).
+- Panel (Insert) / Keys: `Alt+5` flips live between **Cascaded DDGI (new)** and **O1 heightmap (old)**; `Alt+6` flips **Patry local exposure**; panel also has `Exposure mode` (`standard` vs `auto`), `Single-source sky IBL`, `DDGI probe relocation`, local exposure highlight/shadow sliders, hours (`Morning 08:00`, `Noon 12:00`, `Evening 19:00`, `Night 23:00`), weather, and camera picker.
+- Do: inside the remade Hlaalu house (`new inside`, `new window from inside`), flip `Alt+5` and `Alt+6` and try `Exposure mode: standard`; walk out to the street (`new door`, `new street`) and back in; test `Noon 12:00`, `Evening 19:00` (check for the old 18:00-19:00 sun-gate jump), and `Rain`.
+- Questions:
+  - With Cascaded DDGI (new): is the blue sheen on indoor wood/furniture gone, and do the lamps read clearly indoors?
+  - Looking out the doorway/window (`new window from inside`) with `Alt+6` (Patry local exposure) on vs off: is the bright street legible without halos or washed-out indoor shade?
+  - Walking between the street and the room (try `Exposure mode: standard` vs `auto`): is adaptation smooth without `exposure.enclosed` raycasts?
+  - At `Evening 19:00` / dusk: is the abrupt lighting jump (`BG-686`) gone?
+- Status: **partial PASS** (owner 2026-12-29, `refactor/lighting-v2`, `gi/probe_update` ~0.31–0.38 ms at 1,024 probes × 128 rays, `20×8×20` × 4 cascades `[1.0, 2.0, 5.0, 14.0] m`, 404 BLAS meshes):
+  - **Resolved:**
+    - Night jump (`11:00 -> 23:00`) clean across all 4 cascades (irradiance history reset + settle refresh preserves geometry/relocation).
+    - Double-sided cloth + `-N` transmission GI sampling + `gi_probe_sky_occlusion_enabled()` gates on terrain/water/particles.
+    - Afar-to-near sudden interior darkening ("1- it's okay"): wider C0 (`±10 m`), finer C1 (`2.0 m`), 2.5-cell blend shell, `DEPTH_SHARPNESS = 36`, world-capped `min_var` (3–3.5 cm), clamped `enclose_dist`.
+    - Majority of close-range moving dark patches & indoor shadow crawl fixed via NVIDIA RTXGI 32-fixed-ray prefix for deterministic relocation/classification, `-closest_front_dir` push (no sky-ray random walk), same-frame re-trace on relocation, `1/n` convergence ramp + `0.985` static visibility hysteresis, and uncrushed `chebyshev³` `conf`.
+    - Added live console GI-only debug view: `gi.debug off|irradiance|diffuse|sky_vis`.
+  - **Remaining small items before Stage 4c (O1 retirement):**
+    1. A few subtle moving dark patches in close range and slight residual indoor shadow movement still visible ("2- most of them yes but there are still some; 3- almost, some of them still move").
+    2. `GI-v2-1` (`level-gi-rooms`) + Stage 4b (`exposure.mode=standard` / thunderstorm indoors + Patry local exposure) awaiting owner look.
+    3. Balmora real-town `ab gi.cascades.enabled false,true` perf measurement before switching `gi.cascades.enabled` on by default or retiring O1.

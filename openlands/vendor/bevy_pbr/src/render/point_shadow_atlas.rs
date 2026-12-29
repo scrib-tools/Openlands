@@ -382,7 +382,7 @@ pub struct AtlasBlitUniform {
 }
 
 /// Render-world marker on shadow views owned by the 2D Shadow Atlas (never routed through
-/// `camera_driver` or `record_batched_point_shadows`).
+/// `camera_driver`).
 #[derive(Component, Clone, Copy, Debug)]
 pub struct AtlasShadowView {
     pub light_entity: Entity,
@@ -760,7 +760,7 @@ impl PointShadowAtlasPrepare<'_, '_> {
     }
 
     /// Prepares one point light if it carries [`ExtractedAtlasPointShadowMap`].
-    /// Returns `true` if handled by the atlas (stock/CW-4 cube path skips it).
+    /// Returns `true` if handled by the atlas (the stock cube path skips it).
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn prepare_light(
         &mut self,
@@ -1209,7 +1209,7 @@ impl PointShadowAtlasPrepare<'_, '_> {
 }
 
 /// Forgets the retained shadow phase and both double-buffered work-item buffers of `faces` of a
-/// light's atlas views being despawned. The stock / CW-4 path reuses the same
+/// light's atlas views being despawned. The stock path reuses the same
 /// `RetainedViewEntity` per face, and `get_or_create_work_item_buffer` keeps an occupied entry
 /// without checking `no_indirect_drawing`: a mover-only (direct) atlas face handed to the stock
 /// indirect path bound the direct preprocess bind group to the GPU-culling pipeline (wgpu
@@ -1610,4 +1610,25 @@ fn render_atlas_tile<'w>(
 /// stock lamp, or only `view_faces` of an atlas lamp.
 pub(crate) fn atlas_face_listed(atlas: Option<u8>, subview: u32) -> bool {
     atlas.is_none_or(|mask| subview < 6 && u32::from(mask) & (1 << subview) != 0)
+}
+
+/// Whether `lists` holds a visible-entity list for every face in `faces` of the light `main`.
+/// `extract_lights` keeps a light's lists only while they cover every face `prepare_lights`
+/// gives a view and a phase (six on the stock path, the view faces with an atlas): a shadow view
+/// never exists without its list.
+#[must_use]
+pub fn point_shadow_lists_cover(
+    lists: &bevy_render::view::RenderShadowMapVisibleEntities,
+    main: MainEntity,
+    faces: u8,
+) -> bool {
+    (0..6u32)
+        .filter(|face| faces & (1 << face) != 0)
+        .all(|face| {
+            lists.subviews.contains_key(&RetainedViewEntity {
+                main_entity: main,
+                auxiliary_entity: None,
+                subview_index: face,
+            })
+        })
 }

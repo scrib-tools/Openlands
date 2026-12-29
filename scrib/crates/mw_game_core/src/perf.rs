@@ -84,18 +84,9 @@ pub enum Part {
     /// in world altitude, tops that follow coverage, an anvil, a ragged base, cells shrinking by
     /// threshold at the region edge; off, the old storm profile (the extruded footprint, an A/B).
     CbShape,
-    /// The terrain shadows the sun's haze in the aerial perspective (AS, FG-12,
-    /// `ol_atmos_bevy::AERIAL_SHADOW`, vendored `bevy_pbr` patch "own, AS"): off, stock Bevy, the
-    /// haze in front of shaded terrain lit as if the terrain were not there (the A/B).
-    AerialShadow,
-    /// Screen-space light shaft occlusion (S3a, FG-12, `ol_atmos_bevy::SHAFTS_ENABLED`, vendored
-    /// `bevy_pbr` patch "own, LSO"): the sky seen past the depth buffer, blurred toward the sun,
-    /// masks the sun's forward lobe in the aerial perspective and the analytic fog; off, the haze
-    /// toward a sun hidden by terrain glows as stock (the A/B).
-    Shafts,
     /// The per-pixel sun visibility (A2, FG-12, `ol_atmos_bevy::SUN_VIS_ENABLED`): terrain and
     /// clouds shadow the sun's light in Bevy's aerial perspective and the analytic fog, on screen
-    /// or off; off, the light shaft occlusion if `sky.shafts.enabled`, else stock (the A/B).
+    /// or off; off, stock (the A/B).
     SunVis,
     /// Screen-space planar reflections on the water (W-SSPR, `ol_water_bevy::WaterReflections`): off,
     /// the environment map only (the old look, an A/B).
@@ -143,7 +134,7 @@ pub enum Part {
     Caustics,
     /// Underwater light shafts (U6, `ol_water_bevy` `water.shafts`): the key light's beams through the water,
     /// shadowed by hulls and piers; off, no volume and the post's even analytic light (a live switch, so the A/B
-    /// toggles in game). Not `shafts`, the sky's screen-space shaft occlusion.
+    /// toggles in game).
     WaterShafts,
     /// The weather's sea state (W-SEASTATE, `mw_water::sea_state`): the weather's wind goes through the
     /// authored sea state curve to the spectrum, on the `water.sea_fetch_m` fetch; off, the wind is
@@ -272,7 +263,7 @@ pub enum Part {
 }
 
 impl Part {
-    const ALL: [(&'static str, Part); 96] = [
+    const ALL: [(&'static str, Part); 94] = [
         ("terrain", Part::Terrain),
         ("near", Part::Near),
         ("statics", Part::Near),
@@ -317,8 +308,6 @@ impl Part {
         ("stormshape", Part::StormShape),
         ("cloudedge", Part::CloudEdge),
         ("cbshape", Part::CbShape),
-        ("aerialshadow", Part::AerialShadow),
-        ("shafts", Part::Shafts),
         ("sunvis", Part::SunVis),
         ("waterssr", Part::WaterSsr),
         ("shorenormals", Part::ShoreNormals),
@@ -474,14 +463,8 @@ mod tests {
         let cb = Off::from_flags(&["cbshape".into()]).expect("known");
         assert!(cb.has(Part::CbShape) && !cb.has(Part::StormShape) && !cb.has(Part::CloudEdge));
         assert_eq!(cb.label(), "cbshape");
-        let aerial = Off::from_flags(&["aerialshadow".into()]).expect("known");
-        assert!(aerial.has(Part::AerialShadow) && !aerial.has(Part::Fog) && !aerial.has(Part::Froxels) && !aerial.has(Part::Sky));
-        assert_eq!(aerial.label(), "aerialshadow");
-        let shafts = Off::from_flags(&["shafts".into()]).expect("known");
-        assert!(shafts.has(Part::Shafts) && !shafts.has(Part::AerialShadow) && !shafts.has(Part::Fog) && !shafts.has(Part::Froxels));
-        assert_eq!(shafts.label(), "shafts");
         let sunvis = Off::from_flags(&["sunvis".into()]).expect("known");
-        assert!(sunvis.has(Part::SunVis) && !sunvis.has(Part::Shafts) && !sunvis.has(Part::AerialShadow) && !sunvis.has(Part::Fog));
+        assert!(sunvis.has(Part::SunVis) && !sunvis.has(Part::Fog));
         assert_eq!(sunvis.label(), "sunvis");
         let shift = Off::from_flags(&["shiftrebase".into()]).expect("known");
         assert!(shift.has(Part::ShiftRebase) && !shift.has(Part::Scene));
@@ -526,7 +509,7 @@ mod tests {
         assert!(caustics.has(Part::Caustics) && !caustics.has(Part::LensDrops) && !caustics.has(Part::Underwater));
         assert_eq!(caustics.label(), "caustics");
         let shafts = Off::from_flags(&["watershafts".into()]).expect("known");
-        assert!(shafts.has(Part::WaterShafts) && !shafts.has(Part::Shafts) && !shafts.has(Part::Caustics));
+        assert!(shafts.has(Part::WaterShafts) && !shafts.has(Part::Caustics));
         assert_eq!(shafts.label(), "watershafts");
         let rain = Off::from_flags(&["water_rain".into()]).expect("known");
         assert!(rain.has(Part::WaterRain) && !rain.has(Part::Puddles) && !rain.has(Part::ShoreWaves));

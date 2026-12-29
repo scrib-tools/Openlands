@@ -272,7 +272,7 @@ fn build_world(model: &Model, vfs: &Vfs, load_context: &mut LoadContext<'_>) -> 
     let mut entities: Vec<Entity> = Vec::with_capacity(model.nodes.len());
     // Nodes under an `NiBillboardNode` (flames, glows): they turn with the
     // camera, so a light's shadow of them would change with the view (and
-    // the lamp shadow cache would redraw every face around its own flame).
+    // the lamp shadows would redraw every face around its own flame).
     let mut billboarded: Vec<bool> = Vec::with_capacity(model.nodes.len());
     for node in &model.nodes {
         let parent = node.parent.map_or(root, |p| entities[p]);

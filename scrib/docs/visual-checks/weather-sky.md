@@ -229,8 +229,8 @@ fair-weather look. Near fog, ground fog banks and god rays are F2/F3, not this c
   `owner_launch.sh view "world:D:/Gamedev/Openlands/target/worldgen/x10s" --hour 18.09`, same canyon. Look for: no
   glow and no dark disc or ring on the rock in front of the hidden sun; the haze there keeps its sky-blue fill (only the
   sun's warm forward light goes); same with the sun just off the top or side of the screen; shafts in the haze/fog
-  where the ridge shadows the air; no blocks or crawl when turning. A/B: restart with `--off sunvis` (old glow) or
-  console `set sky.sun_vis.enabled false` + `set sky.shafts.enabled true` (the LSO rays). Limit: ridges past ~5 km.
+  where the ridge shadows the air; no blocks or crawl when turning. A/B: restart with `--off sunvis` (old glow).
+  Limit: ridges past ~5 km.
 - Owner 2026-11-23 (A1-A3, x10s 18.09 h): "It works, well done"; asks whether it costs FPS (cost A/B running).
 - Status: confirmed (look); cost pending.
 

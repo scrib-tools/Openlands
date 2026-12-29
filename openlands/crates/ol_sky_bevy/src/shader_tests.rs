@@ -556,37 +556,6 @@ fn point_shadow_atlas_shaders_compile_and_validate() {
     assert_eq!(u64::from(blit_layouter[blit_handle].size), bevy_pbr::AtlasBlitUniform::min_size().get(), "AtlasBlitUniform WGSL vs Rust size");
 }
 
-/// Patch AS (aerial shadow, `bevy_pbr::AtmosphereHeightShadow`, `docs/specs/aerial-shadow.md`):
-/// the aerial view LUT links and validates with and without `ATMOSPHERE_HEIGHT_SHADOW`. Without
-/// it the pass is stock (no height shadow linked, the stock in-scattering); with it, it reads the
-/// map through the shadowed in-scattering. The Rust uniform (`GpuAtmosphereHeightShadow`, encase
-/// layout) and the WGSL struct have the same fields in the same order and the same size.
-#[test]
-fn aerial_view_lut_compiles_with_and_without_the_height_shadow() {
-    use bevy_render::render_resource::ShaderType;
-    let stock = compile("bevy_pbr::atmosphere::aerial_view_lut", &[]).unwrap_or_else(|e| panic!("{e}"));
-    assert!(!stock.contains("height_shadow") && !stock.contains("sample_local_inscattering_shadowed"), "absent = the stock pass");
-    assert!(stock.contains("sample_local_inscattering"), "the stock in-scattering");
-    let def = bevy_pbr::ATMOSPHERE_HEIGHT_SHADOW_DEF;
-    let shadowed = compile("bevy_pbr::atmosphere::aerial_view_lut", &[def]).unwrap_or_else(|e| panic!("{e}"));
-    assert!(
-        shadowed.contains("height_shadow_map") && shadowed.contains("sample_local_inscattering_shadowed") && shadowed.contains(".atmosphere_scatter"),
-        "the height shadow, the shadowed in-scattering and E1b's per-light scale are linked"
-    );
-    let module = naga::front::wgsl::parse_str(&shadowed).expect("parses");
-    let (handle, ty) = module
-        .types
-        .iter()
-        .find(|(_, t)| t.name.as_deref().is_some_and(|n| n.contains("AtmosphereHeightShadow")))
-        .unwrap_or_else(|| panic!("AtmosphereHeightShadow in the linked module: {:?}", module.types.iter().filter_map(|(_, t)| t.name.clone()).collect::<Vec<_>>()));
-    let naga::TypeInner::Struct { members, .. } = &ty.inner else { panic!("a struct") };
-    let names: Vec<&str> = members.iter().filter_map(|m| m.name.as_deref()).collect();
-    assert_eq!(names, ["params", "light_dir", "penumbra_per_m", "penumbra_min", "bias", "bias_per_m", "fade_start"], "field order = GpuAtmosphereHeightShadow");
-    let mut layouter = naga::proc::Layouter::default();
-    layouter.update(module.to_ctx()).expect("layout");
-    assert_eq!(u64::from(layouter[handle].size), bevy_pbr::GpuAtmosphereHeightShadow::min_size().get(), "WGSL vs Rust size");
-}
-
 /// The binding indices of every resource the linked module declares (all in group 0), sorted.
 fn bindings(wgsl: &str) -> Vec<u32> {
     let module = naga::front::wgsl::parse_str(wgsl).expect("parses");
@@ -611,17 +580,15 @@ fn struct_layout(wgsl: &str, name: &str) -> (Vec<String>, u64) {
 }
 
 /// Patch LSO, A3 key split (`docs/specs/aerial-shadow.md` "Architecture review" item 1): the aerial
-/// view LUT links and validates in all four variants (stock, AS, key split, AS + key split). The
-/// stock and AS passes keep their bindings and link nothing of the split; the split variants add
-/// the light shafts' uniform (17, `GpuAtmosphereLightShafts` layout) and the key LUT (18), and with
-/// AS the key light's single scattering carries the same height shadow as the total.
+/// view LUT links and validates with and without it. The stock pass
+/// keeps its bindings and links nothing of the split; the split adds the light shafts' uniform (17,
+/// `GpuAtmosphereLightShafts` layout) and the key LUT (18).
 #[test]
 fn aerial_view_lut_compiles_with_and_without_the_key_split() {
     use bevy_render::render_resource::ShaderType;
-    let hs = bevy_pbr::ATMOSPHERE_HEIGHT_SHADOW_DEF;
     let key = bevy_pbr::ATMOSPHERE_KEY_SINGLE_DEF;
     let mut failures = Vec::new();
-    for (defs, has_hs, has_key) in [(&[][..], false, false), (&[hs][..], true, false), (&[key][..], false, true), (&[hs, key][..], true, true)] {
+    for (defs, has_key) in [(&[][..], false), (&[key][..], true)] {
         let wgsl = match compile("bevy_pbr::atmosphere::aerial_view_lut", defs) {
             Ok(wgsl) => wgsl,
             Err(e) => {
@@ -630,9 +597,6 @@ fn aerial_view_lut_compiles_with_and_without_the_key_split() {
             }
         };
         let mut expected: Vec<u32> = vec![0, 1, 3, 4, 5, 6, 7, 8, 9, 12, 13];
-        if has_hs {
-            expected.extend([14, 15, 16]);
-        }
         if has_key {
             expected.extend([17, 18]);
         }
@@ -654,29 +618,28 @@ fn aerial_view_lut_compiles_with_and_without_the_key_split() {
                 failures.push(format!("{defs:?}: no per-light scale"));
             }
         }
-        // With AS the key light's term is shadowed like the total's: both calls read the light.
-        if has_hs && has_key && wgsl.matches("height_shadow.light_dir").count() < 2 {
-            failures.push(format!("{defs:?}: the key LUT does not carry the height shadow"));
-        }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
 }
 
-/// Patch LSO, A3 key split: `render_sky` without the def is the stock pass (bindings 0-13, nothing
-/// of the shafts linked) in every MSAA / dual-source variant; with it, it adds the occlusion (14,
-/// 15) and the key LUT (16) and masks only the key light's single scattering (no whole-in-scatter
-/// multiply left in the source).
+/// Patch LSO, A3 key split + lighting-v2 DDGI indoor aerial occlusion: `render_sky` without the
+/// light-shafts def links bindings 0-13 + 17-20 (DDGI probe volume, nothing of the shafts linked)
+/// in every MSAA / dual-source variant; with it, it adds the occlusion (14, 15) and the key LUT
+/// (16) and masks only the key light's single scattering (no whole-in-scatter multiply left in the
+/// source).
 #[test]
 fn render_sky_masks_only_the_key_single_scattering() {
     let def = bevy_pbr::ATMOSPHERE_LIGHT_SHAFTS_DEF;
     let mut failures = Vec::new();
+    let expected_stock: Vec<u32> = (0..=13).chain(17..=20).collect();
+    let expected_shafts: Vec<u32> = (0..=20).collect();
     for base in [&[][..], &["MULTISAMPLED"][..], &["DUAL_SOURCE_BLENDING"][..], &["DUAL_SOURCE_BLENDING", "MULTISAMPLED"][..]] {
         match compile("bevy_pbr::atmosphere::render_sky", base) {
             Ok(wgsl) => {
                 if wgsl.contains("light_shaft") || wgsl.contains("aerial_view_key_lut") || wgsl.contains("mask_key_single") {
                     failures.push(format!("{base:?}: stock pass links the shafts"));
                 }
-                if bindings(&wgsl) != (0..=13).collect::<Vec<u32>>() {
+                if bindings(&wgsl) != expected_stock {
                     failures.push(format!("{base:?}: stock bindings {:?}", bindings(&wgsl)));
                 }
             }
@@ -688,7 +651,7 @@ fn render_sky_masks_only_the_key_single_scattering() {
                 if !(wgsl.contains("mask_key_single(") && wgsl.contains("sample_aerial_view_key_lut(") && wgsl.contains("light_shaft_occlusion(")) {
                     failures.push(format!("{defs:?}: no key split mask"));
                 }
-                if bindings(&wgsl) != (0..=16).collect::<Vec<u32>>() {
+                if bindings(&wgsl) != expected_shafts {
                     failures.push(format!("{defs:?}: bindings {:?}", bindings(&wgsl)));
                 }
             }
@@ -770,4 +733,15 @@ fn stable_shadow_kernels_link_in_both_filter_variants() {
     assert!(stable.contains("anchored_rotation_matrix"), "the stable kernels are linked");
     assert!(stable.contains("directional_kernel_rotation"), "the sun's kernels go through the anchored rotation");
     compile("bevy_pbr::render::pbr", &temporal).expect("temporal lit shader");
+}
+
+/// Stage 4b (`lighting-v2.md`, `exposure-tonemap.md` Slice 3): Patry bilateral-grid Local Exposure
+/// grid compute passes (`clear_grid`, `splat_grid`, `blur_grid`) and fullscreen `fragment` pass
+/// link and pass Naga validation cleanly.
+#[test]
+fn local_exposure_shaders_compile_and_validate() {
+    let grid = compile("ol_sky_bevy::local_exposure_grid", &[]).unwrap_or_else(|e| panic!("{e}"));
+    assert!(grid.contains("fn clear_grid") && grid.contains("fn splat_grid") && grid.contains("fn blur_grid"));
+    let apply = compile("ol_sky_bevy::local_exposure_apply", &[]).unwrap_or_else(|e| panic!("{e}"));
+    assert!(apply.contains("fn local_exposure_gain") && apply.contains("fn fragment"));
 }

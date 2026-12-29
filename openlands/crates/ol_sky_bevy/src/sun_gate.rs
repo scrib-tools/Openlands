@@ -1,7 +1,8 @@
 //! The sun and moon shadow gate on the sky's lights (ROADMAP 1.25 CW-8; the rule and its
-//! state machine are `ol_sky::sun_gate`). Off by default ([`SunShadowGating`]): the lights
-//! then carry neither [`ShadowGateState`] nor `DirectionalLightShadowFade` and
+//! state machine are `ol_sky::sun_gate`). Off ([`SunShadowGating`]): the lights carry neither [`ShadowGateState`] nor `DirectionalLightShadowFade` and
 //! [`crate::SkyPlugin`] writes them exactly as before.
+//!
+//! The sun is never gated while any of its disc gives direct light (`ol_sky::sun_gate::never_gated`, BG-686).
 //!
 //! On: each frame `apply_lights` asks [`gate_light`] for the light the elevation rule lets
 //! cast. Its shadow contrast on a receiver facing it (`ol_sky::sun_gate::contrasts`: direct light
@@ -58,12 +59,13 @@ pub(crate) fn build(app: &mut App) {
 pub(crate) type GatedLight<'a> = (Entity, Option<Mut<'a, ShadowGateState>>, Option<Mut<'a, DirectionalLightShadowFade>>);
 
 /// One light's gate this frame: `base` is the elevation rule's answer (and the light is
-/// outdoors on the raster path), `contrast` its shadow contrast. Returns whether the gate
+/// outdoors on the raster path), `never_gated` keeps it at full strength (the sun while its
+/// beam reaches the ground), `contrast` its shadow contrast. Returns whether the gate
 /// drops its maps and the strength to report. Off: removes leftover gate components (a live
 /// switch) and drops nothing.
 pub(crate) fn gate_light(
     gate: &SunShadowGate,
-    (base, contrast): (bool, f32),
+    (base, never_gated, contrast): (bool, bool, f32),
     dt: f32,
     (entity, state, fade): GatedLight<'_>,
     commands: &mut Commands,
@@ -75,7 +77,7 @@ pub(crate) fn gate_light(
         return (false, if base { 1.0 } else { 0.0 });
     }
     let previous = state.as_ref().map_or_else(GateState::default, |s| s.0);
-    let next = gate.step(previous, base, contrast, dt);
+    let next = gate.step_light(previous, base, never_gated, contrast, dt);
     // Lights the elevation rule leaves dark keep a neutral fade (their contact shadows as before).
     let value = DirectionalLightShadowFade(if base { next.strength } else { 1.0 });
     match state {

@@ -1,6 +1,6 @@
 //! The cached lamp shadows' view of the scene (perf audit 2026-11-11, fix 5; shadow fix F3, BG-72).
 //!
-//! The lamp shadow cache (`ol_sky_bevy::lamp_cache`) bakes static casters into each shadowed lamp
+//! The lamp shadow atlas (`ol_sky_bevy::local_shadows`) bakes static casters into each shadowed lamp
 //! and recaptures a face when a static in it changes. It sees a batch only
 //! as one `GpuBatchedMesh3d` entity (a static caster), not the instances behind
 //! its slots, so this module tells it where they changed: a cell committed

@@ -2,7 +2,7 @@
 //! (feature-switches.md, FS-L8).
 //!
 //! Off, a light's own [`InheritedVisibility`] reads hidden, as if its host had hidden it: what lights (clustering, the shadow
-//! budget and the lamp cache, the GI's light list, the ray-traced proxies) and what animates lights already skips those. The
+//! budget and the lamp shadow atlas, the GI's light list, the ray-traced proxies) and what animates lights already skips those. The
 //! host's [`Visibility`] is not touched, so a lamp the player put out meanwhile stays out when the switch comes back on.
 //!
 //! A light is an entity of its own: a mesh on the same entity would be hidden with it, its children are not.

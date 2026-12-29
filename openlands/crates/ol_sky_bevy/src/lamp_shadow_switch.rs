@@ -1,14 +1,14 @@
 //! `shadow.lamp.enabled`: the shadows of point lights off and on in a running game (feature-switches.md, FS-L4).
 //!
 //! Off, or with a budget of no shadow maps ([`PointShadowBudget::max`] 0), the budget first fades out and releases every slot as
-//! it does for a light that loses its own; once nothing is left the whole chain (budget, bias, lamp cache, atlas policy) sleeps:
+//! it does for a light that loses its own; once nothing is left the whole chain (budget, bias, atlas policy) sleeps:
 //! none of its systems runs. Lights that come meanwhile keep the reach of a light without a shadow. Awake again, the chain starts
 //! from nothing, for what it knew of the casters is stale by then.
 
 use bevy_app::{App, PostUpdate};
 use bevy_ecs::prelude::*;
 use bevy_light::PointLight;
-use bevy_pbr::{AtlasPointShadowMap, CachedPointShadowMap, PointShadowAtlasFeedback, PointShadowCacheFeedback};
+use bevy_pbr::{AtlasPointShadowMap, PointShadowAtlasFeedback};
 use ol_tunables::{AnyDef, Cost, Def, Effect, FeatureSwitch, Group, Source, def};
 use ol_tunables_bevy::TunablesAppExt;
 
@@ -71,7 +71,7 @@ pub(crate) fn add(app: &mut App) {
     );
 }
 
-type HoldsMap = Or<(With<ShadowMapCached>, With<AtlasPointShadowMap>, With<CachedPointShadowMap>)>;
+type HoldsMap = Or<(With<ShadowMapCached>, With<AtlasPointShadowMap>)>;
 
 /// Wakes at once; falls asleep when the last slot and the last map are released.
 fn turn(
@@ -79,15 +79,11 @@ fn turn(
     slots: Query<&ShadowSlot>,
     maps: Query<(), HoldsMap>,
     atlas: Option<Res<PointShadowAtlasFeedback>>,
-    cache: Option<Res<PointShadowCacheFeedback>>,
 ) {
     if shadows.asleep {
         // Reports of plans from before the sleep would be taken for the new ones, which count from the start.
         if let Some(atlas) = atlas {
             drop(atlas.drain());
-        }
-        if let Some(cache) = cache {
-            drop(cache.drain());
         }
         shadows.asleep = false;
     } else if maps.is_empty() && !slots.iter().any(|slot| slot.held) {

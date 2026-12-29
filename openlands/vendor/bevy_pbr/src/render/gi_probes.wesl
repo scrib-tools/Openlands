@@ -1,13 +1,17 @@
 // openlands patch (own, GI): DDGI probe-volume sampling (Majercik et al. 2019, "Dynamic
 // Diffuse Global Illumination with Ray-Traced Irradiance Fields", JCGT 8(2)), written from the
-// paper. The atlases come from openlands ol_gi_bevy (probe_update.wesl); the octahedral
-// mapping, tile layout and Chebyshev weight mirror openlands ol_gi::ddgi (tested there).
+// paper. Supports 1..=4 camera-following toroidal cascades stacked vertically in one irradiance
+// atlas and one visibility atlas, per-probe relocation offsets and backface inactive-probe
+// skipping (`gi_probe_states`, lighting-v2 Stage 3a). The atlases come from openlands ol_gi_bevy
+// (probe_update.wesl); the octahedral mapping, tile layout and Chebyshev weight mirror openlands
+// ol_gi::{ddgi, cascades} (tested there).
 
 import package::render::mesh_view_bindings::{
     gi_probe_irradiance_atlas,
     gi_probe_visibility_atlas,
     gi_probe_sampler,
     gi_probe_volume,
+    gi_probe_states,
 };
 
 fn gi_sign_not_zero(v: vec2<f32>) -> vec2<f32> {
@@ -23,92 +27,275 @@ fn gi_oct_encode(n: vec3<f32>) -> vec2<f32> {
     return p;
 }
 
-// Atlas UV of octahedral point `oct` in probe `c`'s tile (ol_gi::AtlasLayout::uv).
-fn gi_atlas_uv(c: vec3<u32>, oct: vec2<f32>, inner: f32, atlas_size: vec2<f32>) -> vec2<f32> {
-    let tile = vec2<f32>(vec2(c.x + gi_probe_volume.dims.x * c.y, c.z));
+// Atlas UV of octahedral point `oct` in storage slot `s`'s tile inside a cascade with width
+// `dims_x` and vertical tile row offset `row_offset` (ol_gi::AtlasLayout::uv + CascadeRig).
+fn gi_cascade_atlas_uv(
+    s: vec3<u32>,
+    dims_x: u32,
+    row_offset: u32,
+    oct: vec2<f32>,
+    inner: f32,
+    atlas_size: vec2<f32>,
+) -> vec2<f32> {
+    let tile = vec2<f32>(vec2(s.x + dims_x * s.y, row_offset + s.z));
     let texel = tile * (inner + 2.0) + 1.0 + (oct * 0.5 + 0.5) * inner;
     return texel / atlas_size;
 }
 
-// Whether a world point lies inside the probe volume's box.
+// Whether `world_position` lies inside cascade `k`'s box.
+fn gi_inside_cascade(k: u32, world_position: vec3<f32>) -> bool {
+    let cas = gi_probe_volume.cascades[k];
+    if (cas.origin_spacing.w <= 0.0) {
+        return false;
+    }
+    let local = (world_position - cas.origin_spacing.xyz) / cas.origin_spacing.w;
+    return all(local >= vec3(0.0)) && all(local <= vec3<f32>(cas.dims_row_offset.xyz));
+}
+
+// Whether a world point lies inside any active probe cascade.
 fn gi_probe_inside(world_position: vec3<f32>) -> bool {
-    let local = (world_position - gi_probe_volume.origin_spacing.xyz) / gi_probe_volume.origin_spacing.w;
-    return all(local >= vec3(0.0)) && all(local <= vec3<f32>(gi_probe_volume.dims.xyz));
+    let count = min(gi_probe_volume.counts.x, 4u);
+    for (var k = 0u; k < count; k += 1u) {
+        if (gi_inside_cascade(k, world_position)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // Multiplier on the flat ambient light inside the volume (0: the probes replace it).
 fn gi_probe_ambient_scale() -> f32 {
-    return gi_probe_volume.bias_intensity.w;
+    return gi_probe_volume.params.w;
 }
 
-// Diffuse irradiance / pi at a surface point (unit normal N, unit direction to the eye V), in the
-// units of Bevy's environment map diffuse (multiply by the diffuse colour): the eight
-// surrounding probes, weighted trilinear x smooth back-face x Chebyshev visibility, with the
-// paper's self-shadow bias (0.2 N + 0.8 V) and its perceptual (square-root) blend.
-fn gi_probe_irradiance(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> vec3<f32> {
-    let volume = gi_probe_volume;
-    let spacing = volume.origin_spacing.w;
-    let dims = volume.dims.xyz;
-    let irr_inner = f32(volume.dims.w);
-    let vis_inner = volume.bias_intensity.z;
-    let irr_size = vec2<f32>(textureDimensions(gi_probe_irradiance_atlas));
-    let vis_size = vec2<f32>(textureDimensions(gi_probe_visibility_atlas));
+// Whether this probe rig's sky-hit visibility should occlude outdoor sky IBL specular & fog
+// (true for exterior `GiCascades`, false for separate-interior `GiVolume`).
+fn gi_probe_sky_occlusion_enabled() -> bool {
+    return (gi_probe_volume.counts.z & 2u) != 0u;
+}
 
-    let biased = world_position + (N * 0.2 + V * 0.8) * volume.bias_intensity.x;
-    // Probe space: probe (0,0,0) at 0.
-    let local = clamp((biased - volume.origin_spacing.xyz) / spacing - 0.5, vec3(0.0), vec3<f32>(dims - 1u));
+// Live GI-only debug view (`ol_gi_bevy::GiDebugView` in `counts.w`):
+// 0 = off, 1 = irradiance (neutral grey 0.5), 2 = diffuse (GI x albedo), 3 = sky_vis (0..1).
+fn gi_probe_debug_mode() -> u32 {
+    return gi_probe_volume.counts.w;
+}
+
+// Result of sampling the DDGI probe volume at a world-space point (lighting-v2 Stage 2a/3a).
+struct GiProbeSample {
+    // Diffuse irradiance / pi in Bevy env-map diffuse units.
+    irradiance: vec3<f32>,
+    // Share of the hemisphere around N seeing open sky, [0, 1] (stored in irradiance_atlas.a).
+    sky_visibility: f32,
+    // True when `world_position` lies inside a cascade and had non-zero active probe weights.
+    valid: bool,
+}
+
+// Samples a single cascade `k` at `world_position` with toroidal wrapping, per-probe relocation,
+// inactive-probe skipping, front-hemisphere backface rejection (using geometric normal `N_geo`)
+// and Chebyshev visibility.
+fn gi_sample_cascade(
+    k: u32,
+    world_position: vec3<f32>,
+    N_geo: vec3<f32>,
+    V: vec3<f32>,
+    irr_oct: vec2<f32>,
+    irr_size: vec2<f32>,
+    vis_size: vec2<f32>,
+) -> GiProbeSample {
+    let cas = gi_probe_volume.cascades[k];
+    let spacing = cas.origin_spacing.w;
+    if (spacing <= 0.0) {
+        return GiProbeSample(vec3(0.0), 1.0, false);
+    }
+    let dims = cas.dims_row_offset.xyz;
+    let row_offset = cas.dims_row_offset.w;
+    let scroll = cas.scroll_base.xyz;
+    let state_base = cas.scroll_base.w;
+    let irr_inner = f32(gi_probe_volume.counts.y);
+    let vis_inner = gi_probe_volume.params.z;
+    let reloc_on = (gi_probe_volume.counts.z & 1u) != 0u;
+
+    // Cap bias to 0.08 m along a normal-heavy direction so coarser cascades (2.5 m, 6 m, 16 m)
+    // never push the sample point across 0.15 m walls or slabs.
+    let bias = min(gi_probe_volume.params.x * spacing, 0.08);
+    let biased = world_position + normalize(N_geo * 0.75 + V * 0.25) * bias;
+    // Probe space: logical probe (0,0,0) at 0.
+    let local = clamp((biased - cas.origin_spacing.xyz) / spacing - 0.5, vec3(0.0), vec3<f32>(dims - 1u));
     let base = min(vec3<u32>(local), dims - 1u);
     let alpha = local - vec3<f32>(base);
-    let irr_oct = gi_oct_encode(N);
 
     var sum = vec3(0.0);
+    var sky_sum = 0.0;
     var weight_sum = 0.0;
+    var raw_vis_sum = 0.0;
+    var front_weight_sum = 0.0;
+    var front_any = false;
     for (var i = 0u; i < 8u; i++) {
         let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
         let c = min(base + offset, dims - 1u);
-        let probe_position = volume.origin_spacing.xyz + (vec3<f32>(c) + 0.5) * spacing;
+        // Toroidal storage slot matching `ol_gi::CascadeState::storage_slot`.
+        let s = (c + scroll) % dims;
+        let slot_idx = s.x + dims.x * (s.y + dims.y * s.z);
+        let state = gi_probe_states[state_base + slot_idx];
+        // Skip probes classified inactive (trapped inside solid geometry).
+        if (state.w < 0.0) {
+            continue;
+        }
+        let reloc = select(vec3(0.0), state.xyz, reloc_on);
+        let probe_position = cas.origin_spacing.xyz + (vec3<f32>(c) + 0.5) * spacing + reloc;
 
-        // Smooth back-face: probes behind the surface fade, never fully (DDGI's (x+1)/2 squared + 0.2).
+        // Strict front-hemisphere backface rejection (Majercik et al. 2021 / RTXGI 1.2): probes
+        // behind the geometric surface plane cannot illuminate a thin-walled interior from outside
+        // (no +0.2 floor, which leaks roof-edge exterior probes into wall/ceiling junctions).
         let true_dir = normalize(probe_position - world_position);
-        var w = (dot(true_dir, N) + 1.0) * 0.5;
-        w = w * w + 0.2;
+        let n_dot = dot(true_dir, N_geo);
+        if (n_dot <= 0.0) {
+            continue;
+        }
+        let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
+        let tri_w = tri.x * tri.y * tri.z;
+        if (tri_w > 0.0) {
+            front_any = true;
+        }
+        let front_w = smoothstep(0.0, 0.2, n_dot);
 
-        // Chebyshev visibility from the probe's distance moments towards the biased point.
+        // Chebyshev visibility from the probe's distance moments towards the biased point, with a
+        // world-space-capped minimum variance floor (~3-3.5 cm) so coarse cascades never blow open
+        // 0.15 m walls while thin rugs/furniture stay free of variance collapse.
         let to_point = biased - probe_position;
         let distance = max(length(to_point), 0.0001);
         let moments = textureSampleLevel(
             gi_probe_visibility_atlas,
             gi_probe_sampler,
-            gi_atlas_uv(c, gi_oct_encode(to_point / distance), vis_inner, vis_size),
+            gi_cascade_atlas_uv(s, dims.x, row_offset, gi_oct_encode(to_point / distance), vis_inner, vis_size),
             0.0,
         ).rg;
+        var raw_vis_w = 1.0;
         if (distance > moments.x) {
-            let variance = abs(moments.x * moments.x - moments.y);
+            let min_std = min(0.03 * spacing, 0.035);
+            let min_var = min_std * min_std;
+            let variance = max(abs(moments.x * moments.x - moments.y), min_var);
             let d = distance - moments.x;
             let chebyshev = variance / (variance + d * d);
-            w *= max(chebyshev * chebyshev * chebyshev, 0.0);
+            raw_vis_w = max(chebyshev * chebyshev * chebyshev, 0.0);
         }
-        w = max(w, 0.000001);
-        // Crush tiny weights (light leaking through a tiny visibility is very visible).
+        // Crush tiny visibility weights for relative probe selection only (so occluded outdoor
+        // probes lose to visible indoor probes without turning slight grazing self-shadowing
+        // into dark patches via `conf`).
+        var vis_w = raw_vis_w;
         let crush = 0.2;
-        if (w < crush) {
-            w *= w * w / (crush * crush);
+        if (vis_w < crush) {
+            vis_w *= vis_w * vis_w / (crush * crush);
         }
-        let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
-        w *= tri.x * tri.y * tri.z;
+        let fw = front_w * tri_w;
+        let w = fw * vis_w;
+        front_weight_sum += fw;
+        raw_vis_sum += fw * raw_vis_w;
 
-        let irradiance = textureSampleLevel(
-            gi_probe_irradiance_atlas,
-            gi_probe_sampler,
-            gi_atlas_uv(c, irr_oct, irr_inner, irr_size),
-            0.0,
-        ).rgb;
-        sum += sqrt(max(irradiance, vec3(0.0))) * w;
-        weight_sum += w;
+        if (w > 0.0) {
+            let irr_tex = textureSampleLevel(
+                gi_probe_irradiance_atlas,
+                gi_probe_sampler,
+                gi_cascade_atlas_uv(s, dims.x, row_offset, irr_oct, irr_inner, irr_size),
+                0.0,
+            );
+            let sqrt_irr = sqrt(max(irr_tex.rgb, vec3(0.0)));
+            let sky_a = saturate(irr_tex.a);
+            sum += sqrt_irr * w;
+            sky_sum += sky_a * w;
+            weight_sum += w;
+        }
     }
-    if (weight_sum <= 0.0) {
-        return vec3(0.0);
+    if (weight_sum > 1e-6 && front_weight_sum > 1e-6) {
+        let s_rgb = sum / weight_sum;
+        let sky = saturate(sky_sum / weight_sum);
+        // Confidence from uncrushed Chebyshev^3 visibility ratio: seals 0.15 m walls (~5e-5)
+        // while avoiding false dark patches on grazing floors, rugs, and furniture (~0.008+).
+        let raw_vis_ratio = saturate(raw_vis_sum / front_weight_sum);
+        let conf = smoothstep(0.0, 0.004, raw_vis_ratio);
+        return GiProbeSample(s_rgb * s_rgb * gi_probe_volume.params.y * conf, sky * conf, true);
     }
-    let s = sum / weight_sum;
-    return s * s * volume.bias_intensity.y;
+    if (front_any) {
+        return GiProbeSample(vec3(0.0), 0.0, true);
+    }
+    return GiProbeSample(vec3(0.0), 0.0, false);
+}
+
+// Diffuse irradiance / pi and directional sky visibility at a surface point (shading normal N,
+// geometric normal N_geo, unit direction to the eye V), in the units of Bevy's environment map
+// diffuse: selects the finest cascade containing `world_position`, smoothly blends over its outer
+// 1-probe shell into the next coarser cascade, and walks all coarser cascades before returning a
+// dark occluded sample (never falling back to unoccluded sky inside a covered cascade).
+fn gi_probe_sample_geo(world_position: vec3<f32>, N: vec3<f32>, N_geo: vec3<f32>, V: vec3<f32>) -> GiProbeSample {
+    let count = min(gi_probe_volume.counts.x, 4u);
+    if (count == 0u || gi_probe_volume.counts.y == 0u) {
+        return GiProbeSample(vec3(0.0), 1.0, false);
+    }
+    let irr_oct = gi_oct_encode(N);
+    let irr_size = vec2<f32>(textureDimensions(gi_probe_irradiance_atlas));
+    let vis_size = vec2<f32>(textureDimensions(gi_probe_visibility_atlas));
+    var covered = false;
+
+    for (var k = 0u; k < count; k += 1u) {
+        let cas = gi_probe_volume.cascades[k];
+        let spacing = cas.origin_spacing.w;
+        if (spacing <= 0.0) {
+            continue;
+        }
+        let dims_f = vec3<f32>(cas.dims_row_offset.xyz);
+        let local_box = (world_position - cas.origin_spacing.xyz) / spacing;
+        if (any(local_box < vec3(0.0)) || any(local_box > dims_f)) {
+            continue;
+        }
+        covered = true;
+        let fine = gi_sample_cascade(k, world_position, N_geo, V, irr_oct, irr_size, vis_size);
+        if (!fine.valid) {
+            continue;
+        }
+        if (k + 1u < count) {
+            // Distance in probe cells from the cascade boundary; outermost probe centres sit at 0.5.
+            // Blend smoothly across a 2.5-cell shell (2.5 m in C0, 5 m in C1) so cascade handoffs
+            // never pop abruptly as the player walks toward a doorway or wall.
+            let edge_lo = min(local_box.x, min(local_box.y, local_box.z));
+            let edge_hi = min(dims_f.x - local_box.x, min(dims_f.y - local_box.y, dims_f.z - local_box.z));
+            let edge_dist = min(edge_lo, edge_hi);
+            if (edge_dist < 3.0) {
+                let coarse = gi_sample_cascade(k + 1u, world_position, N_geo, V, irr_oct, irr_size, vis_size);
+                if (coarse.valid) {
+                    let t = smoothstep(0.5, 3.0, edge_dist);
+                    return GiProbeSample(
+                        mix(coarse.irradiance, fine.irradiance, t),
+                        mix(coarse.sky_visibility, fine.sky_visibility, t),
+                        true,
+                    );
+                }
+            }
+        }
+        return fine;
+    }
+    if (covered) {
+        return GiProbeSample(vec3(0.0), 0.0, true);
+    }
+    return GiProbeSample(vec3(0.0), 1.0, false);
+}
+
+fn gi_probe_sample(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> GiProbeSample {
+    return gi_probe_sample_geo(world_position, N, N, V);
+}
+
+fn gi_probe_irradiance(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> vec3<f32> {
+    return gi_probe_sample(world_position, N, V).irradiance;
+}
+
+// Upper-hemisphere sky visibility in air/volumes (1.0 in open outdoor air over ground, 0.0 under
+// a roof/ceiling): x = sky_visibility, y = valid (0 or 1).
+fn gi_probe_sky_visibility(world_position: vec3<f32>) -> vec2<f32> {
+    if (!gi_probe_sky_occlusion_enabled() || !gi_probe_inside(world_position)) {
+        return vec2(1.0, 0.0);
+    }
+    let up = gi_probe_sample(world_position, vec3(0.0, 1.0, 0.0), vec3(0.0, 1.0, 0.0));
+    if (!up.valid) {
+        return vec2(0.0, 1.0);
+    }
+    return vec2(up.sky_visibility, 1.0);
 }

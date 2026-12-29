@@ -5,7 +5,7 @@ use bevy_ecs::{
     system::{Res, ResMut},
 };
 use bevy_mesh::{Indices, Mesh};
-use bevy_platform::collections::HashMap;
+use bevy_platform::collections::{HashMap, HashSet};
 use bevy_render::{
     diagnostic::{DiagnosticsRecorder, RecordDiagnostics},
     mesh::{
@@ -26,10 +26,32 @@ const MAX_COMPACTION_VERTICES_PER_FRAME: u32 = 400_000;
 /// two TLAS builds since we marked it for deletion is it safe to delete a BLAS.
 const TLAS_BUILDS_BEFORE_DELETION_ALLOWED: usize = 2;
 
+/// openlands patch (own, lighting-v2 Stage 3b): per-frame BLAS build budget so streaming
+/// exterior cells never hitch the frame by building hundreds of BLASes at once.
+#[derive(Resource, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct BlasBuildBudget {
+    /// Maximum number of BLAS builds submitted per frame (always builds at least 1 if queued).
+    pub max_meshes_per_frame: usize,
+    /// Soft vertex cap per frame after the first mesh in the batch.
+    pub max_vertices_per_frame: u32,
+}
+
+impl Default for BlasBuildBudget {
+    fn default() -> Self {
+        Self {
+            max_meshes_per_frame: 16,
+            max_vertices_per_frame: 120_000,
+        }
+    }
+}
+
 #[derive(Resource, Default)]
 pub struct BlasManager {
     blas: HashMap<AssetId<Mesh>, Blas>,
     compaction_queue: VecDeque<(AssetId<Mesh>, u32, bool)>,
+    /// openlands patch (own, lighting-v2 Stage 3b): FIFO queue of compatible meshes awaiting BLAS build.
+    pending_builds: VecDeque<AssetId<Mesh>>,
+    pending_set: HashSet<AssetId<Mesh>>,
     changed: Vec<AssetId<Mesh>>,
     /// BLAS that are pending deletion, one batch per TLAS build. The back batch collects
     /// retirements since the last build, and every batch ahead of it has one more build to wait
@@ -50,10 +72,59 @@ impl BlasManager {
         &self.changed
     }
 
+    /// Number of ray-tracing compatible meshes queued for budgeted BLAS builds.
+    pub fn pending_build_count(&self) -> usize {
+        self.pending_set.len()
+    }
+
     pub fn note_tlas_build(&mut self) {
         if !self.pending_deletions.is_empty() {
             self.pending_deletions.push_back(Vec::new());
         }
+    }
+
+    fn enqueue_build(&mut self, mesh: AssetId<Mesh>) {
+        if self.pending_set.insert(mesh) {
+            self.pending_builds.push_back(mesh);
+        }
+    }
+
+    fn cancel_build(&mut self, mesh: &AssetId<Mesh>) {
+        self.pending_set.remove(mesh);
+    }
+
+    /// Pops up to `budget` queued meshes whose vertex counts are provided by `vertex_count`.
+    /// Always pops at least one available mesh so a single large mesh never stalls the queue.
+    fn take_budgeted_builds<F>(&mut self, budget: BlasBuildBudget, mut vertex_count: F) -> Vec<AssetId<Mesh>>
+    where
+        F: FnMut(&AssetId<Mesh>) -> Option<u32>,
+    {
+        let max_meshes = budget.max_meshes_per_frame.max(1);
+        let mut selected = Vec::new();
+        let mut vertices = 0u32;
+        while selected.len() < max_meshes {
+            let Some(mesh) = self.pending_builds.front().copied() else {
+                break;
+            };
+            if !self.pending_set.contains(&mesh) {
+                self.pending_builds.pop_front();
+                continue;
+            }
+            let Some(verts) = vertex_count(&mesh) else {
+                // Mesh was unloaded or is no longer allocated in `MeshAllocator`: drop it.
+                self.pending_builds.pop_front();
+                self.pending_set.remove(&mesh);
+                continue;
+            };
+            if !selected.is_empty() && vertices.saturating_add(verts) > budget.max_vertices_per_frame {
+                break;
+            }
+            self.pending_builds.pop_front();
+            self.pending_set.remove(&mesh);
+            selected.push(mesh);
+            vertices = vertices.saturating_add(verts);
+        }
+        selected
     }
 
     fn insert(&mut self, mesh: AssetId<Mesh>, blas: Blas) {
@@ -65,6 +136,7 @@ impl BlasManager {
     }
 
     fn remove(&mut self, mesh: AssetId<Mesh>) {
+        self.cancel_build(&mesh);
         self.changed.push(mesh);
 
         if let Some(removed) = self.blas.remove(&mesh) {
@@ -82,6 +154,7 @@ impl BlasManager {
 
 pub fn prepare_raytracing_blas(
     mut blas_manager: ResMut<BlasManager>,
+    budget: Res<BlasBuildBudget>,
     extracted_meshes: Res<ExtractedAssets<RenderMesh>>,
     mesh_allocator: Res<MeshAllocator>,
     render_device: Res<RenderDevice>,
@@ -99,30 +172,45 @@ pub fn prepare_raytracing_blas(
         blas_manager.remove(*asset_id);
     }
 
-    if extracted_meshes.extracted.is_empty() {
+    // Queue newly extracted raytracing-compatible meshes instead of building all in one frame.
+    for (asset_id, mesh) in &extracted_meshes.extracted {
+        if is_mesh_raytracing_compatible(mesh) {
+            blas_manager.enqueue_build(*asset_id);
+        }
+    }
+
+    let selected = blas_manager.take_budgeted_builds(*budget, |asset_id| {
+        let v = mesh_allocator.mesh_vertex_slice(asset_id)?;
+        let _i = mesh_allocator.mesh_index_slice(asset_id)?;
+        Some(v.range.len() as u32)
+    });
+
+    if selected.is_empty() {
         return;
     }
 
-    // Create new BLAS for added or changed meshes
-    let blas_resources = extracted_meshes
-        .extracted
-        .iter()
-        .filter(|(_, mesh)| is_mesh_raytracing_compatible(mesh))
-        .map(|(asset_id, _)| {
-            let vertex_slice = mesh_allocator.mesh_vertex_slice(asset_id).unwrap();
-            let index_slice = mesh_allocator.mesh_index_slice(asset_id).unwrap();
+    // Allocate new BLAS for the budgeted batch
+    let blas_resources = selected
+        .into_iter()
+        .filter_map(|asset_id| {
+            let vertex_slice = mesh_allocator.mesh_vertex_slice(&asset_id)?;
+            let index_slice = mesh_allocator.mesh_index_slice(&asset_id)?;
 
             let (blas, blas_size) =
-                allocate_blas(&vertex_slice, &index_slice, asset_id, &render_device);
+                allocate_blas(&vertex_slice, &index_slice, &asset_id, &render_device);
 
-            blas_manager.insert(*asset_id, blas);
+            blas_manager.insert(asset_id, blas);
             blas_manager
                 .compaction_queue
-                .push_back((*asset_id, blas_size.vertex_count, false));
+                .push_back((asset_id, blas_size.vertex_count, false));
 
-            (*asset_id, vertex_slice, index_slice, blas_size)
+            Some((asset_id, vertex_slice, index_slice, blas_size))
         })
         .collect::<Vec<_>>();
+
+    if blas_resources.is_empty() {
+        return;
+    }
 
     // Build geometry into each BLAS
     let build_entries = blas_resources
@@ -259,4 +347,56 @@ fn is_mesh_raytracing_compatible(mesh: &Mesh) -> bool {
         ]);
     let indexed_32 = matches!(mesh.indices(), Some(Indices::U32(..)));
     mesh.enable_raytracing && triangle_list && vertex_attributes && indexed_32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy_asset::uuid::Uuid;
+
+    fn id(n: u128) -> AssetId<Mesh> {
+        AssetId::Uuid {
+            uuid: Uuid::from_u128(n + 1),
+        }
+    }
+
+    #[test]
+    fn blas_budget_caps_meshes_and_vertices_per_frame() {
+        let mut mgr = BlasManager::default();
+        for i in 0..10 {
+            mgr.enqueue_build(id(i));
+        }
+        // Deduping an already queued mesh does not duplicate it.
+        mgr.enqueue_build(id(0));
+        assert_eq!(mgr.pending_build_count(), 10);
+
+        // Cancel mesh 1 before its turn.
+        mgr.remove(id(1));
+        assert_eq!(mgr.pending_build_count(), 9);
+
+        let budget = BlasBuildBudget {
+            max_meshes_per_frame: 3,
+            max_vertices_per_frame: 2_500,
+        };
+        // Frame 1: 1000 + 1000 = 2000 <= 2500, 3rd would exceed 2500 -> takes 2 (id 0, id 2).
+        let b1 = mgr.take_budgeted_builds(budget, |_| Some(1_000));
+        assert_eq!(b1, vec![id(0), id(2)]);
+        assert_eq!(mgr.pending_build_count(), 7);
+
+        // Giant mesh (5000 > 2500) still makes forward progress as the first mesh of its batch.
+        let b2 = mgr.take_budgeted_builds(budget, |m| {
+            if *m == id(3) {
+                Some(5_000)
+            } else {
+                Some(1_000)
+            }
+        });
+        assert_eq!(b2, vec![id(3)]);
+        assert_eq!(mgr.pending_build_count(), 6);
+
+        // Unloaded mesh (None) is dropped cleanly without counting against the budget.
+        let b3 = mgr.take_budgeted_builds(budget, |m| if *m == id(4) { None } else { Some(500) });
+        assert_eq!(b3, vec![id(5), id(6), id(7)]);
+        assert_eq!(mgr.pending_build_count(), 2);
+    }
 }

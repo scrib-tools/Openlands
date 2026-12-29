@@ -213,17 +213,17 @@ pub fn run(vfs: Arc<Vfs>, options: ViewOptions) -> Result<(), Box<dyn std::error
 /// The lamp shadows' world-geometry mark (local-shadows spec §3.1, BG-113): in this viewer nothing
 /// placed moves but a door, so every other model root is `Static` (the streamed game marks the same
 /// classes, `mw_exterior_bevy` `lamp_shadow_mobility`; items there follow their physics body, here
-/// they have none). Without it `shadow.lamp.v2` drew every wall as a dynamic caster (SH-46 log
+/// they have none). Without it the lamp shadows drew every wall as a dynamic caster (SH-46 log
 /// 2026-11-30: static fill 0 %, live 100 %, 18 faces without a tile).
 fn mark_static(commands: &mut Commands, root: Entity, kind: BaseKind) {
     if kind != BaseKind::Door {
-        commands.entity(root).insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Static);
+        commands.entity(root).insert(ol_sky_bevy::LampShadowMobility::Static);
     }
 }
 
 /// NIF-animated nodes move under their static root (the nearest mark wins), as in the game.
 fn animated_nodes_move(add: On<Add<mw_assets::NodeAnimation>>, mut commands: Commands) {
-    commands.entity(add.entity).try_insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Movable);
+    commands.entity(add.entity).try_insert(ol_sky_bevy::LampShadowMobility::Movable);
 }
 
 fn spawn(
@@ -407,7 +407,7 @@ fn despawn_point_lights(mut commands: Commands, lights: Query<Entity, Added<Poin
 #[cfg(test)]
 mod tests {
     use super::*;
-    use ol_sky_bevy::lamp_cache::LampShadowMobility;
+    use ol_sky_bevy::LampShadowMobility;
 
     /// BG-113: every placed model but a door is lamp-shadow world geometry; a NIF-animated node
     /// under it moves.

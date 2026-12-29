@@ -174,9 +174,9 @@ fn irradiance_texels_are_cosine_weighted_means() {
     assert_eq!(irradiance_texel(Vec3::Y, &one_sided), Vec3::ONE);
     assert_eq!(irradiance_texel(Vec3::NEG_Y, &one_sided), Vec3::ZERO);
     assert_eq!(irradiance_texel(Vec3::X, &one_sided), Vec3::ZERO);
-    // Visibility texels use a much sharper lobe.
+    // Visibility texels use a much sharper lobe (cos^36 vs cos).
     let (cos, sharp) = texel_weights(Vec3::Y, Vec3::new(0.0, 0.9, 0.436).normalize());
-    assert!(sharp < cos * 0.1);
+    assert!(sharp < cos * 0.05);
 }
 
 #[test]
@@ -299,4 +299,296 @@ fn changed_lights_lower_hysteresis_in_their_range() {
     assert_eq!(probe_hysteresis(far, &[light], 0.95, 0.8), 0.95);
     assert_eq!(probe_hysteresis(near, &[light], 0.5, 0.8), 0.5, "never raises it");
     assert_eq!(probe_hysteresis(near, &[], 0.95, 0.8), 0.95);
+}
+
+#[test]
+fn sky_visibility_texel_and_history_encoding() {
+    let dirs = fibonacci_sphere(64);
+    let all_sky: Vec<(Vec3, bool)> = dirs.iter().map(|&d| (d, true)).collect();
+    let closed_room: Vec<(Vec3, bool)> = dirs.iter().map(|&d| (d, false)).collect();
+    let upper_sky: Vec<(Vec3, bool)> = dirs.iter().map(|&d| (d, d.y > 0.0)).collect();
+
+    assert!((sky_visibility_texel(Vec3::Y, &all_sky) - 1.0).abs() < 1e-5);
+    assert_eq!(sky_visibility_texel(Vec3::Y, &closed_room), 0.0);
+    assert!((sky_visibility_texel(Vec3::Y, &upper_sky) - 1.0).abs() < 1e-5, "upward normal sees full upper hemisphere");
+    assert_eq!(sky_visibility_texel(Vec3::NEG_Y, &upper_sky), 0.0, "downward normal sees none of upper sky");
+    let wall = sky_visibility_texel(Vec3::X, &upper_sky);
+    assert!((wall - 0.5).abs() < 0.06, "vertical wall sees ~half sky, got {wall}");
+
+    // History encoding must distinguish closed room (sky_vis == 0.0) from untraced (0.0),
+    // and round-trip sample count 1..=MAX_SAMPLE_COUNT cleanly alongside sky_vis.
+    assert_eq!(decode_history_sky_vis(0.0), None);
+    assert_eq!(decode_history_meta(0.0), None);
+    assert_eq!(decode_history_meta(1.5), None);
+    assert_eq!(decode_history_sky_vis(encode_history_sky_vis(0.0)), Some(0.0));
+    let decoded = decode_history_sky_vis(encode_history_sky_vis(0.42)).expect("traced");
+    assert!((decoded - 0.42).abs() < 1e-6, "round-trip 0.42, got {decoded}");
+    assert_eq!(decode_history_sky_vis(encode_history_sky_vis(1.0)), Some(1.0));
+    for n in [1u32, 2, 7, 20, MAX_SAMPLE_COUNT] {
+        for sv in [0.0f32, 0.37, 1.0] {
+            let enc = encode_history_meta(sv, n);
+            let (dec_sv, dec_n) = decode_history_meta(enc).expect("valid meta");
+            assert_eq!(dec_n, n, "sample count round-trip for n={n} sv={sv}");
+            assert!((dec_sv - sv).abs() < 1e-5, "sky_vis round-trip for n={n} sv={sv}: got {dec_sv}");
+        }
+    }
+    assert_eq!(adaptive_hysteresis(1, 0.95), 0.0);
+    assert!((adaptive_hysteresis(2, 0.95) - 0.5).abs() < 1e-6);
+    assert!((adaptive_hysteresis(4, 0.95) - 0.75).abs() < 1e-6);
+    assert!((adaptive_hysteresis(20, 0.95) - 0.95).abs() < 1e-6);
+    assert!((adaptive_hysteresis(64, 0.95) - 0.95).abs() < 1e-6);
+
+    // Probe direction split: fixed prefix + rotated suffix, all unit vectors.
+    assert_eq!(fixed_ray_count(128), 32);
+    assert_eq!(fixed_ray_count(64), 32);
+    assert_eq!(fixed_ray_count(32), 16);
+    let dirs_128 = probe_directions(128);
+    assert_eq!(dirs_128.len(), 128);
+    assert!(dirs_128.iter().all(|d| (d.length() - 1.0).abs() < 1e-5));
+}
+
+#[test]
+fn probe_classification_and_relocation() {
+    assert_eq!(classify_probe(0, 64), STATE_ACTIVE);
+    assert_eq!(classify_probe(15, 64), STATE_ACTIVE);
+    assert_eq!(classify_probe(16, 64), STATE_INACTIVE, "exactly 25% backfaces marks inactive");
+    assert_eq!(classify_probe(64, 64), STATE_INACTIVE);
+
+    // Probe trapped inside a thin wall: closest backface is +X at 0.08 m -> pushes along +X by 0.08 + 0.10 = 0.18 m.
+    let mut trapped_hits = Vec::new();
+    for i in 0..8 {
+        let dir = if i == 0 { Vec3::X } else { Vec3::NEG_X };
+        let dist = if i == 0 { 0.08 } else { 0.4 };
+        trapped_hits.push(ProbeRayHit { dir, dist, backface: true });
+    }
+    let (offset, state) = relocate_probe(Vec3::ZERO, 1.0, &trapped_hits);
+    assert_eq!(state, STATE_INACTIVE);
+    assert!((offset - Vec3::new(0.18, 0.0, 0.0)).length() < 1e-5, "escaped toward nearest backface: {offset}");
+
+    // Deep inside geometry (> max_offset): stays clamped without jumping across thin walls.
+    let deep_hits = vec![ProbeRayHit { dir: Vec3::Y, dist: 5.0, backface: true }; 8];
+    let (clamped, state) = relocate_probe(Vec3::ZERO, 2.0, &deep_hits);
+    assert_eq!(state, STATE_INACTIVE);
+    assert!(clamped.abs().max_element() <= 0.40 + 1e-5, "clamped within 0.40 m, got {clamped}");
+
+    // Probe grazing a frontface wall at +Z (0.05 m) with open space at -Z (4.0 m) nudges straight
+    // along -Z without drifting sideways toward an arbitrary distant sky ray.
+    let grazing_hits = vec![
+        ProbeRayHit { dir: Vec3::Z, dist: 0.05, backface: false },
+        ProbeRayHit { dir: Vec3::NEG_Z, dist: 4.0, backface: false },
+        ProbeRayHit { dir: Vec3::new(0.8, 0.6, 0.0).normalize(), dist: 1e20, backface: false },
+        ProbeRayHit { dir: Vec3::NEG_X, dist: 2.0, backface: false },
+    ];
+    let (nudged, state) = relocate_probe(Vec3::ZERO, 1.0, &grazing_hits);
+    assert_eq!(state, STATE_ACTIVE);
+    assert!(nudged.z < -0.15, "pushed away from close frontface: {nudged}");
+    assert!(nudged.x.abs() < 1e-5 && nudged.y.abs() < 1e-5, "no sideways drift toward sky ray: {nudged}");
+
+    // Floor-clamped probe (y offset already at +0.40 m, still 0.20 m < 0.25 m above floor):
+    // must remain completely stationary with zero lateral random walk.
+    let floor_hits = vec![
+        ProbeRayHit { dir: Vec3::NEG_Y, dist: 0.20, backface: false },
+        ProbeRayHit { dir: Vec3::Y, dist: 3.0, backface: false },
+        ProbeRayHit { dir: Vec3::new(0.9, 0.436, 0.0).normalize(), dist: 1e20, backface: false },
+    ];
+    let (pinned, state) = relocate_probe(Vec3::new(0.0, 0.40, 0.0), 1.0, &floor_hits);
+    assert_eq!(state, STATE_ACTIVE);
+    assert!((pinned - Vec3::new(0.0, 0.40, 0.0)).length() < 1e-5, "floor-clamped probe stays put: {pinned}");
+
+    // Probe completely clear relaxes back toward lattice centre.
+    let clear_hits = vec![ProbeRayHit { dir: Vec3::Y, dist: 5.0, backface: false }; 8];
+    let (relaxed, state) = relocate_probe(Vec3::new(0.2, 0.0, 0.0), 1.0, &clear_hits);
+    assert_eq!(state, STATE_ACTIVE);
+    assert!(relaxed.length() < 1e-5, "relaxed back to centre: {relaxed}");
+}
+
+#[test]
+fn toroidal_cascade_preserves_identity_and_floating_origin() {
+    use glam::{DVec3, IVec3};
+
+    let dims = UVec3::new(4, 2, 4);
+    let mut cas = CascadeState::new(dims, 1.0);
+    // Initial snap around negative world coordinates (tests Euclidean modulo!).
+    let init = cas.update_camera(DVec3::new(-3.2, 0.4, -7.8));
+    assert!(init.full_reset);
+    assert_eq!(init.invalidated, 32);
+    assert_eq!(cas.dirty_count(), 32);
+
+    // Every logical coordinate round-trips through storage_slot <-> logical_coord.
+    for z in 0..dims.z {
+        for y in 0..dims.y {
+            for x in 0..dims.x {
+                let c = UVec3::new(x, y, z);
+                assert_eq!(cas.logical_coord(cas.storage_slot(c)), c);
+            }
+        }
+    }
+
+    // Drain initial dirty queue.
+    let mut dispatch = Vec::new();
+    let mut taken = Vec::new();
+    cas.take_dirty(0, 64, &mut dispatch, &mut taken);
+    cas.clear_taken_dirty(&taken);
+    assert_eq!(dispatch.len(), 32);
+    assert_eq!(cas.dirty_count(), 0);
+
+    // Record world-cell -> storage-slot mapping before moving +1 cell in X.
+    let prev_origin = cas.origin_cell();
+    let world_cell_1 = prev_origin + IVec3::new(1, 0, 2);
+    let slot_before = cas.storage_slot(UVec3::new(1, 0, 2));
+
+    // Move camera +1.1 m in X (past the 0.25-cell hysteresis deadband): origin_cell shifts by +1 in X; only 2*4 = 8 probes invalidated!
+    let step = cas.update_camera(DVec3::new(-2.1, 0.4, -7.8));
+    assert!(!step.full_reset);
+    assert_eq!(step.invalidated, 8, "only the newly entered X slice is invalidated");
+    assert_eq!(cas.origin_cell(), prev_origin + IVec3::X);
+
+    // The overlapping probe (now at logical x=0) must occupy the EXACT SAME storage slot!
+    let new_logical = (world_cell_1 - cas.origin_cell()).as_uvec3();
+    assert_eq!(new_logical, UVec3::new(0, 0, 2));
+    assert_eq!(cas.storage_slot(new_logical), slot_before, "toroidal scroll preserves probe slot");
+
+    // Floating-origin rebase: shift render-space world_origin by +1024 m while camera_world is unchanged.
+    let origin_before = cas.origin_render(DVec3::ZERO);
+    let origin_after = cas.origin_render(DVec3::new(1024.0, 0.0, -512.0));
+    assert!((origin_after - (origin_before - Vec3::new(1024.0, 0.0, -512.0))).length() < 1e-4);
+    let no_scroll = cas.update_camera(DVec3::new(-2.1, 0.4, -7.8));
+    assert_eq!(no_scroll, ScrollResult::default(), "origin rebase causes zero spurious scroll");
+
+    // Teleport (> dims) triggers full reset.
+    let tele = cas.update_camera(DVec3::new(100.0, 0.4, -7.8));
+    assert!(tele.full_reset);
+    assert_eq!(tele.invalidated, 32);
+}
+
+#[test]
+fn cascade_rig_layout_and_dispatch_priority() {
+    use glam::DVec3;
+
+    let mut rig = CascadeRig::default_open_world();
+    assert_eq!(rig.len(), 4);
+    assert_eq!(rig.total_probes(), 4 * 20 * 8 * 20);
+    assert_eq!(rig.row_offset(0), 0);
+    assert_eq!(rig.row_offset(1), 20);
+    assert_eq!(rig.row_offset(3), 60);
+    assert_eq!(rig.state_base(2), 6400);
+    assert_eq!(rig.atlas_sizes(), (UVec2::new(1280, 640), UVec2::new(2560, 1280)));
+
+    // Pack / unpack round-trip.
+    let word = pack_dispatch(3, 1234, true);
+    assert_eq!(unpack_dispatch(word), (3, 1234, true));
+    let word2 = pack_dispatch(1, 42, false);
+    assert_eq!(unpack_dispatch(word2), (1, 42, false));
+
+    // Initial camera snap marks all probes dirty; build_dispatch drains finest cascade first.
+    let resets = rig.update_camera(DVec3::new(10.0, 2.0, 10.0));
+    assert!(resets.iter().all(|&r| r));
+    let batch = rig.build_dispatch(512);
+    assert_eq!(batch.len(), 512);
+    assert!(batch.iter().all(|&w| {
+        let (c, _, reset) = unpack_dispatch(w);
+        c == 0 && reset
+    }));
+
+    // After draining all dirty probes (12,800 / 512 = 25 batches total), steady-state budget splits
+    // by CASCADE_WEIGHTS [4, 2, 1, 1].
+    for _ in 0..24 {
+        let _ = rig.build_dispatch(512);
+    }
+    let steady = rig.build_dispatch(512);
+    assert_eq!(steady.len(), 512);
+    let mut counts = [0u32; 4];
+    for &w in &steady {
+        let (c, _, reset) = unpack_dispatch(w);
+        assert!(!reset);
+        counts[usize::from(c)] += 1;
+    }
+    assert_eq!(counts, [256, 128, 64, 64]);
+}
+
+#[test]
+fn dispatch_slots_are_unique_after_scroll_and_hysteresis_blocks_jitter() {
+    use std::collections::HashSet;
+    use glam::DVec3;
+
+    let mut rig = CascadeRig::default_open_world();
+    let _ = rig.update_camera(DVec3::new(10.5, 2.5, 10.5));
+    // Drain initial dirty queue across all 4 cascades (12,800 probes).
+    for _ in 0..25 {
+        let _ = rig.build_dispatch(512);
+    }
+
+    // Small head-bob / jitter (±0.15 m across integer boundary 11.0) must not churn probes.
+    assert_eq!(rig.update_camera(DVec3::new(11.10, 2.5, 10.5)), [false; 4]);
+    assert_eq!(rig.cascades()[0].dirty_count(), 0);
+    assert_eq!(rig.update_camera(DVec3::new(10.90, 2.5, 10.5)), [false; 4]);
+    assert_eq!(rig.cascades()[0].dirty_count(), 0);
+
+    // Step +1 cell in X (20*8 = 160 dirty slots in cascade 0) and build a 512-probe dispatch mixing
+    // dirty resets and steady-state updates: every (cascade, slot) pair must be unique (B5).
+    let _ = rig.update_camera(DVec3::new(11.8, 2.5, 10.5));
+    assert_eq!(rig.cascades()[0].dirty_count(), 160);
+    let batch = rig.build_dispatch(512);
+    assert_eq!(batch.len(), 512);
+    let mut seen = HashSet::with_capacity(batch.len());
+    for &w in &batch {
+        let (c, slot, _) = unpack_dispatch(w);
+        assert!(seen.insert((c, slot)), "duplicate dispatch for cascade {c} slot {slot}");
+    }
+
+    // Moderate vertical jump (+9 m): resets cascade 0 (height 8 m) ONLY, not cascades 1..3.
+    let jump = rig.update_camera(DVec3::new(11.8, 11.5, 10.5));
+    assert_eq!(jump, [true, false, false, false]);
+}
+
+#[test]
+fn lighting_refresh_drains_all_initialized_cascades_without_reset_bit_or_duplicates() {
+    use std::collections::HashSet;
+    use glam::DVec3;
+
+    // Uninitialized cascades stay untouched by schedule_lighting_refresh.
+    let mut rig = CascadeRig::default_open_world();
+    rig.schedule_lighting_refresh();
+    assert_eq!(rig.refresh_remaining(), 0);
+
+    // Initialized cascades drain initial dirty queue first (12,800 / 2,560 = 5 batches).
+    let _ = rig.update_camera(DVec3::new(4.0, 1.0, 4.0));
+    assert_eq!(rig.dirty_count(), rig.total_probes());
+    for _ in 0..5 {
+        let _ = rig.build_dispatch(2560);
+    }
+    assert_eq!(rig.dirty_count(), 0);
+
+    // Schedule lighting refresh: all 12,800 probes queued without setting DISPATCH_RESET_BIT.
+    rig.schedule_lighting_refresh();
+    assert_eq!(rig.refresh_remaining(), rig.total_probes());
+    assert_eq!(rig.dirty_count(), 0);
+
+    let mut seen_all = HashSet::with_capacity(rig.total_probes() as usize);
+    for _ in 0..5 {
+        let batch = rig.build_dispatch(2560);
+        assert_eq!(batch.len(), 2560);
+        for &w in &batch {
+            let (c, slot, reset) = unpack_dispatch(w);
+            assert!(!reset, "lighting refresh must NOT set DISPATCH_RESET_BIT");
+            assert!(seen_all.insert((c, slot)), "duplicate slot ({c}, {slot}) across refresh");
+        }
+    }
+    assert_eq!(seen_all.len(), rig.total_probes() as usize);
+    assert_eq!(rig.refresh_remaining(), 0);
+
+    // Fixed single-volume interior: schedule_lighting_refresh + budget > total_probes must not
+    // duplicate slots when Pass 2 runs in the same dispatch.
+    let mut fixed = CascadeRig::single_fixed(UVec3::new(4, 2, 4), 1.0, Vec3::ZERO);
+    fixed.schedule_lighting_refresh();
+    assert_eq!(fixed.refresh_remaining(), 32);
+    let batch = fixed.build_dispatch(64);
+    assert_eq!(batch.len(), 32);
+    let mut fixed_seen = HashSet::new();
+    for &w in &batch {
+        let (c, slot, reset) = unpack_dispatch(w);
+        assert!(!reset);
+        assert!(fixed_seen.insert((c, slot)), "duplicate slot in fixed refresh");
+    }
+    assert_eq!(fixed.refresh_remaining(), 0);
 }

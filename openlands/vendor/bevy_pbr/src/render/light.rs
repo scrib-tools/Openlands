@@ -1,8 +1,4 @@
 use crate::*;
-// openlands patch (own, CW-4: lamp shadow cache)
-use super::point_shadow_cache::{
-    point_shadow_lists_cover, CachedLightInputs,
-};
 use alloc::sync::Arc;
 use bevy_asset::UntypedAssetId;
 use bevy_camera::primitives::{
@@ -14,7 +10,7 @@ use bevy_camera::visibility::{
 };
 use bevy_camera::{Camera, Camera3d, RenderTarget, ShadowLodOrigin};
 use bevy_color::ColorToComponents;
-// openlands patch (#26161, CW-13a: batched point shadow pass)
+// openlands patch (#26161)
 use bevy_core_pipeline::schedule::{Core3dShadows, RootNonCameraView, SkipRootViewRendering};
 use bevy_derive::{Deref, DerefMut};
 use bevy_ecs::schedule::ScheduleLabel;
@@ -42,7 +38,7 @@ use bevy_mesh::{Mesh3d, MeshVertexBufferLayoutRef};
 use bevy_platform::collections::{HashMap, HashSet};
 use bevy_platform::hash::FixedHasher;
 use bevy_render::batching::gpu_preprocessing::{
-    BatchedInstanceBuffers, BuildIndirectParametersMetadata, IndirectParametersBuffers,
+    BuildIndirectParametersMetadata, IndirectParametersBuffers,
 };
 use bevy_render::camera::{DirtySpecializations, PendingQueues};
 use bevy_render::diagnostic::RecordDiagnostics;
@@ -54,7 +50,7 @@ use bevy_render::occlusion_culling::{
 use bevy_render::sync_world::{MainEntity, MainEntityHashMap, MainEntityHashSet, RenderEntity};
 use bevy_render::view::{
     RenderExtractedShadowMapVisibleEntities, RenderShadowLodOrigin, RenderShadowMapVisibleEntities,
-    RenderViewLodOrigins, RenderVisibleEntities, ViewUniformOffset,
+    RenderViewLodOrigins, RenderVisibleEntities,
     VisibilityExtractionSystemParam,
 };
 use bevy_render::{
@@ -438,7 +434,7 @@ pub fn extract_lights(
                 Entity,
                 RenderEntity,
                 Ref<PointLight>,
-                // openlands patch (own, CW-4: lamp shadow cache): `Ref` (was `&`)
+                // openlands patch (own, CW-13b: 2D atlas): `Ref` (was `&`)
                 Ref<CubemapVisibleEntities>,
                 Ref<GlobalTransform>,
                 Ref<ViewVisibility>,
@@ -446,12 +442,11 @@ pub fn extract_lights(
                 Option<Ref<RenderLayers>>,
                 Option<Ref<VolumetricLight>>,
                 Option<Ref<PointLightShadowFade>>,
-                // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas)
-                (Option<Ref<CachedPointShadowMap>>, Option<Ref<AtlasPointShadowMap>>),
+                // openlands patch (own, CW-13b: 2D atlas)
+                Option<Ref<AtlasPointShadowMap>>,
             ),
             Or<(
-                // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas)
-                Changed<CachedPointShadowMap>,
+                // openlands patch (own, CW-13b: 2D atlas)
                 Changed<AtlasPointShadowMap>,
                 Changed<PointLight>,
                 Changed<CubemapVisibleEntities>,
@@ -561,17 +556,11 @@ pub fn extract_lights(
         Query<(), With<ExtractedPointLight>>,
         Local<EntityHashMap<u64>>,
     ),
-    // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas): every visible
-    // cached/atlas lamp, and the view faces its lists were last extracted for.
-    (cached_lamps, mut cached_list_faces): (
+    // openlands patch (own, CW-13b: 2D atlas): every visible atlas lamp, and the view faces its
+    // lists were last extracted for.
+    (atlas_lamps, mut atlas_list_faces): (
         Extract<
-            Query<
-                (RenderEntity, &ViewVisibility),
-                (
-                    With<PointLight>,
-                    Or<(With<CachedPointShadowMap>, With<AtlasPointShadowMap>)>,
-                ),
-            >,
+            Query<(RenderEntity, &ViewVisibility), (With<PointLight>, With<AtlasPointShadowMap>)>,
         >,
         Local<EntityHashMap<u8>>,
     ),
@@ -597,14 +586,14 @@ pub fn extract_lights(
     let _ = &atlas_config;
 
     all_lights_found.clear();
-    // openlands patch (own, CW-4: lamp shadow cache): a cached lamp keeps its lists on frames it
+    // openlands patch (own, CW-13b: 2D atlas): an atlas lamp keeps its lists on frames it
     // is not re-extracted (its host fills `CubemapVisibleEntities` only when they change).
-    for (render_entity, view_visibility) in &cached_lamps {
+    for (render_entity, view_visibility) in &atlas_lamps {
         if view_visibility.get() {
             all_lights_found.insert(render_entity);
         }
     }
-    cached_list_faces.retain(|render_entity, _| all_lights_found.contains(render_entity));
+    atlas_list_faces.retain(|render_entity, _| all_lights_found.contains(render_entity));
 
     for (
         main_entity,
@@ -617,8 +606,8 @@ pub fn extract_lights(
         maybe_render_layers,
         volumetric_light,
         shadow_fade,
-        // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas)
-        (cached, atlas),
+        // openlands patch (own, CW-13b: 2D atlas)
+        atlas,
     ) in point_lights.iter()
     {
         if !view_visibility.get() {
@@ -628,13 +617,10 @@ pub fn extract_lights(
             continue;
         }
 
-        // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D atlas): a cached or
-        // atlas lamp is shaded as shadowed; its lists are extracted for its view faces only.
-        let cached_view_faces: Option<u8> = atlas
-            .as_ref()
-            .map(|a| a.sanitized().view_faces)
-            .or_else(|| cached.as_ref().map(|c| c.faces().view));
-        if point_light.shadow_maps_enabled || cached_view_faces.is_some() {
+        // openlands patch (own, CW-13b: 2D atlas): an atlas lamp is shaded as shadowed; its lists
+        // are extracted for its view faces only.
+        let atlas_view_faces: Option<u8> = atlas.as_ref().map(|a| a.sanitized().view_faces);
+        if point_light.shadow_maps_enabled || atlas_view_faces.is_some() {
             all_lights_found.insert(render_entity);
 
             // openlands patch: only rebuild RenderExtractedShadowMapVisibleEntities when the
@@ -644,10 +630,10 @@ pub fn extract_lights(
                 .light_entities
                 .get(&MainEntity::from(main_entity))
                 .copied();
-            // openlands patch (own, CW-4: lamp shadow cache): cached lamps are not hashed; their
+            // openlands patch (own, CW-13b: 2D atlas): atlas lamps are not hashed; their
             // lists change when the host writes them or the view faces change. Either path keeps
             // its lists only if they cover every face `prepare_lights` gives a view (six stock, the
-            // view faces cached): a view never exists without its list.
+            // view faces with an atlas): a view never exists without its list.
             let lists_cover = |faces: u8| {
                 existing_render_shadow_map_visible_entities
                     .get(render_entity)
@@ -655,11 +641,11 @@ pub fn extract_lights(
                         point_shadow_lists_cover(lists, MainEntity::from(main_entity), faces)
                     })
             };
-            let entities_unchanged = match cached_view_faces {
+            let entities_unchanged = match atlas_view_faces {
                 Some(view_mask) => {
                     lists_cover(view_mask)
                         && !cubemap_visible_entities.is_changed()
-                        && cached_list_faces.get(&render_entity) == Some(&view_mask)
+                        && atlas_list_faces.get(&render_entity) == Some(&view_mask)
                 }
                 None => {
                     lists_cover(ALL_POINT_SHADOW_FACES)
@@ -689,8 +675,8 @@ pub fn extract_lights(
                 };
 
                 for face_index in 0..6 {
-                    // openlands patch (own, CW-4 / CW-13b)
-                    if cached_view_faces.is_some_and(|mask| mask & (1 << face_index) == 0) {
+                    // openlands patch (own, CW-13b)
+                    if atlas_view_faces.is_some_and(|mask| mask & (1 << face_index) == 0) {
                         continue;
                     }
                     let retained_view_entity = RetainedViewEntity {
@@ -733,8 +719,8 @@ pub fn extract_lights(
                         view_entity.main_entity.entity() == main_entity
                             && view_entity.auxiliary_entity.is_none()
                             && view_entity.subview_index < 6
-                            // openlands patch (own, CW-4 / CW-13b)
-                            && atlas_face_listed(cached_view_faces, view_entity.subview_index)
+                            // openlands patch (own, CW-13b)
+                            && atlas_face_listed(atlas_view_faces, view_entity.subview_index)
                     });
                 render_shadow_map_visible_entities
                     .subviews
@@ -742,8 +728,8 @@ pub fn extract_lights(
                         view_entity.main_entity.entity() == main_entity
                             && view_entity.auxiliary_entity.is_none()
                             && view_entity.subview_index < 6
-                            // openlands patch (own, CW-4 / CW-13b)
-                            && atlas_face_listed(cached_view_faces, view_entity.subview_index)
+                            // openlands patch (own, CW-13b)
+                            && atlas_face_listed(atlas_view_faces, view_entity.subview_index)
                     });
 
                 let mut entity_commands = commands.entity(render_entity);
@@ -751,19 +737,19 @@ pub fn extract_lights(
                     render_extracted_shadow_map_visible_entities,
                     render_shadow_map_visible_entities,
                 ));
-                // openlands patch (own, CW-4 / CW-13b): the lists are keyed by the path that
+                // openlands patch (own, CW-13b): the lists are keyed by the path that
                 // extracted them.
-                match (cached_view_faces, current_entities_hash) {
+                match (atlas_view_faces, current_entities_hash) {
                     (Some(view_mask), _) => {
                         prev_light_entities.remove(&render_entity);
-                        cached_list_faces.insert(render_entity, view_mask);
+                        atlas_list_faces.insert(render_entity, view_mask);
                     }
                     (None, Some(hash)) => {
-                        cached_list_faces.remove(&render_entity);
+                        atlas_list_faces.remove(&render_entity);
                         prev_light_entities.insert(render_entity, hash);
                     }
                     (None, None) => {
-                        cached_list_faces.remove(&render_entity);
+                        atlas_list_faces.remove(&render_entity);
                         prev_light_entities.remove(&render_entity);
                     }
                 }
@@ -784,8 +770,7 @@ pub fn extract_lights(
                 .as_ref()
                 .is_some_and(DetectChanges::is_changed)
             || shadow_fade.as_ref().is_some_and(DetectChanges::is_changed)
-            // openlands patch (own, CW-4 / CW-13b): its shadow flag comes from cache/atlas.
-            || cached.as_ref().is_some_and(DetectChanges::is_added)
+            // openlands patch (own, CW-13b): its shadow flag comes from the atlas.
             || atlas.as_ref().is_some_and(DetectChanges::is_added);
 
         if light_changed {
@@ -799,8 +784,8 @@ pub fn extract_lights(
                 range: point_light.range,
                 radius: point_light.radius,
                 transform: *transform,
-                // openlands patch (own, CW-4 / CW-13b): `|| cached || atlas`
-                shadow_maps_enabled: point_light.shadow_maps_enabled || cached_view_faces.is_some(),
+                // openlands patch (own, CW-13b): `|| atlas`
+                shadow_maps_enabled: point_light.shadow_maps_enabled || atlas_view_faces.is_some(),
                 contact_shadows_enabled: point_light.contact_shadows_enabled,
                 shadow_depth_bias: point_light.shadow_depth_bias,
                 // The factor of SQRT_2 is for the worst-case diagonal offset; `prepare_lights`
@@ -1672,11 +1657,8 @@ pub fn skip_unchanged_shadow_views(
             &ShadowView,
             &LightEntity,
             Has<SkipRootViewRendering>,
-            // openlands patch (own, CW-13a: batched point shadow pass)
-            Has<RootNonCameraView>,
-            Has<BatchedShadowView>,
         ),
-        Or<(With<RootNonCameraView>, With<BatchedShadowView>)>,
+        With<RootNonCameraView>,
     >,
     main_entities: Query<&MainEntity>,
     bindings: Query<&ViewShadowBindings>,
@@ -1688,10 +1670,6 @@ pub fn skip_unchanged_shadow_views(
     // openlands patch (own: point shadow face culling)
     mut face_tracker: Local<PointShadowFaceCullTracker>,
     mut face_stats: ResMut<PointShadowFaceStats>,
-    // openlands patch (own, CW-4: lamp shadow cache)
-    mut cache: PointShadowCacheSkip,
-    // openlands patch (own, CW-13a: batched point shadow pass)
-    batched_pass: Option<Res<PointShadowBatchedPass>>,
 ) {
     use core::hash::{BuildHasher, Hash, Hasher};
     use ShadowFaceState::{Clean, Mandatory, Motion, SetChange};
@@ -1700,8 +1678,6 @@ pub fn skip_unchanged_shadow_views(
     let current_frame = *frame_counter;
     // openlands patch (own: point shadow face culling)
     *face_stats = PointShadowFaceStats::default();
-    // openlands patch (own, CW-13a: batched point shadow pass)
-    let use_batched = batched_pass.is_some_and(|b| b.0);
 
     // The shadow map textures this frame (shared by all cameras); without them,
     // nothing can be known to be unchanged.
@@ -1716,45 +1692,15 @@ pub fn skip_unchanged_shadow_views(
     let mut light_slots: HashMap<Entity, usize> = HashMap::default();
     let mut lights: Vec<(Option<MainEntity>, Vec<ShadowFace>)> = Vec::new();
 
-    for (view_entity, view, shadow_view, light, skipped, has_root, has_batched) in &views {
+    for (view_entity, view, shadow_view, light, skipped) in &views {
         let (light_entity, texture) = match *light {
             LightEntity::Point { light_entity, .. } => (light_entity, textures.map(|t| t.0)),
             LightEntity::Spot { light_entity } => (light_entity, textures.map(|t| t.1)),
             LightEntity::Directional { .. } => continue,
         };
-        // openlands patch (own, CW-13a: batched point shadow pass): route point/spot shadow
-        // views either through `record_batched_point_shadows` (`BatchedShadowView`, 1 encoder for
-        // all active views) or through stock `camera_driver` (`RootNonCameraView(Core3dShadows)`).
-        sync_batched_shadow_view_marker(
-            &mut commands,
-            view_entity,
-            use_batched,
-            has_root,
-            has_batched,
-        );
         let retained = view.retained_view_entity;
         live.insert(retained);
         face_stats.faces += 1;
-
-        // openlands patch (own, CW-4: lamp shadow cache): a cached lamp's mask decides; its
-        // faces are never hashed, budgeted or culled here.
-        if let Some(draw) = cache.draws(
-            light_entity,
-            main_entities.get(light_entity).ok().copied(),
-            view_entity,
-            retained,
-            phases.get(&retained),
-        ) {
-            if draw {
-                if skipped {
-                    commands.entity(view_entity).remove::<SkipRootViewRendering>();
-                }
-                face_stats.drawn += 1;
-            } else if !skipped {
-                commands.entity(view_entity).insert(SkipRootViewRendering);
-            }
-            continue;
-        }
 
         // openlands patch (own: point shadow face culling): no camera sees a receiver
         // of this face. Not drawn; its map and its keys in `rendered` stay as they are, so
@@ -2064,28 +2010,23 @@ pub fn prepare_lights(
         Query<&mut DirectionalLightViewEntities>,
     ),
     sorted_cameras: Res<SortedCameras>,
-    (gpu_preprocessing_support, decals, batched_pass): (
+    (gpu_preprocessing_support, decals): (
         Res<GpuPreprocessingSupport>,
         Option<Res<RenderClusteredDecals>>,
-        // openlands patch (own, CW-13a: batched point shadow pass)
-        Option<Res<PointShadowBatchedPass>>,
     ),
     (existing_shadow_views, mut light_key_cache, mut specialized_shadow_material_pipeline_cache): (
         Query<(&ShadowView, Option<&CachedShadowViewState>)>,
         ResMut<LightKeyCache>,
         ResMut<SpecializedShadowMaterialPipelineCache>,
     ),
-    // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D point shadow atlas)
-    (mut cache, mut atlas, mut lod_origins): (
-        PointShadowCachePrepare,
+    // openlands patch (own, CW-13b: 2D point shadow atlas)
+    (mut atlas, mut lod_origins): (
         PointShadowAtlasPrepare,
         Option<ResMut<RenderViewLodOrigins>>,
     ),
 ) {
     let views_iter = views.iter();
     let views_count = views_iter.len();
-    // openlands patch (own, CW-13a: batched point shadow pass)
-    let use_batched = batched_pass.is_some_and(|b| b.0);
     // openlands patch (own, CW-13b: 2D point shadow atlas)
     let atlas_enabled = atlas.is_enabled();
     let Some(mut view_gpu_lights_writer) =
@@ -2552,20 +2493,11 @@ pub fn prepare_lights(
             dimension: TextureDimension::D2,
             format: CORE_3D_SHADOW_MAP_FORMAT,
             label: Some("point_light_shadow_map_texture"),
-            // openlands patch (own, CW-4: lamp shadow cache): `| copy usages` once a cached lamp exists
-            usage: TextureUsages::RENDER_ATTACHMENT
-                | TextureUsages::TEXTURE_BINDING
-                | cache.live_texture_usage(),
+            usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         },
     );
 
-    // openlands patch (own, CW-4: lamp shadow cache)
-    cache.begin_frame(
-        &render_device,
-        &point_light_depth_texture,
-        point_light_shadow_map.size as u32,
-    );
     // openlands patch (own, CW-13b: 2D point shadow atlas)
     atlas.begin_frame(&render_device, &render_queue, point_light_shadow_bound);
 
@@ -2661,7 +2593,7 @@ pub fn prepare_lights(
         ) = point_lights.get_mut(*light_entity).unwrap();
 
         // openlands patch (own, CW-13b: 2D point shadow atlas): an atlas-managed lamp has views
-        // only for its active draw/linger faces; stock/CW-4 cube path skips it.
+        // only for its active draw/linger faces; the stock cube path skips it.
         if light.shadow_maps_enabled
             && atlas.prepare_light(
                 &mut commands,
@@ -2695,35 +2627,6 @@ pub fn prepare_lights(
             continue;
         }
 
-        // openlands patch (own, CW-4: lamp shadow cache): a cached lamp has views for its view
-        // faces only; a lamp no longer cached loses them before the stock path spawns six.
-        if light.shadow_maps_enabled
-            && cache.prepare_light(
-                &mut commands,
-                &CachedLightInputs {
-                    light_entity: *light_entity,
-                    light_main_entity: *light_main_entity,
-                    light,
-                    light_render_layers,
-                    light_index: global_clusterable_object_meta
-                        .entity_to_index
-                        .get(light_entity)
-                        .copied(),
-                    cube_face_rotations: &cube_face_rotations,
-                    texture: &point_light_depth_texture,
-                    map_size: point_light_shadow_map.size as u32,
-                    gpu_mode: gpu_preprocessing_support.max_supported_mode,
-                    use_batched,
-                },
-                &mut point_and_spot_light_view_entities.0,
-                &mut shadow_render_phases,
-                &mut live_shadow_mapping_lights,
-                lod_origins.as_deref_mut(),
-            )
-        {
-            continue;
-        }
-
         if !light.shadow_maps_enabled {
             despawn_entities(
                 &mut commands,
@@ -2750,7 +2653,6 @@ pub fn prepare_lights(
                 (light_entity, light_main_entity, light, light_render_layers),
                 point_light_shadow_map.size as u32,
                 gpu_preprocessing_support.max_supported_mode,
-                use_batched,
             );
 
             point_and_spot_light_view_entities.0 = light_view_entities;
@@ -2770,7 +2672,6 @@ pub fn prepare_lights(
                 (light_entity, light_main_entity, light, light_render_layers),
                 point_light_shadow_map.size as u32,
                 gpu_preprocessing_support.max_supported_mode,
-                use_batched,
             );
         }
 
@@ -2786,8 +2687,7 @@ pub fn prepare_lights(
             live_shadow_mapping_lights.insert(retained_view_entity);
         }
     }
-    // openlands patch (own, CW-4: lamp shadow cache; own, CW-13b: 2D point shadow atlas)
-    cache.end_frame(lod_origins.as_deref_mut());
+    // openlands patch (own, CW-13b: 2D point shadow atlas)
     atlas.end_frame(&render_device, &render_queue, lod_origins.as_deref_mut());
 
     // spot lights
@@ -2831,7 +2731,6 @@ pub fn prepare_lights(
                 spot_light_frustum,
                 directional_light_shadow_map.size as u32,
                 gpu_preprocessing_support.max_supported_mode,
-                use_batched,
             );
 
             point_and_spot_light_view_entities.0 = vec![view_light_entity];
@@ -2847,7 +2746,6 @@ pub fn prepare_lights(
                 spot_light_frustum,
                 directional_light_shadow_map.size as u32,
                 gpu_preprocessing_support.max_supported_mode,
-                use_batched,
             );
         }
 
@@ -3316,8 +3214,6 @@ fn create_point_shadow_maps(
     ),
     point_light_shadow_map_size: u32,
     gpu_preprocessing_support_max_supported_mode: GpuPreprocessingMode,
-    // openlands patch (own, CW-13a: batched point shadow pass)
-    use_batched: bool,
 ) {
     let light_index = *global_clusterable_object_meta
         .entity_to_index
@@ -3434,14 +3330,10 @@ fn create_point_shadow_maps(
             (*light_render_layers).clone(),
             new_state,
         ));
-        // openlands patch (#26149, own CW-13a: batched point shadow pass)
-        if use_batched {
-            commands.entity(view_light_entity).insert(BatchedShadowView);
-        } else {
-            commands
-                .entity(view_light_entity)
-                .insert(RootNonCameraView(Core3dShadows.intern()));
-        }
+        // openlands patch (#26149)
+        commands
+            .entity(view_light_entity)
+            .insert(RootNonCameraView(Core3dShadows.intern()));
 
         if !matches!(
             gpu_preprocessing_support_max_supported_mode,
@@ -3469,8 +3361,6 @@ fn create_spot_shadow_map(
     spot_light_frustum: Option<&Frustum>,
     directional_light_shadow_map_size: u32,
     gpu_preprocessing_support_max_supported_mode: GpuPreprocessingMode,
-    // openlands patch (own, CW-13a: batched point shadow pass)
-    use_batched: bool,
 ) {
     let spot_world_from_view = spot_light_world_from_view(&light.transform);
     let spot_world_from_view = spot_world_from_view.into();
@@ -3536,14 +3426,10 @@ fn create_spot_shadow_map(
         },
         (*light_render_layers).clone(),
     ));
-    // openlands patch (#26149, own CW-13a: batched point shadow pass)
-    if use_batched {
-        commands.entity(view_light_entity).insert(BatchedShadowView);
-    } else {
-        commands
-            .entity(view_light_entity)
-            .insert(RootNonCameraView(Core3dShadows.intern()));
-    }
+    // openlands patch (#26149)
+    commands
+        .entity(view_light_entity)
+        .insert(RootNonCameraView(Core3dShadows.intern()));
 
     if !matches!(
         gpu_preprocessing_support_max_supported_mode,
@@ -3682,7 +3568,7 @@ pub(crate) fn specialize_shadows(
                 continue;
             };
 
-            // openlands patch (own, CW-4: lamp shadow cache): an `Option`; a face without a
+            // openlands patch (own, CW-13b: 2D atlas): an `Option`; a face without a
             // list gets its pending queues and nothing queued, like a list without `Mesh3d`.
             let visible_entities = get_shadow_map_visible_entities(
                 &shadow_map_visible_entities_query,
@@ -3717,7 +3603,7 @@ pub(crate) fn specialize_shadows(
             // NOTE: Lights with shadow mapping disabled will have no visible entities
             // so no meshes will be queued
 
-            // openlands patch (own, CW-4: lamp shadow cache): `and_then`
+            // openlands patch (own, CW-13b: 2D atlas): `and_then`
             let Some(visible_entities) = visible_entities.and_then(|v| v.get::<Mesh3d>()) else {
                 continue;
             };
@@ -3916,7 +3802,7 @@ pub fn queue_shadows(
             extracted_view_light,
         );
 
-        // openlands patch (own, CW-4: lamp shadow cache): `and_then`
+        // openlands patch (own, CW-13b: 2D atlas): `and_then`
         let Some(visible_entities) = visible_entities.and_then(|v| v.get::<Mesh3d>()) else {
             continue;
         };
@@ -4154,216 +4040,6 @@ pub fn shared_shadow_pass<const IS_LATE: bool>(
         &shadow_render_phases,
         &mut ctx,
     );
-}
-
-// openlands patch (own, CW-13a: batched point shadow pass)
-/// Whether active point and spot shadow views are batched into one single command encoder
-/// ([`record_batched_point_shadows`]) instead of running one `Core3dShadows` schedule and 5
-/// separate command encoders per drawn face. Off by default until A/B confirms the win.
-#[derive(
-    Resource,
-    Clone,
-    Copy,
-    Debug,
-    Default,
-    PartialEq,
-    Eq,
-    bevy_render::extract_resource::ExtractResource,
-    bevy_reflect::Reflect,
-)]
-#[reflect(Resource, Debug, Clone)]
-#[extract_app(RenderApp)]
-pub struct PointShadowBatchedPass(pub bool);
-
-// openlands patch (own, CW-13a: batched point shadow pass)
-/// Render-world marker on point/spot shadow views routed through [`record_batched_point_shadows`]
-/// instead of `RootNonCameraView(Core3dShadows)`.
-#[derive(Component, Clone, Copy, Debug, Default)]
-pub struct BatchedShadowView;
-
-// openlands patch (own, CW-13a: batched point shadow pass)
-/// Swaps a point/spot shadow view entity between [`RootNonCameraView`] (`Core3dShadows`) and
-/// [`BatchedShadowView`] only when its current marker disagrees with `use_batched`.
-pub fn sync_batched_shadow_view_marker(
-    commands: &mut Commands,
-    view_entity: Entity,
-    use_batched: bool,
-    has_root: bool,
-    has_batched: bool,
-) {
-    if use_batched {
-        if has_root {
-            commands.entity(view_entity).remove::<RootNonCameraView>();
-        }
-        if !has_batched {
-            commands.entity(view_entity).insert(BatchedShadowView);
-        }
-    } else {
-        if has_batched {
-            commands.entity(view_entity).remove::<BatchedShadowView>();
-        }
-        if !has_root {
-            commands
-                .entity(view_entity)
-                .insert(RootNonCameraView(Core3dShadows.intern()));
-        }
-    }
-}
-
-// openlands patch (own, CW-13a: batched point shadow pass)
-#[derive(SystemParam)]
-pub struct BatchedPointShadowParams<'w, 's> {
-    world: &'w World,
-    batched_views: Query<
-        'w,
-        's,
-        (
-            Entity,
-            &'static ShadowView,
-            &'static ExtractedView,
-            Has<PreprocessBindGroups>,
-            Has<SkipGpuPreprocess>,
-            Has<NoIndirectDrawing>,
-            Has<OcclusionCulling>,
-        ),
-        (With<BatchedShadowView>, Without<SkipRootViewRendering>),
-    >,
-    simple_view_query: Query<'w, 's, &'static ExtractedView, Without<SkipGpuPreprocess>>,
-    preprocess_view_query: Query<
-        'w,
-        's,
-        (
-            &'static ExtractedView,
-            Option<&'static PreprocessBindGroups>,
-            Option<&'static ViewUniformOffset>,
-            Has<NoIndirectDrawing>,
-            Has<OcclusionCulling>,
-        ),
-        Without<SkipGpuPreprocess>,
-    >,
-    shadow_render_phases: Res<'w, ViewBinnedRenderPhases<Shadow>>,
-    batched_instance_buffers: Option<Res<'w, BatchedInstanceBuffers<MeshUniform, MeshInputUniform>>>,
-    pipeline_cache: Res<'w, PipelineCache>,
-    preprocess_pipelines: Option<Res<'w, PreprocessPipelines>>,
-    uniform_allocation_bind_groups: Option<Res<'w, UniformAllocationBindGroups>>,
-    bin_unpacking_bind_groups: Option<Res<'w, BinUnpackingBindGroups>>,
-    build_indirect_params_bind_groups: Option<Res<'w, BuildIndirectParametersBindGroups>>,
-    indirect_parameters_buffers: Option<Res<'w, IndirectParametersBuffers>>,
-    build_indirect_parameters_metadata: Option<Res<'w, BuildIndirectParametersMetadata>>,
-}
-
-// openlands patch (own, CW-13a: batched point shadow pass)
-/// Records GPU preprocessing and shadow passes for all active [`BatchedShadowView`] point/spot
-/// shadow views inside a single [`RenderContext`] command encoder.
-///
-/// Runs in [`bevy_render::renderer::RenderGraphSystems::Render`] after
-/// [`record_cached_point_shadow_copies`] and before `camera_driver`. Opens zero encoders when no
-/// batched shadow view is active.
-pub fn record_batched_point_shadows(params: BatchedPointShadowParams, mut ctx: RenderContext) {
-    let BatchedPointShadowParams {
-        world,
-        batched_views,
-        simple_view_query,
-        preprocess_view_query,
-        shadow_render_phases,
-        batched_instance_buffers,
-        pipeline_cache,
-        preprocess_pipelines,
-        uniform_allocation_bind_groups,
-        bin_unpacking_bind_groups,
-        build_indirect_params_bind_groups,
-        indirect_parameters_buffers,
-        build_indirect_parameters_metadata,
-    } = params;
-
-    let active_ids: Vec<Entity> = batched_views.iter().map(|(e, ..)| e).collect();
-    if active_ids.is_empty() {
-        return;
-    }
-
-    let diagnostics = ctx.diagnostic_recorder();
-    let diagnostics = diagnostics.as_deref();
-    let time_span = diagnostics.time_span(ctx.command_encoder(), "batched_point_shadows");
-
-    if let (Some(batched_instance_buffers), Some(preprocess_pipelines)) = (
-        batched_instance_buffers.as_deref(),
-        preprocess_pipelines.as_deref(),
-    ) {
-        if let Some(uniform_allocation_bind_groups) = uniform_allocation_bind_groups.as_deref() {
-            record_allocate_uniforms_for_views(
-                &active_ids,
-                &simple_view_query,
-                batched_instance_buffers,
-                &pipeline_cache,
-                preprocess_pipelines,
-                uniform_allocation_bind_groups,
-                &mut ctx,
-            );
-        }
-        if let Some(bin_unpacking_bind_groups) = bin_unpacking_bind_groups.as_deref() {
-            record_unpack_bins_for_views(
-                &active_ids,
-                &simple_view_query,
-                batched_instance_buffers,
-                &pipeline_cache,
-                preprocess_pipelines,
-                bin_unpacking_bind_groups,
-                &mut ctx,
-            );
-        }
-        record_early_gpu_preprocess_for_views(
-            &active_ids,
-            &preprocess_view_query,
-            batched_instance_buffers,
-            &pipeline_cache,
-            preprocess_pipelines,
-            &mut ctx,
-        );
-    }
-
-    // Indirect draw parameters share one global buffer per phase, so each active view builds its
-    // indirect parameters immediately before its own shadow pass — all inside this single encoder.
-    for (
-        view_entity,
-        shadow_view,
-        extracted_view,
-        has_preprocess_bind_groups,
-        has_skip_gpu_preprocess,
-        has_no_indirect_drawing,
-        occlusion_culling,
-    ) in &batched_views
-    {
-        if has_preprocess_bind_groups
-            && !has_skip_gpu_preprocess
-            && !has_no_indirect_drawing
-            && let (Some(preprocess_pipelines), Some(build_indirect_parameters_metadata)) = (
-                preprocess_pipelines.as_deref(),
-                build_indirect_parameters_metadata.as_deref(),
-            )
-        {
-            run_build_indirect_parameters(
-                &mut ctx,
-                extracted_view.retained_view_entity,
-                build_indirect_params_bind_groups.as_deref(),
-                &pipeline_cache,
-                indirect_parameters_buffers.as_deref(),
-                build_indirect_parameters_metadata,
-                &preprocess_pipelines.early_phase,
-                "early_batched_shadow_indirect_parameters_building",
-            );
-        }
-        view_shadow_pass::<false>(
-            view_entity,
-            shadow_view,
-            extracted_view,
-            occlusion_culling,
-            world,
-            &shadow_render_phases,
-            &mut ctx,
-        );
-    }
-
-    time_span.end(ctx.command_encoder());
 }
 
 // openlands patch (own, F1): one command encoder per sun cascade.
@@ -4640,7 +4316,7 @@ fn point_or_spot_light_to_clusterable(point_light: &ExtractedPointLight) -> Clus
 /// Returns the [`RenderShadowMapVisibleEntities`] table corresponding to the
 /// given [`LightEntity`].
 ///
-/// openlands patch (own, CW-4: lamp shadow cache): `Option` (was a panic for every light
+/// openlands patch (own, CW-13b: 2D atlas): `Option` (was a panic for every light
 /// type). A point light face without a list is skipped this frame with a warning (guard only:
 /// `extract_lights` keeps the lists covering every face view, `point_shadow_lists_cover`).
 fn get_shadow_map_visible_entities<'w, 's: 'w>(
@@ -4673,7 +4349,7 @@ fn get_shadow_map_visible_entities<'w, 's: 'w>(
                 auxiliary_entity: None,
                 subview_index: *face_index as u32,
             };
-            // openlands patch (own, CW-4: lamp shadow cache): skip the face, warn once (was
+            // openlands patch (own, CW-13b: 2D atlas): skip the face, warn once (was
             // `expect("Failed to get point light visible entit{ies, y for face}")`).
             let list = shadow_map_visible_entities_query
                 .get(*light_entity)

@@ -28,15 +28,9 @@ use ol_tunables_bevy::{Tunables, TunablesAppExt};
 pub const LAMP_DAY_GATE: Def<bool> = ol_sky_bevy::DAY_GATE.env_alias("SCRIB_LAMP_DAY_GATE");
 /// `shadow.lamp.face_cull` (CW-3b), alias `SCRIB_POINT_FACE_CULL=1`.
 pub const POINT_FACE_CULL: Def<bool> = ol_sky_bevy::FACE_CULL.env_alias("SCRIB_POINT_FACE_CULL");
-/// `shadow.lamp.batched_pass` (CW-13a: single-encoder batched point/spot shadow pass), alias
-/// `SCRIB_LAMP_BATCHED_PASS=1`.
-pub const LAMP_BATCHED_PASS: Def<bool> = ol_sky_bevy::BATCHED_PASS.env_alias("SCRIB_LAMP_BATCHED_PASS");
 /// `shadow.lamp.atlas.enabled` (CW-13b: unified cached 2D point shadow atlas), alias
 /// `SCRIB_LAMP_ATLAS=1`.
 pub const LAMP_ATLAS: Def<bool> = ol_sky_bevy::ol_sky::shadow_atlas::ENABLED.env_alias("SCRIB_LAMP_ATLAS");
-/// `shadow.lamp.cache.enabled` (CW-4 S3: still budgeted lamps keep their static shadow depth), alias
-/// `SCRIB_LAMP_CACHE=1`.
-pub const LAMP_CACHE: Def<bool> = ol_sky_bevy::ol_sky::lamp_cache::ENABLED.env_alias("SCRIB_LAMP_CACHE");
 /// `shadow.sun.gate` (CW-8), alias `SCRIB_SUN_SHADOW_GATE=1`.
 pub const SUN_SHADOW_GATE: Def<bool> = sun::GATE.env_alias("SCRIB_SUN_SHADOW_GATE");
 /// `shadow.lamp.count`, alias `SCRIB_POINT_SHADOWS=<n>` (`--point-shadows` wins).
@@ -55,9 +49,7 @@ pub const UPSCALING: Def<&'static str> = q::UPSCALING.env_alias("SCRIB_DLSS");
 pub const ALIASES: &[&dyn AnyDef] = &[
     &LAMP_DAY_GATE,
     &POINT_FACE_CULL,
-    &LAMP_BATCHED_PASS,
     &LAMP_ATLAS,
-    &LAMP_CACHE,
     &SUN_SHADOW_GATE,
     &POINT_SHADOWS,
     &LAMP_CONTACT,

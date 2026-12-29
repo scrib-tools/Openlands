@@ -28,6 +28,7 @@ bevy_app = { workspace = true, features = ["std"] }
 bevy_asset.workspace = true
 bevy_camera.workspace = true
 bevy_core_pipeline.workspace = true
+bevy_curve = "0.20"
 bevy_image.workspace = true
 bevy_color = { workspace = true, features = ["std"] }
 bevy_ecs = { workspace = true, features = ["std"] }
@@ -48,7 +49,7 @@ dlss_wgpu = { version = "6.0.0", optional = true }
 log.workspace = true
 ol_model_bevy.workspace = true
 ol_render_order_bevy = { path = "../ol_render_order_bevy", version = "0.1.0" }
-# Gauges of the lamp shadow cache (`lamp_cache/*`, CW-4 S3).
+# Gauges of the lamp shadows (`local_shadows/*`, `shadow_atlas/render/*`).
 ol_diag_bevy.workspace = true
 # The calendar view resource (`CalendarView`, clock.md "Sky in C3").
 ol_calendar = { workspace = true, features = ["bevy"] }

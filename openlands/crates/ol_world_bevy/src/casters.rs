@@ -1,5 +1,5 @@
 //! What cached shadow maps need to hear about static casters they cannot see change (shadow fix
-//! F3, BG-72; spec `docs/specs/lamp-shadow-cache.md` "F3 as built").
+//! F3, BG-72; spec `docs/specs/archive/lamp-shadow-cache.md` "F3 as built").
 //!
 //! A GPU instance batch (`bevy_pbr::GpuBatchedMesh3d`) is one entity whose instances are rewritten
 //! in place: a cell commit writes slots, a stream-out releases ranges, a placement promotion writes
@@ -9,7 +9,7 @@
 //! frame's render space of the rendered worldspace (the floating origin's cell), inside
 //! [`StaticCastersReport`]; caches read it after that set and recapture the shadow faces it meets.
 //!
-//! A batch has no CPU bounds either, so a lamp cache would count it on every face of every lamp
+//! A batch has no CPU bounds either, so the lamp shadows would count it on every face of every lamp
 //! (shadow fix F4, BG-75: a cube face is a tile, so six tiles per lamp where a wall lamp needs
 //! three). A producer that knows its instances' bounds lists them per cell in
 //! [`BatchedStaticCasters`] (cell-relative spheres, the scene table's) and marks its batch

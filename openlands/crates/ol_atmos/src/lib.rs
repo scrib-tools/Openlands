@@ -40,7 +40,6 @@ pub mod noise2;
 pub mod scroll;
 pub mod settings;
 pub mod shadow;
-pub mod shafts;
 pub mod storm;
 pub mod sun_visibility;
 pub mod temporal;

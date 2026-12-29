@@ -21,12 +21,12 @@
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
 import bevy_pbr::atmosphere::bindings::{view, settings, atmosphere_lut_sampler};
 import bevy_pbr::atmosphere::functions::{uv_to_ndc, ndc_to_camera_dist, uv_to_ray_direction, sample_aerial_view_lut};
+import bevy_pbr::render::mesh_view_types::GiProbeVolume;
 import super::cloud_common::Clouds;
 import super::fog::fog_phase;
 import super::froxel_common::{Froxels, cloud_in_fog};
 import super::far_weather::medium_to;
 import super::bank_edges::{bank_decode, bank_same_depth, bank_tap, cut_near_share};
-import super::shafts_common::{LightShafts, shaft_occlusion};
 import super::sun_vis_common::{SunVisUse, sun_vis_read};
 
 @if(MULTISAMPLED)
@@ -44,19 +44,15 @@ import super::sun_vis_common::{SunVisUse, sun_vis_read};
 @group(1) @binding(4) var<uniform> froxels: Froxels;
 @group(1) @binding(5) var froxel_volume: texture_3d<f32>;
 @group(1) @binding(6) var froxel_sampler: sampler;
-// The light shaft occlusion (aerial-shadow.md "S3", `shafts.rs`): its uniform and the blurred mask
-// (a stand-in with `darkness` 0 while it is off).
-@group(1) @binding(7) var<uniform> light_shafts: LightShafts;
-@group(1) @binding(8) var light_shafts_occlusion: texture_2d<f32>;
 // The sun-visibility pass (aerial-shadow.md "Architecture review", A2, `sun_visibility.rs`): its
 // switch and its result (G = V_fog, the share of the fog's sun scattering that is lit); a stand-in
 // with `enabled` 0 while it is off.
-@group(1) @binding(9) var<uniform> sun_vis: SunVisUse;
-@group(1) @binding(10) var sun_vis_texture: texture_2d<f32>;
+@group(1) @binding(7) var<uniform> sun_vis: SunVisUse;
+@group(1) @binding(8) var sun_vis_texture: texture_2d<f32>;
 // Sky shafts on cloud pixels (aerial-shadow.md "Sky shafts", round 2): the aerial view LUT's key
 // twin (the key light's single scattering only; vendored `aerial_view_lut.wesl`), or a 1×1×1
 // stand-in holding no light while it doesn't exist.
-@group(1) @binding(11) var aerial_key_lut: texture_3d<f32>;
+@group(1) @binding(9) var aerial_key_lut: texture_3d<f32>;
 
 // The vendored `render_sky.wesl` `sample_aerial_view_key_lut` on this pass's binding: same uvw,
 // first-slice fade and `exp` as `sample_aerial_view_lut`.
@@ -70,11 +66,100 @@ fn sample_aerial_key(uv: vec2<f32>, t: f32) -> vec3<f32> {
 }
 
 // The far weather's volume (`far_weather_march.wesl`), while `clouds.far_weather` is 2.
-@group(1) @binding(12) var far_volume: texture_3d<f32>;
+@group(1) @binding(10) var far_volume: texture_3d<f32>;
 // With `near_edges`: the clouds up to each texel's nearest surface (`cloud_trace.wesl`).
-@group(1) @binding(13) var cloud_near: texture_2d<f32>;
+@group(1) @binding(11) var cloud_near: texture_2d<f32>;
 // The valley fog's optical depth (`valley_march.wesl`), or a stand-in (`fog.valley.w` 0).
-@group(1) @binding(14) var valley_volume: texture_3d<f32>;
+@group(1) @binding(12) var valley_volume: texture_3d<f32>;
+// Unified GI probe volume sky visibility for the analytic height-fog fallback (lighting-v2).
+@group(1) @binding(13) var<uniform> gi_volume: GiProbeVolume;
+@group(1) @binding(14) var gi_irradiance: texture_2d<f32>;
+@group(1) @binding(15) var gi_visibility: texture_2d<f32>;
+@group(1) @binding(16) var<storage, read> gi_states: array<vec4<f32>>;
+
+fn composite_oct_encode(n: vec3<f32>) -> vec2<f32> {
+    let p = n.xy / (abs(n.x) + abs(n.y) + abs(n.z));
+    if n.z < 0.0 {
+        return (1.0 - abs(p.yx)) * select(vec2(-1.0), vec2(1.0), p >= vec2(0.0));
+    }
+    return p;
+}
+
+fn composite_gi_air_vis(p: vec3<f32>) -> f32 {
+    let count = min(gi_volume.counts.x, 4u);
+    if count == 0u || gi_volume.counts.y == 0u || (gi_volume.counts.z & 2u) == 0u {
+        return 1.0;
+    }
+    let irr_inner = f32(gi_volume.counts.y);
+    let vis_inner = gi_volume.params.z;
+    let reloc_on = (gi_volume.counts.z & 1u) != 0u;
+    let irr_size = vec2<f32>(textureDimensions(gi_irradiance));
+    let vis_size = vec2<f32>(textureDimensions(gi_visibility));
+    let oct_up = composite_oct_encode(vec3(0.0, 1.0, 0.0));
+    var covered = false;
+    for (var k = 0u; k < count; k += 1u) {
+        let cas = gi_volume.cascades[k];
+        let spacing = cas.origin_spacing.w;
+        if spacing <= 0.0 {
+            continue;
+        }
+        let dims = cas.dims_row_offset.xyz;
+        let local_box = (p - cas.origin_spacing.xyz) / spacing;
+        if any(local_box < vec3(0.0)) || any(local_box > vec3<f32>(dims)) {
+            continue;
+        }
+        covered = true;
+        let row_offset = cas.dims_row_offset.w;
+        let scroll = cas.scroll_base.xyz;
+        let state_base = cas.scroll_base.w;
+        let local = clamp(local_box - 0.5, vec3(0.0), vec3<f32>(dims - 1u));
+        let base = min(vec3<u32>(local), dims - 1u);
+        let alpha = local - vec3<f32>(base);
+        var sky_sum = 0.0;
+        var w_sum = 0.0;
+        for (var i = 0u; i < 8u; i += 1u) {
+            let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
+            let c = min(base + offset, dims - 1u);
+            let s = (c + scroll) % dims;
+            let slot_idx = s.x + dims.x * (s.y + dims.y * s.z);
+            let state = gi_states[state_base + slot_idx];
+            if state.w < 0.0 {
+                continue;
+            }
+            let reloc = select(vec3(0.0), state.xyz, reloc_on);
+            let probe_pos = cas.origin_spacing.xyz + (vec3<f32>(c) + 0.5) * spacing + reloc;
+            let to_p = p - probe_pos;
+            let dist = max(length(to_p), 0.0001);
+            let tile = vec2<f32>(vec2(s.x + dims.x * s.y, row_offset + s.z));
+            let vis_uv = (tile * (vis_inner + 2.0) + 1.0 + (composite_oct_encode(to_p / dist) * 0.5 + 0.5) * vis_inner) / vis_size;
+            let moments = textureSampleLevel(gi_visibility, froxel_sampler, vis_uv, 0.0).rg;
+            var w = 1.0;
+            if dist > moments.x {
+                let variance = abs(moments.x * moments.x - moments.y);
+                let d = dist - moments.x;
+                let cheb = variance / (variance + d * d);
+                w *= max(cheb * cheb * cheb, 0.0);
+            }
+            let crush = 0.2;
+            if w < crush {
+                w *= w * w / (crush * crush);
+            }
+            let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
+            w *= tri.x * tri.y * tri.z;
+            if w <= 0.0 {
+                continue;
+            }
+            let uv_u = (tile * (irr_inner + 2.0) + 1.0 + (oct_up * 0.5 + 0.5) * irr_inner) / irr_size;
+            let sky_v = saturate(textureSampleLevel(gi_irradiance, froxel_sampler, uv_u, 0.0).a);
+            sky_sum += sky_v * w;
+            w_sum += w;
+        }
+        if w_sum > 1e-6 {
+            return saturate(sky_sum / w_sum);
+        }
+    }
+    return select(1.0, 0.0, covered);
+}
 
 @fragment
 fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
@@ -206,25 +291,33 @@ fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
         // The sun's share is shadowed where terrain or clouds hide the sun (FG-12), when the key
         // light is that sun; the ambient fill and the froxels (shadowed per froxel) are not. With
         // the sun-visibility pass: V_fog, the lit share of this ray's fog from the froxels' far on
-        // (`sun_seen`, no lobe). Without it: the light shaft occlusion (LSO, the A/B arm).
+        // (`sun_seen`, no lobe).
         var sun = key_seen * fog_phase(fog.phase_g, dot(rd, key_dir));
-        if sun_vis.enabled != 0u {
-            if dot(key_dir, sun_vis.light_dir) > 0.99 {
-                sun *= sun_seen.y;
-            }
-        } else if dot(key_dir, light_shafts.light_dir) > 0.99 {
-            sun *= shaft_occlusion(light_shafts, light_shafts_occlusion, froxel_sampler, in.uv, rd);
+        if sun_vis.enabled != 0u && dot(key_dir, sun_vis.light_dir) > 0.99 {
+            sun *= sun_seen.y;
         }
         // The isotropic sky fill (the froxels' too: no seam at their range).
         let ambient = textureLoad(fog_light, vec2(0, 0), 0).rgb * fog.ambient;
         let src = fog.albedo * (sun + ambient) * view.exposure;
+        var fog_eff = fog;
+        // When froxels are off (analytic near-field height fog), occlude outdoor fog density
+        // (both inscattering and extinction) inside enclosed buildings covered by DDGI probes.
+        if !sky && froxels.enabled == 0u && (gi_volume.counts.z & 2u) != 0u && gi_volume.counts.x > 0u {
+            let p_cam = view.world_position;
+            let p_hit = p_cam + rd * d;
+            let vis_mid = composite_gi_air_vis(mix(p_cam, p_hit, 0.5));
+            let vis_hit = composite_gi_air_vis(p_hit - rd * min(d * 0.1, 0.15));
+            let air_vis = 0.5 * (vis_mid + vis_hit);
+            fog_eff.height_density *= air_vis;
+            fog_eff.bank_density *= air_vis;
+        }
         let h_cam = r - clouds.inner_radius;
         let ratio = bank / bank_w;
         let split = clouds.cloud_fog != 0u;
         let v_atmo = select(1.0, sun_seen.x, sun_vis.sky != 0u);
         // The fog and the far weather in it, as the translucent media pass takes them (`medium_to`).
         // The whole column: what the scene behind the clouds sees through.
-        let full = medium_to(froxels, froxel_volume, froxel_sampler, far_volume, valley_volume, in.uv, fog, h_cam, mu, ratio, src, far_reach, v_atmo, split, d);
+        let full = medium_to(froxels, froxel_volume, froxel_sampler, far_volume, valley_volume, in.uv, fog_eff, h_cam, mu, ratio, src, far_reach, v_atmo, split, d);
         var tc = d;
         if op_sets[pick] > 1e-4 {
             tc = min(dist_sets[pick] / op_sets[pick], d);
@@ -233,7 +326,7 @@ fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
         // front of this depth (or `--off cloudfog`): the whole column in front.
         var front = full;
         if split && tc < d {
-            front = medium_to(froxels, froxel_volume, froxel_sampler, far_volume, valley_volume, in.uv, fog, h_cam, mu, ratio, src, far_reach, v_atmo, split, tc);
+            front = medium_to(froxels, froxel_volume, froxel_sampler, far_volume, valley_volume, in.uv, fog_eff, h_cam, mu, ratio, src, far_reach, v_atmo, split, tc);
         }
         acc = cloud_in_fog(full, front, acc);
     }
