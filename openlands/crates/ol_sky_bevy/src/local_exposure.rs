@@ -10,6 +10,7 @@ use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
 use bevy_core_pipeline::tonemapping::tonemapping;
 use bevy_ecs::prelude::*;
 use bevy_math::Vec4;
+use bevy_post_process::auto_exposure::AutoExposureSystems;
 use bevy_post_process::bloom::bloom;
 use bevy_render::camera::ExtractedCamera;
 use bevy_render::diagnostic::RecordDiagnostics;
@@ -77,6 +78,7 @@ pub(crate) fn build(app: &mut App) {
         .add_systems(
             Core3d,
             local_exposure_pass
+                .after(AutoExposureSystems)
                 .after(bloom)
                 .before(tonemapping)
                 .in_set(Core3dSystems::PostProcess),

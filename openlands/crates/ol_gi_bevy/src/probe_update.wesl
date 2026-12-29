@@ -83,9 +83,14 @@ const VIS_TEXELS: u32 = 14u;
 const IRR_COUNT: u32 = 36u;
 const VIS_COUNT: u32 = 196u;
 const DEPTH_SHARPNESS: f32 = 50.0;
-// ol_gi::ddgi relocation / classification constants.
-// tunables: const (mirrors ol_gi::ddgi::BACKFACE_THRESHOLD)
-const BACKFACE_THRESHOLD: f32 = 0.25;
+// ol_gi::ddgi relocation / classification constants (with Schmitt-trigger hysteresis so rotated
+// rays near thin furniture/rugs never flicker a probe between active and inactive).
+// tunables: const (enter inactive when EMA-smoothed hardware backface share >= 0.35)
+const BACKFACE_ENTER_THRESHOLD: f32 = 0.35;
+// tunables: const (exit inactive when EMA-smoothed hardware backface share < 0.20)
+const BACKFACE_EXIT_THRESHOLD: f32 = 0.20;
+// tunables: const (EMA blend rate for backface share across steady updates)
+const BACKFACE_EMA_ALPHA: f32 = 0.25;
 // tunables: const (mirrors ol_gi::ddgi::RELOCATION_MAX_FACTOR)
 const RELOCATION_MAX_FACTOR: f32 = 0.45;
 // tunables: const (mirrors ol_gi::ddgi::RELOCATION_MIN_FRONTFACE_DIST)
@@ -103,6 +108,7 @@ var<workgroup> tile_irradiance: array<vec3<f32>, IRR_COUNT>;
 var<workgroup> tile_sky_vis: array<f32, IRR_COUNT>;
 var<workgroup> tile_visibility: array<vec2<f32>, VIS_COUNT>;
 var<workgroup> wg_probe_offset: vec3<f32>;
+var<workgroup> wg_probe_prev_w: f32;
 var<workgroup> wg_probe_hysteresis: f32;
 var<workgroup> wg_probe_has_history: u32;
 
@@ -311,25 +317,28 @@ struct RaySample {
     is_backface: bool,
 }
 
-// Radiance arriving at `origin` from direction `dir`, with real backface detection via
-// `geometric_world_normal` (backfaces return 0 radiance and `is_backface = true`).
+// Radiance arriving at `origin` from direction `dir`, with true hardware triangle backface
+// detection via `hit.front_face` (never fooled by interpolated smooth vertex normals on curved
+// meshes; backfaces return 0 radiance and `is_backface = true`).
 fn incoming(origin: vec3<f32>, dir: vec3<f32>) -> RaySample {
     let hit = trace_ray(origin, dir, RAY_T_MIN, RAY_T_MAX, RAY_FLAG_NONE);
     if hit.kind == RAY_QUERY_INTERSECTION_NONE {
         return RaySample(sample_environment_map_light(dir), RAY_T_MAX, true, false);
     }
-    let h = resolve_ray_hit_full(hit);
-    // Backface detection (Majercik et al. 2019 / RTXGI): hitting the inside of a triangle
-    // signals the probe is inside geometry; return zero radiance and record backface distance.
-    if dot(h.geometric_world_normal, dir) > 0.0 {
+    if !hit.front_face {
         return RaySample(vec3(0.0), hit.t, false, true);
     }
+    let h = resolve_ray_hit_full(hit);
     var n = h.world_normal;
     if dot(n, dir) > 0.0 {
         n = h.geometric_world_normal;
     }
+    if dot(n, dir) > 0.0 {
+        n = -n;
+    }
     let albedo = h.material.base_color * (1.0 - h.material.metallic);
-    let p = h.world_position + h.geometric_world_normal * SURFACE_BIAS;
+    let geo_n = select(h.geometric_world_normal, -h.geometric_world_normal, dot(h.geometric_world_normal, dir) > 0.0);
+    let p = h.world_position + geo_n * SURFACE_BIAS;
     var radiance = h.material.emissive;
     if (gi.counts.w & FLAG_SUN) != 0u {
         let l = gi.sun_dir_hysteresis.xyz;
@@ -376,6 +385,7 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
         let prev_state = select(probe_states[global_probe], vec4(0.0), reset);
         let cur_offset = select(vec3(0.0), prev_state.xyz, reloc_on);
         wg_probe_offset = cur_offset;
+        wg_probe_prev_w = prev_state.w;
         var h = gi.sun_dir_hysteresis.w;
         if near_changed_light(base_pos + cur_offset) {
             h = min(h, gi.sun_irradiance.w);
@@ -446,8 +456,21 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
             }
         }
 
-        let trapped = backface_count > 0u && f32(backface_count) >= f32(rays) * BACKFACE_THRESHOLD;
-        let new_state = select(0.0, -1.0, trapped);
+        // Encode active/inactive + EMA-smoothed backface share in `probe_states.w`:
+        //   w >= 0.0 -> active,   w = ema in [0, 1]
+        //   w <  0.0 -> inactive, w = -1.0 - ema in [-2, -1]
+        // Schmitt-trigger hysteresis prevents ray-rotation flickering near thin furniture/rugs.
+        let bf_frac = f32(backface_count) / max(f32(rays), 1.0);
+        let prev_w = wg_probe_prev_w;
+        let was_inactive = prev_w < 0.0;
+        let prev_ema = select(clamp(prev_w, 0.0, 1.0), clamp(-(prev_w + 1.0), 0.0, 1.0), was_inactive);
+        let ema = select(bf_frac, mix(prev_ema, bf_frac, BACKFACE_EMA_ALPHA), has_history);
+        let trapped = reloc_on && select(
+            ema >= BACKFACE_ENTER_THRESHOLD,
+            ema >= BACKFACE_EXIT_THRESHOLD,
+            was_inactive,
+        );
+        let new_state = select(ema, -1.0 - ema, trapped);
         var new_offset = cur_offset;
         if reloc_on && spacing > 0.0 {
             let max_offset = spacing * RELOCATION_MAX_FACTOR;

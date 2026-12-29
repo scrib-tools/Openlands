@@ -33,7 +33,7 @@ fn local_exposure_gain(log_lum: f32, base_log_lum: f32) -> f32 {
 @fragment
 fn fragment(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
     let src = textureSample(hdr_src, linear_sampler, in.uv);
-    let lum = dot(max(src.rgb, vec3(0.0)), REC709);
+    let lum = min(dot(max(src.rgb, vec3(0.0)), REC709), 65504.0);
     if !(lum > 1e-6) {
         return src;
     }

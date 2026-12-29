@@ -34,6 +34,11 @@ use pipeline::{
 };
 pub use settings::{AutoExposure, AutoExposureAnchor, AutoExposureState};
 
+/// openlands patch (own, lighting-v2 Stage 4b): public system set for the `Core3d` auto-exposure
+/// metering pass so post-exposure passes (e.g. local exposure) can order strictly after it.
+#[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
+pub struct AutoExposureSystems;
+
 use crate::auto_exposure::{
     compensation_curve::GpuAutoExposureCompensationCurve, pipeline::init_auto_exposure_pipeline,
 };
@@ -91,6 +96,7 @@ impl Plugin for AutoExposurePlugin {
                 Core3d,
                 auto_exposure
                     .before(tonemapping)
+                    .in_set(AutoExposureSystems)
                     .in_set(Core3dSystems::PostProcess),
             );
     }

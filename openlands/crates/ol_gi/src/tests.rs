@@ -389,7 +389,9 @@ fn toroidal_cascade_preserves_identity_and_floating_origin() {
 
     // Drain initial dirty queue.
     let mut dispatch = Vec::new();
-    cas.take_dirty(0, 64, &mut dispatch);
+    let mut taken = Vec::new();
+    cas.take_dirty(0, 64, &mut dispatch, &mut taken);
+    cas.clear_taken_dirty(&taken);
     assert_eq!(dispatch.len(), 32);
     assert_eq!(cas.dirty_count(), 0);
 
@@ -398,8 +400,8 @@ fn toroidal_cascade_preserves_identity_and_floating_origin() {
     let world_cell_1 = prev_origin + IVec3::new(1, 0, 2);
     let slot_before = cas.storage_slot(UVec3::new(1, 0, 2));
 
-    // Move camera +1.0 m in X: origin_cell shifts by +1 in X; only 2*4 = 8 probes invalidated!
-    let step = cas.update_camera(DVec3::new(-2.2, 0.4, -7.8));
+    // Move camera +1.1 m in X (past the 0.25-cell hysteresis deadband): origin_cell shifts by +1 in X; only 2*4 = 8 probes invalidated!
+    let step = cas.update_camera(DVec3::new(-2.1, 0.4, -7.8));
     assert!(!step.full_reset);
     assert_eq!(step.invalidated, 8, "only the newly entered X slice is invalidated");
     assert_eq!(cas.origin_cell(), prev_origin + IVec3::X);
@@ -413,7 +415,7 @@ fn toroidal_cascade_preserves_identity_and_floating_origin() {
     let origin_before = cas.origin_render(DVec3::ZERO);
     let origin_after = cas.origin_render(DVec3::new(1024.0, 0.0, -512.0));
     assert!((origin_after - (origin_before - Vec3::new(1024.0, 0.0, -512.0))).length() < 1e-4);
-    let no_scroll = cas.update_camera(DVec3::new(-2.2, 0.4, -7.8));
+    let no_scroll = cas.update_camera(DVec3::new(-2.1, 0.4, -7.8));
     assert_eq!(no_scroll, ScrollResult::default(), "origin rebase causes zero spurious scroll");
 
     // Teleport (> dims) triggers full reset.
@@ -442,7 +444,8 @@ fn cascade_rig_layout_and_dispatch_priority() {
     assert_eq!(unpack_dispatch(word2), (1, 42, false));
 
     // Initial camera snap marks all probes dirty; build_dispatch drains finest cascade first.
-    assert!(rig.update_camera(DVec3::new(10.0, 2.0, 10.0)));
+    let resets = rig.update_camera(DVec3::new(10.0, 2.0, 10.0));
+    assert!(resets.iter().all(|&r| r));
     let batch = rig.build_dispatch(512);
     assert_eq!(batch.len(), 512);
     assert!(batch.iter().all(|&w| {
@@ -463,4 +466,39 @@ fn cascade_rig_layout_and_dispatch_priority() {
         counts[usize::from(c)] += 1;
     }
     assert_eq!(counts, [256, 128, 64, 64]);
+}
+
+#[test]
+fn dispatch_slots_are_unique_after_scroll_and_hysteresis_blocks_jitter() {
+    use std::collections::HashSet;
+    use glam::DVec3;
+
+    let mut rig = CascadeRig::default_open_world();
+    let _ = rig.update_camera(DVec3::new(10.5, 2.5, 10.5));
+    // Drain initial dirty queue across all 4 cascades.
+    for _ in 0..16 {
+        let _ = rig.build_dispatch(512);
+    }
+
+    // Small head-bob / jitter (±0.15 m across integer boundary 11.0) must not churn probes.
+    assert_eq!(rig.update_camera(DVec3::new(11.10, 2.5, 10.5)), [false; 4]);
+    assert_eq!(rig.cascades()[0].dirty_count(), 0);
+    assert_eq!(rig.update_camera(DVec3::new(10.90, 2.5, 10.5)), [false; 4]);
+    assert_eq!(rig.cascades()[0].dirty_count(), 0);
+
+    // Step +1 cell in X (128 dirty slots in cascade 0) and build a 512-probe dispatch mixing
+    // dirty resets and steady-state updates: every (cascade, slot) pair must be unique (B5).
+    let _ = rig.update_camera(DVec3::new(11.8, 2.5, 10.5));
+    assert_eq!(rig.cascades()[0].dirty_count(), 128);
+    let batch = rig.build_dispatch(512);
+    assert_eq!(batch.len(), 512);
+    let mut seen = HashSet::with_capacity(batch.len());
+    for &w in &batch {
+        let (c, slot, _) = unpack_dispatch(w);
+        assert!(seen.insert((c, slot)), "duplicate dispatch for cascade {c} slot {slot}");
+    }
+
+    // Moderate vertical jump (+9 m): resets cascade 0 (height 8 m) ONLY, not cascades 1..3.
+    let jump = rig.update_camera(DVec3::new(11.8, 11.5, 10.5));
+    assert_eq!(jump, [true, false, false, false]);
 }

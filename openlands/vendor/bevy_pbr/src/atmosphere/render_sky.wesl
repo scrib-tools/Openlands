@@ -61,11 +61,12 @@ fn render_sky_oct_encode(n: vec3<f32>) -> vec2<f32> {
     return p;
 }
 
-// Air-point sky visibility in [0, 1] from the finest containing DDGI cascade using relocation,
-// inactive-probe skipping, and Chebyshev visibility so thin walls separate indoor and outdoor air.
+// Upper-hemisphere sky visibility at air point `p` in [0, 1] from the finest containing exterior
+// DDGI cascade using relocation, inactive-probe skipping, and Chebyshev visibility so thin walls
+// separate indoor air (0.0) from open outdoor air over ground (1.0).
 fn render_sky_gi_air_vis(p: vec3<f32>) -> f32 {
     let count = min(gi_probe_volume.counts.x, 4u);
-    if count == 0u || gi_probe_volume.counts.y == 0u {
+    if count == 0u || gi_probe_volume.counts.y == 0u || (gi_probe_volume.counts.z & 2u) == 0u {
         return 1.0;
     }
     let irr_inner = f32(gi_probe_volume.counts.y);
@@ -74,7 +75,7 @@ fn render_sky_gi_air_vis(p: vec3<f32>) -> f32 {
     let irr_size = vec2<f32>(textureDimensions(gi_probe_irradiance_atlas));
     let vis_size = vec2<f32>(textureDimensions(gi_probe_visibility_atlas));
     let oct_up = render_sky_oct_encode(vec3(0.0, 1.0, 0.0));
-    let oct_dn = render_sky_oct_encode(vec3(0.0, -1.0, 0.0));
+    var covered = false;
     for (var k = 0u; k < count; k += 1u) {
         let cas = gi_probe_volume.cascades[k];
         let spacing = cas.origin_spacing.w;
@@ -86,6 +87,7 @@ fn render_sky_gi_air_vis(p: vec3<f32>) -> f32 {
         if any(local_box < vec3(0.0)) || any(local_box > vec3<f32>(dims)) {
             continue;
         }
+        covered = true;
         let row_offset = cas.dims_row_offset.w;
         let scroll = cas.scroll_base.xyz;
         let state_base = cas.scroll_base.w;
@@ -127,19 +129,15 @@ fn render_sky_gi_air_vis(p: vec3<f32>) -> f32 {
                 continue;
             }
             let uv_u = (tile * (irr_inner + 2.0) + 1.0 + (oct_up * 0.5 + 0.5) * irr_inner) / irr_size;
-            let uv_d = (tile * (irr_inner + 2.0) + 1.0 + (oct_dn * 0.5 + 0.5) * irr_inner) / irr_size;
-            let sky_v = 0.5 * (
-                saturate(textureSampleLevel(gi_probe_irradiance_atlas, atmosphere_lut_sampler, uv_u, 0.0).a)
-                + saturate(textureSampleLevel(gi_probe_irradiance_atlas, atmosphere_lut_sampler, uv_d, 0.0).a)
-            );
+            let sky_v = saturate(textureSampleLevel(gi_probe_irradiance_atlas, atmosphere_lut_sampler, uv_u, 0.0).a);
             sky_sum += sky_v * w;
             w_sum += w;
         }
-        if w_sum > 1e-8 {
+        if w_sum > 1e-6 {
             return saturate(sky_sum / w_sum);
         }
     }
-    return 1.0;
+    return select(1.0, 0.0, covered);
 }
 
 // `functions.wesl` `sample_aerial_view_lut` on the key LUT: same uvw, first-slice fade and `exp`.
@@ -300,7 +298,7 @@ fn main(in: FullscreenVertexOutput) -> RenderSkyOutput {
         // the DDGI probe volume, modulate near-field aerial inscattering by DDGI sky visibility
         // so sunlit outdoor Rayleigh/Mie haze never fills dark interiors while distant landscapes
         // viewed through windows keep full aerial perspective.
-        if gi_probe_volume.counts.x > 0u {
+        if gi_probe_volume.counts.x > 0u && (gi_probe_volume.counts.z & 2u) != 0u {
             let p_cam = view.world_position;
             let p_hit = p_cam + ray_dir_ws * t;
             let vis_mid = render_sky_gi_air_vis(mix(p_cam, p_hit, 0.5));

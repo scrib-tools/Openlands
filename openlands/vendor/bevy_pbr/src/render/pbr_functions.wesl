@@ -470,9 +470,11 @@ fn indirect_sky_specular_factor(
     env_radiance: vec3<f32>,
 ) -> vec3<f32> {
     @if(GI_PROBES) {
-        let gi = gi_probes::gi_probe_sample(world_position, N, V);
-        if (gi.valid) {
-            return vec3(gi.sky_visibility);
+        if (gi_probes::gi_probe_sky_occlusion_enabled()) {
+            let gi = gi_probes::gi_probe_sample(world_position, N, V);
+            if (gi.valid) {
+                return vec3(gi.sky_visibility);
+            }
         }
     }
     let sky_vis = indirect_sky_visibility(frag_coord, frag_depth, alpha_mode);
@@ -924,17 +926,6 @@ fn apply_pbr_lighting(
     let sky_alpha_mode = in.material.flags & pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
     var sky_visibility = indirect_sky_visibility(in.frag_coord.xy, in.frag_coord.z, sky_alpha_mode);
 
-    @if(STANDARD_MATERIAL_DIFFUSE_TRANSMISSION)
-    // NOTE: We use the diffuse transmissive color, the second Lambertian lobe's calculated
-    // world position, inverted normal and view vectors, and the following simplified
-    // values for a fully diffuse transmitted light contribution approximation:
-    //
-    // perceptual_roughness = 1.0;
-    // NdotV = 1.0;
-    // F0 = vec3<f32>(0.0)
-    // diffuse_occlusion = vec3<f32>(1.0)
-    transmitted_light += ambient::ambient_light(diffuse_transmissive_lobe_world_position, -in.N, -in.V, 1.0, diffuse_transmissive_color, vec3<f32>(0.0), 1.0, vec3<f32>(1.0)) * sky_visibility;
-
     // Diffuse indirect lighting can come from a variety of sources. The
     // priority goes like this:
     //
@@ -954,11 +945,12 @@ fn apply_pbr_lighting(
     found_diffuse_indirect = true;
 }
 
-    // openlands patch (own, GI / lighting-v2 Stage 2a): DDGI probes replace the irradiance volume
-    // and the environment map's diffuse inside their box, and their sky-hit visibility occludes
-    // env-map specular and flat ambient from the exact same probe fetch.
+    // openlands patch (own, GI / lighting-v2 Stage 2a/3a): DDGI probes replace the irradiance
+    // volume and the environment map's diffuse inside their box. When exterior sky-occlusion is
+    // enabled (`GiCascades`, not separate-interior `GiVolume`), their sky-hit visibility also
+    // occludes env-map specular and transmission from the exact same probe fetch.
     var ambient_scale = 1.0;
-    var gi_covered = false;
+    var gi_sky_occluded = false;
     var gi_sky_vis = 1.0;
     @if(GI_PROBES)
     if (!found_diffuse_indirect) {
@@ -967,10 +959,24 @@ fn apply_pbr_lighting(
             indirect_light += gi.irradiance * diffuse_color * diffuse_occlusion;
             found_diffuse_indirect = true;
             ambient_scale = gi_probes::gi_probe_ambient_scale();
-            gi_sky_vis = gi.sky_visibility;
-            gi_covered = true;
+            if (gi_probes::gi_probe_sky_occlusion_enabled()) {
+                gi_sky_vis = gi.sky_visibility;
+                gi_sky_occluded = true;
+            }
         }
     }
+    let effective_sky_vis = select(sky_visibility, gi_sky_vis, gi_sky_occluded);
+
+    @if(STANDARD_MATERIAL_DIFFUSE_TRANSMISSION)
+    // NOTE: We use the diffuse transmissive color, the second Lambertian lobe's calculated
+    // world position, inverted normal and view vectors, and the following simplified
+    // values for a fully diffuse transmitted light contribution approximation:
+    //
+    // perceptual_roughness = 1.0;
+    // NdotV = 1.0;
+    // F0 = vec3<f32>(0.0)
+    // diffuse_occlusion = vec3<f32>(1.0)
+    transmitted_light += ambient::ambient_light(diffuse_transmissive_lobe_world_position, -in.N, -in.V, 1.0, diffuse_transmissive_color, vec3<f32>(0.0), 1.0, vec3<f32>(1.0)) * effective_sky_vis;
 
     @if(IRRADIANCE_VOLUME)
     // Irradiance volume light (indirect)
@@ -1012,13 +1018,13 @@ fn apply_pbr_lighting(
         found_diffuse_indirect,
     );
 
-    // openlands patch (own, lighting-v2 Stage 2a / BG-675): when covered by GI probes, their
-    // sky-hit visibility occludes sky reflections; otherwise fall back to surface-weather sky
-    // visibility (+ shade bounce).
-    var sky_diffuse = vec3(select(sky_visibility, gi_sky_vis, gi_covered));
-    var sky_specular = vec3(select(sky_visibility, gi_sky_vis, gi_covered));
+    // openlands patch (own, lighting-v2 Stage 2a / BG-675): when covered by exterior DDGI
+    // cascades, their sky-hit visibility occludes sky reflections; otherwise fall back to
+    // surface-weather sky visibility (+ shade bounce).
+    var sky_diffuse = vec3(effective_sky_vis);
+    var sky_specular = vec3(effective_sky_vis);
     @if(SURFACE_WEATHER) {
-        if (!gi_covered) {
+        if (!gi_sky_occluded) {
             let bounce = surface_sky_bounce(sky_visibility);
             if (bounce.w > 0.0 && bounce.x < 1.0) {
                 let below = environment_map::view_map_from_below();
@@ -1042,7 +1048,9 @@ fn apply_pbr_lighting(
     @else   // LIGHTMAP
     let enable_ambient = true;
     if (enable_ambient) {
-        let ambient_sky = select(sky_visibility, gi_sky_vis, gi_covered);
+        // Exterior DDGI cascades set `ambient_scale = 0.0`; fixed separate-interior volumes keep
+        // `INTERIOR_AMBIENT_SCALE = 0.1` without sky-visibility multiplication.
+        let ambient_sky = select(sky_visibility, 1.0, found_diffuse_indirect);
         indirect_light += ambient::ambient_light(in.world_position, in.N, in.V, NdotV, diffuse_color, F0, perceptual_roughness, diffuse_occlusion)
             * ambient_scale * ambient_sky;
     }
@@ -1102,9 +1110,9 @@ fn apply_pbr_lighting(
     );
 
     @if(STANDARD_MATERIAL_DIFFUSE_TRANSMISSION)
-    transmitted_light += transmitted_environment_light.diffuse * diffuse_transmissive_color * sky_visibility;
+    transmitted_light += transmitted_environment_light.diffuse * diffuse_transmissive_color * effective_sky_vis;
     @if(STANDARD_MATERIAL_SPECULAR_TRANSMISSION)
-    specular_transmitted_environment_light = transmitted_environment_light.specular * specular_transmissive_color * sky_visibility;
+    specular_transmitted_environment_light = transmitted_environment_light.specular * specular_transmissive_color * effective_sky_vis;
 
 }
 

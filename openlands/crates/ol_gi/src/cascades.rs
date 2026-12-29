@@ -216,15 +216,16 @@ impl CascadeState {
         }
     }
 
-    /// Snaps the cascade to `camera_world`, preserving existing probes and queuing only newly
-    /// entered boundary slices for priority reset + trace.
+    /// Snaps the cascade to `camera_world` with ±0.25-cell hysteresis so small camera jitter or
+    /// head-bob across a cell boundary never thrashes probes, preserving existing probes and
+    /// queuing only newly entered boundary slices for priority reset + trace.
     pub fn update_camera(&mut self, camera_world: DVec3) -> ScrollResult {
         if self.static_origin.is_some() {
             return ScrollResult::default();
         }
-        let target = self.target_origin_cell(camera_world);
         let total = self.probe_count();
         if !self.initialized {
+            let target = self.target_origin_cell(camera_world);
             self.origin_cell = target;
             self.initialized = true;
             self.dirty.clear();
@@ -234,6 +235,23 @@ impl CascadeState {
             }
             return ScrollResult { full_reset: true, invalidated: total };
         }
+        // Hysteresis deadband: stay on the current snapped cell until the camera moves more than
+        // 0.25 cells past the half-cell boundary in either direction.
+        let half = (self.dims / 2).as_ivec3();
+        let current_centre = self.origin_cell + half;
+        let cam_cells = camera_world / f64::from(self.spacing);
+        let mut target_centre = current_centre;
+        for axis in 0..3 {
+            let cur = f64::from(current_centre[axis]) + 0.5;
+            let diff = cam_cells[axis] - cur;
+            #[allow(clippy::cast_possible_truncation)]
+            if diff > 0.75 {
+                target_centre[axis] = (cam_cells[axis] - 0.25).floor() as i32;
+            } else if diff < -0.75 {
+                target_centre[axis] = (cam_cells[axis] + 0.25).floor() as i32;
+            }
+        }
+        let target = target_centre - half;
         let delta = target - self.origin_cell;
         if delta == IVec3::ZERO {
             return ScrollResult::default();
@@ -272,18 +290,27 @@ impl CascadeState {
         ScrollResult { full_reset: false, invalidated }
     }
 
-    /// Pops up to `budget` dirty slots (with `reset = true`) into `out`. Returns count emitted.
-    pub fn take_dirty(&mut self, cascade_idx: u8, budget: u32, out: &mut Vec<u32>) -> u32 {
+    /// Pops up to `budget` dirty slots (with `reset = true`) into `out`, recording popped slots
+    /// in `taken_slots` while leaving `dirty_flags` set until [`Self::clear_taken_dirty`] runs
+    /// after steady-state selection (prevents double-dispatching a freshly scrolled slot).
+    pub fn take_dirty(&mut self, cascade_idx: u8, budget: u32, out: &mut Vec<u32>, taken_slots: &mut Vec<u32>) -> u32 {
         let mut emitted = 0u32;
         while emitted < budget {
             let Some(slot) = self.dirty.pop_front() else { break };
-            if let Some(flag) = self.dirty_flags.get_mut(slot as usize) {
-                *flag = false;
-            }
+            taken_slots.push(slot);
             out.push(pack_dispatch(cascade_idx, slot, true));
             emitted += 1;
         }
         emitted
+    }
+
+    /// Clears `dirty_flags` for slots popped during Pass 1 of a dispatch.
+    pub fn clear_taken_dirty(&mut self, taken_slots: &[u32]) {
+        for &slot in taken_slots {
+            if let Some(flag) = self.dirty_flags.get_mut(slot as usize) {
+                *flag = false;
+            }
+        }
     }
 
     /// Emits up to `budget` round-robin steady-state updates (with `reset = false`) into `out`.
@@ -396,18 +423,19 @@ impl CascadeRig {
         (tiles * irr_tile, tiles * vis_tile)
     }
 
-    /// Snaps all cascades to `camera_world`. Returns whether any cascade had a full reset.
-    pub fn update_camera(&mut self, camera_world: DVec3) -> bool {
-        let mut any_full = false;
-        for c in &mut self.cascades {
-            any_full |= c.update_camera(camera_world).full_reset;
+    /// Snaps all cascades to `camera_world`. Returns per-cascade full-reset flags.
+    pub fn update_camera(&mut self, camera_world: DVec3) -> [bool; MAX_CASCADES] {
+        let mut resets = [false; MAX_CASCADES];
+        for (i, c) in self.cascades.iter_mut().enumerate().take(MAX_CASCADES) {
+            resets[i] = c.update_camera(camera_world).full_reset;
         }
-        any_full
+        resets
     }
 
     /// Builds this frame's packed dispatch list within `total_budget` probes.
     /// Priority goes to newly scrolled dirty probes (finest cascade first), then remaining budget
-    /// is distributed across cascades by [`CASCADE_WEIGHTS`] round-robin.
+    /// is distributed across cascades by [`CASCADE_WEIGHTS`] round-robin. Guarantees every
+    /// `(cascade, slot)` pair appears at most once per dispatch.
     #[must_use]
     pub fn build_dispatch(&mut self, total_budget: u32) -> Vec<u32> {
         let total = self.total_probes();
@@ -417,14 +445,16 @@ impl CascadeRig {
         let budget = total_budget.min(total);
         let mut out = Vec::with_capacity(budget as usize);
         let mut remaining = budget;
+        let mut taken_per_cascade: [Vec<u32>; MAX_CASCADES] = Default::default();
 
-        // Pass 1: priority-drain dirty probes, finest cascade first.
-        for (i, c) in self.cascades.iter_mut().enumerate() {
+        // Pass 1: priority-drain dirty probes, finest cascade first. Leave `dirty_flags` set
+        // until after Pass 2 so steady-state updates never race on a freshly reset slot.
+        for (i, c) in self.cascades.iter_mut().enumerate().take(MAX_CASCADES) {
             if remaining == 0 {
                 break;
             }
             let idx = u8::try_from(i).unwrap_or(0);
-            let taken = c.take_dirty(idx, remaining, &mut out);
+            let taken = c.take_dirty(idx, remaining, &mut out, &mut taken_per_cascade[i]);
             remaining -= taken;
         }
 
@@ -455,6 +485,9 @@ impl CascadeRig {
                 let taken = c.take_steady(idx, want, &mut out);
                 unused = want - taken;
             }
+        }
+        for (i, c) in self.cascades.iter_mut().enumerate().take(MAX_CASCADES) {
+            c.clear_taken_dirty(&taken_per_cascade[i]);
         }
         out
     }

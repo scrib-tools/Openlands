@@ -51,13 +51,16 @@ pub(crate) fn build(app: &mut App) {
         .add_systems(
             Update,
             (
-                sync_gi_world_origin,
                 place_gi_volume.after(StreamingSystems::Drive).before(StreamingSystems::Transition),
                 sync_terrain_rt_proxy,
                 sync_static_scene_rt_proxies,
                 hold_reveal_for_gi,
             ),
-        );
+        )
+        // Must run in PostUpdate after big_space recentres and propagates transforms so
+        // `GiWorldOrigin` and the extracted camera `GlobalTransform` always share the same cell
+        // (prevents a 256 m phantom jump / double cascade wipe on every floating-origin rebase).
+        .add_systems(PostUpdate, sync_gi_world_origin.after(TransformSystems::Propagate));
 }
 
 /// Keeps `GiWorldOrigin` in sync with the active worldspace's `big_space::Grid` floating-origin
@@ -91,7 +94,9 @@ fn hold_reveal_for_gi(readiness: Res<GiReadiness>, holds: Option<ResMut<RevealHo
     }
 }
 
-/// The cell's flat ambient (AMBI) kept inside an interior's volume (`GiVolume::ambient_scale`).
+/// The cell's flat ambient (AMBI) kept inside a separate interior's fixed volume
+/// (`GiVolume::ambient_scale`): owner 2026-11-05 kept 10 % so dark separate-interior corners
+/// remain faintly legible rather than crushing to flat zero.
 const INTERIOR_AMBIENT_SCALE: f32 = 0.1;
 
 /// The worldspace the current decision is for, and its volume or cascade rig entity.

@@ -444,12 +444,15 @@ fn init_pipeline(
 }
 
 /// Builds the PBR view uniform (`GiProbeVolumeUniform`) from the current cascade rig state.
+/// `sky_occlusion`: true for exterior `GiCascades` (where DDGI sky-hit visibility occludes
+/// outdoor sky IBL specular and aerial/fog), false for separate-interior `GiVolume`.
 fn volume_uniform(
     rig: &CascadeRig,
     world_origin: DVec3,
     intensity: f32,
     ambient_scale: f32,
     relocation: bool,
+    sky_occlusion: bool,
 ) -> GiProbeVolumeUniform {
     let mut cascades = [GiCascadeUniform::default(); MAX_GI_CASCADES];
     for (i, c) in rig.cascades().iter().enumerate().take(MAX_GI_CASCADES) {
@@ -462,6 +465,7 @@ fn volume_uniform(
         };
     }
     let count = u32::try_from(rig.len().min(MAX_GI_CASCADES)).unwrap_or(0);
+    let flags = u32::from(relocation) | (u32::from(sky_occlusion) << 1);
     #[allow(clippy::cast_precision_loss)] // 14
     GiProbeVolumeUniform {
         params: Vec4::new(
@@ -470,7 +474,7 @@ fn volume_uniform(
             ol_gi::VISIBILITY_TEXELS as f32,
             ambient_scale,
         ),
-        counts: UVec4::new(count, ol_gi::IRRADIANCE_TEXELS, u32::from(relocation), 0),
+        counts: UVec4::new(count, ol_gi::IRRADIANCE_TEXELS, flags, 0),
         cascades,
     }
 }
@@ -530,7 +534,8 @@ fn make_atlases(device: &RenderDevice, extract: &RigExtract, world_origin: DVec3
         })
     };
     let texels = |inner: u32| u64::from(inner * inner);
-    let u = volume_uniform(&rig, world_origin, extract.intensity, extract.ambient_scale, extract.relocation);
+    let sky_occlusion = matches!(extract.kind, GridKind::ToroidalCascades { .. });
+    let u = volume_uniform(&rig, world_origin, extract.intensity, extract.ambient_scale, extract.relocation, sky_occlusion);
     let u_bytes = uniform_bytes(&u);
     let uniform = device.create_buffer_with_data(&BufferInitDescriptor {
         label: Some("gi_probe_volume"),
@@ -625,6 +630,7 @@ fn pack_compute_uniforms(
 fn prepare(
     extracted: Res<ExtractedGi>,
     pipeline: Option<ResMut<GiPipeline>>,
+    solari_scene: Option<Res<RaytracingSceneBindings>>,
     cache: Res<PipelineCache>,
     device: Res<RenderDevice>,
     queue: Res<RenderQueue>,
@@ -673,30 +679,44 @@ fn prepare(
 
     // Update toroidal camera snap before building the dispatch list and uniforms.
     let camera_world = extracted.world_origin + extracted.camera_render.as_dvec3();
-    let full_reset = atlases.rig.update_camera(camera_world);
-    if full_reset {
-        // Mark all probes inactive until freshly traced so a teleport never samples stale slots.
-        let inactive: Vec<u8> = (0..total)
+    let full_resets = atlases.rig.update_camera(camera_world);
+    for (k, &reset) in full_resets.iter().enumerate().take(atlases.rig.len()) {
+        if !reset {
+            continue;
+        }
+        // Mark only the reset cascade's probes inactive until freshly traced, leaving coarser
+        // cascades intact on moderate jumps (e.g. an 8 m vertical leap).
+        let base = atlases.rig.state_base(k);
+        let count = atlases.rig.cascades()[k].probe_count();
+        let inactive: Vec<u8> = (0..count)
             .flat_map(|_| [0.0f32, 0.0, 0.0, ol_gi::STATE_INACTIVE])
             .flat_map(f32::to_le_bytes)
             .collect();
-        queue.write_buffer(&atlases.bindings.states, 0, &inactive);
-        if !traced.0.load(Ordering::Relaxed) {
-            gi.covered = 0;
-        }
+        queue.write_buffer(&atlases.bindings.states, u64::from(base) * 16, &inactive);
+    }
+    if full_resets.iter().any(|&r| r) && !traced.0.load(Ordering::Relaxed) {
+        gi.covered = 0;
     }
 
     // Refresh view uniform whenever cascades scrolled, floating origin shifted, or tunables changed.
+    let sky_occlusion = matches!(extract.kind, GridKind::ToroidalCascades { .. });
     let view_uniform = volume_uniform(
         &atlases.rig,
         extracted.world_origin,
         extract.intensity,
         extract.ambient_scale,
         extract.relocation,
+        sky_occlusion,
     );
     if let Some(bytes) = uniform_update(&atlases.uniform_bytes, &view_uniform) {
         queue.write_buffer(&atlases.bindings.uniform, 0, &bytes);
         atlases.uniform_bytes = bytes;
+    }
+
+    // Do not drain the dirty probe queue if Solari's scene bind group is not ready yet; otherwise
+    // `probe_update` would skip dispatching and lose the dirty reset work.
+    if solari_scene.as_ref().is_none_or(|s| s.bind_group.is_none()) {
+        return;
     }
 
     let dispatch = atlases.rig.build_dispatch(extract.probes_per_frame);
@@ -825,7 +845,7 @@ mod tests {
     fn ambient_scale_and_cascades_reach_the_uniform() {
         let rig = single_rig();
         for scale in [0.0, 0.25, 1.0] {
-            let uniform = volume_uniform(&rig, DVec3::ZERO, 1.5, scale, true);
+            let uniform = volume_uniform(&rig, DVec3::ZERO, 1.5, scale, true, false);
             assert_eq!(uniform.params.w, scale);
             assert_eq!(uniform.params.y, 1.5);
             assert_eq!(uniform.counts.x, 1);
@@ -842,10 +862,10 @@ mod tests {
     #[test]
     fn changed_gain_reaches_the_uniform_through_the_update() {
         let rig = single_rig();
-        let before = volume_uniform(&rig, DVec3::ZERO, 1.5, 0.0, true);
+        let before = volume_uniform(&rig, DVec3::ZERO, 1.5, 0.0, true, false);
         let uploaded = uniform_bytes(&before);
         assert_eq!(uniform_update(&uploaded, &before), None);
-        let tuned = volume_uniform(&rig, DVec3::ZERO, 3.0, 0.1, true);
+        let tuned = volume_uniform(&rig, DVec3::ZERO, 3.0, 0.1, true, false);
         let bytes = uniform_update(&uploaded, &tuned).expect("a changed gain re-uploads");
         assert_eq!(bytes.len(), 224);
         assert_eq!(f32::from_le_bytes(bytes[4..8].try_into().unwrap()), 3.0);
@@ -859,8 +879,9 @@ mod tests {
     fn multi_cascade_rig_encodes_four_stacked_cascades() {
         let mut rig = CascadeRig::default_open_world();
         rig.update_camera(DVec3::new(10.0, 2.0, -5.0));
-        let u = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true);
+        let u = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true);
         assert_eq!(u.counts.x, 4);
+        assert_eq!(u.counts.z, 3);
         assert_eq!(u.cascades[0].origin_spacing.w, 1.0);
         assert_eq!(u.cascades[1].origin_spacing.w, 2.5);
         assert_eq!(u.cascades[2].origin_spacing.w, 6.0);
