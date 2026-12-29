@@ -89,7 +89,7 @@ One more breakable thing or material needs: a file.
 2. **Slabs** (`shell.rs`): any mesh cut by cells, `faces` and `staves`. *Built 2026-12-29, headless only.* The hoops of a barrel are not in it.
 3. **Inside look**: the two maps (`surface.rs`), records (`data.rs`, `framework/records/fracture_materials.ron`). *Built 2026-12-29.* Thin things
    (clay, glassware, cloth, straw, iron) have numbers of our own: the original has none for them.
-4. **Things**: worker cut, pieces in `ol_interaction_bevy`, the game's classes mapped. Level `breakables`: crate, barrel, urn, pot, bottle,
+4. **Things**: `thing.rs` breaks a whole thing at once (*built 2026-12-29, headless only*); open: worker cut, pieces in `ol_interaction_bevy`, the game's classes mapped. Level `breakables`: crate, barrel, urn, pot, bottle,
    switch on the panel. **First look of the owner.**
 5. **Chips and dust.**
 6. **Walls**: brick, stone, wood, glass, concrete as in their scene; holes in the body, falling sections, torn rims. Second look, beside theirs.

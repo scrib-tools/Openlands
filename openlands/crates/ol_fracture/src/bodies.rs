@@ -83,6 +83,19 @@ pub struct Breakage {
     pub lost: Vec<u32>,
 }
 
+impl Breakage {
+    /// `c` goes to grit.
+    pub(crate) fn crumble(&mut self, m: &Matter, c: &Cell, pose: &Pose) {
+        let mass = c.volume * m.density;
+        let dust = mass * (0.015 * m.dust).min(0.25);
+        self.dust_kg += dust;
+        let at = pose.place(c.at);
+        let wide = (c.hi - c.lo) * 0.5;
+        self.piles.push(Pile { x: at.x, z: at.z, kg: mass - dust, radius: 0.04_f64.max(m.crumb).max(wide.x).max(wide.z).min(100.0) });
+        self.crumbs.push(c.id);
+    }
+}
+
 /// The most cells whose own hulls make up a shape.
 const HULLS_MOST: usize = 256; // tunables: const (Overclock.js e2c84df bodies.js)
 /// A still wall is one body per this many cells: a hit rebuilds only the bodies it touched.
@@ -237,19 +250,30 @@ pub fn groups(cells: &[&Cell], slots: usize, size: DVec3, fall: Option<u32>) -> 
 }
 
 /// What one clump is given.
-struct Push {
-    direction: DVec3,
+pub(crate) struct Push {
+    pub direction: DVec3,
     /// J.
-    energy: f64,
+    pub energy: f64,
     /// It only lost its support.
-    collapse: bool,
+    pub collapse: bool,
 }
 
 fn launch(recipe: &Recipe, pose: &Pose, cells: &[&Cell], rand: &mut Stream, push: &Push) -> Clump {
+    let mut out = thrown(recipe, pose, cells, rand, push);
+    let bounds = bounds_of(cells);
+    out.shape = clump_shape(&recipe.matter, cells, bounds, cells.iter().fold(0.0, |v, c| v + c.volume), push);
+    out
+}
+
+fn bounds_of(cells: &[&Cell]) -> (DVec3, DVec3) {
+    cells.iter().fold((DVec3::INFINITY, DVec3::NEG_INFINITY), |(l, h), c| (l.min(c.lo), h.max(c.hi)))
+}
+
+/// A clump and how it starts, without its shape.
+pub(crate) fn thrown(recipe: &Recipe, pose: &Pose, cells: &[&Cell], rand: &mut Stream, push: &Push) -> Clump {
     let m = &recipe.matter;
     let volume = cells.iter().fold(0.0, |v, c| v + c.volume);
-    let lo = cells.iter().fold(DVec3::INFINITY, |l, c| l.min(c.lo));
-    let hi = cells.iter().fold(DVec3::NEG_INFINITY, |h, c| h.max(c.hi));
+    let (lo, hi) = bounds_of(cells);
     let centre = (lo + hi) * 0.5;
     let mass = volume * m.density;
     let &Push { direction, energy, collapse } = push;
@@ -274,7 +298,7 @@ fn launch(recipe: &Recipe, pose: &Pose, cells: &[&Cell], rand: &mut Stream, push
         centre,
         mass,
         radius: 0.5 * (hi - lo).length(),
-        shape: clump_shape(m, cells, (lo, hi), volume, push),
+        shape: Vec::new(),
         launch: Launch { at: pose.place(centre), speed, spin },
     }
 }
@@ -320,13 +344,7 @@ pub fn release(s: &Structure, outcome: &Outcome, order: Order, direction: Option
     for &id in outcome.broken.iter().chain(&outcome.fall) {
         let c = s.cell(id);
         if c.volume < least || dug(c) || crush && outcome.broken.first() == Some(&id) {
-            let mass = c.volume * m.density;
-            let dust = mass * (0.015 * m.dust).min(0.25);
-            out.dust_kg += dust;
-            let at = pose.place(c.at);
-            let wide = (c.hi - c.lo) * 0.5;
-            out.piles.push(Pile { x: at.x, z: at.z, kg: mass - dust, radius: 0.04_f64.max(m.crumb).max(wide.x).max(wide.z).min(100.0) });
-            out.crumbs.push(id);
+            out.crumble(m, c, pose);
         } else {
             moving.push(c);
         }

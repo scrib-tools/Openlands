@@ -10,7 +10,7 @@ fn pot(rings: &[(f32, f32)], sides: u16) -> Skin {
     let mut skin = Skin::default();
     let foot = rings[0].1;
     let push = |skin: &mut Skin, at: Vec3, normal: Vec3, uv: Vec2| {
-        skin.corners.push(Corner { at, normal, uv, colour: Vec4::ONE });
+        skin.corners.push(Corner { at, normal, uv, colour: Vec4::ONE, ..Corner::default() });
         u32::try_from(skin.corners.len() - 1).unwrap()
     };
     // Corners are doubled at the seam, as a real model's are.
@@ -45,7 +45,7 @@ fn pot(rings: &[(f32, f32)], sides: u16) -> Skin {
 }
 
 /// A closed box with its own corners on every side.
-fn chest(half: Vec3) -> Skin {
+pub(crate) fn chest(half: Vec3) -> Skin {
     let mut skin = Skin::default();
     for axis in 0..3 {
         for way in [-1.0, 1.0] {
@@ -53,7 +53,7 @@ fn chest(half: Vec3) -> Skin {
             let (u, v) = (Vec3::AXES[(axis + 1) % 3], Vec3::AXES[(axis + 2) % 3]);
             let first = u32::try_from(skin.corners.len()).unwrap();
             for (a, b) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
-                skin.corners.push(Corner { at: (n + u * a + v * b) * half, normal: n, uv: Vec2::new(a, b), colour: Vec4::ONE });
+                skin.corners.push(Corner { at: (n + u * a + v * b) * half, normal: n, uv: Vec2::new(a, b), colour: Vec4::ONE, ..Corner::default() });
             }
             skin.triangles.extend([[first, first + 1, first + 2], [first, first + 2, first + 3]]);
             skin.surfaces.extend([0, 0]);
@@ -173,7 +173,7 @@ fn a_barrel_breaks_into_staves_and_ends() {
 fn a_flat_or_empty_mesh_gives_no_nonsense() {
     assert!(shards(&Skin::default(), DVec3::ZERO, 0.01, &[], 1).is_empty());
     // One sheet of cloth: two triangles, no inside to speak of.
-    let c = |x: f32, y: f32| Corner { at: Vec3::new(x, y, 0.0), normal: Vec3::Z, uv: Vec2::ZERO, colour: Vec4::ONE };
+    let c = |x: f32, y: f32| Corner { at: Vec3::new(x, y, 0.0), normal: Vec3::Z, uv: Vec2::ZERO, colour: Vec4::ONE, ..Corner::default() };
     let sheet = Skin { corners: vec![c(0.0, 0.0), c(1.0, 0.0), c(1.0, 1.0), c(0.0, 1.0)], triangles: vec![[0, 1, 2], [0, 2, 3]], surfaces: vec![0, 0] };
     let m = Matter { pattern: Pattern::Aggregate, ..clay(0.3) };
     let cells = arrange(&Recipe::new(m, DVec3::new(1.0, 1.0, 0.01), 4).unwrap(), Cut::Body, 0.004);

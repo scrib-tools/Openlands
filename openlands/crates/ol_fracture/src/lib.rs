@@ -6,6 +6,7 @@
 //!   glass fan from the point of the hit.
 //! - [`structure`]: what an [`Order`] (a blow, a cut, a support gone) frees, what is left without support and falls, and the state to save.
 //! - [`shell`]: a hollow object of any form as pieces of its own mesh (ours).
+//! - [`thing`]: a whole thing broken at once, by a blow or because it gave way (ours).
 //! - [`surface`]: the pictures of the inside, made in code.
 //! - [`data`]: a material as a record (`ol.fracture.material`), its look included.
 //! - [`bodies`]: which cells crumble, which stay together in a clump, how each clump is thrown, and its collision shape.
@@ -24,6 +25,7 @@ pub mod shell;
 mod stream;
 pub mod structure;
 pub mod surface;
+pub mod thing;
 
 pub use bodies::{Breakage, Clump, Form, Launch, Pile, Pose};
 pub use cells::{Cell, Face, Side, cook};
@@ -33,3 +35,4 @@ pub use shell::{Corner, Cut, Part, Shard, Skin, arrange, shards};
 pub use stream::Stream;
 pub use structure::{Order, Outcome, State, StateError, Structure};
 pub use surface::{Grain, Maps, maps};
+pub use thing::{Blow, shatter};

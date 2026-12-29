@@ -26,6 +26,8 @@ pub struct Corner {
     pub normal: Vec3,
     pub uv: Vec2,
     pub colour: Vec4,
+    /// Along u, and the side v is on; nought: the mesh has none.
+    pub tangent: Vec4,
 }
 
 /// The object's mesh: triangles by their corners, and which surface each has.
@@ -340,6 +342,9 @@ impl Source {
             normal: (x.normal * a + y.normal * b + z.normal * c).normalize_or(x.normal),
             uv: x.uv * a + y.uv * b + z.uv * c,
             colour: x.colour * a + y.colour * b + z.colour * c,
+            tangent: (x.tangent.truncate() * a + y.tangent.truncate() * b + z.tangent.truncate() * c)
+                .normalize_or_zero()
+                .extend(x.tangent.w),
         }
     }
 }
@@ -362,9 +367,13 @@ impl Part {
         let steep = n.abs();
         let (u, v) = (if steep.x > steep.z && steep.x >= steep.y { 2 } else { 0 }, if steep.y > steep.z && steep.y > steep.x { 2 } else { 1 });
         let colour = Vec4::new(shade, shade, shade, 1.0);
+        // The picture lies along the axes u and v: the face's own way along u, and on which side v is.
+        let (along, up) = (DVec3::AXES[u], DVec3::AXES[v]);
+        let way = (along - n * n.dot(along)).normalize_or(along);
+        let tangent = way.as_vec3().extend(if n.cross(way).dot(up) < 0.0 { -1.0 } else { 1.0 });
         self.fan(points.iter().map(|p| {
             let q = p.as_vec3();
-            Corner { at: q, normal: n.as_vec3(), uv: Vec2::new(q[u], q[v]), colour }
+            Corner { at: q, normal: n.as_vec3(), uv: Vec2::new(q[u], q[v]), colour, tangent }
         }));
     }
 }
