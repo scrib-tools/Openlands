@@ -300,3 +300,25 @@ fn changed_lights_lower_hysteresis_in_their_range() {
     assert_eq!(probe_hysteresis(near, &[light], 0.5, 0.8), 0.5, "never raises it");
     assert_eq!(probe_hysteresis(near, &[], 0.95, 0.8), 0.95);
 }
+
+#[test]
+fn sky_visibility_texel_and_history_encoding() {
+    let dirs = fibonacci_sphere(64);
+    let all_sky: Vec<(Vec3, bool)> = dirs.iter().map(|&d| (d, true)).collect();
+    let closed_room: Vec<(Vec3, bool)> = dirs.iter().map(|&d| (d, false)).collect();
+    let upper_sky: Vec<(Vec3, bool)> = dirs.iter().map(|&d| (d, d.y > 0.0)).collect();
+
+    assert!((sky_visibility_texel(Vec3::Y, &all_sky) - 1.0).abs() < 1e-5);
+    assert_eq!(sky_visibility_texel(Vec3::Y, &closed_room), 0.0);
+    assert!((sky_visibility_texel(Vec3::Y, &upper_sky) - 1.0).abs() < 1e-5, "upward normal sees full upper hemisphere");
+    assert_eq!(sky_visibility_texel(Vec3::NEG_Y, &upper_sky), 0.0, "downward normal sees none of upper sky");
+    let wall = sky_visibility_texel(Vec3::X, &upper_sky);
+    assert!((wall - 0.5).abs() < 0.06, "vertical wall sees ~half sky, got {wall}");
+
+    // History encoding must distinguish closed room (sky_vis == 0.0) from untraced (0.0).
+    assert_eq!(decode_history_sky_vis(0.0), None);
+    assert_eq!(decode_history_sky_vis(encode_history_sky_vis(0.0)), Some(0.0));
+    let decoded = decode_history_sky_vis(encode_history_sky_vis(0.42)).expect("traced");
+    assert!((decoded - 0.42).abs() < 1e-6, "round-trip 0.42, got {decoded}");
+    assert_eq!(decode_history_sky_vis(encode_history_sky_vis(1.0)), Some(1.0));
+}

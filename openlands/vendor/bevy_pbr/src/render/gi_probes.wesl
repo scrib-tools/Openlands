@@ -41,11 +41,24 @@ fn gi_probe_ambient_scale() -> f32 {
     return gi_probe_volume.bias_intensity.w;
 }
 
-// Diffuse irradiance / pi at a surface point (unit normal N, unit direction to the eye V), in the
-// units of Bevy's environment map diffuse (multiply by the diffuse colour): the eight
-// surrounding probes, weighted trilinear x smooth back-face x Chebyshev visibility, with the
-// paper's self-shadow bias (0.2 N + 0.8 V) and its perceptual (square-root) blend.
-fn gi_probe_irradiance(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> vec3<f32> {
+// Result of sampling the DDGI probe volume at a world-space point (lighting-v2 Stage 2a).
+struct GiProbeSample {
+    // Diffuse irradiance / pi in Bevy env-map diffuse units.
+    irradiance: vec3<f32>,
+    // Share of the hemisphere around N seeing open sky, [0, 1] (stored in irradiance_atlas.a).
+    sky_visibility: f32,
+    // True when `world_position` lies inside the probe volume and had non-zero probe weights.
+    valid: bool,
+}
+
+// Diffuse irradiance / pi and directional sky visibility at a surface point (unit normal N, unit
+// direction to the eye V), in the units of Bevy's environment map diffuse: the eight surrounding
+// probes, weighted trilinear x smooth back-face x Chebyshev visibility, with the paper's
+// self-shadow bias (0.2 N + 0.8 V) and its perceptual (square-root) blend for RGB.
+fn gi_probe_sample(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> GiProbeSample {
+    if (!gi_probe_inside(world_position)) {
+        return GiProbeSample(vec3(0.0), 1.0, false);
+    }
     let volume = gi_probe_volume;
     let spacing = volume.origin_spacing.w;
     let dims = volume.dims.xyz;
@@ -62,6 +75,7 @@ fn gi_probe_irradiance(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) ->
     let irr_oct = gi_oct_encode(N);
 
     var sum = vec3(0.0);
+    var sky_sum = 0.0;
     var weight_sum = 0.0;
     for (var i = 0u; i < 8u; i++) {
         let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
@@ -97,18 +111,36 @@ fn gi_probe_irradiance(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) ->
         let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
         w *= tri.x * tri.y * tri.z;
 
-        let irradiance = textureSampleLevel(
+        let irr_tex = textureSampleLevel(
             gi_probe_irradiance_atlas,
             gi_probe_sampler,
             gi_atlas_uv(c, irr_oct, irr_inner, irr_size),
             0.0,
-        ).rgb;
-        sum += sqrt(max(irradiance, vec3(0.0))) * w;
+        );
+        sum += sqrt(max(irr_tex.rgb, vec3(0.0))) * w;
+        sky_sum += saturate(irr_tex.a) * w;
         weight_sum += w;
     }
     if (weight_sum <= 0.0) {
-        return vec3(0.0);
+        return GiProbeSample(vec3(0.0), 1.0, false);
     }
     let s = sum / weight_sum;
-    return s * s * volume.bias_intensity.y;
+    return GiProbeSample(s * s * volume.bias_intensity.y, saturate(sky_sum / weight_sum), true);
+}
+
+fn gi_probe_irradiance(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> vec3<f32> {
+    return gi_probe_sample(world_position, N, V).irradiance;
+}
+
+// Isotropic sky visibility in air/volumes (averaged up & down): x = sky_visibility, y = valid (0 or 1).
+fn gi_probe_sky_visibility(world_position: vec3<f32>) -> vec2<f32> {
+    if (!gi_probe_inside(world_position)) {
+        return vec2(1.0, 0.0);
+    }
+    let up = gi_probe_sample(world_position, vec3(0.0, 1.0, 0.0), vec3(0.0, 1.0, 0.0));
+    let down = gi_probe_sample(world_position, vec3(0.0, -1.0, 0.0), vec3(0.0, -1.0, 0.0));
+    if (!up.valid && !down.valid) {
+        return vec2(1.0, 0.0);
+    }
+    return vec2(0.5 * (up.sky_visibility + down.sky_visibility), 1.0);
 }

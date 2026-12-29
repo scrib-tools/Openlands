@@ -17,8 +17,9 @@ mod fit;
 mod lights;
 
 pub use ddgi::{
-    border_source, chebyshev, hysteresis_blend, irradiance_texel, max_ray_distance, oct_decode, oct_encode, oct_texel_dir,
-    self_shadow_bias, texel_weights, AtlasLayout, DEPTH_SHARPNESS, IRRADIANCE_TEXELS, SELF_SHADOW_BIAS, VISIBILITY_TEXELS,
+    border_source, chebyshev, decode_history_sky_vis, encode_history_sky_vis, hysteresis_blend, irradiance_texel,
+    max_ray_distance, oct_decode, oct_encode, oct_texel_dir, self_shadow_bias, sky_visibility_texel, texel_weights,
+    AtlasLayout, DEPTH_SHARPNESS, IRRADIANCE_TEXELS, SELF_SHADOW_BIAS, VISIBILITY_TEXELS,
 };
 pub use fit::{fit_volume, VolumeBudget, VolumeFit};
 

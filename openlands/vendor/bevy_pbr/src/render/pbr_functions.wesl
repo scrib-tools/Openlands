@@ -440,6 +440,52 @@ fn shade_bounce(sky: vec3<f32>, below: vec3<f32>, bounce: vec4<f32>, visibility:
     return bounce.x + below * (bounce.y * of_sky / of_below + bounce.z) / max(sky, vec3(1.0e-3 * of_sky));
 }
 
+// openlands patch (own, lighting-v2 Stage 2a): shared sky-visibility lookup so every material
+// (PBR, terrain sand, water, shore foam, particles) applies the exact same occlusion rule.
+fn indirect_sky_visibility(frag_coord: vec2<f32>, frag_depth: f32, alpha_mode: u32) -> f32 {
+    var sky_vis = 1.0;
+    @if(SURFACE_WEATHER) {
+        let sky_view_z = view_bindings::view.clip_from_view[3][2] / frag_depth;
+        if alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_OPAQUE
+            || alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_MASK
+            || alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_ALPHA_TO_COVERAGE {
+            sky_vis = surface_sky_visibility(frag_coord, view_bindings::view.main_pass_viewport, sky_view_z);
+        } else {
+            sky_vis = surface_sky_visibility_through(frag_coord, view_bindings::view.main_pass_viewport, sky_view_z);
+        }
+    }
+    return sky_vis;
+}
+
+// openlands patch (own, lighting-v2 Stage 2a): shared specular sky factor for `apply_pbr_lighting`
+// and custom shaders that subtract or mirror it (e.g. water SSPR). Uses DDGI probe sky-hit
+// visibility when covered by GI probes, else surface-weather sky visibility (+ shade bounce).
+fn indirect_sky_specular_factor(
+    world_position: vec3<f32>,
+    N: vec3<f32>,
+    V: vec3<f32>,
+    frag_coord: vec2<f32>,
+    frag_depth: f32,
+    alpha_mode: u32,
+    env_radiance: vec3<f32>,
+) -> vec3<f32> {
+    @if(GI_PROBES) {
+        let gi = gi_probes::gi_probe_sample(world_position, N, V);
+        if (gi.valid) {
+            return vec3(gi.sky_visibility);
+        }
+    }
+    let sky_vis = indirect_sky_visibility(frag_coord, frag_depth, alpha_mode);
+    @if(SURFACE_WEATHER && ENVIRONMENT_MAP) {
+        let bounce = surface_sky_bounce(sky_vis);
+        if (bounce.w > 0.0 && bounce.x < 1.0) {
+            let below = environment_map::view_map_from_below();
+            return shade_bounce(env_radiance, below, bounce, sky_vis);
+        }
+    }
+    return vec3(sky_vis);
+}
+
 @if(!PREPASS_FRAGMENT)
 fn apply_pbr_lighting(
     in: pbr_types::PbrInput,
@@ -873,23 +919,10 @@ fn apply_pbr_lighting(
     lighting_input.diffuse_color = diffuse_color;
 }
 
-    // openlands patch (own, SW): the share of the sky's light that reaches this point (sky
-    // visibility, gi.md O1). It scales the environment map and the flat ambient, never direct
-    // lights, probes or volumes. From `frag_coord`: materials may move `world_position`.
-    var sky_visibility = 1.0;
-    // A blended surface is in no depth prepass: the map's pixel is what lies behind it, so it reads the
-    // volume (see-through-light.md).
-    @if(SURFACE_WEATHER) {
-        let sky_view_z = view_bindings::view.clip_from_view[3][2] / in.frag_coord.z;
-        let sky_alpha_mode = in.material.flags & pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
-        if sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_OPAQUE
-            || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_MASK
-            || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_ALPHA_TO_COVERAGE {
-            sky_visibility = surface_sky_visibility(in.frag_coord.xy, view_bindings::view.main_pass_viewport, sky_view_z);
-        } else {
-            sky_visibility = surface_sky_visibility_through(in.frag_coord.xy, view_bindings::view.main_pass_viewport, sky_view_z);
-        }
-    }
+    // openlands patch (own, lighting-v2 Stage 2a): unified sky-visibility lookup (shared with
+    // water, terrain sand, foam and particles).
+    let sky_alpha_mode = in.material.flags & pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_RESERVED_BITS;
+    var sky_visibility = indirect_sky_visibility(in.frag_coord.xy, in.frag_coord.z, sky_alpha_mode);
 
     @if(STANDARD_MATERIAL_DIFFUSE_TRANSMISSION)
     // NOTE: We use the diffuse transmissive color, the second Lambertian lobe's calculated
@@ -921,17 +954,22 @@ fn apply_pbr_lighting(
     found_diffuse_indirect = true;
 }
 
-    // openlands patch (own, GI): DDGI probes replace the irradiance volume and the
-    // environment map's diffuse inside their box (the env map keeps the specular). They also
-    // scale the flat ambient light there (the volume's ambient scale, 0: replaced), as DDGI and
-    // Lumen integrations drop the flat ambient where probes cover the scene.
+    // openlands patch (own, GI / lighting-v2 Stage 2a): DDGI probes replace the irradiance volume
+    // and the environment map's diffuse inside their box, and their sky-hit visibility occludes
+    // env-map specular and flat ambient from the exact same probe fetch.
     var ambient_scale = 1.0;
+    var gi_covered = false;
+    var gi_sky_vis = 1.0;
     @if(GI_PROBES)
-    if (!found_diffuse_indirect && gi_probes::gi_probe_inside(in.world_position.xyz)) {
-        indirect_light += gi_probes::gi_probe_irradiance(in.world_position.xyz, in.N, in.V)
-            * diffuse_color * diffuse_occlusion;
-        found_diffuse_indirect = true;
-        ambient_scale = gi_probes::gi_probe_ambient_scale();
+    if (!found_diffuse_indirect) {
+        let gi = gi_probes::gi_probe_sample(in.world_position.xyz, in.N, in.V);
+        if (gi.valid) {
+            indirect_light += gi.irradiance * diffuse_color * diffuse_occlusion;
+            found_diffuse_indirect = true;
+            ambient_scale = gi_probes::gi_probe_ambient_scale();
+            gi_sky_vis = gi.sky_visibility;
+            gi_covered = true;
+        }
     }
 
     @if(IRRADIANCE_VOLUME)
@@ -974,15 +1012,19 @@ fn apply_pbr_lighting(
         found_diffuse_indirect,
     );
 
-    // openlands patch (own, BG-675: shade bounce): what hides the sky throws the lit ground's light back.
-    var sky_diffuse = vec3(sky_visibility);
-    var sky_specular = vec3(sky_visibility);
+    // openlands patch (own, lighting-v2 Stage 2a / BG-675): when covered by GI probes, their
+    // sky-hit visibility occludes sky reflections; otherwise fall back to surface-weather sky
+    // visibility (+ shade bounce).
+    var sky_diffuse = vec3(select(sky_visibility, gi_sky_vis, gi_covered));
+    var sky_specular = vec3(select(sky_visibility, gi_sky_vis, gi_covered));
     @if(SURFACE_WEATHER) {
-        let bounce = surface_sky_bounce(sky_visibility);
-        if (bounce.w > 0.0 && bounce.x < 1.0) {
-            let below = environment_map::view_map_from_below();
-            sky_diffuse = shade_bounce(environment_light.irradiance, below, bounce, sky_visibility);
-            sky_specular = shade_bounce(environment_light.radiance, below, bounce, sky_visibility);
+        if (!gi_covered) {
+            let bounce = surface_sky_bounce(sky_visibility);
+            if (bounce.w > 0.0 && bounce.x < 1.0) {
+                let below = environment_map::view_map_from_below();
+                sky_diffuse = shade_bounce(environment_light.irradiance, below, bounce, sky_visibility);
+                sky_specular = shade_bounce(environment_light.radiance, below, bounce, sky_visibility);
+            }
         }
     }
 
@@ -1000,8 +1042,9 @@ fn apply_pbr_lighting(
     @else   // LIGHTMAP
     let enable_ambient = true;
     if (enable_ambient) {
+        let ambient_sky = select(sky_visibility, gi_sky_vis, gi_covered);
         indirect_light += ambient::ambient_light(in.world_position, in.N, in.V, NdotV, diffuse_color, F0, perceptual_roughness, diffuse_occlusion)
-            * ambient_scale * sky_visibility;
+            * ambient_scale * ambient_sky;
     }
 
     // we'll use the specular component of the transmitted environment

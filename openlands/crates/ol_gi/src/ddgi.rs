@@ -184,6 +184,37 @@ pub fn irradiance_texel(texel: Vec3, samples: &[(Vec3, Vec3)]) -> Vec3 {
     }
 }
 
+/// Cosine-weighted sky visibility about `texel` from `(unit direction, missed_to_sky)` samples:
+/// `[0, 1]` share of the hemisphere around `texel` that sees the open sky (0 where no sample
+/// faces it). Stored in the irradiance atlas alpha channel by `probe_update.wesl`.
+pub fn sky_visibility_texel(texel: Vec3, samples: &[(Vec3, bool)]) -> f32 {
+    let (mut sum, mut weight) = (0.0, 0.0);
+    for &(dir, hit_sky) in samples {
+        let w = texel_weights(texel, dir).0;
+        if hit_sky {
+            sum += w;
+        }
+        weight += w;
+    }
+    if weight > 0.0 {
+        (sum / weight).clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
+/// Packs a traced probe texel's sky visibility into `irradiance_history.w` (`1 + sky_vis`),
+/// keeping `0.0` strictly reserved for "never traced" so a dark closed room (`sky_vis == 0`)
+/// is never confused with missing history.
+pub fn encode_history_sky_vis(sky_vis: f32) -> f32 {
+    1.0 + sky_vis.clamp(0.0, 1.0)
+}
+
+/// Unpacks `irradiance_history.w`: `None` if never traced (`<= 0`), else `Some(sky_vis)` in `[0, 1]`.
+pub fn decode_history_sky_vis(history_w: f32) -> Option<f32> {
+    (history_w > 0.0).then(|| (history_w - 1.0).clamp(0.0, 1.0))
+}
+
 /// Exponential history: `hysteresis * previous + (1 - hysteresis) * new`.
 pub fn hysteresis_blend(new: Vec3, previous: Vec3, hysteresis: f32) -> Vec3 {
     previous.lerp(new, 1.0 - hysteresis)

@@ -76,7 +76,9 @@ const DEPTH_SHARPNESS: f32 = 50.0;
 var<workgroup> sample_dirs: array<vec3<f32>, MAX_RAYS>;
 var<workgroup> sample_radiance: array<vec3<f32>, MAX_RAYS>;
 var<workgroup> sample_distance: array<f32, MAX_RAYS>;
+var<workgroup> sample_sky: array<f32, MAX_RAYS>;
 var<workgroup> tile_irradiance: array<vec3<f32>, IRR_COUNT>;
+var<workgroup> tile_sky_vis: array<f32, IRR_COUNT>;
 var<workgroup> tile_visibility: array<vec2<f32>, VIS_COUNT>;
 var<workgroup> probe_hysteresis: f32;
 var<workgroup> probe_has_history: u32;
@@ -320,31 +322,43 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
         }
         sample_radiance[lane] = radiance;
         sample_distance[lane] = clamp(result.w, 0.0, max_distance);
+        // `incoming` returns RAY_T_MAX strictly on a sky miss (RAY_QUERY_INTERSECTION_NONE).
+        sample_sky[lane] = select(0.0, 1.0, result.w >= RAY_T_MAX * 0.5);
     }
     // Both read only after the barrier inside workgroupUniformLoad.
     let hysteresis = workgroupUniformLoad(&probe_hysteresis);
     let has_history = workgroupUniformLoad(&probe_has_history) != 0u;
-    // Irradiance texels: cosine-weighted mean radiance (ol_gi::irradiance_texel), blended
-    // (ol_gi::hysteresis_blend).
+    // Irradiance texels: cosine-weighted mean radiance (ol_gi::irradiance_texel) and sky
+    // visibility (ol_gi::sky_visibility_texel), blended with hysteresis.
     if lane < IRR_COUNT {
         let texel = texel_dir(vec2(lane % IRR_TEXELS, lane / IRR_TEXELS), IRR_TEXELS);
         var sum = vec3(0.0);
+        var sky_sum = 0.0;
         var weight = 0.0;
         for (var i = 0u; i < rays; i++) {
             let w = max(dot(texel, sample_dirs[i]), 0.0);
             sum += sample_radiance[i] * w;
+            sky_sum += sample_sky[i] * w;
             weight += w;
         }
         var value = vec3(0.0);
+        var sky_vis = 0.0;
         if weight > 0.0 {
             value = sum / weight;
+            sky_vis = clamp(sky_sum / weight, 0.0, 1.0);
         }
         let slot = probe * IRR_COUNT + lane;
         if has_history {
-            value = mix(value, irradiance_history[slot].rgb, hysteresis);
+            let prev = irradiance_history[slot];
+            value = mix(value, prev.rgb, hysteresis);
+            // `irradiance_history.w` packs `1.0 + sky_vis` (0.0 = never traced, ol_gi::encode_history_sky_vis).
+            let prev_sky = clamp(prev.w - 1.0, 0.0, 1.0);
+            sky_vis = mix(sky_vis, prev_sky, hysteresis);
         }
-        irradiance_history[slot] = vec4(value, 1.0);
+        sky_vis = clamp(sky_vis, 0.0, 1.0);
+        irradiance_history[slot] = vec4(value, 1.0 + sky_vis);
         tile_irradiance[lane] = value;
+        tile_sky_vis[lane] = sky_vis;
     }
     // Visibility texels: mean and mean squared hit distance under a sharp cosine lobe.
     for (var v = lane; v < VIS_COUNT; v += 64u) {
@@ -376,7 +390,8 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
     for (var i = lane; i < irr_size * irr_size; i += 64u) {
         let t = vec2(i % irr_size, i / irr_size);
         let s = border_source(t, IRR_TEXELS) - 1u;
-        textureStore(irradiance_atlas, irr_origin + t, vec4(tile_irradiance[s.x + s.y * IRR_TEXELS], 1.0));
+        let idx = s.x + s.y * IRR_TEXELS;
+        textureStore(irradiance_atlas, irr_origin + t, vec4(tile_irradiance[idx], tile_sky_vis[idx]));
     }
     let vis_size = VIS_TEXELS + 2u;
     let vis_origin = tile_origin(c, vis_size);
