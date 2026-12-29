@@ -19,11 +19,10 @@ Kit(
   ],
   checks: [
     ( id: "GI-v2-1", look_for: "start in `sealed-inside` at clear noon, flip Alt+5 between Cascaded DDGI (new) and O1 heightmap (old); then visit `window-inside`, `overhang`, `two-story-lower`, and `two-story-upper`", questions: [
-      "In `sealed-inside` with Cascaded DDGI (new): is the 0.15 m thin-wall room completely dark with zero sky leak on the walls, white block, or metal block?",
+      "In `sealed-inside` with Cascaded DDGI (new): is the 0.15 m thin-wall room dark with zero sky leak on the walls, white block, or metal block (and does toggling `Probe relocation & backface seal` off expose leaks)?",
       "In `window-inside`: does daylight enter cleanly from the window with warm bounce on the ceiling and walls, while the warm interior lamp reads clearly even at noon?",
       "In `overhang`: is the shade warm/neutral instead of blue?",
       "In `two-story-lower` vs `two-story-upper`: is the ground floor under the upper slab genuinely shaded while the upper story stays brightly lit?",
-      "Flip `Probe relocation & backface seal` off and on inside `sealed-inside`: does relocation visibly stop thin-wall leaks?",
     ]),
   ],
 )
