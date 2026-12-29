@@ -16,7 +16,7 @@ ol_calendar.workspace = true
 # The game clock's instant (`SkyClock::from_instant`; clock.md).
 ol_ids.workspace = true
 ol_wind.workspace = true
-# The lamp cache's values (`lamp_cache::TUNABLES`).
+# The lamp shadow atlas's and policy's values (`shadow_atlas::TUNABLES`, `local_shadows::TUNABLES`).
 ol_tunables.workspace = true
 
 [dev-dependencies]

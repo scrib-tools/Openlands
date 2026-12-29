@@ -7,7 +7,7 @@
 //! The lantern corner (shadow fix F2, scene `level-shadow-lab-lantern`, SH-36): `B` carries the
 //! placed street light to the other end of its 2 m track at a walking pace and puts it down, `I`
 //! sways it slowly in place (an unmarked carry under the old 1 mm-per-frame still test); one line
-//! says which. That scene's A/B switches `shadow.lamp.cache.settle_handover`.
+//! says which.
 //!
 //! The cage corner (shadow fix F4, scene `level-shadow-lab-cage`, SH-38): a second placed street
 //! light behind a bar lattice 0.9 m in front of a wall, the camera about 2 m away, so the bars'
@@ -169,7 +169,7 @@ fn animate_movers(
             Some((_, home)) => *home,
             None if matches!(name.as_str(), "mover-arm" | "mover-block" | "lantern-mover") => {
                 placed.push((entity, *transform));
-                commands.entity(entity).insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Movable);
+                commands.entity(entity).insert(ol_sky_bevy::LampShadowMobility::Movable);
                 *transform
             }
             None => continue,
@@ -264,11 +264,10 @@ mod tests {
         assert!(app.world().resource::<GameClock>().paused);
     }
 
-    /// SH-36 is reachable: the lantern corner (a placed light, a wall, loose statics, its camera),
-    /// the scene that opens it at night with the hand-over A/B, and that tunable reaching the lamp
-    /// shadow cache live.
+    /// SH-36 and SH-44 are reachable: the lantern corner (a placed light, a wall, loose statics, its
+    /// camera) and the scenes that open it at night, with the lamp shadows in the atlas.
     #[test]
-    fn the_lantern_corner_and_its_scene_switch_the_handover_live() {
+    fn the_lantern_corner_and_its_scenes() {
         let level = level();
         assert!(level.placed.iter().any(|p| p.id == "light_de_streetlight_01"), "the placed lantern");
         for name in ["lantern-wall", "lantern-crate-w", "lantern-stool", "lantern-post"] {
@@ -277,51 +276,18 @@ mod tests {
         assert!(level.cameras.iter().any(|c| c.name == "lantern"), "camera lantern");
 
         let registry = mw_base::GAME.text("scenes.ron");
-        let start = registry.find("name: \"level-shadow-lab-lantern\"").expect("scene level-shadow-lab-lantern");
-        let entry = &registry[start..start + registry[start..].find("\n        ),").expect("entry end")];
-        for needle in [
-            "level: \"shadow-lab\"",
-            "camera: \"lantern\"",
-            "hour: 22.0",
-            "\"--weather\", \"clear\"",
-            "set: \"shadow.lamp.cache.settle_handover\"",
-            "SH-36",
-        ] {
-            assert!(entry.contains(needle), "level-shadow-lab-lantern lacks {needle}");
+        for (scene, check) in [("level-shadow-lab-lantern", "SH-36"), ("level-shadow-lab-lantern-v2", "SH-44")] {
+            let start = registry.find(&format!("name: \"{scene}\"")).unwrap_or_else(|| panic!("scene {scene}"));
+            let entry = &registry[start..start + registry[start..].find("\n        ),").expect("entry end")];
+            for needle in ["level: \"shadow-lab\"", "camera: \"lantern\"", "hour: 22.0", "\"--weather\", \"clear\"", check] {
+                assert!(entry.contains(needle), "{scene} lacks {needle}");
+            }
         }
 
         let mut app = App::new();
         app.add_plugins((MinimalPlugins, TunablesPlugin, ol_sky_bevy::PointShadowPlugin));
         app.update();
-        let handover = |app: &App| app.world().resource::<ol_sky_bevy::lamp_cache::LampShadowCache>().config.settle_handover;
-        assert!(handover(&app), "arm A: hand-over");
-        app.world_mut().write_message(SetTunable::new("shadow.lamp.cache.settle_handover", "false", SetBy::Console));
-        app.update();
-        assert!(!handover(&app), "arm B: the old fade from 0");
-    }
-
-    /// SH-44 is reachable: the lantern corner opens with the v2 lamp shadows on Tab, and that
-    /// tunable reaches the v2 host live (local-shadows v2 L3).
-    #[test]
-    fn the_lantern_corner_switches_the_v2_lamp_shadows_live() {
-        let registry = mw_base::GAME.text("scenes.ron");
-        let start = registry.find("name: \"level-shadow-lab-lantern-v2\"").expect("scene level-shadow-lab-lantern-v2");
-        let entry = &registry[start..start + registry[start..].find("
-        ),").expect("entry end")];
-        for needle in ["level: \"shadow-lab\"", "camera: \"lantern\"", "hour: 22.0", "set: \"shadow.lamp.v2\"", "a: (value: \"true\"", "SH-44"] {
-            assert!(entry.contains(needle), "level-shadow-lab-lantern-v2 lacks {needle}");
-        }
-        let mut app = App::new();
-        app.add_plugins((MinimalPlugins, TunablesPlugin, ol_sky_bevy::PointShadowPlugin));
-        app.update();
-        let v2 = |app: &App| app.world().resource::<ol_sky_bevy::local_shadows::LocalShadowsSettings>().v2;
-        assert!(v2(&app), "on by default (owner 2026-11-30)");
-        app.world_mut().write_message(SetTunable::new("shadow.lamp.v2", "false", SetBy::Console));
-        app.update();
-        assert!(!v2(&app), "arm B: the v1 lamp cache");
-        app.world_mut().write_message(SetTunable::new("shadow.lamp.v2", "true", SetBy::Console));
-        app.update();
-        assert!(v2(&app), "arm A: the v2 host");
+        assert!(app.world().resource::<ol_sky_bevy::LampShadowAtlas>().enabled, "the atlas draws them by default");
     }
 
     /// The lantern corner shows both lamp layers (BG-112): its level boxes are world statics
@@ -329,7 +295,7 @@ mod tests {
     /// wall, is a moving caster drawn over it.
     #[test]
     fn the_lantern_corner_has_world_statics_and_a_mover_between_lamp_and_wall() {
-        use ol_sky_bevy::lamp_cache::LampShadowMobility;
+        use ol_sky_bevy::LampShadowMobility;
         let level = level();
         let mover = level.objects.iter().find(|o| o.name.as_deref() == Some("lantern-mover")).expect("lantern-mover");
         let wall = level.objects.iter().find(|o| o.name.as_deref() == Some("lantern-wall")).expect("lantern-wall");
@@ -601,7 +567,7 @@ mod tests {
         let start = registry.find("name: \"level-shadow-lab-bg79\"").expect("scene level-shadow-lab-bg79");
         let entry = &registry[start..start + registry[start..].find("
         ),").expect("entry end")];
-        for needle in ["level: \"shadow-lab\"", "camera: \"contact-wide\"", "hour: 22.0", "\"--weather\", \"clear\"", "shadow.lamp.v2=true", "set: \"shadow.lamp.bias.texel\"", "\"SH-48\""] {
+        for needle in ["level: \"shadow-lab\"", "camera: \"contact-wide\"", "hour: 22.0", "\"--weather\", \"clear\"", "set: \"shadow.lamp.bias.texel\"", "\"SH-48\""] {
             assert!(entry.contains(needle), "level-shadow-lab-bg79 lacks {needle}");
         }
     }

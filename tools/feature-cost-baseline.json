@@ -61,7 +61,6 @@
   "shadow.contact",
   "shadow.filter",
   "shadow.lamp.bias.texel",
-  "shadow.lamp.cache.settle_handover",
   "shadow.lamp.contact",
   "shadow.lamp.day_gate",
   "shadow.sun.soft",

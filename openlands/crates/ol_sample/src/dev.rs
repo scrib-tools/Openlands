@@ -66,7 +66,6 @@ const TUNABLES: &[TunableList] = &[
     ("ol_sky::cascade_hold", ol_sky_bevy::ol_sky::cascade_hold::TUNABLES),
     ("ol_sky::exposure", ol_sky_bevy::ol_sky::exposure::TUNABLES),
     ("ol_sky::fill", ol_sky_bevy::ol_sky::fill::TUNABLES),
-    ("ol_sky::lamp_cache", ol_sky_bevy::ol_sky::lamp_cache::TUNABLES),
     ("ol_sky::local_shadows", ol_sky_bevy::ol_sky::local_shadows::TUNABLES),
     ("ol_sky::shadow_atlas", ol_sky_bevy::ol_sky::shadow_atlas::TUNABLES),
     ("ol_sky::sun_gate", ol_sky_bevy::ol_sky::sun_gate::TUNABLES),

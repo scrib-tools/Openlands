@@ -10,7 +10,7 @@
 
 use std::collections::BTreeMap;
 
-use ol_sky_bevy::lamp_cache::LampShadowMobility;
+use ol_sky_bevy::LampShadowMobility;
 use ol_world::PlacementClass;
 
 use crate::exterior::lamp_shadow_mobility;
@@ -136,13 +136,12 @@ fn cooked_parts_are_marked_by_class_and_the_shared_batch_is_not() {
 }
 
 
-/// The v2 real-world A/B scenes (SH-49 street, SH-50 tavern, SH-51 cave), each Tab
-/// `shadow.lamp.v2`: the place has lit lamps within reach of the scene's camera, world statics for
+/// The real-world lamp shadow scenes (SH-49 street, SH-50 tavern, SH-51 cave): the place has lit lamps within reach of the scene's camera, world statics for
 /// their static layer, and (street, tavern) NPCs; the street's NPCs carry a torch at the scene's
 /// hour (`mw_actors::held`: dark from 19:00, an actor holds a carried `LIGH`).
 #[test]
 #[ignore = "needs a Morrowind install; proves SH-49..51 are reachable: lamps, statics, NPCs, torches near each camera"]
-fn v2_real_world_scenes_have_lamps_npcs_and_statics_near_their_cameras() {
+fn real_world_lamp_scenes_have_lamps_npcs_and_statics_near_their_cameras() {
     use ol_records::RecordId;
     let Ok((install, _)) = mw_install::MorrowindInstall::detect(None) else {
         eprintln!("no Morrowind install detected; skipping");
@@ -156,9 +155,7 @@ fn v2_real_world_scenes_have_lamps_npcs_and_statics_near_their_cameras() {
         let start = registry.find(&format!("name: \"{name}\"")).unwrap_or_else(|| panic!("scene {name}"));
         let entry = &registry[start..start + registry[start..].find("
         ),").expect("entry end")];
-        for needle in ["set: \"shadow.lamp.v2\"", "\"--weather\", \"clear\""] {
-            assert!(entry.contains(needle), "{name} lacks {needle}");
-        }
+        assert!(entry.contains("\"--weather\", \"clear\""), "{name} lacks clear weather");
         let camera = entry.split("camera: \"").nth(1).and_then(|c| c.split('"').next()).expect("a camera");
         let eye: Vec<f32> = camera.split(',').take(3).map(|v| v.trim_start_matches('+').parse().expect("number")).collect();
         (entry.to_owned(), bevy::math::Vec3::new(eye[0], eye[1], eye[2]))

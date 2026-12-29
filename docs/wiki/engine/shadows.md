@@ -107,23 +107,16 @@ Everything else is unshadowed.
   schedule, encoder or draw. Faces without casters already draw once (a clear) and stay clean. Switch:
   `SCRIB_POINT_FACE_CULL=1` (`mw_environment_bevy/src/render.rs:29`). Gauges `views/lamp_face/culled|revealed|drawn`
   (`ol_diag_bevy/src/views.rs`), debug line `bevy_pbr::shadow_refresh`.
-- **Lamp shadow cache (opt-in, off; ROADMAP 1.25 CW-4, confirmed on GPU SH-31) + Single-encoder batched pass (CW-13a, SH-32).**
-  `shadow.lamp.cache.enabled` (live; alias `SCRIB_LAMP_CACHE=1`) + `shadow.lamp.batched_pass` (live; alias
-  `SCRIB_LAMP_BATCHED_PASS=1`). `ol_sky_bevy/src/lamp_cache.rs` gives each still slot holder
-  `bevy_pbr::CachedPointShadowMap` + `ShadowMapCached` and turns its stock flag off (no stock scan, no hash); the budget
-  holds its fade at 0 until every face is captured. One caster scan at admission, then only changed casters (spatial
-  pre-reject, light-relative 1 mm, origin shifts invisible); skinned, morphed and `LampShadowMobility::Movable` always
-  move, rigid ones settle after 1 s. Clean faces keep no view; mover faces restore static depth and draw movers only.
-  With `shadow.lamp.v2` on, `local_shadows.rs` drives instead: each lamp's `CasterTable` (`ol_sky_bevy/src/caster_table.rs`) keeps
-  per-face hash sums with every insert and remove, so a frame adds only the animated casters.
-  CW-13a (`record_batched_point_shadows`, vendored `bevy_pbr`) collapses all active point/spot shadow views into one
-  command encoder instead of 5 encoders/face in `Core3dShadows` (reversing CW-4's render-thread regression: −0.70 ms on
-  `balmora_walk_night`, −0.37 ms `faster` on `census`; SH-32 confirmed).
+- **One driver of the lamp atlas (2026-12-29).** `ol_sky_bevy/src/local_shadows.rs` (policy `ol_sky/src/local_shadows/`) while
+  `shadow.lamp.atlas.enabled` is on; off, Bevy's stock cube maps. Each lamp's `CasterTable` (`ol_sky_bevy/src/caster_table.rs`)
+  keeps per-face hash sums with every insert and remove, so a frame adds only the animated casters. Marks, bias and helpers:
+  `ol_sky_bevy/src/lamp_common.rs`. The v1 lamp cache, its cube cache (CW-4), the batched cube pass (CW-13a) and
+  `shadow.lamp.v2` are removed; what older notes below say of "the cache" or `lamp_cache.rs` is history.
 - **Moved lamps (F2, 2026-11-29).** A cached lamp moved once its own position is 1 mm from where it was captured, with
-  this frame's floating-origin shift of its `big_space` grid removed (`ol_sky_bevy/src/lamp_cache.rs:353` `moved_from`, `:362` `OriginShifts`
+  this frame's floating-origin shift of its `big_space` grid removed (the v1 lamp cache (removed) `moved_from`, `:362` `OriginShifts`
   per grid, so a left worldspace rebasing is no move; test at `:848`): it takes the moving path the same frame (Live Atlas; stock
   cube map without the atlas). It settles once it stayed within 1 mm of one place for `settle_time_s` (`:813`), never
-  while `CarriedLight`. Settling, it keeps the live tiles its moving path drew there (`ol_sky/src/shadow_atlas/policy.rs:311`
+  while `CarriedLight`. Settling, it keeps the live tiles its moving path drew there (`ol_sky/src/shadow_atlas/policy.rs`
   `settle_moving`, `lamp_cache.rs:989`) and samples them, fade held, until its static capture is confirmed (`:1603`);
   `shadow.lamp.cache.settle_handover` off = the old fade from 0 (A/B arm, SH-36).
 - **Streamed statics and door fades (F3, 2026-11-29).** Scene batches are rewritten in place, so their producer reports
@@ -201,7 +194,7 @@ Live tunables (`set <name> <value>` in the console, BRP `ol.tunables/set`, `--se
 `.distance_m`, `.split_lambda`, `.overlap`, `.soft`, `.soft_size_texels`,
 `.gate` (+ `.contrast`, `.hysteresis`, `.fade_s`), `.step` (feature switch) + `.step_deg`; views `shadow.contact` (+ `.steps`, `.thickness_m`, `.length_m`),
 `shadow.filter` (auto|hardware|gaussian|temporal) + `.stable`, `render.ssao.quality`. Deprecated env aliases: `SCRIB_POINT_SHADOWS`,
-`_LAMP_CONTACT`, `_SHADOW_FILTER`, `_SSAO`, `_LAMP_DAY_GATE`, `_POINT_FACE_CULL`, `_LAMP_CACHE`, `_LAMP_BATCHED_PASS`,
+`_LAMP_CONTACT`, `_SHADOW_FILTER`, `_SSAO`, `_LAMP_DAY_GATE`, `_POINT_FACE_CULL`,
 `_LAMP_ATLAS`, `_SUN_SHADOW_GATE`; `--point-shadows N`,
 `--sun-cascades N:M` (and `SCRIB_SUN_CASCADES`) set the `CommandLine` layer. `--off` parts (`mw_game_core/src/perf.rs:135`):
 `shadows`, `lampfilter`, `movershadows`, `farshadows`, `softshadows`, `contactshadows`, `ssao`, `cpuculltag`,

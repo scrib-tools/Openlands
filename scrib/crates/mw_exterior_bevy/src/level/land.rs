@@ -66,7 +66,7 @@ fn spawn(mut host: LevelHost, ground: Res<Ground>) {
         return;
     }
     for piece in host.place_land(level, ws) {
-        host.commands.entity(piece).insert((ol_sky_bevy::lamp_cache::LampShadowMobility::Static, ol_surface_bevy::NoSurfaceShelter));
+        host.commands.entity(piece).insert((ol_sky_bevy::LampShadowMobility::Static, ol_surface_bevy::NoSurfaceShelter));
     }
     info!("level {}: land {} x {} m, {} shapes, {} rocks", level.name, land.size.x, land.size.y, land.shapes.len(), land.rocks.len());
 }

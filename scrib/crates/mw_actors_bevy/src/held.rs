@@ -343,7 +343,7 @@ fn light_held_slots(
         light.radius = tuning.source_radius_m;
         // The budget writes the range from the reach (short until it holds a shadow map).
         let reach = calibration.reach(info.radius);
-        // `CarriedLight`: a held light is never "still" for the lamp shadow cache (an idle sway under
+        // `CarriedLight`: a held light is never "still" for the lamp shadows (an idle sway under
         // 1 mm per frame settled it, and each settling faded its shadow out and in: SH-34). A torch
         // standing in the world is a plain lamp (`mw_assets::lights`) and stays cached.
         let mut e = commands.spawn((light, HeldTorch, CarriedLight, BudgetedShadow { priority: TORCH_SHADOW_PRIORITY }, reach, Transform::IDENTITY, Visibility::Inherited, ChildOf(entity)));

@@ -331,7 +331,6 @@
   "switch self_repair.enabled",
   "switch shadow.contact",
   "switch shadow.lamp.atlas.enabled",
-  "switch shadow.lamp.cache.enabled",
   "switch shadow.lamp.enabled",
   "switch shadow.lamp.mover_redraw.enabled",
   "switch shadow.sun.anchor",

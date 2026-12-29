@@ -14,7 +14,7 @@ use bevy_pbr::{DirectionalLightAtmosphereScatter, ExtractedDirectionalLight, atm
 use bevy_transform::components::GlobalTransform;
 use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
-use crate::lamp_cache_render_tests::RenderExtract;
+use crate::shadow_atlas_tests::RenderExtract;
 use crate::*;
 
 #[test]

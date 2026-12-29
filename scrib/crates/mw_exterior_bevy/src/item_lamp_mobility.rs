@@ -10,7 +10,7 @@ use std::collections::HashSet;
 use bevy::prelude::*;
 use ol_physics_bevy::ol_physics::{BodyId, PhysicsEvent};
 use ol_physics_bevy::{HeldPoses, ItemPivot, Physics, PhysicsEvents, PhysicsStreaming, PhysicsSystems};
-use ol_sky_bevy::lamp_cache::LampShadowMobility;
+use ol_sky_bevy::LampShadowMobility;
 
 pub(crate) fn plugin(app: &mut App) {
     app.add_observer(pivot_rests).add_systems(FixedUpdate, follow_sleep.after(PhysicsSystems::Step));

@@ -524,14 +524,14 @@ fn mark(spawned: &mut EntityCommands, object: &ol_level::Object, kind: PlacedAs,
     if kind == PlacedAs::Still {
         // Level geometry: world statics for the lamp shadows (a lab that animates one marks
         // it movable, `shadow_lab::animate_movers`).
-        spawned.insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Static);
+        spawned.insert(ol_sky_bevy::LampShadowMobility::Static);
     }
     // Ground and floors the surface layer's shelter maps would otherwise take for a roof.
     if object.no_shelter {
         spawned.insert(ol_surface_bevy::NoSurfaceShelter);
     }
     if let Some(sheet) = held::LevelHeld::of(object) {
-        spawned.insert((sheet, ol_sky_bevy::lamp_cache::LampShadowMobility::Movable));
+        spawned.insert((sheet, ol_sky_bevy::LampShadowMobility::Movable));
     }
 }
 

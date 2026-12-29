@@ -226,8 +226,8 @@ impl RenderSettings {
         // ambient) lights diffuse only, as `OpenMW`'s; env maps and lamps keep their specular.
         // Live A/B: `flip ambient_specular`.
         app.insert_resource(bevy_pbr::AmbientLightSpecular(false));
-        // CW-4 S3: characters (and what they carry) are movers of the lamp shadow cache.
-        app.add_observer(lamp_cache_movers);
+        // Characters (and what they carry) are movers of the lamp shadows.
+        app.add_observer(lamp_shadow_movers);
         // F3 (BG-73): lamp captures behind the door fade.
         app.init_resource::<ol_sky_bevy::LampCaptureWarmup>()
             .add_systems(Update, lamp_captures_at_black.before(ol_world_bevy::StreamingSystems::Transition));
@@ -242,7 +242,7 @@ impl RenderSettings {
 }
 
 /// Shadow fix F3 (BG-73): lamp shadows fill behind the door fade, not in view. At full black the
-/// lamp shadow cache warms up (`ol_sky_bevy::LampCaptureWarmup`: no per-frame capture cap) and the
+/// lamp shadow atlas warms up (`ol_sky_bevy::LampCaptureWarmup`: no per-frame capture cap) and the
 /// fade stays black while a shown slot holder near the traveler has no confirmed capture
 /// (`ol_sky_bevy::LampCapturesPending`), for at most the reveal gate's cap
 /// (`ol_world_bevy::RevealGate::gates_max_secs`, its test `external_gates_hold_up_to_their_cap`).
@@ -272,10 +272,10 @@ fn captures_at_black(eye: Option<bevy_math::Vec3>, pending: impl Fn(bevy_math::V
 }
 
 /// Characters and what hangs off them (held items, attachments) are always movers of the lamp
-/// shadow cache (`ol_sky_bevy::lamp_cache`, CW-4 S3; the mark is inherited): never captured, so an
-/// NPC that stops and starts doesn't recapture the lamps around it.
-fn lamp_cache_movers(add: On<Add<ol_character_bevy::Character>>, mut commands: Commands) {
-    commands.entity(add.entity).try_insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Movable);
+/// shadows (`ol_sky_bevy::local_shadows`; the mark is inherited): never in a static layer, so an
+/// NPC that stops and starts doesn't redraw the static layers around it.
+fn lamp_shadow_movers(add: On<Add<ol_character_bevy::Character>>, mut commands: Commands) {
+    commands.entity(add.entity).try_insert(ol_sky_bevy::LampShadowMobility::Movable);
 }
 
 /// CW-8: the cloud shadow map's mean on the sun (`ol_atmos_bevy::mean_cloud_shadow`; 1 while the

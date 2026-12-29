@@ -35,9 +35,9 @@
 //!   losing its map never pops (spec `docs/specs/lights.md`, "Reach follows
 //!   shadow state").
 //!
-//! A holder carrying [`ShadowMapCached`] (the lamp shadow cache, `lamp_cache.rs`) keeps
-//! `PointLight::shadow_maps_enabled` false (the cache shades it as shadowed through its own
-//! component) and its shadow fade does not rise until the cache's faces are all captured.
+//! A holder carrying [`ShadowMapCached`] (the 2D atlas, `local_shadows.rs`) keeps
+//! `PointLight::shadow_maps_enabled` false (the atlas shades it as shadowed through its own
+//! component) and its shadow fade does not rise until its faces are all drawn.
 //!
 //! Also works around a Bevy 0.20 leak (shadows.md "Stale cube-face views"):
 //! `drop_stale_light_views` despawns the six face views of a light that
@@ -210,12 +210,6 @@ pub const FACE_CULL: Def<bool> = def!(bool "shadow.lamp.face_cull" = true)
     .source(Source::Owner("2026-11-17: on by default after the owner's play session with every gate on; A/B docs/ledger/perf.md 2026-11-17"))
     .group(Group::Shadows);
 
-/// `shadow.lamp.batched_pass`: `bevy_pbr::PointShadowBatchedPass` (ROADMAP 1.25 CW-13a).
-pub const BATCHED_PASS: Def<bool> = def!(bool "shadow.lamp.batched_pass" = false)
-    .help("Batch all active point/spot shadow face passes into one single command encoder instead of one Core3dShadows schedule per face")
-    .source(Source::Guess)
-    .group(Group::Shadows);
-
 /// This module's tunables (bound by [`crate::ShadowQualityPlugin`], tunables slice T4).
 pub const TUNABLES: &[&dyn AnyDef] = &[
     &LAMP_COUNT,
@@ -230,7 +224,6 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &DAY_GATE_BY_SIGHT,
     &FACE_CULL,
     &FACE_CULL_MARGIN,
-    &BATCHED_PASS,
 ];
 
 /// Shadow maps only where a light's shadow would be seen: a point light's
@@ -501,7 +494,7 @@ pub struct ShadowSlot {
     pub held: bool,
     /// The score [`budget_shadows`] ranked the light with this frame (importance by reach,
     /// distance and priority, times its contrast and luminance weights); 0 when it was not
-    /// ranked. The lamp cache admits new holders into the Static Atlas in this order.
+    /// ranked. The atlas draws and sizes the holders in this order.
     pub importance: f32,
 }
 
@@ -511,13 +504,13 @@ pub struct ShadowSlot {
 #[derive(Component, Clone, Copy, Debug, Default)]
 pub struct ShadowHeldOffscreen;
 
-/// On a slot holder whose cube map the lamp shadow cache manages (`crate::lamp_cache`, CW-4): the
-/// budget leaves its `PointLight::shadow_maps_enabled` false (the vendored
-/// `bevy_pbr::CachedPointShadowMap` shades it as shadowed) and, while `ready` is false (cube faces
-/// not all captured), its shadow fade does not rise. The cache inserts and removes it.
+/// On a slot holder whose shadow the 2D atlas holds (`crate::local_shadows`): the budget leaves its
+/// `PointLight::shadow_maps_enabled` false (`bevy_pbr::AtlasPointShadowMap` shades it as shadowed)
+/// and, while `ready` is false (faces not all drawn), its shadow fade does not rise. The atlas's
+/// driver inserts and removes it.
 #[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ShadowMapCached {
-    /// Every cube face holds its static depth: the shadow may fade in.
+    /// Every face holds its depth: the shadow may fade in.
     pub ready: bool,
 }
 
@@ -531,7 +524,6 @@ impl Plugin for PointShadowPlugin {
     }
 
     fn finish(&self, app: &mut App) {
-        crate::lamp_cache::finish(app);
         crate::shadow_atlas::finish(app);
     }
 }
@@ -541,7 +533,6 @@ fn add(app: &mut App) {
     // CW-3b: per-face culling of lamp cube maps (vendored `bevy_pbr`, own patch); the game
     // turns it on (`enabled`), the margin is this crate's tunable.
     app.init_resource::<bevy_pbr::PointShadowFaceCull>()
-        .init_resource::<bevy_pbr::PointShadowBatchedPass>()
         .register_tunables(TUNABLES);
     let _bound = app
         .add_tunable(&FACE_CULL_MARGIN)
@@ -561,7 +552,7 @@ fn add(app: &mut App) {
     crate::lamp_shadow_switch::add(app);
     crate::local_lights::add(app);
     crate::shadow_atlas::add(app);
-    crate::lamp_cache::add(app);
+    crate::lamp_common::add(app);
     crate::local_shadows::add(app);
     if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
         render_app.add_systems(Render, drop_stale_light_views.in_set(RenderSystems::CreateViews).after(prepare_lights));
@@ -754,7 +745,7 @@ pub(crate) fn budget_shadows(
     let handover_spares = atlas_cfg.map_or(0, |cfg| cfg.handover_spares as usize);
     let slot_capacity = effective_max.saturating_add(handover_spares);
     // A cached lamp's shadow does not rise until its faces are captured (CW-4). Under the atlas
-    // every slot holder is the lamp cache's: one it has not admitted yet, or cannot admit (Static
+    // every slot holder is `local_shadows`': one it has not admitted yet, or cannot admit (Static
     // Atlas full), has no `ShadowMapCached` and waits the same way, unshadowed at its short reach
     // (F4), and the budget never turns Bevy's cube map on for it.
     let atlas_on = atlas_cfg.is_some();
@@ -901,7 +892,7 @@ pub(crate) fn budget_shadows(
         };
         let contact_allowed = rank.is_some_and(|r| r < budget.contact_max);
         let wait_capture = awaits_map(cached);
-        // The ranked score, for the lamp cache's admission order (0 when not a candidate).
+        // The ranked score, for the atlas's order (0 when not a candidate).
         let score = scores.get(&entity).copied().unwrap_or(0.0);
         let Some(mut slot) = slot else {
             let mut fade = 0.0;

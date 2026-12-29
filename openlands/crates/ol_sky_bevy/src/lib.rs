@@ -19,10 +19,8 @@
 //!   the camera stays within 4 m / 3 degrees, up to a max age (`cascade_hold.rs`).
 //! - [`PointShadowBudget`]: shadow maps for the few most important
 //!   [`BudgetedShadow`] point lights, faded by distance and over time.
-//! - [`lamp_cache`]: still budgeted lamps keep their static shadow depth and draw only movers
-//!   over it (CW-4, `shadow.lamp.cache.enabled`, off by default).
-//! - [`local_shadows`]: the one-rule lamp shadow policy over the atlas (local-shadows v2,
-//!   `shadow.lamp.v2`, off by default; replaces `lamp_cache` in L4).
+//! - [`local_shadows`]: the lamp shadows in the 2D atlas ([`shadow_atlas`],
+//!   `shadow.lamp.atlas.enabled`): static layers kept, only what changed redrawn. Off: Bevy's cube maps.
 
 mod background;
 mod cascade_hold;
@@ -33,7 +31,7 @@ mod env_refresh;
 pub mod exposure;
 pub mod face_light;
 mod gpu_culled_casters;
-pub mod lamp_cache;
+mod lamp_common;
 pub mod lamp_shadow_switch;
 pub mod local_lights;
 pub mod local_shadows;
@@ -59,11 +57,11 @@ mod shadow_gate_tests;
 #[cfg(test)]
 mod face_cull_tests;
 #[cfg(test)]
-mod lamp_cache_render_tests;
-#[cfg(test)]
-mod lamp_cache_tests;
+mod lamp_common_tests;
 #[cfg(test)]
 mod local_shadows_tests;
+#[cfg(test)]
+mod shadow_atlas_tests;
 #[cfg(test)]
 mod sun_gate_tests;
 #[cfg(test)]
@@ -111,13 +109,14 @@ use ol_tunables_bevy::TunablesAppExt;
 pub use cascade_hold::{bind_tunables as bind_cascade_hold_tunables, CascadeHoldStats, HeldSunCascades, MovesInPlace, SunCascadeHold};
 pub use cascades::{cascade_texel_sizes, CascadeSplits};
 pub use path::{GiActive, GiEnabled, GiSkipEmissive, NoRayTracing, RayTracingMesh, RayTracingSupport, RenderPathCamera};
-pub use lamp_cache::{CarriedLight, LampCaptureWarmup, LampCapturesPending, LampFixture, SpawnShadowBias};
-pub use local_shadows::LampEnclosure;
+pub use lamp_common::{
+    CarriedLight, LampCaptureWarmup, LampCapturesPending, LampEnclosure, LampFixture, LampShadowMobility, SpawnShadowBias,
+};
 pub use proxy::{LightProxy, NoLightProxy, PointLightProxy};
 pub use shadow_budget::{
     importance as shadow_importance, pick_shadowed, BudgetedShadow, PointShadowBudget, PointShadowBudgetStats, PointShadowPlugin,
     ShadowContrastGate, ShadowMapCached, ShadowHeldOffscreen, LampsAskingPlace, ShadowPlace, ShadowReach, ShadowSlot, SteadyIntensity, sky_reference_lux,
-    TUNABLES as SHADOW_BUDGET_TUNABLES, BATCHED_PASS, DAY_GATE, DAY_GATE_BY_SIGHT, DAY_GATE_CONTRAST, DAY_GATE_RECEIVER, FACE_CULL, LAMP_CONTACT, LAMP_COUNT, LAMP_FADE,
+    TUNABLES as SHADOW_BUDGET_TUNABLES, DAY_GATE, DAY_GATE_BY_SIGHT, DAY_GATE_CONTRAST, DAY_GATE_RECEIVER, FACE_CULL, LAMP_CONTACT, LAMP_COUNT, LAMP_FADE,
     LAMP_FADE_TIME, LAMP_HYSTERESIS, LAMP_MAP_SIZE,
 };
 pub use upscale::{ActiveUpscaling, DlssModel, FsrSharpness, TemporalHistory, UpscalerChoice, UpscalingSetting, UpscalingSupport};
@@ -125,7 +124,7 @@ pub use env_refresh::EnvMapRefresh;
 pub use background::ExposedBackground;
 pub use exposure::{AutoExposureSupport, CameraEnclosureConfig, CameraExposureConfig, CameraPlace, CameraSkyShare, ExposureCut, ExposureReadout};
 pub use quality::{ShadowQualityPlugin, SunShadowQuality, ViewPrepassBase, ViewQuality, ViewQualityCamera, ViewQualityParam};
-pub use shadow_atlas::{LampShadowAtlas, LampShadowAtlasReports, LampShadowAtlasStats};
+pub use shadow_atlas::{LampShadowAtlas, LampShadowAtlasReports};
 pub use sun_glare::{SunGlare, SunGlareSettings, SunGlow};
 pub use sun_gate::{ShadowGateState, SunLightOcclusion, SunShadowGateStats, SunShadowGating};
 pub use sun_step::{SunDirectionStepping, bind_tunables as bind_sun_step_tunables};

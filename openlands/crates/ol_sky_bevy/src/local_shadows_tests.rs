@@ -18,7 +18,7 @@ use bevy_transform::components::GlobalTransform;
 use ol_tunables::Type;
 use ol_tunables_bevy::Tunables;
 
-use crate::lamp_cache::LampShadowMobility;
+use crate::LampShadowMobility;
 use crate::local_shadows::LocalShadowsStats;
 use crate::{BudgetedShadow, CarriedLight, LampShadowAtlasReports, PointShadowBudget, PointShadowPlugin, ShadowMapCached};
 
@@ -53,10 +53,10 @@ fn render_stand_in(
     }
 }
 
-struct Room {
-    app: App,
-    lamp: Entity,
-    statics: [Entity; 2],
+pub(crate) struct Room {
+    pub(crate) app: App,
+    pub(crate) lamp: Entity,
+    pub(crate) statics: [Entity; 2],
 }
 
 fn caster(app: &mut App, at: Vec3) -> Entity {
@@ -78,8 +78,8 @@ fn set<T: Type + Sync>(app: &mut App, def: &ol_tunables::Def<T>, value: T) {
 }
 
 /// A lamp (range 10 m) with two static casters (world geometry), a viewer 5 m away, one budget
-/// slot without fade time, the atlas on and `shadow.lamp.v2` = `v2`.
-fn room(v2: bool) -> Room {
+/// slot without fade time, the atlas on or not.
+pub(crate) fn room(atlas: bool) -> Room {
     let mut app = App::new();
     app.add_plugins(MinimalPlugins).add_plugins(PointShadowPlugin);
     app.finish();
@@ -101,13 +101,12 @@ fn room(v2: bool) -> Room {
     for e in statics {
         app.world_mut().entity_mut(e).insert(LampShadowMobility::Static);
     }
-    set(&mut app, &ol_sky::shadow_atlas::ENABLED, true);
-    set(&mut app, &ol_sky::local_shadows::V2, v2);
+    set(&mut app, &ol_sky::shadow_atlas::ENABLED, atlas);
     Room { app, lamp, statics }
 }
 
 impl Room {
-    fn run(&mut self, frames: usize) -> Vec<(u8, u8)> {
+    pub(crate) fn run(&mut self, frames: usize) -> Vec<(u8, u8)> {
         self.app.world_mut().resource_mut::<Drawn>().0.clear();
         for _ in 0..frames {
             self.app.update();
@@ -119,7 +118,7 @@ impl Room {
         *self.app.world().get::<AtlasPointShadowMap>(self.lamp).expect("an atlas lamp")
     }
 
-    fn ready(&self) -> bool {
+    pub(crate) fn ready(&self) -> bool {
         self.app.world().get::<ShadowMapCached>(self.lamp).is_some_and(|c| c.ready)
     }
 
@@ -132,7 +131,7 @@ impl Room {
         *at = GlobalTransform::from_translation(at.translation() + by);
     }
 
-    fn list(&self, face: usize) -> Vec<Entity> {
+    pub(crate) fn list(&self, face: usize) -> Vec<Entity> {
         self.app.world().get::<CubemapVisibleEntities>(self.lamp).expect("a point light").get(face).entities.clone()
     }
 }
@@ -303,25 +302,25 @@ fn a_wall_behind_an_animated_npc_is_drawn_once_per_tile() {
     assert_eq!((stats.unconfirmed, stats.queued, stats.static_draws), (0, 0, 0), "{stats:?}");
 }
 
-/// With `shadow.lamp.v2` off nothing of this module runs (the v1 lamp cache has the lamp); on,
-/// it takes the lamp; off again, it hands the lamp back.
+/// With `shadow.lamp.atlas.enabled` off nothing of this module runs and the lamp has Bevy's cube
+/// map; on, the atlas takes the lamp; off again, it hands the lamp back.
 #[test]
-fn with_v2_off_nothing_of_this_module_runs() {
+fn with_the_atlas_off_the_lamp_has_the_stock_cube_map() {
+    let stock = |room: &Room| room.app.world().get::<PointLight>(room.lamp).is_some_and(|l| l.shadow_maps_enabled);
     let mut room = room(false);
     room.run(10);
-    assert_eq!(room.stats(), LocalShadowsStats::default(), "v2 off: no frame of it");
-    assert!(room.app.world().get::<AtlasPointShadowMap>(room.lamp).is_some(), "the v1 lamp cache has the lamp");
+    assert_eq!(room.stats(), LocalShadowsStats::default(), "off: no frame of it");
+    assert!(stock(&room) && room.app.world().get::<AtlasPointShadowMap>(room.lamp).is_none());
 
-    set(&mut room.app, &ol_sky::local_shadows::V2, true);
+    set(&mut room.app, &ol_sky::shadow_atlas::ENABLED, true);
     room.run(10);
-    assert_eq!(room.stats().frame.lights, 1, "v2 on: it has the lamp");
-    assert!(room.ready());
+    assert_eq!(room.stats().frame.lights, 1, "on: it has the lamp");
+    assert!(room.ready() && !stock(&room));
 
-    set(&mut room.app, &ol_sky::local_shadows::V2, false);
-    room.run(1);
+    set(&mut room.app, &ol_sky::shadow_atlas::ENABLED, false);
+    room.run(3);
     assert_eq!(room.stats(), LocalShadowsStats::default(), "off again: stood down");
-    room.run(10);
-    assert!(room.app.world().get::<AtlasPointShadowMap>(room.lamp).is_some(), "the v1 lamp cache has it back");
+    assert!(stock(&room) && room.app.world().get::<AtlasPointShadowMap>(room.lamp).is_none());
 }
 
 /// SH-44: lamp faces drawn at load while a caster's mesh is still uploading (the render world
@@ -485,7 +484,6 @@ fn the_shadow_lab_contact_corner_per_bias_arm() {
     let bottle = boxed(&mut app, Vec3::new(0.025, 0.75, 58.015), Vec3::new(0.095, 1.0, 58.085));
     let torso = boxed(&mut app, Vec3::new(1.05, 0.85, 58.175), Vec3::new(1.5, 1.55, 58.425));
     set(&mut app, &ol_sky::shadow_atlas::ENABLED, true);
-    set(&mut app, &ol_sky::local_shadows::V2, true);
 
     let down = |app: &App, light: Entity| app.world().get::<CubemapVisibleEntities>(light).expect("a point light").get(3).entities.clone();
     let ready = |app: &App, light: Entity| app.world().get::<ShadowMapCached>(light).is_some_and(|c| c.ready);

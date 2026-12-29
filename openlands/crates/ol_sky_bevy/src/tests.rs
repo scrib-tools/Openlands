@@ -526,7 +526,7 @@ fn count_point_light_writes(lights: Query<Ref<bevy_light::PointLight>>, mut writ
     }
 }
 
-/// F4 (review 2026-11-22): under the 2D atlas a slot holder the lamp cache has not admitted (no
+/// F4 (review 2026-11-22): under the 2D atlas a slot holder the atlas has not admitted (no
 /// [`ShadowMapCached`]: a full Static Atlas) waits like an unready one. Its fade stays 0, so it
 /// keeps its unshadowed reach, and the budget never turns Bevy's cube map on for it (no
 /// `PointLight` write per frame); once it is admitted and ready it fades in. With the atlas off
@@ -544,7 +544,7 @@ fn an_atlas_slot_holder_without_tiles_waits_unshadowed() {
     let lamp = lights[0];
     app.world_mut().entity_mut(lamp).insert(reach);
     app.insert_resource(PointLightWrites(lamp, 0)).add_systems(Last, count_point_light_writes);
-    // Never admitted: whatever the lamp cache hands the lamp is gone before the budget next runs.
+    // Never admitted: whatever the atlas hands the lamp is gone before the budget next runs.
     let unadmitted = |app: &mut App, frames: usize| {
         for _ in 0..frames {
             app.update();

@@ -118,7 +118,7 @@ pub struct StreamingConfig {
     /// Static parts (cooked `Static` placements and precombine buckets) carry
     /// Bevy's `NoCpuCulling`: no per-view CPU frustum, range and light scans;
     /// the GPU preprocess culls them by frustum and visibility range in every
-    /// view, and the lamp shadow cache lists them for its lights
+    /// view, and the lamp shadow atlas lists them for its lights
     /// ([`crate::StaticGpuCulling`]; research statics-cpu-cost-2026-11-12.md
     /// slice 1). Off:
     /// Bevy's CPU culling for them as for everything else (the app's

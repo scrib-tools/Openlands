@@ -48,7 +48,7 @@ dlss_wgpu = { version = "6.0.0", optional = true }
 log.workspace = true
 ol_model_bevy.workspace = true
 ol_render_order_bevy = { path = "../ol_render_order_bevy", version = "0.1.0" }
-# Gauges of the lamp shadow cache (`lamp_cache/*`, CW-4 S3).
+# Gauges of the lamp shadows (`local_shadows/*`, `shadow_atlas/render/*`).
 ol_diag_bevy.workspace = true
 # The calendar view resource (`CalendarView`, clock.md "Sky in C3").
 ol_calendar = { workspace = true, features = ["bevy"] }

@@ -1114,9 +1114,9 @@ impl NifSpawner {
 /// fixtures; their NIF-animated nodes are marked movable, the nearest mark wins). Left unmarked: what a use moves,
 /// doors (they swing), actors (characters mark themselves), markers, and physics items, whose
 /// pivot carries the mark and follows the body's sleep (`item_lamp_mobility`).
-pub(crate) fn lamp_shadow_mobility(class: PlacementClass, item: bool) -> Option<ol_sky_bevy::lamp_cache::LampShadowMobility> {
+pub(crate) fn lamp_shadow_mobility(class: PlacementClass, item: bool) -> Option<ol_sky_bevy::LampShadowMobility> {
     let moves = item || matches!(class, PlacementClass::Door | PlacementClass::Actor | PlacementClass::Marker);
-    (!moves).then_some(ol_sky_bevy::lamp_cache::LampShadowMobility::Static)
+    (!moves).then_some(ol_sky_bevy::LampShadowMobility::Static)
 }
 
 /// Whether visuals under `parent` move with it: an item's pivot, or that of an object a use moves (`motions`).
@@ -1143,7 +1143,7 @@ impl PlacementSpawner for LampMarkSpawner {
         // Children are appended in spawn order: the new ones are the tail.
         let fresh: Vec<Entity> = world.get::<Children>(cx.parent).map(|c| c.iter().skip(before).collect()).unwrap_or_default();
         for entity in fresh {
-            if world.get::<ol_sky_bevy::lamp_cache::LampShadowMobility>(entity).is_none() {
+            if world.get::<ol_sky_bevy::LampShadowMobility>(entity).is_none() {
                 world.entity_mut(entity).insert(mark);
             }
         }
@@ -1825,7 +1825,7 @@ pub(crate) fn far_emitter_terms(mut far: ResMut<ol_lod_bevy::FarEmitterTerms>, m
 /// A model node its NIF animates moves for the lamp shadows, under a static placement too (a
 /// banner, a wheel): drawn over the static layer, so it never redraws that layer every frame.
 fn animated_nodes_move(add: On<Add<mw_assets::NodeAnimation>>, mut commands: Commands) {
-    commands.entity(add.entity).try_insert(ol_sky_bevy::lamp_cache::LampShadowMobility::Movable);
+    commands.entity(add.entity).try_insert(ol_sky_bevy::LampShadowMobility::Movable);
 }
 
 /// Far proxies stay out of the rain occlusion map.

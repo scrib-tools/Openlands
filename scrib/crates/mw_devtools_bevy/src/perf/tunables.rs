@@ -94,7 +94,6 @@ pub const CATALOG: &[(&str, &[&dyn AnyDef])] = &[
     ("ol_sky::face_light", ol_sky_bevy::ol_sky::face_light::TUNABLES),
     ("ol_sky::fill", ol_sky_bevy::ol_sky::fill::TUNABLES),
     ("ol_sky::glare", ol_sky_bevy::ol_sky::glare::TUNABLES),
-    ("ol_sky::lamp_cache", ol_sky_bevy::ol_sky::lamp_cache::TUNABLES),
     ("ol_sky::local_shadows", ol_sky_bevy::ol_sky::local_shadows::TUNABLES),
     ("ol_sky::shadow_atlas", ol_sky_bevy::ol_sky::shadow_atlas::TUNABLES),
     ("ol_sky::sun_gate", ol_sky_bevy::ol_sky::sun_gate::TUNABLES),
