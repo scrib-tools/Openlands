@@ -80,7 +80,12 @@
   - In `overhang`: is the shade warm/neutral without blue sheen?
   - In `two-story-lower` vs `two-story-upper`: is the lower room under the second-story slab shaded independently of the bright upper story?
 - Reachable (headless): `mw_exterior_bevy` `level::gi_rooms_tests` (all 4 rigs, 0.15 m walls, exact Solari BLAS attribute layout on every spawned mesh, kit + scenes wiring).
-- Status: awaiting owner (branch `refactor/lighting-v2`).
+- Status: **FAIL** (owner 2026-12-29, branch `refactor/lighting-v2` at `c3e5e7afd` / `7b74bd20d`):
+  - Z-fighting fixed, grey room mist removed, metal block in `sealed-inside` dark, and `gi/probe_update` measured ~0.10 ms.
+  - **Still broken:**
+    1. `sealed-inside` does not read as pitch black: hairline corner leaks along the 0.15 m roof/wall junctions + auto-exposure boosts the dark room unbounded (`metered EV100 2.09`, `camera 6.15`).
+    2. Viewing the open windowed room from outside shows a visible pattern at the wall/roof seam that disappears/changes as you walk closer (cascade handoff / coarse cascade bias across walls).
+    3. Visible lighting/"texture" change on walls when walking closer/farther (Cascade 0 ↔ Cascade 1 transition).
 
 ### GI-v2-2: Unified cascaded DDGI + single-source sky IBL + Patry local exposure in the seamless Hlaalu house (`lighting-v2.md` Stages 3 & 4a/4b)
 - Kind: test scene, dev build. Run: `bash scrib/tools/owner_launch.sh scene level-hlaalu-gi --profile hlaalu-house --cache "C:\\Users\\leogloglo\\AppData\\Local\\scrib-hlaalu-house\\bake"` (11:00, clear, starts in `new inside` with `gi.cascades.enabled=true`, `sky.clouds.env.enabled=true`, `exposure.local.enabled=true`).
@@ -91,4 +96,14 @@
   - Looking out the doorway/window (`new window from inside`) with `Alt+6` (Patry local exposure) on vs off: is the bright street legible without halos or washed-out indoor shade?
   - Walking between the street and the room (try `Exposure mode: standard` vs `auto`): is adaptation smooth without `exposure.enclosed` raycasts?
   - At `Evening 19:00` / dusk: is the abrupt lighting jump (`BG-686`) gone?
-- Status: awaiting owner (branch `refactor/lighting-v2`). After owner pass on look + `ab` GPU cost (<= 0.9 ms for DDGI, <= 0.25 ms for Local Exposure): proceed to Stage 4c O1 retirement.
+- Status: **FAIL** (owner 2026-12-29, branch `refactor/lighting-v2` at `7b74bd20d`, `gi/probe_update` ~0.11–0.13 ms on 404 meshes):
+  - **Broken visually across multiple systems:**
+    1. **Randomly moving, sharp-cut dark shadow patches indoors** on floor/rugs/furniture (persisted after `7b74bd20d`; changed appearance slightly but still severe; unaffected by Patry/IBL/relocation toggles). Likely caused by the hard `1e-6 → 0.25×` B4 fallback step in `gi_probes.wesl:196-205` combined with rotated-ray probe visibility/backface variance (also flagged in Opus 5.6 re-review item 1).
+    2. **Conflicting systems on see-through cloth** (room divider screen): works intermittently / sometimes barely works (`see-through-light` O1 volume + `effective_sky_vis` + DDGI interaction).
+    3. **Night outdoors completely overblown + two darker camera-following squares on the ground** (visible cascade footprints — Cascade 0 / Cascade 1 boxes — darker than the overexposed surrounding ground outside the cascades, likely `exposure.mode=standard` / `Patry local exposure` / DDGI vs environment-map mismatch at night!).
+  - **Remaining Opus 5.6 re-review items on `7b74bd20d` (verdict: PASS WITH FIXES, code-only):**
+    1. `gi_probes.wesl:196-205`: hard `1e-6` → `0.25×` step and visibility-ignoring `fb_sum` leak (skips coarser cascades); needs smooth blend after walking coarser cascades.
+    2. `particles.wesl:161-168,183` (and `terrain.wesl:382`, `water_material.wesl:550`): missing `gi_probe_sky_occlusion_enabled()` gate on separate-interior ambient floor.
+    3. `ol_gi_bevy/src/render.rs:683-699`: same-worldspace teleport flashes GI black for 4–16 frames while probes re-trace; also order `prepare` `.after(prepare_raytracing_scene_bind_group)` and cap second-bounce bias in `probe_update.wesl:200`.
+    4. Minor: one-sided backface EMA hysteresis for inactive probes (`probe_update.wesl:396-400`), CPU twin `ddgi.rs` still at 0.25 threshold, valley/translucent fog not GI-occluded, triplicated air-visibility shader helper.
+  - **Do NOT proceed to Stage 4c (O1 retirement)** until all visual failures above are diagnosed cleanly from first principles and re-verified by the owner.
