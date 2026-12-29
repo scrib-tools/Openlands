@@ -37,7 +37,7 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue};
 use bevy_render::sync_world::RenderEntity;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
-use bevy_solari::scene::{RaytracingMesh3d, RaytracingSceneBindings};
+use bevy_solari::scene::{BlasBuildBudget, RaytracingMesh3d, RaytracingSceneBindings};
 use bevy_transform::components::GlobalTransform;
 use ol_gi::{CascadeDesc, CascadeRig, GiLight, LightTracker, MAX_CASCADES};
 use ol_sky_bevy::RenderPathCamera;
@@ -236,6 +236,7 @@ fn extract(
     cameras: CameraQuery,
     pipeline: Option<Res<GiPipeline>>,
     traced: Res<GiTraced>,
+    mut blas_budget: Option<ResMut<BlasBuildBudget>>,
     mut commands: Commands,
     points: LightQuery<PointLight>,
     spawn_near: Extract<Query<&'static ol_sky_bevy::SpawnShadowBias>>,
@@ -246,6 +247,12 @@ fn extract(
     mut out: ResMut<ExtractedGi>,
 ) {
     let relocation = config.as_ref().is_none_or(|c| c.relocation_enabled);
+    if let (Some(cfg), Some(budget)) = (config.as_ref(), blas_budget.as_deref_mut()) {
+        let cap = cfg.blas_max_builds_per_frame.max(1);
+        if budget.max_meshes_per_frame != cap {
+            budget.max_meshes_per_frame = cap;
+        }
+    }
     out.world_origin = world_origin.as_ref().map_or(DVec3::ZERO, |o| o.0);
     out.camera_render = cameras.iter().next().map_or(Vec3::ZERO, |(_, t, _)| t.translation());
 

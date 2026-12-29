@@ -605,9 +605,11 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
         // One volume per interior, fitted to its bounds and rebuilt at door teleports.
         crate::gi_volume::build(&mut app);
     }
-    // Ray-tracing mesh variants for streamed interiors (gi.md "Scene and lights", slice 1b),
-    // once the GPU's support is known (plugin `finish`), before streaming's first load.
-    app.add_systems(Startup, ray_tracing_variants);
+    // Ray-tracing mesh variants (gi.md "Scene and lights", lighting-v2.md Stage 3b),
+    // once the GPU's support is known (plugin `finish`), before streaming's first load,
+    // and kept synced when `gi.cascades.enabled` flips live.
+    app.add_systems(Startup, ray_tracing_variants)
+        .add_systems(Update, sync_ray_tracing_variants);
     // The content's calendar (clock.md "Calendar (C3)"): the sky and the MWScript date globals
     // read it; `SkyPlugin` keeps the framework default when there's none or it doesn't validate.
     if let Some(db) = options.actors.as_deref() {
@@ -1764,20 +1766,48 @@ fn counters(
     }
 }
 
-/// Streamed interiors load with ray-tracing variants while something traces them: probe GI on
-/// a GPU that runs it, or the ray-traced path. Exteriors stay without (BLAS memory; GI
-/// cascades are a later slice).
+/// Streamed worldspaces load with ray-tracing variants while something traces them: probe GI on
+/// a GPU that runs it, or the ray-traced path. When `gi.cascades.enabled` (or `RenderPath::RayTraced`)
+/// is active, exteriors load variants too (`RayTracedWorldspaces::All`).
 fn ray_tracing_variants(
     mut commands: Commands,
     gi: Option<Res<ol_gi_bevy::GiSupport>>,
+    gi_cfg: Option<Res<ol_gi_bevy::GiRuntimeConfig>>,
     path: Res<ol_sky_bevy::ActiveRenderPath>,
 ) {
     let traced = gi.is_some_and(|s| s.0) || path.0 == ol_sky_bevy::ol_sky::RenderPath::RayTraced;
     if traced {
+        let worldspaces = if path.0 == ol_sky_bevy::ol_sky::RenderPath::RayTraced
+            || gi_cfg.is_some_and(|c| c.cascades_enabled)
+        {
+            ol_world::RayTracedWorldspaces::All
+        } else {
+            ol_world::RayTracedWorldspaces::Single
+        };
         commands.insert_resource(ol_world_bevy::RayTracingVariants {
-            worldspaces: ol_world::RayTracedWorldspaces::Single,
+            worldspaces,
             lod: mw_assets::cooked::RAY_TRACING_LOD,
         });
+    }
+}
+
+/// Keeps `RayTracingVariants::worldspaces` synced when `gi.cascades.enabled` toggles live.
+fn sync_ray_tracing_variants(
+    gi_cfg: Option<Res<ol_gi_bevy::GiRuntimeConfig>>,
+    path: Res<ol_sky_bevy::ActiveRenderPath>,
+    variants: Option<ResMut<ol_world_bevy::RayTracingVariants>>,
+) {
+    let (Some(cfg), Some(mut variants)) = (gi_cfg, variants) else { return };
+    if !cfg.is_changed() {
+        return;
+    }
+    let want = if path.0 == ol_sky_bevy::ol_sky::RenderPath::RayTraced || cfg.cascades_enabled {
+        ol_world::RayTracedWorldspaces::All
+    } else {
+        ol_world::RayTracedWorldspaces::Single
+    };
+    if variants.worldspaces != want {
+        variants.worldspaces = want;
     }
 }
 

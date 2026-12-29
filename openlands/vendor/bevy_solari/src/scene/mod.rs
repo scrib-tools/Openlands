@@ -7,6 +7,7 @@ use bevy_asset::embedded_asset;
 use bevy_shader::load_shader_library;
 pub use binder::prepare_raytracing_scene_resources;
 pub use binder::{RaytracingSceneBindings, RaytracingSceneNeedsPreviousFrameData};
+pub use blas::BlasBuildBudget;
 pub use types::RaytracingMesh3d;
 
 use crate::SolariPlugins;
@@ -68,6 +69,7 @@ impl Plugin for RaytracingScenePlugin {
 
         render_app
             .init_resource::<ExtractedEnvironmentMapLight>()
+            .init_resource::<BlasBuildBudget>()
             .init_gpu_resource::<BlasManager>()
             .init_gpu_resource::<StandardMaterialAssets>()
             .init_gpu_resource::<RaytracingSceneBindings>()

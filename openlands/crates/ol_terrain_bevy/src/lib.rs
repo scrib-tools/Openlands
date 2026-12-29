@@ -30,6 +30,7 @@ pub mod ground_window;
 mod gpu_fill;
 mod material;
 mod params;
+pub mod rt_proxy;
 pub mod sand_maps;
 mod render;
 
@@ -78,6 +79,9 @@ pub use blend::{
 pub use canopy::{CANOPY_SLOTS, CanopyLayer};
 pub use far_map::{FAR_MAP_SIZE, FAR_MAP_TEXEL, FAR_SHADOW_RECENTER_M, FAR_SHADOWS, FAR_SHADOWS_ENABLED, FarShadowMap, f16_bits};
 pub use ground_window::{GROUND_WINDOW_TEXELS, GroundWindow, GroundWindowFrame, delta_image, sample_delta, wet_image};
+pub use rt_proxy::{
+    TERRAIN_RT_GRID_CELLS, TERRAIN_RT_SNAP_M, TERRAIN_RT_STEP_M, build_terrain_rt_proxy_mesh, terrain_rt_proxy_snap,
+};
 pub use sand_maps::{SandMapHandles, SandMaps};
 pub use gpu_fill::GpuFillCounters;
 pub use material::TerrainMaterial;

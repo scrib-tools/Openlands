@@ -345,13 +345,25 @@ pub fn collision(object: &Object, data: &MeshData, names: &mut SurfaceNames) -> 
     CollisionMesh { positions: data.positions.clone(), triangles: data.triangles(), surfaces: vec![surface; data.indices.len() / 3] }
 }
 
-/// `data` as a drawn mesh.
+/// `data` as a drawn mesh, with orthonormal tangents so hardware ray-tracing (Solari BLAS)
+/// accepts every level primitive without needing a separate variant.
 #[must_use]
 pub fn render_mesh(data: &MeshData) -> Mesh {
+    let tangents: Vec<[f32; 4]> = data
+        .normals
+        .iter()
+        .map(|&n| {
+            let n = Vec3::from(n).normalize_or(Vec3::Y);
+            let axis = if n.y.abs() < 0.9 { Vec3::Y } else { Vec3::X };
+            let t = axis.cross(n).normalize_or(Vec3::X);
+            [t.x, t.y, t.z, 1.0]
+        })
+        .collect();
     Mesh::new(PrimitiveTopology::TriangleList, RenderAssetUsages::RENDER_WORLD)
         .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, data.positions.clone())
         .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, data.normals.clone())
         .with_inserted_attribute(Mesh::ATTRIBUTE_UV_0, data.uvs.clone())
+        .with_inserted_attribute(Mesh::ATTRIBUTE_TANGENT, tangents)
         .with_inserted_indices(Indices::U32(data.indices.clone()))
 }
 

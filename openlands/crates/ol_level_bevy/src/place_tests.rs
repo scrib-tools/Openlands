@@ -170,3 +170,22 @@ fn a_land_drawn_as_terrain_is_left_to_its_host() {
     assert!(build_land(&mut world, "Terrain").is_empty());
     assert_eq!(bodies(&world), 0);
 }
+
+#[test]
+fn render_mesh_has_solari_compatible_attributes() {
+    let data = Shape::Box { size: Vec3::new(1.0, 2.0, 3.0) }.mesh();
+    let mesh = render_mesh(&data);
+    assert!(mesh.enable_raytracing);
+    assert_eq!(mesh.primitive_topology(), PrimitiveTopology::TriangleList);
+    assert!(matches!(mesh.indices(), Some(Indices::U32(..))));
+    let attrs: Vec<_> = mesh.attributes().map(|(a, _)| (a.id, a.format)).collect();
+    assert_eq!(
+        attrs,
+        vec![
+            (Mesh::ATTRIBUTE_POSITION.id, Mesh::ATTRIBUTE_POSITION.format),
+            (Mesh::ATTRIBUTE_NORMAL.id, Mesh::ATTRIBUTE_NORMAL.format),
+            (Mesh::ATTRIBUTE_UV_0.id, Mesh::ATTRIBUTE_UV_0.format),
+            (Mesh::ATTRIBUTE_TANGENT.id, Mesh::ATTRIBUTE_TANGENT.format),
+        ]
+    );
+}

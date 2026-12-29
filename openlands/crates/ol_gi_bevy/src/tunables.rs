@@ -48,6 +48,13 @@ pub const CASCADES_AMBIENT_SCALE: Def<f32> = def!(float "gi.cascades.ambient_sca
     .help("Flat ambient multiplier inside exterior DDGI cascades (0 lets probes replace flat ambient)")
     .source(Source::Industry("DDGI / Lumen"));
 
+/// `gi.blas.max_builds_per_frame`: per-frame Solari BLAS build cap (`lighting-v2.md` Stage 3b).
+pub const BLAS_MAX_BUILDS_PER_FRAME: Def<i64> = def!(int "gi.blas.max_builds_per_frame" = 16)
+    .range(1, 256)
+    .unit(Unit::Count)
+    .help("Maximum ray-tracing BLAS builds submitted per frame during exterior cell streaming")
+    .source(Source::Guess);
+
 /// Every tunable declared by `ol_gi_bevy`.
 pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &CASCADES_ENABLED,
@@ -56,4 +63,5 @@ pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &CASCADES_RAYS,
     &CASCADES_INTENSITY,
     &CASCADES_AMBIENT_SCALE,
+    &BLAS_MAX_BUILDS_PER_FRAME,
 ];

@@ -36,12 +36,13 @@ use ol_tunables_bevy::TunablesAppExt;
 mod render;
 pub mod tunables;
 
+pub use bevy_solari::scene::RaytracingMesh3d;
 pub use ol_gi;
 /// Per-mesh flag: GI hits on it take no emission (`ol_sky_bevy` traces it with an emission-free material copy).
 pub use ol_sky_bevy::GiSkipEmissive;
 pub use tunables::{
-    CASCADES_AMBIENT_SCALE, CASCADES_ENABLED, CASCADES_INTENSITY, CASCADES_PROBES_PER_FRAME, CASCADES_RAYS,
-    CASCADES_SWITCH, RELOCATION_ENABLED, TUNABLES,
+    BLAS_MAX_BUILDS_PER_FRAME, CASCADES_AMBIENT_SCALE, CASCADES_ENABLED, CASCADES_INTENSITY,
+    CASCADES_PROBES_PER_FRAME, CASCADES_RAYS, CASCADES_SWITCH, RELOCATION_ENABLED, TUNABLES,
 };
 
 /// Whether this GPU can run the GI (Solari's required ray-query and binding-array features).
@@ -58,6 +59,7 @@ pub struct GiRuntimeConfig {
     pub cascades_rays: u32,
     pub cascades_intensity: f32,
     pub cascades_ambient_scale: f32,
+    pub blas_max_builds_per_frame: usize,
 }
 
 impl Default for GiRuntimeConfig {
@@ -69,6 +71,7 @@ impl Default for GiRuntimeConfig {
             cascades_rays: u32::try_from(CASCADES_RAYS.default_value()).unwrap_or(64),
             cascades_intensity: CASCADES_INTENSITY.default_value(),
             cascades_ambient_scale: CASCADES_AMBIENT_SCALE.default_value(),
+            blas_max_builds_per_frame: usize::try_from(BLAS_MAX_BUILDS_PER_FRAME.default_value()).unwrap_or(16),
         }
     }
 }
@@ -234,6 +237,9 @@ impl Plugin for GiPlugin {
         let _ = app
             .add_tunable(&CASCADES_AMBIENT_SCALE)
             .bind_resource(|c: &mut GiRuntimeConfig, v| c.cascades_ambient_scale = v);
+        let _ = app
+            .add_tunable(&BLAS_MAX_BUILDS_PER_FRAME)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.blas_max_builds_per_frame = usize::try_from(v.max(1)).unwrap_or(1));
         app.add_feature_switch(&CASCADES_SWITCH);
     }
 
