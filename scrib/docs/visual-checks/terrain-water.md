@@ -440,9 +440,9 @@ Panel (Insert): "Legs splash", "Who jumps in splashes", "Ripples around people",
 Questions: on the panel's check WA-48.
 Reachable: `mw_exterior_bevy` `level::wade_tests::` (the level, its panel, its switches), `mw_environment_bevy` `wading::tests::` (feet ask). Not proven: look, cost.
 
-### WA-54: The storm at sea (`scene level-open-sea-storm`; storm-sea.md D0 to D5, BG-325)
+### WA-54: The storm at sea (`scene level-open-sea-storm`; storm-sea.md D0, BG-325; D1 to D5 are not built)
 
-Status: awaiting owner (2026-12-25; built without a screen, never seen, cost not measured).
+Status: NOT passed, owner 2026-12-29: "a progress compare to the previous version but it's so TAME"; wanted: 10 m and more, spray on the crests, 4 wave tiles. Not again before D1 to D5 are built. Cost not measured.
 Built: the open sea under the thunderstorm's own sky, 15:00, sea wind 16 m/s, waves of about 5 m; the storm sea's switches on here, off in the game.
 Launch: `bash scrib/tools/owner_launch.sh scene level-open-sea-storm` (camera `storm`, 9 m over the water, into the wind and toward the sun).
 Panel (Insert): the sea's wind (8, 16, 25), each part on / off, the storm's cover ("Cloud cover", lower = more gaps) and cloud speed (0 holds the gap still).

@@ -57,6 +57,13 @@ What follows for ours:
   storm isn't yet there."
 - 2026-12-25, 23:25, on a page with options, all as recommended: **1B** the short waves are rougher than real in a storm and calm in a breeze, the big waves keep
   their height; **2B** mist off the crests and long low streaks along the wind; **3A** our own thunderstorm sky with one gap of sun.
+- 2026-12-29, `level-open-sea-storm` (WA-54), NOT passed: "it still doesn't look menacing. just like... normal sea. I'm talking about towering waves 10m high or more, spray on top of waves etc. This is the extreme we're going for. It's still a progress compare to the previous version but it's so TAME." "wave tiles drown has to be 4" **This replaces the 5 m of 2026-12-25: a storm is 10 m and more, with spray, and four wave tiles.** From the run's log: wind 30 m/s; "Room for a
+  storm" was switched off after 65 s, which cut the sea from 14.5 m (worked out, 600 km) to 7.6 m (logged). Seen at 14.5 m for about 15 s. The switch is a trap on a panel: take it off.
+- 2026-12-29, after that look: "I can't really believe I had 14m high waves. Hard to believe, they looked very tame all along. Maybe having a boat for scale would help (floating). You can take it
+  from Morrowind's data. With buoyancy." And the niceties of MWSE Water Volumes, "like not having water inside the hulls etc".
+  Read: the 14.5 m is worked out, never measured in the game. A plain wave of 14.5 m over 417 m is at most about 6 deg steep (10.4 m over 262 m: 7; the limit is about 24): more wind makes the sea
+  higher *and longer*, so never towering. The storm needs steep waves, not only high ones: its own design question before D2. Boats: `ex_de_rowboat`, `ex_de_ship` stand in the game's data;
+  `ol_ship` floats a hull but only the sample uses it, the game has no line of it; water inside a hull is still drawn (V3 of water-volumes.md).
 - Off in the game until the look and its cost are passed (the rule of 2026-12-21).
 
 ## Slices
@@ -71,6 +78,8 @@ What follows for ours:
 | 6 | The test of BG-351 | none | done |
 | 7 | Light through the crests: added to the body's colour where the eye looks toward the sun, by how pinched the crest is and by its height against the sea's own height (not metres), in the sun's colour and shadow, tinted by the water's own scattering. Replaces the 40 % by height; its strength is a tunable. As built: the fold is the pixel's own (its summed slopes, without the cross term), so it needs no whitecap pass; a crest is full at half the significant height and at the pinch where it would turn white | `water.crest_light`, `.strength`, `.falloff` | built, not seen |
 | D0 | The storm's scene `level-open-sea-storm`: the open sea under the thunderstorm's own sky, sea wind 16 m/s, every switch of this page on; the panel has the wind, the wave tiles, and the storm's cover, cloud speed and darkness to set the gap of sun | none | built |
+| B1 | A rowboat and a ship of the game float in the storm scene (`ol_ship`, a text file each), and the panel shows the measured height of the waves | none | asked by the owner 2026-12-29, first |
+| B2 | No water drawn inside a hull: V3 of water-volumes.md | `water.volume.enabled` | with B1 |
 | D1 | Medium draws the 2 m to 0.25 m waves too | `water.cascades` 4 | next |
 | D2 | The short waves hear the wind: a factor on the tail of the spectrum from a set wavelength down; the height of the sea is held | `water.sea_wind_chop`, `.strength` | after D1 |
 | D3 | What no wave draws goes into roughness, by footprint, tier and wind | `water.wind_roughness` | with D2 |

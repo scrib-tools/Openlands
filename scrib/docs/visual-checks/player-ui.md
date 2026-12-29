@@ -751,10 +751,10 @@ Questions are in `inventory.kit.ron` (INV-W5). The pack has two helmets, two pai
 - Not seen by the builder.
 
 ### UI-START-GAME: the start page before the real game (`scrib --setup page`)
-- Kind: the game itself, awaiting owner (2026-12-24). Needs Morrowind; look at UI-START first. Off in the game unless started this way.
+- Kind: the game itself, seen by the owner 2026-12-29 (built 2026-12-24). Needs Morrowind; look at UI-START first. Off in the game unless started this way.
 - Do: Details, then Mods. Add a mod's folder, press "Save and play"; when the game asks for it, let it prepare. In the game: main menu, Options, Gameplay, "Prepare the world again" leads to the old screen.
 - To keep it: `ui.setup.start_page = true` in `tunables.toml` of the user data folder. Then every start opens it, "Prepare the world again" too.
 - Look for: the page is there at once and says that it checks; Play leads to the game's main menu and never back to the page; the window closes and opens once in between.
 - Reach: `cargo test -p mw_boot_bevy --lib setup_app`, `cargo test -p scrib --bin scrib setup`.
 - Questions: (1) Is the page there at once with your real game? (2) Are your mods listed with the right names, and is the one you switched off gone in the game? (3) Should every start open it?
-- Not seen by the builder, and never run over a real Morrowind.
+- Owner 2026-12-29: (1) to (3) and "clear what to press": yes. (4) No: only the first time, with a button in the Morrowind menu to come back. The look FAILED: "It looks like shit. The UI/UX is very very bad. Big buttons where there should be icon, text that is massive, the scroll is buggy when we go down, etc." (BG-688, BG-689, BG-690).

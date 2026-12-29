@@ -132,6 +132,7 @@ Read in this order, and only what your task needs:
   and registered by the system's own plugin, never only by a test level; values are rebuilt from the `Tunables` store, with a
   headless test that an override changes the behaviour. A game's value is its base mod's override, never a parallel `mw.` copy.
   UI look values come from `ui.theme` tokens; player-facing text is Fluent (`l10n/`).
+- **UI** (owner 2026-12-29): omit needless words, statuses, badges, indicators and labels; follow UI and UX best practice, from the UI skills and shipped games.
 - **Content is a text file, never Rust.** The test: can the owner change it, *and add one more*, by saving a file while a dev build
   runs? If not, the slice is not done. Which file: `docs/wiki/engine/content-as-data.md`.
   - **Rust:** verbs, solvers, kinds of condition, runners, file formats.
