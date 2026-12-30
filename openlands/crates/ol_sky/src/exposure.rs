@@ -88,18 +88,18 @@ pub const KNEE: Def<f32> = post(
 
 /// `exposure.adapt.speed_bright`: [`Speeds::bright`].
 pub const SPEED_BRIGHT: Def<f32> = post(
-    def!(float "exposure.adapt.speed_bright" = 3.0)
+    def!(float "exposure.adapt.speed_bright" = 6.0)
         .range(0.05, 50.0)
         .help("Eye adaptation toward a brighter scene, stops per second of real time")
-        .source(Source::Reference("Bevy's AutoExposure default")),
+        .source(Source::Owner("2026-12-30: snappier indoor->outdoor adaptation (~1.5-2 s)")),
 );
 
 /// `exposure.adapt.speed_dark`: [`Speeds::dark`].
 pub const SPEED_DARK: Def<f32> = post(
-    def!(float "exposure.adapt.speed_dark" = 1.0)
+    def!(float "exposure.adapt.speed_dark" = 3.0)
         .range(0.05, 50.0)
         .help("Eye adaptation toward a darker scene, stops per second of real time")
-        .source(Source::Reference("Bevy's AutoExposure default")),
+        .source(Source::Owner("2026-12-30: snappier outdoor->indoor adaptation (~2-2.5 s)")),
 );
 
 /// `exposure.adapt.ease_stops`: [`Speeds::ease_stops`].
@@ -476,7 +476,7 @@ mod tests {
 
     #[test]
     fn steps_run_at_the_set_speeds() {
-        let speeds = Speeds::default();
+        let speeds = Speeds { bright: 3.0, dark: 1.0, ease_stops: 1.5 };
         let run = |from: f32, to: f32, frames: u32| (0..frames).fold(from, |ev, _| speeds.step(ev, to, 1.0 / 90.0));
         assert!((run(7.0, 14.0, 90) - 10.0).abs() < 0.05, "3 stops in the first second: {}", run(7.0, 14.0, 90));
         assert!((run(14.0, 7.0, 90) - 13.0).abs() < 0.05, "1 stop in the first second: {}", run(14.0, 7.0, 90));
@@ -484,6 +484,9 @@ mod tests {
         let close = run(8.0, 7.0, 135);
         assert!((close - 7.0 - (-1.0_f32).exp()).abs() < 0.02, "{close}");
         assert!((speeds.step(7.0, 8.0, 10.0) - 8.0).abs() < 1e-6, "a long frame lands on the target");
+        let defaults = Speeds::default();
+        assert_eq!(defaults.bright.to_bits(), SPEED_BRIGHT.default_value().to_bits());
+        assert_eq!(defaults.dark.to_bits(), SPEED_DARK.default_value().to_bits());
     }
 
     #[test]

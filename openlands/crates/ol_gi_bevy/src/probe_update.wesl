@@ -485,29 +485,32 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
         }
 
         let bf_frac = f32(backface_count) / max(f32(reloc_rays), 1.0);
+        let prev_n_state = wg_probe_prev_n;
+        // RTXGI relocation rule: relocate while settling (`reset` or first 3 updates) or whenever
+        // dynamic geometry actually traps the probe (`bf_frac >= BACKFACE_ENTER_THRESHOLD`), and
+        // NEVER relax back toward lattice centre (a relax branch creates a 2-cycle push<->relax
+        // limit oscillator around window sills, doorframes, and wall corners that wipes probe
+        // history every 6 frames).
         var new_offset = cur_offset;
         if reloc_on && spacing > 0.0 {
+            let allow_reloc = reset || prev_n_state < 4u || bf_frac >= BACKFACE_ENTER_THRESHOLD;
             var delta = vec3(0.0);
-            if bf_frac >= BACKFACE_EXIT_THRESHOLD && min_back_dist <= max_offset {
-                delta = closest_back_dir * (min_back_dist + min_back_clear);
-            } else if min_front_dist < min_front_thresh {
-                // Push straight away from the closest frontface (`-closest_front_dir`), clamped by
-                // clearance on the opposite side. Never uses `farthest_front_dir` (which picks an
-                // arbitrary sky ray and random-walks floor-clamped probes sideways forever).
-                let away = -closest_front_dir;
-                var opposite_clearance = 1e30;
-                for (var i = 0u; i < reloc_rays; i++) {
-                    if sample_backface[i] == 0u && dot(sample_dirs[i], away) > 0.5 {
-                        opposite_clearance = min(opposite_clearance, sample_raw_dist[i]);
+            if allow_reloc {
+                if bf_frac >= BACKFACE_EXIT_THRESHOLD && min_back_dist <= max_offset {
+                    delta = closest_back_dir * (min_back_dist + min_back_clear);
+                } else if min_front_dist < min_front_thresh {
+                    // Push straight away from the closest frontface (`-closest_front_dir`), clamped
+                    // by clearance on the opposite side. Never uses `farthest_front_dir` (which
+                    // picks an arbitrary sky ray and random-walks floor-clamped probes forever).
+                    let away = -closest_front_dir;
+                    var opposite_clearance = 1e30;
+                    for (var i = 0u; i < reloc_rays; i++) {
+                        if sample_backface[i] == 0u && dot(sample_dirs[i], away) > 0.5 {
+                            opposite_clearance = min(opposite_clearance, sample_raw_dist[i]);
+                        }
                     }
-                }
-                let push = min(min_front_thresh - min_front_dist, opposite_clearance * 0.5);
-                delta = away * push;
-            } else if min_front_dist > min_front_thresh + min_back_clear {
-                let offset_len = length(cur_offset);
-                if offset_len > 0.0001 {
-                    let relax = min(min_front_dist - (min_front_thresh + min_back_clear * 0.5), offset_len);
-                    delta = -(cur_offset / offset_len) * relax;
+                    let push = min(min_front_thresh - min_front_dist, opposite_clearance * 0.5);
+                    delta = away * push;
                 }
             }
             new_offset = clamp(cur_offset + delta, vec3(-max_offset), vec3(max_offset));

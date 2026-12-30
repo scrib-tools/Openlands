@@ -36,6 +36,13 @@ pub const CASCADES_RAYS: Def<i64> = def!(int "gi.cascades.rays" = 128)
     .help("Rays traced per probe update in exterior DDGI cascades (32 fixed + remaining rotated)")
     .source(Source::Industry("Majercik et al. 2019 / RTXGI"));
 
+/// `gi.cascades.hysteresis`: steady-state temporal hysteresis for exterior DDGI cascades.
+pub const CASCADES_HYSTERESIS: Def<f32> = def!(float "gi.cascades.hysteresis" = 0.97)
+    .range(0.0, 0.995)
+    .unit(Unit::Ratio)
+    .help("Steady-state temporal EMA hysteresis for exterior DDGI probe irradiance/sky visibility")
+    .source(Source::Industry("Majercik et al. 2019 / RTXGI (0.97 calm steady state with 1/n warm-up)"));
+
 /// `gi.cascades.intensity`: irradiance multiplier applied when sampling exterior cascades.
 pub const CASCADES_INTENSITY: Def<f32> = def!(float "gi.cascades.intensity" = 1.0)
     .range(0.0, 4.0)
@@ -68,6 +75,7 @@ pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &RELOCATION_ENABLED,
     &CASCADES_PROBES_PER_FRAME,
     &CASCADES_RAYS,
+    &CASCADES_HYSTERESIS,
     &CASCADES_INTENSITY,
     &CASCADES_AMBIENT_SCALE,
     &BLAS_MAX_BUILDS_PER_FRAME,

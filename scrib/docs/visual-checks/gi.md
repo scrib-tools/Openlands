@@ -96,14 +96,14 @@
   - Looking out the doorway/window (`new window from inside`) with `Alt+6` (Patry local exposure) on vs off: is the bright street legible without halos or washed-out indoor shade?
   - Walking between the street and the room (try `Exposure mode: standard` vs `auto`): is adaptation smooth without `exposure.enclosed` raycasts?
   - At `Evening 19:00` / dusk: is the abrupt lighting jump (`BG-686`) gone?
-- Status: **partial PASS** (owner 2026-12-29, `refactor/lighting-v2`, `gi/probe_update` ~0.31–0.38 ms at 1,024 probes × 128 rays, `20×8×20` × 4 cascades `[1.0, 2.0, 5.0, 14.0] m`, 404 BLAS meshes):
+- Status: **PASS** (owner 2026-12-30 on `main`, "yes everything is better", `gi/probe_update` ~0.31–0.38 ms at 1,024 probes × 128 rays, `20×8×20` × 4 cascades `[1.0, 2.0, 5.0, 14.0] m`, 404 BLAS meshes):
   - **Resolved:**
     - Night jump (`11:00 -> 23:00`) clean across all 4 cascades (irradiance history reset + settle refresh preserves geometry/relocation).
     - Double-sided cloth + `-N` transmission GI sampling + `gi_probe_sky_occlusion_enabled()` gates on terrain/water/particles.
     - Afar-to-near sudden interior darkening ("1- it's okay"): wider C0 (`±10 m`), finer C1 (`2.0 m`), 2.5-cell blend shell, `DEPTH_SHARPNESS = 36`, world-capped `min_var` (3–3.5 cm), clamped `enclose_dist`.
-    - Majority of close-range moving dark patches & indoor shadow crawl fixed via NVIDIA RTXGI 32-fixed-ray prefix for deterministic relocation/classification, `-closest_front_dir` push (no sky-ray random walk), same-frame re-trace on relocation, `1/n` convergence ramp + `0.985` static visibility hysteresis, and uncrushed `chebyshev³` `conf`.
+    - Close-range moving dark patches & window-edge flicker eliminated via NVIDIA RTXGI 32-fixed-ray prefix for deterministic relocation/classification, removing the `push ↔ relax` oscillator and freezing static probe offsets after settle, `-closest_front_dir` push, same-frame re-trace on relocation, `1/n` convergence ramp + `gi.cascades.hysteresis = 0.97` + `0.985` static visibility hysteresis, and uncrushed `chebyshev³` `conf`.
     - Added live console GI-only debug view: `gi.debug off|irradiance|diffuse|sky_vis`.
-  - **Remaining small items before Stage 4c (O1 retirement):**
-    1. A few subtle moving dark patches in close range and slight residual indoor shadow movement still visible ("2- most of them yes but there are still some; 3- almost, some of them still move").
-    2. `GI-v2-1` (`level-gi-rooms`) + Stage 4b (`exposure.mode=standard` / thunderstorm indoors + Patry local exposure) awaiting owner look.
-    3. Balmora real-town `ab gi.cascades.enabled false,true` perf measurement before switching `gi.cascades.enabled` on by default or retiring O1.
+    - `ExposureMode::Standard` tuned (~0.6 stops darker indoors + snappier `6.0 / 3.0` stops/s indoor↔outdoor adaptation).
+  - **Remaining before Stage 4c (O1 retirement):**
+    1. `GI-v2-1` (`level-gi-rooms`) re-check + indoor categorizer (`valley_fog` / `translucent_media` indoor haze).
+    2. Balmora real-town look + `ab gi.cascades.enabled false,true` perf measurement before switching `gi.cascades.enabled` on by default or retiring O1.

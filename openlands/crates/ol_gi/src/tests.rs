@@ -395,11 +395,11 @@ fn probe_classification_and_relocation() {
     assert_eq!(state, STATE_ACTIVE);
     assert!((pinned - Vec3::new(0.0, 0.40, 0.0)).length() < 1e-5, "floor-clamped probe stays put: {pinned}");
 
-    // Probe completely clear relaxes back toward lattice centre.
+    // Clear probe keeps its settled offset (no relax branch -> zero sill/corner push<->relax oscillation).
     let clear_hits = vec![ProbeRayHit { dir: Vec3::Y, dist: 5.0, backface: false }; 8];
-    let (relaxed, state) = relocate_probe(Vec3::new(0.2, 0.0, 0.0), 1.0, &clear_hits);
+    let (settled, state) = relocate_probe(Vec3::new(0.2, 0.0, 0.0), 1.0, &clear_hits);
     assert_eq!(state, STATE_ACTIVE);
-    assert!(relaxed.length() < 1e-5, "relaxed back to centre: {relaxed}");
+    assert!((settled - Vec3::new(0.2, 0.0, 0.0)).length() < 1e-5, "settled probe stays put: {settled}");
 }
 
 #[test]

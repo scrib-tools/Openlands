@@ -362,14 +362,6 @@ pub fn relocate_probe(current_offset: Vec3, spacing: f32, hits: &[ProbeRayHit]) 
         }
         let push = (min_front_thresh - min_front_dist).min(opposite_clearance * 0.5);
         delta = away * push;
-    } else if min_front_dist > min_front_thresh + min_back_clear {
-        // Well clear of walls: relax back toward lattice centre without dropping back below the
-        // frontface clearance deadband.
-        let offset_len = current_offset.length();
-        if offset_len > 1e-4 {
-            let relax = (min_front_dist - (min_front_thresh + min_back_clear * 0.5)).min(offset_len);
-            delta = -(current_offset / offset_len) * relax;
-        }
     }
 
     let candidate = (current_offset + delta).clamp(Vec3::splat(-max_offset), Vec3::splat(max_offset));

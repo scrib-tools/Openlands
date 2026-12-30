@@ -41,7 +41,7 @@ pub use ol_gi;
 /// Per-mesh flag: GI hits on it take no emission (`ol_sky_bevy` traces it with an emission-free material copy).
 pub use ol_sky_bevy::GiSkipEmissive;
 pub use tunables::{
-    BLAS_MAX_BUILDS_PER_FRAME, CASCADES_AMBIENT_SCALE, CASCADES_ENABLED, CASCADES_INTENSITY,
+    BLAS_MAX_BUILDS_PER_FRAME, CASCADES_AMBIENT_SCALE, CASCADES_ENABLED, CASCADES_HYSTERESIS, CASCADES_INTENSITY,
     CASCADES_PROBES_PER_FRAME, CASCADES_RAYS, CASCADES_SWITCH, DEBUG_VIEW, RELOCATION_ENABLED, TUNABLES,
 };
 
@@ -80,6 +80,7 @@ pub struct GiRuntimeConfig {
     pub relocation_enabled: bool,
     pub cascades_probes_per_frame: u32,
     pub cascades_rays: u32,
+    pub cascades_hysteresis: f32,
     pub cascades_intensity: f32,
     pub cascades_ambient_scale: f32,
     pub blas_max_builds_per_frame: usize,
@@ -93,6 +94,7 @@ impl Default for GiRuntimeConfig {
             relocation_enabled: RELOCATION_ENABLED.default_value(),
             cascades_probes_per_frame: u32::try_from(CASCADES_PROBES_PER_FRAME.default_value()).unwrap_or(512),
             cascades_rays: u32::try_from(CASCADES_RAYS.default_value()).unwrap_or(64),
+            cascades_hysteresis: CASCADES_HYSTERESIS.default_value(),
             cascades_intensity: CASCADES_INTENSITY.default_value(),
             cascades_ambient_scale: CASCADES_AMBIENT_SCALE.default_value(),
             blas_max_builds_per_frame: usize::try_from(BLAS_MAX_BUILDS_PER_FRAME.default_value()).unwrap_or(16),
@@ -187,7 +189,7 @@ impl Default for GiCascades {
             count: MAX_CASCADES,
             rays: u32::try_from(CASCADES_RAYS.default_value()).unwrap_or(64),
             probes_per_frame: u32::try_from(CASCADES_PROBES_PER_FRAME.default_value()).unwrap_or(512),
-            hysteresis: base.hysteresis,
+            hysteresis: CASCADES_HYSTERESIS.default_value(),
             changed_hysteresis: base.changed_hysteresis,
             max_lights: base.max_lights,
             intensity: CASCADES_INTENSITY.default_value(),
@@ -256,6 +258,9 @@ impl Plugin for GiPlugin {
         let _ = app
             .add_tunable(&CASCADES_RAYS)
             .bind_resource(|c: &mut GiRuntimeConfig, v| c.cascades_rays = u32::try_from(v.max(1)).unwrap_or(1).min(ol_gi::MAX_RAYS));
+        let _ = app
+            .add_tunable(&CASCADES_HYSTERESIS)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.cascades_hysteresis = v);
         let _ = app
             .add_tunable(&CASCADES_INTENSITY)
             .bind_resource(|c: &mut GiRuntimeConfig, v| c.cascades_intensity = v);
@@ -368,6 +373,7 @@ fn sync_cascades_config(config: Res<GiRuntimeConfig>, mut cascades: Query<&mut G
     for mut c in &mut cascades {
         c.probes_per_frame = config.cascades_probes_per_frame;
         c.rays = config.cascades_rays;
+        c.hysteresis = config.cascades_hysteresis;
         c.intensity = config.cascades_intensity;
         c.ambient_scale = config.cascades_ambient_scale;
     }

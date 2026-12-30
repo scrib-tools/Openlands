@@ -2,6 +2,7 @@
 
 One line per finished session, newest first (moved verbatim from the ROADMAP "Recent" section 2026-10-25). Not read at session start. Older history: `archive/`.
 
+- 2026-12-30 (GI & standard exposure polish): removed DDGI probe `push ↔ relax` oscillator (RTXGI rule + settle freeze) and added live `gi.cascades.hysteresis` (0.97) to eliminate window-edge flicker; tuned `exposure.mode=standard` indoor curve (~0.6 stops darker) and eye adaptation speeds (`6.0 / 3.0` stops/s); owner PASS on `level-hlaalu-gi`.
 - 2026-12-29 (lighting-v2 Stages 2–4b): zero-bake 4-cascade toroidal DDGI (`gi.cascades.enabled`, off in the game; `20×8×20` at `[1.0, 2.0, 5.0, 14.0] m`, 128 rays with 32-ray fixed RTXGI relocation prefix, `1/n` convergence ramp, `gi.debug off|irradiance|diffuse|sky_vis`), unified sky-visibility occlusion across PBR/terrain/water/particles/fog, budgeted exterior BLAS/RT proxies, single-source sky IBL (`sky.clouds.env.enabled`, off), and standard histogram + Patry bilateral local exposure (`exposure.local.enabled`, off); `level-hlaalu-gi` partial pass (~0.31–0.38 ms `gi/probe_update`).
 - 2026-12-29 (lighting-v2 slice 1b): the sun keeps its shadow maps while it is above the horizon (`shadow.sun.gate` is for the moon now, BG-686); outdoor starts carry the GI, so houses entered through a door get it; `sky.aerial.shadow` and `sky.shafts.*` removed.
 - 2026-12-29 Lighting v2 slice 1a: the old lamp shadow cache and its cube cache are gone; the 2D atlas has one driver.
