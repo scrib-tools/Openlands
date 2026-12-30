@@ -21,7 +21,7 @@ No script can check the first five. Reread them before you write a plan or a bri
    finds more than a tower of headless tests: do it before writing the tower.
 4. **Only what was asked.** No new systems, no polish, no side bugs (they get a line in `docs/bugs.md`). When the owner cuts
    something, stop it the same minute, running agents included.
-5. **The smallest piece that can be seen or committed.** One agent, one commit-sized deliverable, handed off at ~240k tokens.
+5. **The smallest piece that can be seen or committed.** One agent, one commit-sized deliverable.
 6. **Narrow tests while working.** The tests of what you changed, by name; wide runs are CI's. Scripts refuse the rest: see
    "What scripts enforce". A refusal means do less, never reword or split to get past it.
 7. **Research, options, spec, then code. Every feature, every time** (owner 2026-12-25). Three sources opened, a page with
@@ -34,7 +34,6 @@ No script can check the first five. Reread them before you write a plan or a bri
 | `scrib/tools/cargo_turn.sh` | tests of > 3 crates per command or per hour and session; all of `mw_exterior_bevy` or `mw_walkers_bevy`; the workspace | `SCRIB_WIDE_TEST="<reason>"` |
 | `tools/work_gate.mjs` (hook) | an agent brief or message that orders such test runs | a line `WORK-GATE: <reason>` |
 | `tools/work_gate.mjs` (hook) | a new agent's brief that names crates but not their system's wiki page (`docs/SYSTEMS.md`) | a line `WIKI: none <reason>` |
-| `tools/work_gate.mjs` (hook) | an agent past 260k tokens of context (told from 200k), a session past 350k (told from 300k), except to commit, hand off and report | none |
 | `tools/wiki-check.mjs refs` (CI) | a wiki code path that no longer exists; `drift` lists stale pages at session start | none |
 | `tools/review_gate.mjs` (hook) | a review before the owner's look, or a second one per branch or session | a line `REVIEW-GATE: <reason>` |
 | `tools/{tunables,content}-census.mjs --check` (CI) | more hardcoded tunables or content | none |
@@ -276,14 +275,14 @@ never opens decompiled output or analysis notes, only `docs/specs/`. Never both 
   system's ledger lines and links the wiki page, not research docs. Check first that a component you build on really runs in
   the game. Never add scope to a running agent: queue a new slice.
 - **Read lean:** grep first, only the lines needed, never a whole large file, output filtered.
-- **How to run a piece of work.** A fresh agent pays ~$1.40 of reading before its first edit, and every request re-sends the whole
-  context, so one context carries the same work as far as ~240k tokens in an agent, ~300k in a session (never past 350k, or once
-  summarised). Then it stops at a committed, compiling state, writes the handoff in the session file, and a fresh one continues.
+- **How to run a piece of work.** A new session or agent spends most of what it reads on finding its way again, so the one that has the
+  context goes on, slice after slice, each committed. No limit on its length, no automatic handoff: a session never opens or asks for a
+  successor on its own, the owner decides that (owner 2026-12-29).
 
   | The work | How |
   |---|---|
   | A question, a check, a fix in a few files | The session the owner talks to. No agents. |
-  | One system, several slices on the same code | One agent, or the session itself, slice after slice with a commit each; next slices go to the agent that has the context (SendMessage) while it is under the limit. |
+  | One system, several slices on the same code | One agent, or the session itself, slice after slice with a commit each; next slices go to the agent that has the context (SendMessage). |
   | A long lane, hours unattended | A Ralph loop over a plan file, on a branch, the only builder: `tools/loop/README.md`. |
   | Independent reading | Parallel `researcher` agents, each returning a short sourced conclusion. |
 

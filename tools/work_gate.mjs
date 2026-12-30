@@ -1,20 +1,12 @@
 #!/usr/bin/env node
-// work_gate.mjs: refuses an agent brief that orders wide test runs, skips its system's wiki page or builds without a spec, and stops agents
-// and sessions whose context grows too long (owner 2026-12-09, 2026-12-20). Node >= 18, no dependencies.
+// work_gate.mjs: refuses an agent brief that orders wide test runs, skips its system's wiki page or builds without a spec
+// (owner 2026-12-09, 2026-12-20). Node >= 18, no dependencies. It limits no session's or agent's length (owner 2026-12-29).
 // The rule is CONTRIBUTING "Look first, then one review, then one wide test run"; the same limits hold for the commands
 // themselves in `scrib/tools/cargo_turn.sh` ("Wide test gate").
 //
 //   node tools/work_gate.mjs brief          Claude Code PreToolUse hook on Agent and SendMessage (stdin JSON)
 //   node tools/work_gate.mjs check <file>   what the gate says about a brief in a text file
-//   node tools/work_gate.mjs length         Claude Code PreToolUse and PostToolUse hook on every tool (stdin JSON)
 //   node tools/work_gate.mjs tokens <file>  the context size an agent's transcript (.jsonl) ends at
-//
-// Length: the context size is the last usage in the caller's own transcript. A subagent is told from 200k tokens to finish
-// and commit (again every 20k); from 260k every call is refused except git to commit, writing in `.sessions/`, and
-// reporting. A main session (the owner's, or a headless run) gets the same from 300k, refused from 350k (owner
-// 2026-12-26; tools/loop/context_cost.py: starting again costs more than carrying on until about there).
-// CONTRIBUTING "How to run a piece of work". Limits:
-// SCRIB_AGENT_WARN_K, SCRIB_AGENT_STOP_K, SCRIB_MAIN_WARN_K, SCRIB_MAIN_STOP_K.
 //
 // Briefs:
 // It reads the test commands written in the brief (`test -p <crate> ... [test name]`). Refused: the whole workspace, more
@@ -29,9 +21,8 @@
 // spec (`docs/specs/<name>.md`): research, options, spec, then code (owner 2026-12-25). `tools/design-census.mjs` checks
 // the spec itself. Way through: a line `DESIGN-GATE: <reason>`, logged. Only seen when the brief says so in plain words
 // ("build a new system", "add the switch"); the census in CI catches the rest.
-// Installed in `.claude/settings.json` (tracked): `brief` on PreToolUse, matcher "Agent|SendMessage"; `length` on
-// PreToolUse and PostToolUse, matcher "*".
-import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
+// Installed in `.claude/settings.json` (tracked): `brief` on PreToolUse, matcher "Agent|SendMessage".
+import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -188,12 +179,6 @@ function brief() {
   }));
 }
 
-const LIMITS = {
-  agent: { warn: Number(process.env.SCRIB_AGENT_WARN_K ?? 200) * 1000, stop: Number(process.env.SCRIB_AGENT_STOP_K ?? 260) * 1000 },
-  main: { warn: Number(process.env.SCRIB_MAIN_WARN_K ?? 300) * 1000, stop: Number(process.env.SCRIB_MAIN_STOP_K ?? 350) * 1000 },
-};
-const STEP = 20_000;
-
 /** The context size (tokens) of the last request in a transcript, read from its end; 0 when there is none. */
 export function contextTokens(path) {
   const fd = openSync(path, 'r');
@@ -217,69 +202,21 @@ export function contextTokens(path) {
   }
 }
 
-/** Calls an agent past the limit still needs: commit, write its handoff, report. */
-export function finishes(tool, input) {
-  if (/^(SubagentHandback|SendMessage|ToolSearch|TaskStop|AskUserQuestion)$/.test(tool)) return true;
-  if (/^(Write|Edit|Read)$/.test(tool)) return /[\\/]\.sessions[\\/]/.test(input.file_path ?? '');
-  if (tool !== 'Bash' && tool !== 'PowerShell') return false;
-  const c = input.command ?? '';
-  return /^\s*(cd\s+[^;&]+(;|&&)\s*)?(rtk\s+)?git\s+(add|commit|status|diff|log)\b/.test(c) && !/cargo/.test(c.split(/commit\b/)[0]);
-}
-
-function length() {
-  const call = JSON.parse(readFileSync(0, 'utf8'));
-  if (!call.transcript_path) return;
-  const main = !call.agent_id;
-  const own = `agent-${call.agent_id}.jsonl`;
-  const path = main || call.transcript_path.endsWith(own) ? call.transcript_path
-    : join(call.transcript_path.replace(/\.jsonl$/, ''), 'subagents', own);
-  if (!existsSync(path)) return;
-  const id = main ? `main-${call.session_id ?? path.replace(/^.*[\\/]|\.jsonl$/g, '')}` : call.agent_id;
-  const { warn: WARN, stop: STOP } = main ? LIMITS.main : LIMITS.agent;
-  const tokens = contextTokens(path);
-  const k = Math.round(tokens / 1000);
-  const next = main ? 'Write the handoff in your .sessions/ file and tell the owner to open a fresh session.' : 'A fresh agent continues.';
-  if (call.hook_event_name === 'PreToolUse') {
-    if (tokens < STOP || finishes(call.tool_name, call.tool_input ?? {})) return;
-    log(`stopped\t${main ? 'main' : call.agent_type ?? ''}\t${id}\t${k}k\t${call.tool_name}`);
-    console.log(JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: 'PreToolUse', permissionDecision: 'deny',
-        permissionDecisionReason: `Your context is ${k}k tokens, past the ${STOP / 1000}k limit: only committing (git add / commit / status / diff / log), `
-          + 'writing in .sessions/ and reporting still work. Commit what compiles, only your paths; say in your report what is uncommitted, '
-          + `whether it compiles and what is left. ${next} Rule: CONTRIBUTING.md "How to run a piece of work".`,
-      },
-    }));
-    return;
-  }
-  if (tokens < WARN) return;
-  const step = Math.floor((tokens - WARN) / STEP);
-  const mark = join(dir, 'work-gate', `${id}.step`);
-  if (existsSync(mark) && Number(readFileSync(mark, 'utf8')) >= step) return;
-  mkdirSync(dirname(mark), { recursive: true });
-  writeFileSync(mark, String(step));
-  console.log(JSON.stringify({
-    hookSpecificOutput: {
-      hookEventName: 'PostToolUse',
-      additionalContext: `Your context is ${k}k tokens. Finish the piece you are on, get it compiling, commit it and report what is left; start `
-        + `nothing new. At ${STOP / 1000}k every call except committing and reporting is refused.${main ? ` ${next}` : ''}`,
-    },
-  }));
-}
-
 const [cmd, file] = process.argv.slice(2);
-if (cmd === 'brief' || cmd === 'length') {
+if (cmd === 'brief') {
   try {
-    (cmd === 'brief' ? brief : length)();
+    brief();
   } catch (e) {
     // A broken gate never blocks work, but says so.
     console.log(JSON.stringify({ systemMessage: `work_gate.mjs failed and let the call through: ${e.message}` }));
   }
+} else if (cmd === 'length') {
+  // The old length hook: a session that started with it still calls this, and an error would refuse its every tool.
 } else if (cmd === 'check' && file) {
   console.log(tooWide(readFileSync(file, 'utf8')) || 'ok');
 } else if (cmd === 'tokens' && file) {
   console.log(contextTokens(file));
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  console.error('usage: node tools/work_gate.mjs brief | length | check <file> | tokens <file>');
+  console.error('usage: node tools/work_gate.mjs brief | check <file> | tokens <file>');
   process.exit(2);
 }
