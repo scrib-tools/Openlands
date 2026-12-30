@@ -384,11 +384,11 @@ fn sync_static_scene_rt_proxies(
                 continue;
             };
             let affine = inst.affine();
-            let (scale, rotation, local_t) = affine.to_scale_rotation_translation();
+            let (inst_scale, rotation, local_t) = affine.to_scale_rotation_translation();
             let world_pos = WorldPos::from_f64(cell_origin + local_t.as_dvec3());
             let (grid_cell, mut transform) = to_grid(world_pos);
             transform.rotation = rotation;
-            transform.scale = scale;
+            transform.scale = inst_scale;
             let entity = commands
                 .spawn((
                     RaytracingMesh3d(rt_mesh.clone()),
