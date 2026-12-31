@@ -26,6 +26,7 @@ pub const GI_PROBE_VISIBILITY_BINDING: u32 = 40;
 pub const GI_PROBE_SAMPLER_BINDING: u32 = 41;
 pub const GI_PROBE_UNIFORM_BINDING: u32 = 42;
 pub const GI_PROBE_STATE_BINDING: u32 = 60;
+pub const GI_GATHER_BINDING: u32 = 61;
 
 /// Maximum simultaneous DDGI cascades supported in [`GiProbeVolumeUniform`] (`ol_gi::MAX_CASCADES`).
 pub const MAX_GI_CASCADES: usize = 4;
@@ -49,7 +50,7 @@ pub struct GiProbeVolumeUniform {
     /// w: multiplier on the flat ambient light inside the volume (0: probes replace it).
     pub params: Vec4,
     /// x: active cascade count (`0` absent, `1..=4` active), y: interior texels per irradiance
-    /// tile side (6), z: flags (bit 0: relocation offsets active), w: reserved (0).
+    /// tile side (6), z: flags (bit 0: relocation offsets active, bit 1: sky occlusion, bit 2: final gather), w: reserved (0).
     pub counts: UVec4,
     /// Cascades ordered finest (`0`) to coarsest (`counts.x - 1`).
     pub cascades: [GiCascadeUniform; MAX_GI_CASCADES],
@@ -66,6 +67,9 @@ pub struct GiProbeBindings {
     pub sampler: Sampler,
     pub uniform: Buffer,
     pub states: Buffer,
+    /// The final gather at view size (rgb irradiance / pi, a sky share, a < 0 no surface), read by opaque
+    /// surfaces while `counts.z` has bit 2; any 1x1 texture otherwise.
+    pub gather: TextureView,
 }
 
 /// On a render-world view entity: the view samples this probe volume.

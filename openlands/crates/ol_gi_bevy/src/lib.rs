@@ -26,6 +26,7 @@ use bevy_math::{DVec3, UVec3};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
 use bevy_render::renderer::RenderDevice;
 use bevy_render::RenderApp;
+use bevy_shader::load_shader_library;
 use bevy_solari::scene::RaytracingScenePlugin;
 use bevy_solari::SolariPlugins;
 use bevy_time::{Real, Time};
@@ -33,6 +34,9 @@ use bevy_transform::components::Transform;
 use ol_gi::{CascadeDesc, GiSettings, DEFAULT_CASCADE_DIMS, DEFAULT_CASCADE_SPACINGS, MAX_CASCADES};
 use ol_tunables_bevy::TunablesAppExt;
 
+mod gather;
+#[cfg(test)]
+mod gather_tests;
 mod render;
 pub mod tunables;
 
@@ -42,7 +46,8 @@ pub use ol_gi;
 pub use ol_sky_bevy::GiSkipEmissive;
 pub use tunables::{
     BLAS_MAX_BUILDS_PER_FRAME, CASCADES_AMBIENT_SCALE, CASCADES_ENABLED, CASCADES_HYSTERESIS, CASCADES_INTENSITY,
-    CASCADES_PROBES_PER_FRAME, CASCADES_RAYS, CASCADES_SWITCH, DEBUG_VIEW, RELOCATION_ENABLED, TUNABLES,
+    CASCADES_PROBES_PER_FRAME, CASCADES_RAYS, CASCADES_SWITCH, DEBUG_VIEW, GATHER_BLUR_PASSES, GATHER_CACHE_BOUNCE, GATHER_ENABLED,
+    GATHER_HISTORY_FRAMES, GATHER_PROBE_RAYS, GATHER_RESOLUTION, GATHER_SPECK_GUARD, GATHER_SWITCH, RELOCATION_ENABLED, TUNABLES,
 };
 
 /// Live GI-only debug view packed into `GiProbeVolumeUniform.counts.w` (`gi_probes.wesl`).
@@ -73,6 +78,77 @@ impl GiDebugView {
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GiSupport(pub bool);
 
+/// The final gather's live settings (`gi.gather.*`, `docs/specs/gi-final-gather.md`).
+#[allow(clippy::struct_excessive_bools)] // one per switch
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GatherSettings {
+    pub enabled: bool,
+    /// View pixels per ray, along one side.
+    pub pixels_per_ray: u32,
+    /// The hit adds the probes' light: second and later bounces.
+    pub cache_bounce: bool,
+    /// A hit asks one probe by a ray to it, the probes' own hits too.
+    pub probe_rays: bool,
+    /// Lone bright cells held down, newly seen surfaces blurred wider.
+    pub speck_guard: bool,
+    pub history_frames: u32,
+    pub blur_passes: u32,
+}
+
+/// `gi.gather.resolution`'s choice as view pixels per ray, along one side.
+fn pixels_per_ray(choice: &str) -> u32 {
+    match choice {
+        "1/2" => 2,
+        "1/4" => 4,
+        _ => 3,
+    }
+}
+
+impl GatherSettings {
+    pub(crate) fn asks_probes(self) -> bool {
+        self.enabled && self.probe_rays
+    }
+}
+
+impl Default for GatherSettings {
+    fn default() -> Self {
+        Self {
+            enabled: GATHER_ENABLED.default_value(),
+            pixels_per_ray: pixels_per_ray(GATHER_RESOLUTION.default_value()),
+            cache_bounce: GATHER_CACHE_BOUNCE.default_value(),
+            probe_rays: GATHER_PROBE_RAYS.default_value(),
+            speck_guard: GATHER_SPECK_GUARD.default_value(),
+            history_frames: u32::try_from(GATHER_HISTORY_FRAMES.default_value()).unwrap_or(32),
+            blur_passes: u32::try_from(GATHER_BLUR_PASSES.default_value()).unwrap_or(4),
+        }
+    }
+}
+
+/// On a camera whose normal prepass only the gather wants.
+#[derive(Component)]
+struct GatherNormals;
+
+/// The gather reads the normal prepass: asks for it on the GI's cameras while it is on.
+#[allow(clippy::type_complexity)]
+fn gather_normals(
+    mut commands: Commands,
+    support: Res<GiSupport>,
+    config: Res<GiRuntimeConfig>,
+    volumes: Query<(), AnyGi>,
+    mut views: Query<(Entity, &mut ol_sky_bevy::ViewPrepassBase, Has<GatherNormals>), With<ol_sky_bevy::RenderPathCamera>>,
+) {
+    let wanted = support.0 && config.gather.enabled && !volumes.is_empty();
+    for (entity, mut base, ours) in &mut views {
+        if wanted && !base.normal {
+            base.normal = true;
+            commands.entity(entity).insert(GatherNormals);
+        } else if !wanted && ours {
+            base.normal = false;
+            commands.entity(entity).remove::<GatherNormals>();
+        }
+    }
+}
+
 /// Live runtime settings bound from [`TUNABLES`] (`gi.cascades.*`, `gi.relocation.enabled`, `gi.debug`).
 #[derive(Resource, Clone, Copy, Debug)]
 pub struct GiRuntimeConfig {
@@ -85,6 +161,7 @@ pub struct GiRuntimeConfig {
     pub cascades_ambient_scale: f32,
     pub blas_max_builds_per_frame: usize,
     pub debug_view: GiDebugView,
+    pub gather: GatherSettings,
 }
 
 impl Default for GiRuntimeConfig {
@@ -99,6 +176,7 @@ impl Default for GiRuntimeConfig {
             cascades_ambient_scale: CASCADES_AMBIENT_SCALE.default_value(),
             blas_max_builds_per_frame: usize::try_from(BLAS_MAX_BUILDS_PER_FRAME.default_value()).unwrap_or(16),
             debug_view: GiDebugView::from_choice(DEBUG_VIEW.default_value()),
+            gather: GatherSettings::default(),
         }
     }
 }
@@ -221,6 +299,10 @@ pub struct GiPlugin;
 impl Plugin for GiPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "probe_update.wesl");
+        load_shader_library!(app, "hit_shading.wesl");
+        load_shader_library!(app, "gather_types.wesl");
+        embedded_asset!(app, "gather_trace.wesl");
+        embedded_asset!(app, "gather_denoise.wesl");
         // Absent without the GPU features: the scene plugin itself warns and stays empty.
         if !app.is_plugin_added::<RaytracingScenePlugin>() {
             app.add_plugins(RaytracingScenePlugin);
@@ -244,6 +326,7 @@ impl Plugin for GiPlugin {
                     show_volumes,
                     update_readiness,
                     update_active,
+                    gather_normals,
                     log_gi,
                 )
                     .chain(),
@@ -273,7 +356,25 @@ impl Plugin for GiPlugin {
         let _ = app
             .add_tunable(&DEBUG_VIEW)
             .bind_resource(|c: &mut GiRuntimeConfig, v| c.debug_view = GiDebugView::from_choice(v));
+        let _ = app
+            .add_tunable(&GATHER_ENABLED)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.enabled = v);
+        let _ = app
+            .add_tunable(&GATHER_RESOLUTION)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.pixels_per_ray = pixels_per_ray(v));
+        let _ = app
+            .add_tunable(&GATHER_CACHE_BOUNCE)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.cache_bounce = v);
+        let _ = app.add_tunable(&GATHER_SPECK_GUARD).bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.speck_guard = v);
+        let _ = app.add_tunable(&GATHER_PROBE_RAYS).bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.probe_rays = v);
+        let _ = app
+            .add_tunable(&GATHER_HISTORY_FRAMES)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.history_frames = u32::try_from(v.max(1)).unwrap_or(1));
+        let _ = app
+            .add_tunable(&GATHER_BLUR_PASSES)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.blur_passes = u32::try_from(v.max(0)).unwrap_or(0));
         app.add_feature_switch(&CASCADES_SWITCH);
+        app.add_feature_switch(&GATHER_SWITCH);
     }
 
     fn finish(&self, app: &mut App) {

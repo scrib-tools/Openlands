@@ -69,6 +69,54 @@ pub const DEBUG_VIEW: Def<&'static str> = def!(choice "gi.debug" = "off")
     .help("GI debug view: off (normal PBR), irradiance (pure GI on neutral grey), diffuse (GI x albedo only, no direct/specular), sky_vis (probe sky-hit visibility 0..1)")
     .source(Source::Owner("2026-12-29: GI-only view via dev console"));
 
+/// `gi.gather.enabled`: the per-pixel final gather (off in the real game until the owner passed its look and cost).
+// spec: openlands/docs/specs/gi-final-gather.md
+pub const GATHER_ENABLED: Def<bool> = def!(bool "gi.gather.enabled" = false)
+    .help("Bounced light of opaque surfaces from one ray per low-resolution pixel; the probes only light the ray's hit")
+    .source(Source::Owner("gi-final-gather.md (off until visual sign-off)"));
+
+/// Live switch for [`GATHER_ENABLED`].
+pub const GATHER_SWITCH: FeatureSwitch = FeatureSwitch::new(&GATHER_ENABLED)
+    .label("Per-pixel bounced light")
+    .effect(Effect::Skips)
+    .cost(&[Cost::Gpu("gi/gather_trace"), Cost::Gpu("gi/gather_denoise"), Cost::Gpu("gi/gather_upsample")])
+    .at(file!(), line!());
+
+/// `gi.gather.resolution`: rays across the view as a share of the internal width.
+pub const GATHER_RESOLUTION: Def<&'static str> = def!(choice "gi.gather.resolution" = "1/3")
+    .choices(&["1/2", "1/3", "1/4"])
+    .help("Rays across the picture as a share of the internal width, one ray each")
+    .source(Source::Guess);
+
+/// `gi.gather.cache_bounce`: second and later bounces from the probes.
+pub const GATHER_CACHE_BOUNCE: Def<bool> = def!(bool "gi.gather.cache_bounce" = true)
+    .help("Add the probes' light where a gather ray lands (second and later bounces); off shows the first bounce alone")
+    .source(Source::Industry("AC Shadows, Indiana Jones: ray hits lit by the probe cascades"));
+
+/// `gi.gather.probe_rays`: a ray's hit asks one probe by a ray to it. Only while the gather runs.
+pub const GATHER_PROBE_RAYS: Def<bool> = def!(bool "gi.gather.probe_rays" = true)
+    .help("Where a GI ray lands, trace one more ray to the probe it takes light from: a probe behind a wall gives nothing")
+    .source(Source::Industry("SDFDDGI, Hu et al. 2020: exact probe visibility per pixel, thinned"));
+
+/// `gi.gather.speck_guard`: no bright specks on surfaces that just came into view.
+pub const GATHER_SPECK_GUARD: Def<bool> = def!(bool "gi.gather.speck_guard" = true)
+    .help("Hold lone bright cells to their neighbours and blur newly seen surfaces wider, until enough frames are averaged")
+    .source(Source::Industry("Renzora denoise.wesl suppress_speck and SHORT_HISTORY"));
+
+/// `gi.gather.history_frames`: most frames a pixel averages over.
+pub const GATHER_HISTORY_FRAMES: Def<i64> = def!(int "gi.gather.history_frames" = 32)
+    .range(1, 128)
+    .unit(Unit::Count)
+    .help("Most frames the gather averages over: more is calmer and slower to follow a change of light")
+    .source(Source::Industry("Renzora denoise.wesl DIFFUSE_MAX_HISTORY"));
+
+/// `gi.gather.blur_passes`: a-trous passes after the temporal one.
+pub const GATHER_BLUR_PASSES: Def<i64> = def!(int "gi.gather.blur_passes" = 4)
+    .range(0, 5)
+    .unit(Unit::Count)
+    .help("Blur passes over the gathered light, each twice as wide as the last")
+    .source(Source::Industry("SVGF, Schied et al. 2017 (five)"));
+
 /// Every tunable declared by `ol_gi_bevy`.
 pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &CASCADES_ENABLED,
@@ -80,4 +128,11 @@ pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &CASCADES_AMBIENT_SCALE,
     &BLAS_MAX_BUILDS_PER_FRAME,
     &DEBUG_VIEW,
+    &GATHER_ENABLED,
+    &GATHER_RESOLUTION,
+    &GATHER_CACHE_BOUNCE,
+    &GATHER_PROBE_RAYS,
+    &GATHER_SPECK_GUARD,
+    &GATHER_HISTORY_FRAMES,
+    &GATHER_BLUR_PASSES,
 ];

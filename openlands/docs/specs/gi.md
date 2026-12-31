@@ -17,8 +17,12 @@ act on.
 
 ## Canonical technique
 
-**Cascaded probe volumes updated by hardware ray queries**, the pattern Assassin's Creed Shadows (Anvil, SIGGRAPH
-2025) and idTech 8 (Doom: The Dark Ages, Indiana Jones, "Fast as Hell", SIGGRAPH 2025) ship: DDGI-style probes
+> **Corrected 2026-12-31** (`../research/gi-industry-2026-12-31.md`): the games named below do not light surfaces from probes. They
+> trace a ray per low-resolution pixel and read the probes only at its hit. Probes read directly by surfaces leak through walls thinner
+> than their spacing. That per-pixel pass is the canonical technique, not an extra: `gi-final-gather.md`.
+
+**Cascaded probe volumes updated by hardware ray queries**, the cache under the per-pixel pass of Assassin's Creed Shadows (Anvil,
+SIGGRAPH 2025), idTech 8 (Doom: The Dark Ages, SIGGRAPH 2025) and Indiana Jones: DDGI-style probes
 (Majercik et al. 2019) storing octahedral irradiance and visibility (mean and mean-square distance), a budgeted
 number of probes re-traced per frame with a few dozen rays each, hits shaded with the scene's lights, misses reading
 the sky, previous-frame probes supplying the second and later bounces. Published costs: idTech 8 1.4 ms async / 1.9 ms
@@ -262,9 +266,9 @@ Slices 1, 1b and 1c as built, with checks 1-3 and the slice 1c root causes: [gi-
 
 | Engine / title | Technique | Dynamic lights | Cost (published) | Ours |
 |---|---|---|---|---|
-| AC Shadows (Anvil, 2025) | 5 cascaded DDGI volumes + 1 ray/px diffuse, screen-space march first | full | ~1 ms probes + 2.65 ms per-pixel (4070) | same probe design; per-pixel pass is Tier B, later |
-| idTech 8 (2025) | 6 cascaded irradiance volumes + world radiance cache, RT as visibility | full | 1.4-1.9 ms (Series X 1440p) | same; cache = Tier B |
-| Metro Exodus EE, Snowdrop | RT probe grids / caches | full | n/a | same family |
+| AC Shadows (Anvil, 2025) | 5 cascaded DDGI volumes + 1 ray/px diffuse, screen-space march first | full | ~1 ms probes + 2.65 ms per-pixel (4070) | same probe design as cache; per-pixel pass: `gi-final-gather.md` |
+| idTech 8 (2025) | 1 ray/px at reduced resolution; radiance cache, then 6 cascaded irradiance volumes at the hit | full | 1.4-1.9 ms (Series X 1440p) | same, volumes only |
+| Metro Exodus EE, Snowdrop | a ray per pixel, probe grids for further bounces | full | Snowdrop 3.3 ms (Series X 1440p) | same family |
 | CryEngine SVOGI (KCD2), Clockwork | voxel cone tracing, no RT | full, noisy small lights | 2-3 ms "average PC" | fallback tracer candidate only |
 | UE5 Lumen | SDF/HWRT + surface cache | full | 4-8 ms console | too heavy |
 | Unity APV, UE volumetric lightmaps, Skyrim ambient cube | baked probes (+ sky occlusion) | static only | ~0 | rejected: carried torch |

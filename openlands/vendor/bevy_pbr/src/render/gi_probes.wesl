@@ -12,6 +12,7 @@ import package::render::mesh_view_bindings::{
     gi_probe_sampler,
     gi_probe_volume,
     gi_probe_states,
+    gi_gather,
 };
 
 fn gi_sign_not_zero(v: vec2<f32>) -> vec2<f32> {
@@ -277,6 +278,16 @@ fn gi_probe_sample_geo(world_position: vec3<f32>, N: vec3<f32>, N_geo: vec3<f32>
         return GiProbeSample(vec3(0.0), 0.0, true);
     }
     return GiProbeSample(vec3(0.0), 1.0, false);
+}
+
+// The final gather at an opaque surface's pixel (`viewport_pixel`: inside the viewport), in the probes' units; not valid while
+// the gather is off or where the prepass drew nothing.
+fn gi_gather_sample(viewport_pixel: vec2<f32>) -> GiProbeSample {
+    if ((gi_probe_volume.counts.z & 4u) == 0u) {
+        return GiProbeSample(vec3(0.0), 1.0, false);
+    }
+    let g = textureLoad(gi_gather, vec2<i32>(viewport_pixel), 0);
+    return GiProbeSample(max(g.rgb, vec3(0.0)) * gi_probe_volume.params.y, saturate(g.a), g.a >= 0.0);
 }
 
 fn gi_probe_sample(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> GiProbeSample {

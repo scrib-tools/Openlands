@@ -119,6 +119,7 @@ const VISIBILITY_RANGE_UNIFORM_BUFFER_SIZE: u32 = 64u;
 @group(0) @binding(41) var gi_probe_sampler: sampler;
 @group(0) @binding(42) var<uniform> gi_probe_volume: types::GiProbeVolume;
 @group(0) @binding(60) var<storage> gi_probe_states: array<vec4<f32>>;
+@group(0) @binding(61) var gi_gather: texture_2d<f32>;
 }
 
 // openlands patch (own, CW-13b: 2D point shadow atlas): Static + Live 2D depth atlases and per-face tile table

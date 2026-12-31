@@ -35,5 +35,9 @@ ol_tunables_bevy.workspace = true
 ol_sky_bevy = { workspace = true, features = ["solari"] }
 workspace-hack.workspace = true
 
+# The gather against the probes through the real forward pass, without a window (gather_tests.rs).
+[dev-dependencies]
+bevy = { workspace = true, features = ["3d"] }
+
 [lints]
 workspace = true

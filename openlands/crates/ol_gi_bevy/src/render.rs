@@ -45,8 +45,10 @@ use bevy_transform::components::GlobalTransform;
 use ol_gi::{CascadeDesc, CascadeRig, GiLight, LightTracker, MAX_CASCADES};
 use ol_sky_bevy::RenderPathCamera;
 
+use crate::gather::{self, Gather};
+
 use crate::{
-    solari_verdict, GiCascades, GiDebugView, GiFailed, GiRuntimeConfig, GiSceneStats, GiTraced, GiVolume, GiVoxels,
+    solari_verdict, GatherSettings, GiCascades, GiDebugView, GiFailed, GiRuntimeConfig, GiSceneStats, GiTraced, GiVolume, GiVoxels,
     GiWorldOrigin, SceneCounts, Verdict,
 };
 
@@ -58,6 +60,7 @@ const ATLAS_FORMAT: TextureFormat = TextureFormat::Rgba16Float;
 const FLAG_SUN: u32 = 1;
 const FLAG_BOUNCE: u32 = 2;
 const FLAG_RELOCATION: u32 = 4;
+const FLAG_PROBE_RAYS: u32 = 8;
 
 pub(crate) fn build(app: &mut App) {
     let traced = app.world().resource::<GiTraced>().clone();
@@ -73,18 +76,26 @@ pub(crate) fn build(app: &mut App) {
         .init_resource::<GiLightTracker>()
         .add_systems(
             RenderStartup,
-            init_pipeline.after(bevy_render::init_gpu_resource::<RaytracingSceneBindings>),
+            (init_pipeline, ApplyDeferred, gather::init)
+                .chain()
+                .after(bevy_render::init_gpu_resource::<RaytracingSceneBindings>),
         )
         .add_systems(ExtractSchedule, extract)
         .add_systems(
             Render,
             (
                 classify_meshes.in_set(RenderSystems::PrepareAssets).before(prepare_assets::<RenderMesh>),
-                prepare.in_set(RenderSystems::PrepareBindGroups).after(prepare_raytracing_scene_bind_group),
+                (gather::prepare, prepare)
+                    .chain()
+                    .in_set(RenderSystems::PrepareBindGroups)
+                    .after(prepare_raytracing_scene_bind_group),
                 scene_stats.in_set(RenderSystems::PrepareBindGroups),
             ),
         )
-        .add_systems(Core3d, probe_update.after(Core3dSystems::Prepass).before(Core3dSystems::MainPass));
+        .add_systems(
+            Core3d,
+            (probe_update, gather::gather).chain().after(Core3dSystems::Prepass).before(Core3dSystems::MainPass),
+        );
 }
 
 /// Solari's BLAS verdict per mesh asset, classified from the extracted mesh data, for the status log.
@@ -141,7 +152,7 @@ enum GridKind {
 }
 
 #[derive(Clone)]
-struct RigExtract {
+pub(crate) struct RigExtract {
     entity: Entity,
     kind: GridKind,
     rays: u32,
@@ -192,12 +203,13 @@ impl RigExtract {
 
 /// Active GI rig this frame (either a fitted interior `GiVolume` or exterior `GiCascades`) and lights.
 #[derive(Resource, Default)]
-struct ExtractedGi {
-    rig: Option<RigExtract>,
+pub(crate) struct ExtractedGi {
+    pub(crate) rig: Option<RigExtract>,
+    pub(crate) gather: GatherSettings,
     /// World-space coordinates (f64) of render-space `(0, 0, 0)`.
-    world_origin: DVec3,
+    pub(crate) world_origin: DVec3,
     /// Active render-path camera position in render space.
-    camera_render: Vec3,
+    pub(crate) camera_render: Vec3,
     lights: Vec<GiLight>,
     changed: u32,
     sun: Option<(Vec3, Vec3)>,
@@ -259,7 +271,7 @@ fn extract(
     cascades: CascadeQuery,
     resources: ExtractResources,
     cameras: CameraQuery,
-    pipeline: Option<Res<GiPipeline>>,
+    (pipeline, gathered): (Option<Res<GiPipeline>>, Option<Res<Gather>>),
     traced: Res<GiTraced>,
     mut blas_budget: Option<ResMut<BlasBuildBudget>>,
     mut commands: Commands,
@@ -280,6 +292,7 @@ fn extract(
             budget.max_meshes_per_frame = cap;
         }
     }
+    out.gather = config.as_ref().map_or_else(GatherSettings::default, |c| c.gather);
     out.world_origin = world_origin.as_ref().map_or(DVec3::ZERO, |o| o.0);
     out.camera_render = cameras.iter().next().map_or(Vec3::ZERO, |(_, t, _, _)| t.translation());
 
@@ -333,7 +346,11 @@ fn extract(
         let Ok(mut view) = commands.get_entity(render_entity.id()) else { continue };
         match bindings {
             Some(atlases) => {
-                view.try_insert(GiProbeVolumeView(atlases.bindings.clone()));
+                let mut bindings = atlases.bindings.clone();
+                if let Some(output) = gathered.as_ref().and_then(|g| g.output()) {
+                    bindings.gather = output.clone();
+                }
+                view.try_insert(GiProbeVolumeView(bindings));
             }
             None => {
                 view.try_remove::<GiProbeVolumeView>();
@@ -461,8 +478,8 @@ fn lighting_jumped(prev: LightingSnapshot, curr: LightingSnapshot) -> bool {
 }
 
 #[derive(Resource)]
-struct GiPipeline {
-    layout: BindGroupLayoutDescriptor,
+pub(crate) struct GiPipeline {
+    pub(crate) layout: BindGroupLayoutDescriptor,
     pipeline: CachedComputePipelineId,
     frame: u32,
     atlases: Option<Atlases>,
@@ -470,9 +487,19 @@ struct GiPipeline {
     status: String,
     covered: u32,
     last_lighting: Option<LightingSnapshot>,
+    last_asks: bool,
     clear_irradiance_history: bool,
     settle_refresh_frames: u8,
     pending: Option<(BindGroup, u32, u32)>,
+    /// This frame's bind group, for the gather's rays.
+    pub(crate) group: Option<BindGroup>,
+}
+
+impl GiPipeline {
+    /// The light jumped and the probes start over: what was gathered before is stale too.
+    pub(crate) fn lighting_changed(&self) -> bool {
+        self.clear_irradiance_history
+    }
 }
 
 fn init_pipeline(
@@ -515,15 +542,19 @@ fn init_pipeline(
         status: String::new(),
         covered: 0,
         last_lighting: None,
+        last_asks: false,
         clear_irradiance_history: false,
         settle_refresh_frames: 0,
         pending: None,
+        group: None,
     });
 }
 
 /// Builds the PBR view uniform (`GiProbeVolumeUniform`) from the current cascade rig state.
 /// `sky_occlusion`: true for exterior `GiCascades` (where DDGI sky-hit visibility occludes
 /// outdoor sky IBL specular and aerial/fog), false for separate-interior `GiVolume`.
+/// `gathered`: opaque surfaces read the final gather instead of the probes.
+#[allow(clippy::fn_params_excessive_bools, clippy::too_many_arguments)]
 fn volume_uniform(
     rig: &CascadeRig,
     world_origin: DVec3,
@@ -531,6 +562,7 @@ fn volume_uniform(
     ambient_scale: f32,
     relocation: bool,
     sky_occlusion: bool,
+    gathered: bool,
     debug_view: GiDebugView,
 ) -> GiProbeVolumeUniform {
     let mut cascades = [GiCascadeUniform::default(); MAX_GI_CASCADES];
@@ -544,7 +576,7 @@ fn volume_uniform(
         };
     }
     let count = u32::try_from(rig.len().min(MAX_GI_CASCADES)).unwrap_or(0);
-    let flags = u32::from(relocation) | (u32::from(sky_occlusion) << 1);
+    let flags = u32::from(relocation) | (u32::from(sky_occlusion) << 1) | (u32::from(gathered) << 2);
     #[allow(clippy::cast_precision_loss)] // 14
     GiProbeVolumeUniform {
         params: Vec4::new(
@@ -621,6 +653,7 @@ fn make_atlases(device: &RenderDevice, extract: &RigExtract, world_origin: DVec3
         extract.ambient_scale,
         extract.relocation,
         sky_occlusion,
+        false,
         extract.debug_view,
     );
     let u_bytes = uniform_bytes(&u);
@@ -655,6 +688,16 @@ fn make_atlases(device: &RenderDevice, extract: &RigExtract, world_origin: DVec3
             sampler,
             uniform,
             states,
+            gather: view(&device.create_texture(&TextureDescriptor {
+                label: Some("gi_gather_none"),
+                size: Extent3d::default(),
+                mip_level_count: 1,
+                sample_count: 1,
+                dimension: TextureDimension::D2,
+                format: ATLAS_FORMAT,
+                usage: TextureUsages::TEXTURE_BINDING,
+                view_formats: &[],
+            })),
         },
         uniform_bytes: u_bytes,
     }
@@ -720,6 +763,7 @@ fn pack_compute_uniforms(
 fn prepare(
     extracted: Res<ExtractedGi>,
     pipeline: Option<ResMut<GiPipeline>>,
+    gathered: Option<Res<Gather>>,
     solari_scene: Option<Res<RaytracingSceneBindings>>,
     env_map: Option<Res<ExtractedEnvironmentMapLight>>,
     cache: Res<PipelineCache>,
@@ -729,6 +773,7 @@ fn prepare(
 ) {
     let Some(mut gi) = pipeline else { return };
     gi.pending = None;
+    gi.group = None;
     let Some(extract) = extracted.rig.as_ref() else {
         gi.atlases = None;
         gi.last_lighting = None;
@@ -773,7 +818,8 @@ fn prepare(
     let (sun_dir, sun_e, sun_flag) = extracted.sun.map_or((Vec3::Y, Vec3::ZERO, 0), |(d, e)| (d, e, FLAG_SUN));
     let flags = sun_flag
         | if extract.bounce { FLAG_BOUNCE } else { 0 }
-        | if extract.relocation { FLAG_RELOCATION } else { 0 };
+        | if extract.relocation { FLAG_RELOCATION } else { 0 }
+        | if extracted.gather.asks_probes() { FLAG_PROBE_RAYS } else { 0 };
     let light_count = u32::try_from(extracted.lights.len()).unwrap_or(u32::MAX);
 
     let gi = &mut *gi;
@@ -806,7 +852,10 @@ fn prepare(
 
     let mut jumped_this_frame = false;
     if !created_atlases {
-        if gi.last_lighting.is_some_and(|prev| lighting_jumped(prev, curr_lighting)) {
+        // Other visibility at the hits: the light the probes hold is no longer right either.
+        let asks = extracted.gather.asks_probes();
+        let switched = std::mem::replace(&mut gi.last_asks, asks) != asks;
+        if switched || gi.last_lighting.is_some_and(|prev| lighting_jumped(prev, curr_lighting)) {
             atlases.rig.schedule_lighting_refresh();
             gi.clear_irradiance_history = true;
             gi.settle_refresh_frames = 3;
@@ -824,6 +873,7 @@ fn prepare(
         extract.ambient_scale,
         extract.relocation,
         sky_occlusion,
+        gathered.as_ref().is_some_and(|g| g.active()),
         extract.debug_view,
     );
     if let Some(bytes) = uniform_update(&atlases.uniform_bytes, &view_uniform) {
@@ -912,6 +962,7 @@ fn prepare(
             dispatch_buffer.as_entire_binding(),
         )),
     );
+    gi.group = Some(group.clone());
     gi.pending = Some((group, workgroups, total));
 }
 
@@ -989,7 +1040,7 @@ mod tests {
     fn ambient_scale_and_cascades_reach_the_uniform() {
         let rig = single_rig();
         for scale in [0.0, 0.25, 1.0] {
-            let uniform = volume_uniform(&rig, DVec3::ZERO, 1.5, scale, true, false, GiDebugView::Irradiance);
+            let uniform = volume_uniform(&rig, DVec3::ZERO, 1.5, scale, true, false, false, GiDebugView::Irradiance);
             assert_eq!(uniform.params.w, scale);
             assert_eq!(uniform.params.y, 1.5);
             assert_eq!(uniform.counts.x, 1);
@@ -1008,10 +1059,10 @@ mod tests {
     #[test]
     fn changed_gain_reaches_the_uniform_through_the_update() {
         let rig = single_rig();
-        let before = volume_uniform(&rig, DVec3::ZERO, 1.5, 0.0, true, false, GiDebugView::Off);
+        let before = volume_uniform(&rig, DVec3::ZERO, 1.5, 0.0, true, false, false, GiDebugView::Off);
         let uploaded = uniform_bytes(&before);
         assert_eq!(uniform_update(&uploaded, &before), None);
-        let tuned = volume_uniform(&rig, DVec3::ZERO, 3.0, 0.1, true, false, GiDebugView::Diffuse);
+        let tuned = volume_uniform(&rig, DVec3::ZERO, 3.0, 0.1, true, false, false, GiDebugView::Diffuse);
         let bytes = uniform_update(&uploaded, &tuned).expect("a changed gain re-uploads");
         assert_eq!(bytes.len(), 224);
         assert_eq!(f32::from_le_bytes(bytes[4..8].try_into().unwrap()), 3.0);
@@ -1026,9 +1077,11 @@ mod tests {
     fn multi_cascade_rig_encodes_four_stacked_cascades() {
         let mut rig = CascadeRig::default_open_world();
         rig.update_camera(DVec3::new(10.0, 2.0, -5.0));
-        let u = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, GiDebugView::Off);
+        let u = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, false, GiDebugView::Off);
         assert_eq!(u.counts.x, 4);
         assert_eq!(u.counts.z, 3);
+        let gathered = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, true, GiDebugView::Off);
+        assert_eq!(gathered.counts.z, 7);
         assert_eq!(u.cascades[0].origin_spacing.w, 1.0);
         assert_eq!(u.cascades[1].origin_spacing.w, 2.0);
         assert_eq!(u.cascades[2].origin_spacing.w, 5.0);

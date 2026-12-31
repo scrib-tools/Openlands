@@ -268,7 +268,7 @@ struct GiProbeVolume {
     // z: interior texels per visibility tile side, w: ambient light scale inside the volume.
     params: vec4<f32>,
     // x: active cascade count (0 absent, 1..=4 active), y: interior texels per irradiance tile,
-    // z: flags (bit 0: relocation active), w: reserved.
+    // z: flags (bit 0: relocation active, bit 1: sky occlusion, bit 2: final gather), w: reserved.
     counts: vec4<u32>,
     cascades: array<GiCascade, 4u>,
 }

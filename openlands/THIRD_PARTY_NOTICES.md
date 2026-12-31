@@ -758,6 +758,12 @@ THE SOFTWARE.
 - Licence: MIT OR Apache-2.0 (http://www.apache.org/licenses/LICENSE-2.0); Copyright (c) 2025 Nixi Studios.
 - Adapted into: `crates/ol_sky_bevy/src/sun_glare.rs`, `src/shaders/sun_glare.wesl`, with the changes the head of the shader lists.
 
+## Renzora engine (light denoiser)
+
+- Source: https://github.com/renzora/engine, commit `056869987bfe21d16f6b8591d52fc2cb39157f2b`,
+  `bevy/crates/bevy_solari/src/realtime/denoise.wesl`. Licence: MIT OR Apache-2.0.
+- Ported, diffuse only, to `crates/ol_gi_bevy/src/gather_denoise.wesl`: temporal reprojection, a-trous blur, matched upsample and their constants.
+
 ## Quaternius, Universal Animation Library (the sample's person)
 
 - Source: https://quaternius.itch.io/universal-animation-library, the copy in `scrib/assets/animation/quaternius/` (`UAL1_RM.glb`, its `PROVENANCE.md`).
@@ -821,3 +827,18 @@ SOFTWARE.
 - Source: https://github.com/djeedai/bevy_hanabi, crates.io 0.20.0, by Jerome Humbert.
 - Licence: MIT OR Apache-2.0 (`openlands/vendor/bevy_hanabi/LICENSE-MIT`, `LICENSE-APACHE2`).
 - Vendored (altered, 2026-12-26) in `openlands/vendor/bevy_hanabi`: one own patch (`openlands/vendor/README.md`), without its examples, GPU tests and assets.
+
+## surface-cascades (test scenes, not in this repository)
+
+- Source: https://github.com/aevyrie/surface-cascades, commit `73a3cf1fbd1d818085c462104f41c24489e6a98e`, `assets/scenes/zoo.glb` and
+  `street.glb`, fetched by `scrib/tools/fetch_scene_files.sh` for the test levels `light-hall`, `street-day` and `street-night`. Licence of its
+  own work: MIT OR Apache-2.0. No code of it is used; `ol_model/src/gltf_scene.rs`
+  reads its way of marking lamps in a node's extras.
+- The robot in `zoo.glb`: "Robot RoCKet" by TeKen_art30 (https://sketchfab.com/3d-models/robot-rocket-f04d70f5a38943098da45f76e7ebb238), licensed under
+  CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed by surface-cascades: mesh simplified, unused bones removed, glow 10 times
+  stronger, scaled and placed.
+- `street.glb`: "Stylized Little Japanese Town Street" by Michał Solarek (https://sketchfab.com/misiek13,
+  https://sketchfab.com/3d-models/stylized-little-japanese-town-street-200fc33b8a2b4da98e71590feeb255a8), licensed under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Changed by surface-cascades: rescaled to metres and centred, materials reduced to the base colour
+  textures and one mean roughness (normal and roughness textures left out), lights and cameras added, and a night scene in which the lanterns
+  and windows glow.

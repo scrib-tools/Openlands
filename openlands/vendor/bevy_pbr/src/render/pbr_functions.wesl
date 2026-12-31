@@ -957,7 +957,16 @@ fn apply_pbr_lighting(
     var gi_debug_valid = false;
     @if(GI_PROBES)
     if (!found_diffuse_indirect) {
-        let gi = gi_probes::gi_probe_sample_geo(in.world_position.xyz, in.N, normalize(in.world_normal), in.V);
+        // Opaque surfaces take the final gather while it runs (gi-final-gather.md); the rest, the probes.
+        var gi = gi_probes::GiProbeSample(vec3(0.0), 1.0, false);
+        if (sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_OPAQUE
+            || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_MASK
+            || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_ALPHA_TO_COVERAGE) {
+            gi = gi_probes::gi_gather_sample(in.frag_coord.xy - view_bindings::view.main_pass_viewport.xy);
+        }
+        if (!gi.valid) {
+            gi = gi_probes::gi_probe_sample_geo(in.world_position.xyz, in.N, normalize(in.world_normal), in.V);
+        }
         if (gi.valid) {
             gi_debug_irr = gi.irradiance;
             gi_debug_sky = gi.sky_visibility;

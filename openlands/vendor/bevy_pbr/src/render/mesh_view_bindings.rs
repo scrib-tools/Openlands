@@ -415,6 +415,10 @@ fn layout_entries(
                 super::GI_PROBE_STATE_BINDING,
                 storage_buffer_read_only_sized(false, None),
             ),
+            (
+                super::GI_GATHER_BINDING,
+                texture_2d(TextureSampleType::Float { filterable: false }),
+            ),
         ));
     }
     // openlands patch (own, SW): surface weather bindings 43-53 (render/surface_weather.rs).
@@ -881,6 +885,7 @@ pub fn prepare_mesh_view_bind_groups(
                     (super::GI_PROBE_SAMPLER_BINDING, &gi.sampler),
                     (super::GI_PROBE_UNIFORM_BINDING, gi.uniform.as_entire_binding()),
                     (super::GI_PROBE_STATE_BINDING, gi.states.as_entire_binding()),
+                    (super::GI_GATHER_BINDING, &gi.gather),
                 ));
             }
 
