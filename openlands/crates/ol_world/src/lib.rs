@@ -17,6 +17,7 @@
 #[cfg(feature = "bake")]
 pub mod bake;
 mod codec;
+pub mod driver_cache;
 mod index;
 pub mod lod_screen;
 mod overlay;

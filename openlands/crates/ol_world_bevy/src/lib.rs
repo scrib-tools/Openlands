@@ -25,6 +25,7 @@ mod casters;
 mod catalog_warm;
 pub mod coords;
 mod compile_pool;
+mod driver_cache;
 #[cfg(feature = "debug")]
 mod debug;
 mod fade;
@@ -55,6 +56,7 @@ pub use fade::{FADE_Z, FadeCutHooks, FadePhase, FadeTransition, StartBlackout, S
 pub use far::{CellProxies, FarProxies, ProxySpawnCx};
 pub use lod_live::{BlendSubject, ChainOf, EndInputs, LodChain, LodPart, ResolvedEnd, bucket_end};
 pub use compile_pool::{PipelineCompilePoolPlugin, PipelineCompileThreads, ahead_limit, compile_pool_threads, precache_limit};
+pub use driver_cache::DriverCachePlugin;
 pub use resident_warm::{RESIDENT_TAG, ResidentScan, ResidentWarmup, add_resident_material};
 pub use reveal::{RevealAsk, RevealCheck, RevealGate, RevealHolds, RevealInputs, RevealPending, RevealStatus, RevealStep, SETTLE_FRAMES};
 pub use park::WorldspaceParking;

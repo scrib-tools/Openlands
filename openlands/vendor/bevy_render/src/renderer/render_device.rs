@@ -19,6 +19,8 @@ wgpu_wrapper! {
 #[derive(Resource, Clone)]
 pub struct RenderDevice {
     device: WgpuDevice,
+    // openlands patch (own, W5: driver cache)
+    pub(super) driver_cache: super::driver_cache::DriverCache,
 }
 
 impl From<wgpu::Device> for RenderDevice {
@@ -31,6 +33,7 @@ impl RenderDevice {
     pub fn new(device: wgpu::Device) -> Self {
         Self {
             device: WgpuDevice::new(device),
+            driver_cache: Default::default(), // openlands patch (own, W5: driver cache)
         }
     }
 
@@ -193,7 +196,10 @@ impl RenderDevice {
     /// Creates a [`RenderPipeline`].
     #[inline]
     pub fn create_render_pipeline(&self, desc: &RawRenderPipelineDescriptor) -> RenderPipeline {
-        let wgpu_render_pipeline = self.device.create_render_pipeline(desc);
+        // openlands patch (own, W5: driver cache)
+        let wgpu_render_pipeline = self.driver_cache.make(desc.cache, |cache| {
+            self.device.create_render_pipeline(&RawRenderPipelineDescriptor { cache, ..desc.clone() })
+        });
         RenderPipeline::from(wgpu_render_pipeline)
     }
 
@@ -203,14 +209,20 @@ impl RenderDevice {
         &self,
         desc: &wgpu::ComputePipelineDescriptor,
     ) -> ComputePipeline {
-        let wgpu_compute_pipeline = self.device.create_compute_pipeline(desc);
+        // openlands patch (own, W5: driver cache)
+        let wgpu_compute_pipeline = self.driver_cache.make(desc.cache, |cache| {
+            self.device.create_compute_pipeline(&wgpu::ComputePipelineDescriptor { cache, ..desc.clone() })
+        });
         ComputePipeline::from(wgpu_compute_pipeline)
     }
 
     /// Creates a [`RenderPipeline`] from a [`RawMeshPipelineDescriptor`].
     #[inline]
     pub fn create_mesh_pipeline(&self, desc: &RawMeshPipelineDescriptor) -> RenderPipeline {
-        let wgpu_mesh_pipeline = self.device.create_mesh_pipeline(desc);
+        // openlands patch (own, W5: driver cache)
+        let wgpu_mesh_pipeline = self.driver_cache.make(desc.cache, |cache| {
+            self.device.create_mesh_pipeline(&RawMeshPipelineDescriptor { cache, ..desc.clone() })
+        });
         RenderPipeline::from(wgpu_mesh_pipeline)
     }
 

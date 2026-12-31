@@ -40,3 +40,17 @@ pub const PLAY_IN_FLIGHT: Def<u32> = def!(count "stream.warmup.play_in_flight" =
     .unit(Unit::Count)
     .help("Catalog pipelines compiling at once during play; more finishes the catalog sooner and takes more CPU from the frame")
     .source(Source::Guess);
+
+/// `stream.warmup.driver_cache`: compiled pipelines are kept in a file of ours ([`crate::driver_cache`]), next to the
+/// driver's own cache.
+pub const DRIVER_CACHE: Def<bool> = def!(bool "stream.warmup.driver_cache" = false)
+    .help("Keeps the graphics driver's compiled shaders in the game's own folder, so a start does not depend on the driver's shared cache; counts from the next start")
+    .source(Source::Industry("wgpu PipelineCache docs; vkd3d-proton keeps its own file of driver blobs; off until measured (pipeline-warmup.md W5)"));
+
+/// `stream.warmup.driver_cache_max_mib`: a cache file over this is thrown away and starts again. A pipeline cache only
+/// grows (old shaders stay in it) and cannot be trimmed.
+pub const DRIVER_CACHE_MAX_MIB: Def<u32> = def!(count "stream.warmup.driver_cache_max_mib" = 512)
+    .range(16, 1536)
+    .unit(Unit::Count)
+    .help("MiB the file of compiled shaders may take on disk; over it, the file is deleted and the next start fills a new one")
+    .source(Source::Guess);

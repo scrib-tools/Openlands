@@ -172,20 +172,35 @@ vendored `bevy_solari` now creates them for the first ray-traced view (BG-230).
   compute pool during `Loading`/setup if W0 shows the 4-thread default (`TaskPoolOptions`) is the limit.
 - **Front end outside the lock: done** (W2a, 2026-11-15; bevy#26152, open, S-Ready-For-Implementation: the reporter
   measured warm loading 5.0 -> 3.1 s with the same split, fork PR pnobbe/bevy#1).
-- **Driver back end: `wgpu::PipelineCache`, NEXT (2026-12-15, BG-300).** The NVIDIA cache stops storing at ~1 GiB in total, and every launch is then
-  a cold one (66 s against 10 s, ledger perf.md): our own file must not depend on it. The 2026-12-06 case for demoting it: it cannot help a first launch (no cache
-  exists) and buys ~nothing once the driver's own cache hits: wgpu's own docs say so, mag-recomp PR 335 measured it
-  "roughly neutral once warm", bevy#19809 is stale with conflicts. Bevy passes `cache: None`
-  (`vendor/bevy_render/src/render_resource/pipeline_cache.rs:702,769,896`); wgpu-core validates the blob header
-  (`src/pipeline_cache.rs:50-95`). Was:
-  one cache per adapter, loaded at device creation, written (temp + rename) after warm-up and at exit, stored at
-  `<store>/gpu/<adapter key>/pipeline-cache.bin` with `wgpu::util::pipeline_cache_key`. Desktop drivers keep their
-  own caches, so this pays only on a cold driver cache; W5 measures it cold and warm and drops it if it buys < 10 %.
-- **Persisting composed modules** (skip WESL and naga on later launches): the front end is what is left of a warm
-  launch (the owner's 14 s session: front 8.9 s summed over threads). Bevy has the passthrough path
-  (`vendor/bevy_render/src/renderer/render_device.rs:62-100`, feature `spirv_shader_passthrough`, wgpu
-  `Features::PASSTHROUGH_SHADERS` + `create_shader_module_passthrough`); it skips naga validation and reflection, so
-  the cache must key on everything the WGSL came from (shader sources, defs, wesl/naga/wgpu versions). Row W8.
+- **Driver back end: our own `wgpu::PipelineCache` file, built 2026-12-31 (W5), off by default** (`stream.warmup.driver_cache`). Measured 2026-12-31: no gain beside NVIDIA's cache (driver -1 %, `docs/ledger/perf.md`); stays off.
+  Why: the NVIDIA cache stops storing at ~1 GiB in total, and every launch is then a cold one (66 s against 10 s, BG-300, ledger perf.md);
+  our file does not depend on its room. It cannot help a first launch, and little is expected while the driver's own cache hits.
+  - **One cache per device**, given to every pipeline: vendored `RenderDevice` (`own, W5`, `renderer/driver_cache.rs`) fills in `cache: None`, so
+    Bevy's pipeline cache and bevy_hanabi are covered; FSR takes it as an argument. DLSS makes its pipelines itself (Vulkan, not wgpu): not covered.
+  - **Threads:** wgpu-hal passes it as one internally synchronised `VkPipelineCache` (`vendor/wgpu-hal/src/vulkan/device.rs:2174`, `:2257`, `:2389`), so the
+    compile pool shares it; wgpu has no merge. How much its lock costs with many threads is unknown: the measurement shows it.
+  - **File:** `<store>/gpu/<pipeline_cache_key>/pipeline-cache.bin` (`ol_world::driver_cache`). wgpu-core checks only the blob's header
+    (`src/pipeline_cache.rs:50-95`) and Vulkan demands undamaged data, so ours comes first: version, driver name and version, length, blake3.
+    What does not fit is dropped and replaced at the next write.
+  - **Written** when the first reveal is over and the catalog through (IO thread), then at a clean exit if more pipelines were made;
+    temporary file, then rename; not when the contents are the same.
+  - **Size:** a pipeline cache only grows (pipelines of older shaders stay) and cannot be trimmed. Over `stream.warmup.driver_cache_max_mib` (512, a
+    guess) the file is deleted and the next start fills a new one with what it uses. One file per adapter; a new driver replaces the old one's.
+  - **Does it help?** No source promises it: Vulkan speaks of "possible reuse opportunities", NVIDIA says only "Use pipeline cache" and that its disk
+    cache stays on beside it (driver notes 516.89). Measured by others with the driver's cache off or **empty**: saiga PR 147 (5070 Ti) 1214 ms to 14 ms;
+    mkw-recomp `426f211` (Windows, RTX 4050) 187 s to 33 s, but a file made earlier missed until it was made again; SleglJan/vk-pipeline-cache-repro: a
+    200-entry file hit only for some entries. Nobody measured a **full** one. bevy#19809 is stale.
+  - **Keep it if** a start with a full GLCache gains 10 % or more of the `driver` sum; else it stays off and the ledger says so.
+- **Persisting translated modules** (skip WESL and naga's front end on later launches), design of 2026-12-31, not built: keep naga's
+  **checked module** (`naga::Module` + `ModuleInfo`, both serialisable) on disk, not SPIR-V. There is no SPIR-V of a module to keep: wgpu-hal
+  sets `SEPARATE_ENTRY_POINTS` for every adapter (`vendor/wgpu-hal/src/vulkan/adapter.rs:2299`), so SPIR-V is written per stage when a
+  pipeline is made (`vulkan/device.rs:1869`, `:770`), from the layout's bindings, the constants and the zero-initialisation switch; its time is in
+  `driver`, not `front`. Passthrough would also lose wgpu's reflection. With the checked module, wgpu writes the SPIR-V as today: bounds
+  checks, zeroed workgroup memory, automatic layouts and binding remapping stay. A dev build (`InstanceFlags::DEBUG`) puts source lines into the
+  SPIR-V, so its files carry the source and the statements' spans too, or the driver would see another program. The key covers every
+  source that went in, defs, device features and the versions of wesl, naga and wgpu with our patches. Row W8.
+- **What a start waits for (saved start logs, 2026-12-30 and 31; ledger perf.md):** the driver is half of it or more (35 to 413 s summed over
+  threads, the front end 40 to 50 s), so W5 comes before W8.
 - **Pipeline libraries (VK_EXT_graphics_pipeline_library, fast link)**: vertex / fragment / output parts compiled
   once and linked per key (clockwork `pipelinetable.cpp:735-816`). wgpu 30 has no API for it (and
   `create_render_pipeline_async`, wgpu#10438, compiles synchronously on native): a vendored wgpu-hal/wgpu-core patch.
@@ -234,9 +249,9 @@ Cold runs: the owner clears the driver cache (NVIDIA: `%LOCALAPPDATA%\NVIDIA\DXC
 | W2 | **Parallel front end** (bevy#26152 approach, vendored `bevy_shader`/`bevy_render` patch; async-compute threads during load if W0 says so). | `cargo test`; warm-up line seconds before/after on the same catalog (owner run). |
 | W3 | **Precache patch PW** (shared key functions, specimen queue, per-view-kind templates, status by tag). | Headless render-world tests: requested specimen ⇒ the same pipeline id the draw path later uses (no second compile); counters hit/miss. |
 | W4 | **Catalog**: `pipeline.catalog` bake step (framework) + Morrowind enumeration (§9); setup-screen and `Loading` warm-up; residency and spawn requests (§5.3). | Bake test: catalog deterministic, counts printed; owner cold run: `after_reveal` = 0 after door and 360° turn. |
-| W5 | **Disk cache** (demoted 2026-12-06, last in the list: §5.7): carry bevy#19809, store under `gpu/<adapter key>/`; keep only if it pays. | Owner cold/warm timings with and without; decision logged in DECISIONS.md. |
+| W5 | **Our own driver cache file** (built 2026-12-31, off; measured, no gain: §5.7): `stream.warmup.driver_cache`, `<store>/gpu/<adapter key>/pipeline-cache.bin`. | Headless: round trip, damaged, other driver, over the limit, off means none, a second start takes the file. Owner: starts with the full GLCache, off and on; `driver` sum of `pipelines: compiled ... session`. |
 | W7 | **First-load precompile + play budget** (BG-230; as built below). The initial `Loading` hold also waits for the catalog (both view looks) behind the loading screen, with its own cap and a "Preparing shaders" count; after a reveal, background precache compiles stay at a tunable in-flight count. | Headless: a loading hold waits for the catalog, a door hold does not, the cap fires; overrides of the tunables change the gate and the limit. Owner cold run: first `reveal: loading` long, first exit without compiles. |
-| W8 | **Warm-launch module cache** (next row, not built): composed SPIR-V per (shader, defs, versions) on disk under `gpu/<adapter key>/`, loaded through `create_shader_module_passthrough`, so a warm launch skips WESL + naga (front end ~9 s summed over threads in the owner's session). | Warm launch `pipelines: compiled ... front` sum before/after; a changed shader source misses. |
+| W8 | **Warm-launch module cache** (after W5, not built): naga's checked module per (sources, defs, device features, versions) on disk under `gpu/<adapter key>/`, so a warm launch skips WESL and naga's parser and validator (front end 40 to 50 s summed over threads). Not SPIR-V: §5.7. | Warm launch `pipelines: compiled ... front` sum before/after; a changed shader source misses. |
 | O1 | **Option, costed: pipeline libraries** (fast link). A vendored wgpu-hal (Vulkan) + wgpu-core patch: library pipelines per stage, keyed only by what each reads, linked per draw key. Expected: the main-pass programs (~0.5 s each cold) compile once per fragment program instead of once per (program x depth state x look), and a link costs ~ms; with ~350 planned pipelines it could cut a cold precompile several-fold. Large patch to carry; only if W7's cold loading time is too long. | Cold precompile seconds before/after. |
 | O2 | **Option: ubershader fallback** (Godot 4.4): one generic pipeline per pass drawn while a specialised one compiles. Needs a material path without per-feature defs; changes what is drawn for a moment, so a look check. | Owner look check; `skipped_late` 0 without a hold. |
 | W6 | **Settings changes and miss log** (§5.5, §5.6). | F4 cycle shows a black hold then no `after_reveal`; a forced miss lands in `misses.ron` and is hit next launch. |

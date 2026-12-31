@@ -2,6 +2,8 @@
 pub mod raw_vulkan_init;
 // openlands patch (own, M3 encode timers)
 pub mod encode_timing;
+// openlands patch (own, W5: driver cache)
+mod driver_cache;
 mod render_context;
 mod render_device;
 mod wgpu_wrapper;
@@ -9,6 +11,7 @@ mod wgpu_wrapper;
 pub use render_context::{
     CurrentView, FlushCommands, PendingCommandBuffers, RenderContext, RenderContextState, ViewQuery,
 };
+pub use driver_cache::driver_cache_key; // openlands patch (own, W5: driver cache)
 pub use render_device::*;
 
 pub(crate) use wgpu_wrapper::wgpu_wrapper;

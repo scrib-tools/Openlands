@@ -100,6 +100,10 @@ pub struct ExteriorOptions {
     /// player's saved volumes are untouched.
     pub mute: bool,
     pub hour: f64,
+    /// Which way the sky's north lies, degrees clockwise from -z (a level whose scene file has a sun); `None`: -z.
+    pub north_heading_deg: Option<f32>,
+    /// The level's scene files, read.
+    pub scene_files: Vec<ol_level_bevy::scene_file::LoadedScene>,
     /// Game day for the clock (`--day`; moon phases).
     pub day: f64,
     /// Drawn sun disk diameter, degrees (`--sun-size`).
@@ -487,7 +491,9 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     .add_plugins(ol_texture_bevy::TextureCapPlugin { cap: start_values.texture_cap, stream_floor_px: start_values.texture_stream_floor })
     // A replaced image re-binds the materials using it (textures.md S2). Log line `texture.rebind:`.
     .add_plugins(ol_texture_bevy::ImageRebindPlugin::<StandardMaterial>::default())
-    .add_plugins(WorldStreamingPlugin { config: streaming });
+    .add_plugins(WorldStreamingPlugin { config: streaming })
+    // Our own file of compiled pipelines (pipeline-warmup.md W5), off by default. Log lines `pipelines: driver cache ...`.
+    .add_plugins(ol_world_bevy::DriverCachePlugin { folder: options.store.root().join("gpu") });
     // Texture streaming (textures.md S4c): finer levels stream in by distance from what is drawn (entity
     // meshes here, the static scene through its baked `texture.demand`, `ol_scene_bevy::texture_demand`).
     // Live knobs `texture.stream.*` (`quality_presets::bind_live`). Log line `texture.stream:`.
@@ -527,8 +533,10 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     let ai_lab = options.level.as_ref().and_then(crate::level::ai_lab::LabParts::of);
     match options.level {
         Some(level) => {
+            let worldspace = level.worldspace.clone();
             crate::level::nav::with_links(&mut app, &vfs, &perf.tunables, options.actors.as_deref());
             crate::level::add(&mut app, level, &options.store);
+            crate::level::scene_files::add(&mut app, options.scene_files, &worldspace);
         }
         None => crate::level::kit::add(&mut app, None), // a cell scene's `kit:`
     }
@@ -577,6 +585,9 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     options.calibration.apply_sky(&mut settings);
     mw_assets::lights::add_night_tunables(&mut app, &options.calibration);
     mw_environment_bevy::night_sky::apply(&mut settings);
+    if let Some(north) = options.north_heading_deg {
+        settings.orbit.north_heading_deg = north;
+    }
     if let Some(degrees) = options.sun_size {
         settings.sun_disk.angular_size = degrees.to_radians();
     }

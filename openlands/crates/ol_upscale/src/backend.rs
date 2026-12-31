@@ -129,6 +129,8 @@ struct EffectContext {
 /// [`FfxInterfaceRef`] (see [`ffx_get_interface_wgpu`]).
 pub(super) struct FfxWgpuBackend {
     device: wgpu::Device,
+    /// The host's pipeline cache, given to every pipeline made here.
+    cache: Option<wgpu::PipelineCache>,
     fp16: bool,
     /// By `FfxResourceInternal::internalIndex`; index 0 is the null resource.
     resources: Vec<Option<Resource>>,
@@ -271,17 +273,19 @@ pub(super) fn resolved(future: impl Future<Output = Option<wgpu::Error>>) -> Opt
 /// for the command-list and resource functions.
 pub(super) fn ffx_get_interface_wgpu(
     device: &wgpu::Device,
+    cache: Option<&wgpu::PipelineCache>,
 ) -> (Rc<RefCell<FfxWgpuBackend>>, FfxInterfaceRef) {
-    let backend = Rc::new(RefCell::new(FfxWgpuBackend::new(device)));
+    let backend = Rc::new(RefCell::new(FfxWgpuBackend::new(device, cache)));
     let interface: FfxInterfaceRef = backend.clone();
     (backend, interface)
 }
 
 impl FfxWgpuBackend {
     /// A backend for `device` using portable reflections storage formats.
-    pub(super) fn new(device: &wgpu::Device) -> Self {
+    pub(super) fn new(device: &wgpu::Device, cache: Option<&wgpu::PipelineCache>) -> Self {
         Self {
             device: device.clone(),
+            cache: cache.cloned(),
             fp16: device.features().contains(wgpu::Features::SHADER_F16),
             resources: vec![None],
             free_dynamic: Vec::new(),
@@ -464,7 +468,7 @@ impl FfxWgpuBackend {
                 module: &module,
                 entry_point: Some("main"),
                 compilation_options: wgpu::PipelineCompilationOptions::default(),
-                cache: None,
+                cache: self.cache.as_ref(),
             });
         self.clears.insert(format, pipeline.clone());
         Ok(pipeline)
@@ -993,7 +997,7 @@ impl FfxWgpuBackend {
                 compilation_options: wgpu::PipelineCompilationOptions {
                     ..Default::default()
                 },
-                cache: None,
+                cache: self.cache.as_ref(),
             });
         // Static samplers: register sN is the description's Nth sampler.
         let samplers = blob
@@ -1147,7 +1151,7 @@ impl FfxWgpuBackend {
                     module: &module,
                     entry_point: Some("main"),
                     compilation_options: Default::default(),
-                    cache: None,
+                    cache: self.cache.as_ref(),
                 })
             };
             TextureBufferPipelines { to_buffer: make(true), to_texture: make(false) }

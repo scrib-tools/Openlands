@@ -97,7 +97,7 @@ const OUTPUT: [u32; 2] = [320, 180];
 fn converge(gpu: &Gpu, ratio: f32, jitter_sign: f32, source: ExposureSource, pre_exposure: impl Fn(u32) -> f32) -> Vec<f32> {
     let render = size::render_size(OUTPUT, ratio);
     let count = (render[0] * render[1]) as usize;
-    let mut upscaler = FsrUpscaler::new(&gpu.device, render, OUTPUT, source).expect("built");
+    let mut upscaler = FsrUpscaler::new(&gpu.device, None, render, OUTPUT, source).expect("built");
     let color = storage_texture(&gpu.device, "color", render, Rgba16Float);
     let depth = gpu.texture(render, R32Float, &vec![NEAR / 10.0; count]);
     let motion = gpu.texture(render, Rg16Float, &vec![[f16::ZERO; 2]; count]);
@@ -213,8 +213,8 @@ fn a_change_of_the_given_exposure_leaves_the_picture_alone() {
 fn what_the_device_cannot_do_is_an_error() {
     let gpu = gpu(required_features());
     let wide = [gpu.device.limits().max_texture_dimension_2d + 8, 64];
-    assert!(FsrUpscaler::new(&gpu.device, [64, 64], wide, ExposureSource::Auto).is_err());
+    assert!(FsrUpscaler::new(&gpu.device, None, [64, 64], wide, ExposureSource::Auto).is_err());
     let plain = self::gpu(wgpu::Features::empty());
-    let refused = FsrUpscaler::new(&plain.device, [64, 64], [96, 96], ExposureSource::Auto);
+    let refused = FsrUpscaler::new(&plain.device, None, [64, 64], [96, 96], ExposureSource::Auto);
     assert!(matches!(refused, Err(UpscaleError::MissingFeatures(_))), "{refused:?}");
 }

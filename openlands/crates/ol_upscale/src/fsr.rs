@@ -121,14 +121,14 @@ impl std::fmt::Debug for FsrUpscaler {
 
 impl FsrUpscaler {
     /// Compiles the pipelines and allocates the history for upscaling `render_size` to `output_size` (equal sizes:
-    /// anti-aliasing alone).
-    pub fn new(device: &wgpu::Device, render_size: [u32; 2], output_size: [u32; 2], exposure: ExposureSource) -> Result<Self, UpscaleError> {
+    /// anti-aliasing alone). `cache`: the host's pipeline cache, if it keeps one.
+    pub fn new(device: &wgpu::Device, cache: Option<&wgpu::PipelineCache>, render_size: [u32; 2], output_size: [u32; 2], exposure: ExposureSource) -> Result<Self, UpscaleError> {
         let missing = required_features() - device.features();
         if !missing.is_empty() {
             return Err(UpscaleError::MissingFeatures(missing));
         }
         scoped(device, "creating the upscaler", || {
-            let (backend, backend_interface) = backend::ffx_get_interface_wgpu(device);
+            let (backend, backend_interface) = backend::ffx_get_interface_wgpu(device, cache);
             let mut context = FfxFsr3UpscalerContext::default();
             let auto = if exposure == ExposureSource::Auto { FFX_FSR3UPSCALER_ENABLE_AUTO_EXPOSURE } else { 0 };
             let description = FfxFsr3UpscalerContextDescription {

@@ -33,6 +33,11 @@ need at low priority. In play, compiles stay on Bevy's 4 async-compute threads.
   `openlands/vendor/bevy_render/src/render_resource/pipeline_cache.rs:1187`). Shader composition runs outside
   the shader-cache lock (vendored `bevy_shader`, `openlands/vendor/bevy_shader/src/shader_cache.rs:210`;
   `pipeline_cache.rs:1112` `stage_modules`).
+- **Driver cache file** (W5, `stream.warmup.driver_cache`, off; `openlands/crates/ol_world_bevy/src/driver_cache.rs`): one `wgpu::PipelineCache` per
+  device, which the vendored `RenderDevice` gives to every pipeline (`openlands/vendor/bevy_render/src/renderer/driver_cache.rs`), read from
+  `<store>/gpu/<adapter key>/pipeline-cache.bin` before the first frame and written after the warm-up and at a clean exit. The file
+  (`openlands/crates/ol_world/src/driver_cache.rs`) names its driver and carries a hash; another driver's, a damaged or an oversized one is
+  dropped. The game adds `DriverCachePlugin` with the folder. DLSS pipelines are not in it.
 - **Precache** (vendored `bevy_pbr` patch PW, `openlands/vendor/bevy_pbr/src/precache.rs`): the draw path and
   the precache build keys with the same functions (`main_pass_mesh_key`, `precache.rs:149`, and siblings), so a
   precached pipeline is a hash hit for the later draw. `plan_specimen` (`precache.rs:377`) gives every key of a
@@ -86,7 +91,8 @@ need at low priority. In play, compiles stay on Bevy's 4 async-compute threads.
 ## Switches and counters
 
 `--env SCRIB_COMPILE_THREADS=<n>` (0 = stock threads). Tunables `stream.warmup.precompile`,
-`stream.warmup.precompile_max_s`, `stream.warmup.ahead_share`, `stream.warmup.play_in_flight`. Counters `pipelines/{compile,front,driver,wait,lock}_ms`,
+`stream.warmup.precompile_max_s`, `stream.warmup.ahead_share`, `stream.warmup.play_in_flight`, `stream.warmup.driver_cache`,
+`stream.warmup.driver_cache_max_mib`. Counters `pipelines/{compile,front,driver,wait,lock}_ms`,
 `pipelines/after_reveal`, `draws/skipped_late`, `precache/{requested,hit,missed,pending_assets,throttled,outstanding,draw_waiting,limit}`.
 Log lines: `start: window ... menu usable ... to play ...` (`mw_exterior_bevy/src/start_times.rs`), `reveal: <kind> held ...`, `reveal: <kind> +10.0 s: after_reveal ...`, `warmup: catalog N specimens (B builtins),
 M resolved, P pipelines planned (L view looks), V view pipelines (<source> <n>, ...), T s ...`,
@@ -94,7 +100,8 @@ M resolved, P pipelines planned (L view looks), V view pipelines (<source> <n>, 
 `warmup: reveal <kind> "<place>": resident N specimens (P pending [textures, not reported, assets, queued, compiling (not
 drawn, never arrive); waiting: <term> mesh <path|id> material <path|id> ...]), ...` (the bracket only when P > 0; the cap
 warning carries the same bracket),
-`pipelines: compiled ...` (`openlands/crates/ol_diag_bevy/src/pipeline_watch.rs`), `precache missed: ...` (a
+`pipelines: compiled ...` (`openlands/crates/ol_diag_bevy/src/pipeline_watch.rs`), `pipelines: driver cache on, file loaded, <n> MiB, <ms> ms, <path>` (or `no file yet`,
+`file dropped (<why>)`), `pipelines: driver cache file written <when>, <n> MiB, <n> pipelines made, <ms> ms`, `precache missed: ...` (a
 `waiting 0` line is a true miss).
 
 ## Known limits

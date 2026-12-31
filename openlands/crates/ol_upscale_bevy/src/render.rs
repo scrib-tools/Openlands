@@ -273,8 +273,8 @@ fn build_off_the_frame(state: &mut FsrState, shape: Shape, device: &RenderDevice
         }
     }
     if open && support.available() && state.building.is_none() && state.built.as_ref().is_none_or(|b| b.shape != shape) {
-        let device = device.wgpu_device().clone();
-        let build = async move { FsrUpscaler::new(&device, shape.render.to_array(), shape.output.to_array(), shape.exposure) };
+        let (device, cache) = (device.wgpu_device().clone(), device.lend_driver_cache());
+        let build = async move { FsrUpscaler::new(&device, cache.as_ref(), shape.render.to_array(), shape.output.to_array(), shape.exposure) };
         state.building = Some((shape, AsyncComputeTaskPool::get().spawn(build)));
     }
 }

@@ -46,6 +46,8 @@ pub const TUNABLES: &[&dyn AnyDef] =
         &crate::warmup::AHEAD_SHARE,
         &crate::warmup::PLAY_IN_FLIGHT,
         &crate::warmup::WORDS_AFTER_S,
+        &crate::warmup::DRIVER_CACHE,
+        &crate::warmup::DRIVER_CACHE_MAX_MIB,
         &crate::terrain_blend::TERRAIN_BLEND_MIN_HEIGHT_M,
         &crate::reset::CELL_CAP,
         &crate::reset::EPHEMERAL_SETTLED_H,
