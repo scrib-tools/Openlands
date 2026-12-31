@@ -64,6 +64,7 @@ workspace-members = [
     "ol_interaction",
     "ol_diag",
     "ol_effects",
+    "ol_fracture",
     "ol_fx",
     "ol_ids",
     "ol_gi",

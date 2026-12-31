@@ -278,6 +278,7 @@ ol_diag_bevy = { path = "openlands/crates/ol_diag_bevy", version = "0.1.0", feat
 ol_effects = { path = "openlands/crates/ol_effects", version = "0.1.0" }
 ol_emitters = { path = "openlands/crates/ol_emitters", version = "0.1.0" }
 ol_effects_bevy = { path = "openlands/crates/ol_effects_bevy", version = "0.1.0" }
+ol_fracture = { path = "openlands/crates/ol_fracture", version = "0.1.0" }
 ol_fx = { path = "openlands/crates/ol_fx", version = "0.1.0" }
 ol_fx_bevy = { path = "openlands/crates/ol_fx_bevy", version = "0.1.0" }
 ol_gi = { path = "openlands/crates/ol_gi", version = "0.1.0" }

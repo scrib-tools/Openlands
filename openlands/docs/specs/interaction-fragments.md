@@ -1,5 +1,7 @@
 # Interaction (c): real fragments of a broken object (`ol_fracture`, IN49; bug BG-138)
 
+> **The design here is replaced by [breakables.md](breakables.md)** (2026-12-29, Overclock.js port). The research and reuse tables stand.
+
 Spec written 2026-12-01 (research pass IN49-S, owner request: "what's the classic way of doing this? precompute and bake
 cell fracture objects, or runtime break, or...?"). It extends `interaction-destruction.md` "Debris" and "Scope" tier 2
 (pre-fractured chunks) and replaces the adapter's box cut (`interaction-adapter.md` "Host fills" 3) as the default look.

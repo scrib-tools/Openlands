@@ -1,0 +1,25 @@
+[package]
+name = "ol_fracture"
+description = "Bevy-free breaking for openlands: convex cells per material (bricks, grain, shards, a glass fan), what a blow frees and what then falls, clumps and their launch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Bevy-free core (ARCHITECTURE section 8b rule 1; spec `docs/specs/breakables.md`): pure functions of (material, size, seed, blows), so
+# every peer breaks a thing the same way. Listed in `.config/hakari.toml` final-excludes.
+[lib]
+doctest = false
+
+[dependencies]
+glam = { workspace = true, features = ["serde"] }
+ol_records.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+postcard.workspace = true
+# The numbers of the original (`oracle/oracle.json`).
+serde_json.workspace = true
+
+[lints]
+workspace = true
