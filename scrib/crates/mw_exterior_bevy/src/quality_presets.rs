@@ -1383,6 +1383,27 @@ mod tests {
         assert_eq!((driver(&app, "sg.shadows"), driver(&app, "ol.graphics_preset")), ("extremely_low".into(), "custom".into()));
     }
 
+    /// The Quality row of a scene's panel is this driver: every option is one of its levels, and picking one switches the running game.
+    #[test]
+    fn a_scene_panels_quality_row_switches_live() {
+        use ol_scenekit_bevy::ol_scenekit::{KitValue, Row};
+        for name in ["light-hall", "street"] {
+            let mut app = app(Quality::Low, &Off::default(), &[]);
+            let kit = crate::level::kit::find(name).expect("parses").expect("a kit file");
+            let Some(Row::Choice { options, .. }) = kit.row("quality").cloned() else { panic!("{name}: no quality choice") };
+            app.insert_resource(ol_scenekit_bevy::ActiveKit { scene: name.into(), kit }).init_resource::<ol_scenekit_bevy::KitToast>();
+            let mut lamps = Vec::new();
+            for (i, level) in options.iter().enumerate() {
+                ol_scenekit_bevy::press(app.world_mut(), "quality", Some(KitValue::Index(i))).unwrap_or_else(|e| panic!("{name} {level}: {e}"));
+                app.update();
+                let t = app.world().resource::<Tunables>();
+                assert_eq!((t.text(t.id(OVERALL).expect("driver")), t.text(t.id("sg.shadows").expect("group"))), (level.as_str(), level.as_str()), "{name}");
+                lamps.push(app.world().resource::<ol_sky_bevy::PointShadowBudget>().max);
+            }
+            assert!(options.len() == 5 && lamps[0] == 0 && lamps[4] > lamps[1], "{name}: {lamps:?}");
+        }
+    }
+
     /// `--set ol.graphics_preset=ultra` is a start level: the `Restart` keys start with Ultra's values.
     #[test]
     fn a_preset_set_on_the_command_line_sets_the_start_values() {

@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Instant;
 
 use mw_exterior_bevy::exterior::ExteriorOptions;
-use mw_exterior_bevy::level::{LevelSetup, STARTED, actors, find, nav, pick_camera, rock_lab, scatter, texture_lab::{self, LabContent}, texture_stream_lab, weather_lab, worldspace};
+use mw_exterior_bevy::level::{LevelSetup, STARTED, actors, find, nav, pick_camera, rock_lab, scatter, scene_files, texture_lab::{self, LabContent}, texture_stream_lab, weather_lab, worldspace};
 use mw_install::MorrowindInstall;
 use ol_level::Level;
 
@@ -24,6 +24,10 @@ pub(crate) fn options(install: &MorrowindInstall, name: &str, mut flags: crate::
     lab_overrides(&mut level, &flags)?;
     let texture_lab = lab_content(&mut level, &flags);
     let rock_lab = (level.name == rock_lab::LEVEL).then(|| rock_lab::RockLabContent::new(flags.lab.rock_textures.as_deref()));
+    let (vfs, content) = mw_boot_bevy::load(install, false)?;
+    let mut vfs = flags.delight(install, vfs, &content.db)?;
+    // Their cameras are among the level's from here on.
+    let scenes = scene_files::load(&mut level, &vfs)?;
     let camera = pick_camera(&level, &mut flags.camera).clone();
     println!(
         "level {} ({source}): {} objects, cameras {}",
@@ -31,8 +35,6 @@ pub(crate) fn options(install: &MorrowindInstall, name: &str, mut flags: crate::
         level.objects.len(),
         level.cameras.iter().map(|c| c.name.as_str()).collect::<Vec<_>>().join(", ")
     );
-    let (vfs, content) = mw_boot_bevy::load(install, false)?;
-    let mut vfs = flags.delight(install, vfs, &content.db)?;
     // The texture-stream lab's charts: generated once into the cache, a loose top layer of the VFS (the
     // game's default asset source), so they load and stream like any game texture (textures.md S4d).
     if level.name == texture_stream_lab::NAME {
@@ -51,6 +53,8 @@ pub(crate) fn options(install: &MorrowindInstall, name: &str, mut flags: crate::
     }
     let flags_weather = flags.weather.clone();
     let mut options = flags.exterior_options(install, &content.db, format!("Scrib - level {}", level.name), start)?;
+    options.north_heading_deg = scene_files::north_heading(&scenes, options.day, options.hour);
+    options.scene_files = scenes;
     if let (Some(name), Some(weather)) = (&level.climates, options.weather.as_mut()) {
         let hours = options.day * 24.0 + options.hour;
         weather_lab::lay(weather, name, &ws, flags_weather.as_ref(), hours)?;

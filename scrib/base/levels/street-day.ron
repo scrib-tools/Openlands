@@ -1,0 +1,22 @@
+// spec: openlands/docs/specs/test-levels.md
+// "Stylized Little Japanese Town Street" by Michał Solarek (CC BY 4.0), as `surface-cascades` rebuilt it (tools/scenes/street.py at
+// 73a3cf1), lit and shaded by our renderer.
+// The sun of the file stands 44.6 degrees high: 8.69 h on day 172.
+// The lane runs along z and crosses a canal; about 10 x 7.6 x 14 m, nothing around it. Its cameras `lane`, `bridge`, `overview` and `fly`
+// join the one below. Panel, for both: `street.kit.ron`.
+(
+    name: "street-day",
+    description: "a Japanese lane over a canal by day, by our sun and sky",
+    hour: Some(8.69),
+    weather: Some("clear"),
+    surface_weather: true,
+    cameras: [(name: "start", eye: (0.2, 1.7, 6.0), target: (0.2, 1.5, 0.0))],
+    spawns: [(name: "start", at: (0.2, -0.06, 6.0), yaw: 0.0)],
+    scene_files: [(
+        name: "street",
+        file: "scene_files/surface-cascades/street.glb",
+        scene: Some("day"),
+        units: Radiometric,
+        get: Some("bash scrib/tools/fetch_scene_files.sh"),
+    )],
+)

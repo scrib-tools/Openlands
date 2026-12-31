@@ -16,7 +16,10 @@ bevy_camera.workspace = true
 bevy_color = { workspace = true, features = ["std"] }
 bevy_ecs = { workspace = true, features = ["std"] }
 bevy_image.workspace = true
+# The lamps of a scene file.
+bevy_light.workspace = true
 bevy_material.workspace = true
+bevy_math.workspace = true
 bevy_mesh.workspace = true
 bevy_pbr.workspace = true
 # Extent3d, TextureFormat: the metre grid.
@@ -32,12 +35,19 @@ ol_controller_bevy.workspace = true
 ol_coords.workspace = true
 ol_interaction_bevy.workspace = true
 ol_level.workspace = true
+# A scene file (`.glb`): its meshes, surfaces, lamps and cameras.
+ol_model.workspace = true
 ol_physics.workspace = true
 ol_physics_bevy.workspace = true
 ol_records.workspace = true
+# A scene file's lamps: the shadow budget, what the probes leave out.
+ol_sky_bevy.workspace = true
+ol_tunables_bevy.workspace = true
 ol_world.workspace = true
 ol_world_bevy.workspace = true
 workspace-hack.workspace = true
+# The JPEG pictures of a scene file; what the `image` crate itself uses, without changing Bevy's features.
+zune-jpeg = "0.5"
 
 [lints]
 workspace = true

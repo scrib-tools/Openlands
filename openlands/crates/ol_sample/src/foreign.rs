@@ -19,6 +19,7 @@ fn unread(level: &Level) -> Vec<&'static str> {
         cameras: _,
         spawns,
         objects,
+        scene_files,
         actors,
         placed,
         law,
@@ -57,6 +58,7 @@ fn unread(level: &Level) -> Vec<&'static str> {
     } = level;
     let land = |has: fn(&Land) -> bool| land.as_ref().is_some_and(has);
     [
+        ("scene_files", !scene_files.is_empty()),
         ("actors", !actors.is_empty()),
         ("spawns: carries", spawns.iter().any(|s| !s.carries.is_empty())),
         ("objects: held", objects.iter().any(|o| o.held.is_some())),

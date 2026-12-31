@@ -26,6 +26,8 @@ pub enum Part {
     Names,
     /// The first scene's nodes, meshes and skins.
     Scene,
+    /// Every scene's nodes, meshes and skins.
+    Scenes,
     /// Every animation, and the nodes they and the skins move.
     Clips,
 }
@@ -38,7 +40,8 @@ pub fn open(bytes: &[u8], part: Part) -> Result<Gltf, String> {
     let blob = file.blob.as_ref().map_or(0, Vec::len);
     match part {
         Part::Names => {}
-        Part::Scene => scene(&file, blob)?,
+        Part::Scene => scene(first_scene(&file).into_iter().collect(), blob)?,
+        Part::Scenes => scene(file.scenes().collect(), blob)?,
         Part::Clips => clips(&file, blob)?,
     }
     Ok(file)
@@ -129,10 +132,9 @@ impl Reading {
 
 const NUMBERS: [DataType; 3] = [DataType::F32, DataType::U8, DataType::U16];
 
-fn scene(file: &Gltf, blob: usize) -> Result<(), String> {
+fn scene(scenes: Vec<gltf::Scene<'_>>, blob: usize) -> Result<(), String> {
     let mut reading = Reading { blob, bytes: 0 };
-    let Some(first) = first_scene(file) else { return Ok(()) };
-    let mut open: Vec<_> = first.nodes().collect();
+    let mut open: Vec<_> = scenes.iter().flat_map(gltf::Scene::nodes).collect();
     let mut nodes = 0;
     let mut skins = HashSet::new();
     while let Some(node) = open.pop() {

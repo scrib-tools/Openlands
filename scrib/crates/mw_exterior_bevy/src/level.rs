@@ -155,6 +155,7 @@ pub mod known;
 mod law;
 pub mod land;
 pub mod scatter;
+pub mod scene_files;
 #[cfg(test)]
 mod forest_lab_tests;
 pub mod shore;
@@ -388,6 +389,10 @@ pub fn add(app: &mut App, setup: LevelSetup, store: &ol_bake::Store) {
     actors::add(app, Arc::clone(&setup.actors));
     steps::add(app, &setup.level);
     kit::add(app, Some(&setup.level.name));
+    if !setup.level.scene_files.is_empty() {
+        // With the cameras of its scene files, which the file on disk does not list.
+        kit::camera_row(app, &setup.level);
+    }
     if let Some(content) = setup.texture_lab.clone() {
         texture_lab::add(app, content);
     }

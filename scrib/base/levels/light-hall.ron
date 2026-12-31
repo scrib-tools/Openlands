@@ -1,0 +1,19 @@
+// spec: openlands/docs/specs/test-levels.md
+// A hall of numbered rooms, one lighting problem each, made by aevyrie for `surface-cascades` (tools/scenes/zoo.py at 73a3cf1),
+// lit and shaded by our renderer. Its cameras, `0-hall`, `1.1-corners` to `3.4-reflector` and `fly`, join the one below.
+// The hall runs along +x; its rooms lie on both sides. The sun of the file stands 39.7 degrees high: 8.23 h on day 172.
+(
+    name: "light-hall",
+    description: "a hall of numbered rooms, one lighting problem each (corners, thin walls, colour, penumbra, sun, gloss, emissive, cove), by our renderer",
+    hour: Some(8.23),
+    weather: Some("clear"),
+    surface_weather: true,
+    cameras: [(name: "start", eye: (1.2, 1.7, 0.0), target: (6.0, 1.6, 0.0))],
+    spawns: [(name: "start", at: (1.2, 0.05, 0.0), yaw: -90.0)],
+    scene_files: [(
+        name: "hall",
+        file: "scene_files/surface-cascades/zoo.glb",
+        units: Radiometric,
+        get: Some("bash scrib/tools/fetch_scene_files.sh"),
+    )],
+)

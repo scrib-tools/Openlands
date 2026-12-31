@@ -15,7 +15,7 @@ pub const FOAM_TEXTURES: &str = "foam.textures";
 pub const CAMERAS: &str = "cameras";
 
 /// Registers [`CAMERAS`] with `level`'s cameras and the action that moves the free camera to the one picked.
-fn camera_row(app: &mut App, level: &ol_level::Level) {
+pub(crate) fn camera_row(app: &mut App, level: &ol_level::Level) {
     let cameras = level.cameras.clone();
     let names: Vec<String> = cameras.iter().map(|c| c.name.clone()).collect();
     app.kit_options(CAMERAS, move |_| names.clone()).kit_action("camera-go", move |world, value| {

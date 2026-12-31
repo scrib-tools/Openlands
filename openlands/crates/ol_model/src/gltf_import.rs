@@ -46,102 +46,108 @@ impl ModelImporter for GltfImporter {
 
     fn import(&self, path: &str, bytes: &[u8]) -> Result<Model, ImportError> {
         let err = |message: String| ImportError { path: path.to_owned(), message };
-        let gltf = parse_gltf(bytes).map_err(err)?;
-        let mut buffers: Vec<&[u8]> = Vec::new();
-        for buffer in gltf.document.buffers() {
-            match buffer.source() {
-                BufferSource::Bin => buffers.push(gltf.blob.as_deref().ok_or_else(|| err("missing BIN chunk".into()))?),
-                BufferSource::Uri(uri) => return Err(err(format!("external buffer {uri:?}: ship a .glb instead"))),
-            }
-        }
-
-        let mut model = Model {
-            materials: gltf.document.materials().map(|m| material(path, &m)).collect(),
-            ..Model::default()
-        };
-        // Primitives without a material use a trailing default material.
-        let default_material = u32::try_from(model.materials.len()).map_err(|_| err("too many materials".into()))?;
-        model.materials.push(Material { name: "default".into(), ..Material::default() });
-
-        let animated: std::collections::HashSet<usize> = gltf
-            .document
-            .animations()
-            .flat_map(|a| a.channels().map(|c| c.target().node().index()).collect::<Vec<_>>())
-            .collect();
-        let Some(scene) = ol_gltf::first_scene(&gltf) else { return Ok(model) };
-        let mut stack: Vec<(gltf::Node<'_>, Option<u32>)> = scene.nodes().map(|n| (n, None)).collect::<Vec<_>>().into_iter().rev().collect();
-        // glTF node index → model node index, and skinned meshes whose
-        // palettes wait for every joint node to exist.
-        let mut node_map: HashMap<usize, u32> = HashMap::new();
-        let mut pending_skins: Vec<(usize, gltf::Skin<'_>)> = Vec::new();
-        while let Some((node, parent)) = stack.pop() {
-            let index = u32::try_from(model.nodes.len()).map_err(|_| err("too many nodes".into()))?;
-            node_map.insert(node.index(), index);
-            let (translation, rotation, scale) = node.transform().decomposed();
-            model.nodes.push(Node {
-                name: node.name().unwrap_or_default().to_owned(),
-                parent,
-                translation,
-                rotation,
-                scale,
-                mesh: None,
-                lod: LodPolicy::Simplify,
-                animated: animated.contains(&node.index()),
-            });
-            if let Some(mesh) = node.mesh() {
-                let skinned = node.skin().is_some();
-                let names = target_names(&mesh);
-                let default_weights = mesh.weights().unwrap_or_default();
-                // One child node per primitive: a node carries one mesh.
-                for (p, primitive) in mesh.primitives().enumerate() {
-                    if primitive.mode() != Mode::Triangles {
-                        continue;
-                    }
-                    let reader = primitive.reader(|b| buffers.get(b.index()).copied());
-                    let Some(positions) = reader.read_positions() else { continue };
-                    let positions: Vec<[f32; 3]> = positions.collect();
-                    let count = u32::try_from(positions.len()).map_err(|_| err("too many vertices".into()))?;
-                    let indices = reader.read_indices().map_or_else(|| (0..count).collect(), |i| i.into_u32().collect());
-                    let material = primitive
-                        .material()
-                        .index()
-                        .map_or(Ok(default_material), u32::try_from)
-                        .map_err(|_| err("material index".into()))?;
-                    let data = MeshData {
-                        normals: reader.read_normals().map(Iterator::collect),
-                        uvs: reader.read_tex_coords(0).map(|t| t.into_f32().collect()),
-                        colors: reader.read_colors(0).map(|c| c.into_rgba_f32().collect()),
-                        skinned,
-                        skin: skinned.then(|| MeshSkin { joints: Vec::new(), influences: influences(&reader, positions.len()) }),
-                        morph_targets: morph_targets(&reader, positions.len(), &names, default_weights),
-                        indices,
-                        material,
-                        positions,
-                    };
-                    if let Some(skin) = node.skin() {
-                        pending_skins.push((model.meshes.len(), skin));
-                    }
-                    let mesh_index = u32::try_from(model.meshes.len()).map_err(|_| err("too many meshes".into()))?;
-                    model.meshes.push(data);
-                    let mut child = Node::new(format!("{}#{p}", mesh.name().unwrap_or("mesh")));
-                    child.parent = Some(index);
-                    child.mesh = Some(mesh_index);
-                    model.nodes.push(child);
-                }
-            }
-            for child in node.children().collect::<Vec<_>>().into_iter().rev() {
-                stack.push((child, Some(index)));
-            }
-        }
-
-        for (mesh_index, skin) in pending_skins {
-            let joints = skin_joints(&skin, &buffers, &node_map).map_err(err)?;
-            if let Some(mesh_skin) = model.meshes[mesh_index].skin.as_mut() {
-                mesh_skin.joints = joints;
-            }
-        }
-        Ok(model)
+        let gltf = parse_gltf(bytes, ol_gltf::Part::Scene).map_err(err)?;
+        Ok(read_scene(path, &gltf, &buffers(&gltf).map_err(err)?, ol_gltf::first_scene(&gltf)).map_err(err)?.0)
     }
+}
+
+/// The file's buffers: its own chunk only.
+pub(crate) fn buffers(gltf: &gltf::Gltf) -> Result<Vec<&[u8]>, String> {
+    let of = |buffer: gltf::Buffer<'_>| match buffer.source() {
+        BufferSource::Bin => gltf.blob.as_deref().ok_or_else(|| "missing BIN chunk".to_owned()),
+        BufferSource::Uri(uri) => Err(format!("external buffer {uri:?}: ship a .glb instead")),
+    };
+    gltf.document.buffers().map(of).collect()
+}
+
+/// `scene` of the file as a model, and which of the model's nodes each glTF node became (by glTF index).
+pub(crate) fn read_scene(path: &str, gltf: &gltf::Gltf, buffers: &[&[u8]], scene: Option<gltf::Scene<'_>>) -> Result<(Model, HashMap<usize, u32>), String> {
+
+    let mut model = Model {
+        materials: gltf.document.materials().map(|m| material(path, &m)).collect(),
+        ..Model::default()
+    };
+    // Primitives without a material use a trailing default material.
+    let default_material = u32::try_from(model.materials.len()).map_err(|_| "too many materials".to_owned())?;
+    model.materials.push(Material { name: "default".into(), ..Material::default() });
+
+    let animated: std::collections::HashSet<usize> = gltf
+        .document
+        .animations()
+        .flat_map(|a| a.channels().map(|c| c.target().node().index()).collect::<Vec<_>>())
+        .collect();
+    let mut node_map: HashMap<usize, u32> = HashMap::new();
+    let Some(scene) = scene else { return Ok((model, node_map)) };
+    let mut stack: Vec<(gltf::Node<'_>, Option<u32>)> = scene.nodes().map(|n| (n, None)).collect::<Vec<_>>().into_iter().rev().collect();
+    // Skinned meshes whose palettes wait for every joint node to exist.
+    let mut pending_skins: Vec<(usize, gltf::Skin<'_>)> = Vec::new();
+    while let Some((node, parent)) = stack.pop() {
+        let index = u32::try_from(model.nodes.len()).map_err(|_| "too many nodes".to_owned())?;
+        node_map.insert(node.index(), index);
+        let (translation, rotation, scale) = node.transform().decomposed();
+        model.nodes.push(Node {
+            name: node.name().unwrap_or_default().to_owned(),
+            parent,
+            translation,
+            rotation,
+            scale,
+            mesh: None,
+            lod: LodPolicy::Simplify,
+            animated: animated.contains(&node.index()),
+        });
+        if let Some(mesh) = node.mesh() {
+            let skinned = node.skin().is_some();
+            let names = target_names(&mesh);
+            let default_weights = mesh.weights().unwrap_or_default();
+            // One child node per primitive: a node carries one mesh.
+            for (p, primitive) in mesh.primitives().enumerate() {
+                if primitive.mode() != Mode::Triangles {
+                    continue;
+                }
+                let reader = primitive.reader(|b| buffers.get(b.index()).copied());
+                let Some(positions) = reader.read_positions() else { continue };
+                let positions: Vec<[f32; 3]> = positions.collect();
+                let count = u32::try_from(positions.len()).map_err(|_| "too many vertices".to_owned())?;
+                let indices = reader.read_indices().map_or_else(|| (0..count).collect(), |i| i.into_u32().collect());
+                let material = primitive
+                    .material()
+                    .index()
+                    .map_or(Ok(default_material), u32::try_from)
+                    .map_err(|_| "material index".to_owned())?;
+                let data = MeshData {
+                    normals: reader.read_normals().map(Iterator::collect),
+                    uvs: reader.read_tex_coords(0).map(|t| t.into_f32().collect()),
+                    colors: reader.read_colors(0).map(|c| c.into_rgba_f32().collect()),
+                    skinned,
+                    skin: skinned.then(|| MeshSkin { joints: Vec::new(), influences: influences(&reader, positions.len()) }),
+                    morph_targets: morph_targets(&reader, positions.len(), &names, default_weights),
+                    indices,
+                    material,
+                    positions,
+                };
+                if let Some(skin) = node.skin() {
+                    pending_skins.push((model.meshes.len(), skin));
+                }
+                let mesh_index = u32::try_from(model.meshes.len()).map_err(|_| "too many meshes".to_owned())?;
+                model.meshes.push(data);
+                let mut child = Node::new(format!("{}#{p}", mesh.name().unwrap_or("mesh")));
+                child.parent = Some(index);
+                child.mesh = Some(mesh_index);
+                model.nodes.push(child);
+            }
+        }
+        for child in node.children().collect::<Vec<_>>().into_iter().rev() {
+            stack.push((child, Some(index)));
+        }
+    }
+
+    for (mesh_index, skin) in pending_skins {
+        let joints = skin_joints(&skin, buffers, &node_map)?;
+        if let Some(mesh_skin) = model.meshes[mesh_index].skin.as_mut() {
+            mesh_skin.joints = joints;
+        }
+    }
+    Ok((model, node_map))
 }
 
 const MESHOPT: &str = "EXT_meshopt_compression";
@@ -151,9 +157,9 @@ const QUANTIZED: &str = "KHR_mesh_quantization";
 
 /// Parses a glTF/GLB, decoding the two extensions this importer supports
 /// itself (`EXT_meshopt_compression`, `KHR_mesh_quantization`) first.
-fn parse_gltf(bytes: &[u8]) -> Result<gltf::Gltf, String> {
+pub(crate) fn parse_gltf(bytes: &[u8], part: ol_gltf::Part) -> Result<gltf::Gltf, String> {
     if !mentions(bytes, MESHOPT.as_bytes()) && !mentions(bytes, QUANTIZED.as_bytes()) {
-        return ol_gltf::open(bytes, ol_gltf::Part::Scene);
+        return ol_gltf::open(bytes, part);
     }
     ol_gltf::check_header(bytes)?;
     let (json, bin) = if bytes.starts_with(b"glTF") {
@@ -166,10 +172,10 @@ fn parse_gltf(bytes: &[u8]) -> Result<gltf::Gltf, String> {
     let uses_meshopt = named_extension(&root, "extensionsUsed", MESHOPT) || named_extension(&root, "extensionsRequired", MESHOPT);
     let uses_quantised = named_extension(&root, "extensionsUsed", QUANTIZED) || named_extension(&root, "extensionsRequired", QUANTIZED);
     if !uses_meshopt && !uses_quantised {
-        return ol_gltf::open(bytes, ol_gltf::Part::Scene);
+        return ol_gltf::open(bytes, part);
     }
     let glb = rewrite_compressed(root, bin.as_deref())?;
-    ol_gltf::open(&glb, ol_gltf::Part::Scene)
+    ol_gltf::open(&glb, part)
 }
 
 /// Naive byte substring search (the extension names only appear in JSON text).

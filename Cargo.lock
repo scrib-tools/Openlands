@@ -8527,6 +8527,7 @@ dependencies = [
 name = "ol_gi_bevy"
 version = "0.1.0"
 dependencies = [
+ "bevy",
  "bevy_app",
  "bevy_asset",
  "bevy_camera",
@@ -8862,7 +8863,9 @@ dependencies = [
  "bevy_color",
  "bevy_ecs",
  "bevy_image",
+ "bevy_light",
  "bevy_material",
+ "bevy_math",
  "bevy_mesh",
  "bevy_pbr",
  "bevy_render",
@@ -8876,12 +8879,16 @@ dependencies = [
  "ol_coords",
  "ol_interaction_bevy",
  "ol_level",
+ "ol_model",
  "ol_physics",
  "ol_physics_bevy",
  "ol_records",
+ "ol_sky_bevy",
+ "ol_tunables_bevy",
  "ol_world",
  "ol_world_bevy",
  "workspace-hack",
+ "zune-jpeg",
 ]
 
 [[package]]
@@ -14326,6 +14333,7 @@ dependencies = [
  "miniz_oxide 0.8.9",
  "naga",
  "naga-types",
+ "nalgebra",
  "nonmax",
  "num-complex",
  "num-integer",
@@ -14625,3 +14633,18 @@ name = "zmij"
 version = "1.0.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"
+
+[[package]]
+name = "zune-core"
+version = "0.5.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7a0c9618cb48dd637f299644aee840956c4e0a4c758e53740bed4f0a780c595a"
+
+[[package]]
+name = "zune-jpeg"
+version = "0.5.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e39092388c778273591853da532df6a144145767ed5e4f7ab7c909e1bd59ca15"
+dependencies = [
+ "zune-core",
+]

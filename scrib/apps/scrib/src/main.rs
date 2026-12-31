@@ -832,6 +832,8 @@ impl ViewFlags {
             title,
             eye,
             target,
+            north_heading_deg: None,
+            scene_files: Vec::new(),
             screenshot: self.screenshot.clone(),
             screenshot_anyway: self.screenshot_anyway,
             settle: self.settle,

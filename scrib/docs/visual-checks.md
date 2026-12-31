@@ -83,8 +83,11 @@ the index line goes; the entry stays as the repro).
 
 One line per open ID: `ID | status | file | title`. Entries live in [`visual-checks/`](visual-checks/); closed ones in [`archive/visual-checks-closed.md`](archive/visual-checks-closed.md). Add a new entry to the right system file and a line here.
 
-### Awaiting owner (155)
+### Awaiting owner (158)
 
+LH-HALL-1 | awaiting owner | [lights](visual-checks/lights.md) | A hall of numbered rooms, one lighting problem each, by our renderer: `scene level-light-hall`, panel (Insert) goes to a room (2026-12-31)
+LH-STREET-1 | awaiting owner | [lights](visual-checks/lights.md) | A Japanese lane by day, our sun and sky: `scene level-street-day`, panel (Insert) (2026-12-31)
+LH-STREET-2 | awaiting owner | [lights](visual-checks/lights.md) | The same lane at night, lanterns, lit windows and our moon: `scene level-street-night`, panel (Insert) (2026-12-31)
 WE-27 | awaiting owner | [weather-sky](visual-checks/weather-sky.md) | Weather that travels: a shower, a storm and fog drift over a plate: `scene level-weather-lab`, panel (Insert) "Go to when the next one comes" (2026-12-25)
 DJ-8a | awaiting owner | [player-ui](visual-checks/player-ui.md) | The camera shows who you talk to: third person beside your back, first person turns the look, switch on the panel (scene level-talk-lab)
 GF-4 | run 3 2026-12-15: dots gone, blue near and far, no jump; FAILED on fog; fix built (same fog as the land, Fog glow slider), awaiting owner run 4 | [rendering](visual-checks/rendering.md) | The Ghostfence glows blue on its own, near and far; no dots without a source (BG-292, BG-294): `scene ghostfence-far`, panel (Insert) emitter switch, Forcefield nits, floor and tint sliders, fog switch (2026-12-15)

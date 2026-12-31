@@ -20,7 +20,8 @@ on slopes. The game's integration (scenes, viewer, Morrowind actors) is
 
 **Decision:** a small serde/RON format of greybox primitives, Bevy-free
 (`ol_level`: parse, validate, mesh), hand-authored and diffable, no Rust per
-level. glTF/Skein later as a `Gltf { path }` primitive (render mesh and
+level. A glTF file since 2026-12-31 as `scene_files` ("Scene files" below), a word of its own and no `Gltf` shape, since a file brings its own
+surfaces, lamps and cameras. Before that: glTF/Skein later as a `Gltf { path }` primitive (render mesh and
 trimesh collider from the file), not a second format.
 
 ## Format
@@ -199,7 +200,7 @@ leaves out ([sample](sample.md), "Another game's level").
 
 ## Open
 
-- `Gltf { path }` primitive (Skein once on Bevy 0.20).
+- Skein (glTF extras as components) once on Bevy 0.20; `scene_files` stand still.
 - Interaction points (doors, ladders, seats; P11): `interact` is the hook.
 - Compound props (a table with legs) and cylinders as dynamic bodies.
 - More course tests (vault/mantle execution once traversal actions exist,
@@ -251,6 +252,58 @@ leaves out ([sample](sample.md), "Another game's level").
 - `body_parts` (`[BodyPartPlace]`, 2026-12-25, looks level): `body_parts: [(form: Ball(radius: 0.1), look: "skin", at: (0.0, 1.5, 0.0), color: (0.8, 0.6, 0.5))]`,
   a smooth made-up piece of a body with a look of the host's (skin-eyes-hair.md), its middle at `at`. Forms: `Ball`, `Eye(radius)`,
   `Lock(radius, length)`, `Disc(radius, thick)`. Left out: no turn, white. Validation: a look, a finite place, sizes > 0.
+
+## Scene files
+
+`scene_files: [(name, file, scene, at, yaw, units, far_light, reach, get)]` (`ol_level/src/scene_file.rs`; reader `ol_model/src/gltf_scene.rs`; host
+`ol_level_bevy/src/scene_file.rs`, 2026-12-31): a scene made in a modelling tool, as it is. `file` is the host's path of a `.glb`; `scene` one of
+its scenes by name (default: the file's own); `get` what to run when the file is missing, said in the one line of the error. A level may have no
+`objects` then.
+
+- **Meshes**: base colour, normal, roughness and metal, emissive maps (JPEG and PNG, packed or beside the file), specular factor, double sides;
+  a collider each; the vertex layout of every level object, so the ray tracer takes them. What moves in the file stands at its rest, a skin
+  in its first pose. Left out: clearcoat, texture transforms, occlusion maps, a normal map's strength.
+- **Cameras** join the level's under their names (the level's own word on a name stands), for `--camera`, the scene and the panel's `cameras`. Their
+  field of view is not taken.
+- **Units**: `Photometric` (default: lux, candela, nits, as glTF says) or `Radiometric` (watts, Blender's "Raw" export): times 683 lm/W.
+- **Lamps**: `KHR_lights_punctual`, and lamps drawn as geometry: a node with the extras `{"light": "rect"}` or `{"light": "sphere"}`. A ball of
+  radiance L is a point light of L pi r2 candela with the lamp budget's shadow. A flat one is a spot light with a shadow map, L A candela straight
+  ahead, full to 48.5 degrees and out at 80: the light of a cosine emitter in all, too little close to its own plane. Bevy's `RectLight` casts
+  no shadow, so it would light the next room. `reach` cuts them off (20 m). Their shadows are those of a point: sharp.
+- **Glow** that is no lamp lights through the probes alone; a lamp's own glass gives them nothing (`GiSkipEmissive`).
+- **Sun**: the file gives its place. The host turns its sky (`Orbit::north_heading_deg`) at the level's `hour`, which must have the sun's height; its
+  strength, and the sky's light, are the host's own.
+- **Moon**: `far_light: Moon` says that the file's directional light is one (glTF has no word for it; default `Sun`). It never aims the sun: the host turns
+  its sky so that its own moon stands there, at an hour (and day) that gives the height. Scrib takes Masser.
+- **Levels**: `light-hall`; `street-day` and `street-night`, two scenes of one file with one panel (`kit: "street"`). A scene's clock stands still (P runs
+  it: `mw_devtools_bevy/src/live_ab.rs` `pause_scene_clock`), so the sun does not wander during a look.
+
+Files outside the repository: `bash scrib/tools/fetch_scene_files.sh` (pinned commit, SHA-256) into `scrib/base/scene_files/`.
+
+### Industry comparison
+
+Read 2026-12-31. Shipped engines take a whole scene from one file; what they do about its lamps differs.
+
+| Who | Meshes, collision | Lamps, cameras |
+|---|---|---|
+| Godot (docs `importing_3d_scenes/node_type_customization.rst`; `modules/gltf/gltf_document.cpp`) | the node's name asks for a trimesh collider (`-col`), "what you usually want for level" geometry | `Light3D` and `Camera3D` from the file |
+| Bevy 0.20 (`bevy_gltf/src/loader/mod.rs:793`, `:1614`, `:1771`) | no colliders; indices of 16 bits stay so | spawns a `Camera3d` for each camera and a `DirectionalLight`, the file's number as lux |
+| surface-cascades (`src/scenes/gltf_scene.rs:1-24` at 73a3cf1) | its own distance fields | lamps drawn as geometry, marked in the extras: rectangle and ball lights with the surface's radiance; cameras are presets |
+
+Units: glTF says lux and candela (`KHR_lights_punctual` README); Blender's exporter turns watts into them by 683 (`com/conversion.py:20`
+`PBR_WATTS_TO_LUMENS`), except in "Raw", which writes the watts: hence `units`.
+
+### Reuse check
+
+- Bevy's loader: not taken. It makes entities under a scene root with cameras of its own, no colliders, and 16-bit indices that the ray tracer
+  skips; every entity would be made again.
+- Skein, Blenvy: "Research and reuse" above, not looked at again.
+- Ours: `ol_model`'s glTF importer (damaged files, skins, meshopt) for the geometry, with a reader of what stands beside it. Cost: that reader, and
+  `zune-jpeg` (what the `image` crate itself uses) for JPEG, so that Bevy's features stay as they are.
+
+### Owner
+
+- 2026-12-31: "ok do 1-2" (the controlled test scenes of `docs/reviews/study-surface-cascades-oxide-2026-12-31.html`, then the shader cache). Looks: LH-HALL-1, LH-STREET-1, LH-STREET-2.
 
 ## Water (WL-S, 2026-11-29, water lab; built WL-1)
 

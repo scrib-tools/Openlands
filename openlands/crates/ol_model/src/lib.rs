@@ -17,6 +17,8 @@ mod skin;
 mod tangent;
 #[cfg(feature = "gltf")]
 mod gltf_import;
+#[cfg(feature = "gltf")]
+pub mod gltf_scene;
 pub mod steps;
 pub mod uv_density;
 

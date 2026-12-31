@@ -80,8 +80,13 @@ Last measured High: 15.38 ms median, 17.47 p99, one standing view, 2026-12-14.
   CW-5 submit cost, CW-10. Full row; `docs/reviews/frame-waste-audit-2026-11-16.md`.
 - [~] 1.28 **Live feature switches**: FS-L4, L6..L8 (lamps, rain, particles) built; next FS-L5, FS-C2 GPU ms per switch, FS-P preset coverage.
   `openlands/docs/specs/feature-switches.md`.
-- [~] 1.5b **Shader precompilation**: next W4b3 (reveal waits only for the shown set), W4b2, W5 our own pipeline cache (BG-300), W6
+- [~] 1.5b **Shader precompilation**: next W4b3 (reveal waits only for the shown set), W4b2, W5 our own pipeline cache (BG-300; built, off: no gain measured), W6
   (owner: W0, RG-1). `openlands/docs/specs/pipeline-warmup.md`.
+- [~] OX **Pieces from Oxide and surface-cascades** (owner 2026-12-31: yes): test scenes (hall, Japanese street, Bistro), then shaders kept on disk
+  (1.5b W8, W5), the submission thread, the ground virtual texture, and the small pieces. [p] Leaf-preserving LODs (owner: secondary).
+  Reasons and list: `docs/reviews/study-surface-cascades-oxide-2026-12-31.html`.
+- [~] OX-GI **Per-pixel GI over the probe grid** (owner 2026-12-31: yes; hall and street failed on leaks and swimming): rough version in the hall
+  and the street, off in the game; then the look, then its cost. Spec `openlands/docs/specs/gi-final-gather.md`.
 - [~] 1.9 **Streaming hitches**: left are image upload bursts (3-7.7 ms), ~3 ms per cell reveal, main mesh bursts (owner: ST-3, ST-5,
   SC-2). Wiki `streaming.md`, `docs/ledger/streaming.md`.
 - [~] 1.20 **Texture streaming** (urgent, owner 2026-11-11): streamer built, off; TX-3 awaiting the owner, then on by default.

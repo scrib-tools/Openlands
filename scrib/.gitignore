@@ -2,3 +2,6 @@
 *.profraw
 
 /shots/
+
+# Scene files of the test levels, fetched by tools/fetch_scene_files.sh (openlands/docs/specs/test-levels.md "Scene files").
+/base/scene_files/

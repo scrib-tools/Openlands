@@ -47,6 +47,7 @@ mod repeat;
 #[cfg(test)]
 mod repeat_tests;
 mod scatter;
+mod scene_file;
 #[cfg(test)]
 mod scatter_tests;
 #[cfg(test)]
@@ -68,6 +69,7 @@ pub use mesh::MeshData;
 pub use movers::{LevelMover, MoverShape, Points};
 pub use prints::{LevelPrints, LevelStep};
 pub use repeat::Repeat;
+pub use scene_file::{FarLight, LightUnits, SceneFile};
 pub use scatter::{Clearing, Scatter, ScatterModel, ScatterSpecies};
 
 /// A level file.
@@ -86,6 +88,9 @@ pub struct Level {
     pub spawns: Vec<Spawn>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub objects: Vec<Object>,
+    /// Whole scenes from glTF files (see [`SceneFile`]); once the host has read them, their cameras follow `cameras`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scene_files: Vec<SceneFile>,
     /// Characters the host spawns and drives (see [`Actor`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub actors: Vec<Actor>,
@@ -777,7 +782,7 @@ impl Level {
         if self.cameras.is_empty() {
             out.push("no cameras".to_owned());
         }
-        if self.objects.is_empty() && self.land.is_none() {
+        if self.objects.is_empty() && self.land.is_none() && self.scene_files.is_empty() {
             out.push("no objects".to_owned());
         }
         let mut names = HashSet::new();
@@ -874,6 +879,7 @@ impl Level {
     fn problems_of_what_moves(&self, out: &mut Vec<String>) {
         out.extend(self.effects.as_ref().and_then(EffectStands::problem).into_iter().chain(self.standing.iter().filter_map(StandingEffect::problem)));
         out.extend(self.heat.iter().filter_map(HeatPlace::problem));
+        out.extend(self.scene_files.iter().filter_map(SceneFile::problem));
         out.extend(self.humans.iter().filter_map(HumanPlace::problem));
         out.extend(self.body_parts.iter().filter_map(BodyPartPlace::problem));
         self.volume_problems(out);

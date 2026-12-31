@@ -86,10 +86,10 @@ pub struct PlacedObject {
 pub struct LevelHost<'w, 's> {
     pub commands: Commands<'w, 's>,
     pub registry: ResMut<'w, WorldspaceRegistry>,
-    meshes: Option<ResMut<'w, Assets<Mesh>>>,
-    materials: Option<ResMut<'w, Assets<StandardMaterial>>>,
-    images: Option<ResMut<'w, Assets<Image>>>,
-    physics: Option<ResMut<'w, Physics>>,
+    pub(crate) meshes: Option<ResMut<'w, Assets<Mesh>>>,
+    pub(crate) materials: Option<ResMut<'w, Assets<StandardMaterial>>>,
+    pub(crate) images: Option<ResMut<'w, Assets<Image>>>,
+    pub(crate) physics: Option<ResMut<'w, Physics>>,
     surfaces: Option<ResMut<'w, Surfaces>>,
     interaction: Option<ResMut<'w, InteractionData>>,
     doors: Option<ResMut<'w, DoorBodies>>,
@@ -263,7 +263,7 @@ impl LevelHost<'_, '_> {
     }
 
     /// Lists `bodies` for [`take_down`].
-    fn keep(&mut self, bodies: Vec<(WorldspaceId, BodyId)>) {
+    pub(crate) fn keep(&mut self, bodies: Vec<(WorldspaceId, BodyId)>) {
         self.commands.queue(move |world: &mut World| world.get_resource_or_init::<FixedBodies>().0.extend(bodies));
     }
 }

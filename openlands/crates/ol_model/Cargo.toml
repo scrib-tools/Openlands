@@ -18,7 +18,8 @@ gltf = ["dep:gltf", "dep:ol_gltf"]
 bevy_mikktspace = "1"
 glam.workspace = true
 # "extras": morph target names live in `mesh.extras.targetNames` (bevy_gltf reads them the same way).
-gltf = { workspace = true, optional = true, features = ["extras"] }
+# The KHR_* ones: a scene file's lamps and what its surfaces give off and throw back (`gltf_scene`).
+gltf = { workspace = true, optional = true, features = ["extras", "KHR_lights_punctual", "KHR_materials_emissive_strength", "KHR_materials_specular"] }
 meshopt.workspace = true
 postcard.workspace = true
 rayon.workspace = true

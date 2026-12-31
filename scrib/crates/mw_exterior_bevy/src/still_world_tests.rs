@@ -71,6 +71,8 @@ fn options(store: Store) -> ExteriorOptions {
         questions: IniQuestions::default(),
         eye,
         target: DVec3::new(0.0, 1.0, 4.0),
+        north_heading_deg: None,
+        scene_files: Vec::new(),
         screenshot: None,
         screenshot_anyway: false,
         settle: 0.0,

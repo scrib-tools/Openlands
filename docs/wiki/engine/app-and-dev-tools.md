@@ -15,6 +15,8 @@ a console and BRP for agents.
   `mw_exterior_bevy/src/level/pack.rs`; `player_held` is only shown in the hands, until the player has something of their own there.
 - **A level that starts with a body on the ground**: its scene in `scenes.ron` names no `camera` (`SceneDef::fixed_camera`), the player drops
   under the level's first camera; `player_view: Some(FirstPerson)` in the level file starts them in first person (`ol_level_bevy/src/view.rs`).
+- **A level that is a glTF scene**: `scene_files` of the level file (`ol_level_bevy/src/scene_file.rs`): meshes, surfaces, lamps, sun and cameras of
+  a `.glb` (`far_light: Moon` when its far light is no sun); the game's side is `mw_exterior_bevy/src/level/scene_files.rs`. Files that are not in the repository: `scrib/tools/fetch_scene_files.sh`.
 - **What the player knows in a level**: `player_known` of the level file (host ids, the first readied), taught once by
   `mw_exterior_bevy/src/level/known.rs`, which also has the kit action `fill_pools` (health and magicka of everyone alive).
   What they carry: `player_items` (the pack), `player_equipped` (equipped by the game's rules) and `player_worn` (on, each at its condition), once, by `mw_exterior_bevy/src/level/pack.rs`.
