@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overclock.js: what we could take</title>
+<style>
+:root{--bg:#faf8f4;--fg:#24211c;--mut:#6d665a;--line:#ddd5c6;--acc:#8a5a14;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#15130f;--fg:#e8e2d6;--mut:#a39a89;--line:#39342b;--acc:#d9a65a;--card:#1d1a15}}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 Georgia,serif;margin:0}
+main{max-width:1000px;margin:0 auto;padding:36px 20px 70px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:21px;margin:38px 0 10px;color:var(--acc)}
+p,li{max-width:72ch}.mut{color:var(--mut)}a{color:var(--acc)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card)}
+th,td{text-align:left;vertical-align:top;padding:9px 11px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:normal}
+td:first-child{min-width:170px;font-weight:bold}code{font-size:13px;overflow-wrap:anywhere}
+</style></head><body><main>
+<h1>Overclock.js: what we could take</h1>
+<p class="mut">29 December 2026. <a href="https://github.com/Cookiebubba/Overclock.js">Overclock.js</a> at commit e2c84df. The code was read in part. Four scenes were then run on the owner's machine without errors; nothing here judges how they look.</p>
+
+<p><b>Yes, there is logic worth taking, and the storm sea gains the most.</b> Its authors met the same fault as ours. A comment in their wave code says that in a gale the plain spectrum makes the sea look "ironed, all silk between its crests". Their answer is readable code, and it fits steps D2 to D5 of our storm sea plan. Breakable walls and loose ground come next.</p>
+
+<h2>Decided on 29 December</h2>
+<p>Take as much as possible and port good solutions as they are, tuning included. The closed parts may be taken too. Go for the waves, for snow, sand and mud, and for breakable things. This replaces the suggested order and the "closed" reasons under "Leave" below.</p>
+
+<h2>What it is</h2>
+<p>A browser engine on Three.js and WebGPU, about 140,000 lines of its own code, public since 28 December with two commits. The licence is MIT, so we may port code if we keep the notice. Part of its shore water comes from Swash, which we have ported too.</p>
+<p>Some parts are closed. The compiled modules for clouds, the preparation of virtual geometry, physics, mesh carving and one liquid simulation come without their source.</p>
+
+<h2>Take first: the storm sea</h2>
+<div class="wrap"><table>
+<tr><th>What it does</th><th>Ours today</th><th>Work</th><th>Their code</th></tr>
+<tr><td>Crests pinch and lean</td><td>One fixed sharpness (0.8) in every wind, no lean. Theirs grows with the wind from 4 to 16 m/s, up to 1.8 times, and leans crests downwind.</td><td>Small. The foam threshold and floating bodies must follow the new shape.</td><td><code>water/wind-waves.js:142</code><br><code>water/wind-waves-wgsl.js:191</code></td></tr>
+<tr><td>Rough water on the big waves</td><td>Wave sizes are added up without knowing each other. In theirs, short waves grow on the crests of long ones and lie down in the troughs, and ripples gather on the lee side.</td><td>Small, a few formulas. May shimmer far out.</td><td><code>water/wind-waves-wgsl.js:440-530</code></td></tr>
+<tr><td>Spray haze over the sea</td><td>Fog exists, but the wind does not feed it. Theirs thickens with the fifth power of the wind and hides the horizon.</td><td>Small. Must fit our fog.</td><td><code>water/sea-air.js</code></td></tr>
+<tr><td>Foam that ages</td><td>One value fading over 2.5 s. Theirs keeps four ages: white water, foam, bubbles under the surface, and streaks along the wind that last 22 s.</td><td>Medium</td><td><code>water/whitecaps-wgsl.js:47</code><br><code>water/foam-web-wgsl.js</code></td></tr>
+<tr><td>Spray torn off crests</td><td>None on the open sea</td><td>Medium. Drawing the drops ports well; where they are born must be rewritten.</td><td><code>water/spray-wgsl.js:182</code></td></tr>
+</table></div>
+<p>Do not port it for wave height. By our estimate their sea reaches about 7 m at 30 m/s with default settings. Our own is computed at 10.4 m.</p>
+
+<h2>Good next features</h2>
+<div class="wrap"><table>
+<tr><th>What it does</th><th>Ours today</th><th>Work</th><th>Their code</th></tr>
+<tr><td>Walls that break where they are hit</td><td>Objects swap to a broken stage and drop pieces. Theirs cuts a wall into bricks, stone lumps, wood splinters or glass shards, and whatever loses its support falls. The damage can be saved and sent to other players.</td><td>Medium. The core is about 320 lines of plain, repeatable maths. It fits our planned second tier of destruction. Whole buildings are the tier you parked.</td><td><code>destruction/cells.js</code><br><code>destruction/structure.js</code><br><code>destruction/bodies.js</code></td></tr>
+<tr><td>Snow, sand and mud with weight</td><td>Snow cover and prints exist, but no snow is pushed aside by a wading leg. Theirs moves the pressed material to the rim, lets steep edges slide, and can dig and pile.</td><td>Medium. Runs on the processor in small patches, so it suits the area around the player.</td><td><code>ground/contact.js</code><br><code>ground/settle.js</code><br><code>ground/simulation.js</code></td></tr>
+<tr><td>Sea waves that arrive at the shore</td><td>Our shore takes 12 waves at the edge of its square. Theirs bends the waves over the sea bed and hands them over gradually across a band of depth.</td><td>Large, a rewrite. It may help the shore look that failed; that is a guess until tried.</td><td><code>water/sea-wgsl.js:759-800</code></td></tr>
+<tr><td>Standing waves in rapids</td><td>Moving surface patterns only</td><td>Medium, needs the river's current</td><td><code>water/train-wgsl.js</code></td></tr>
+<tr><td>Rooms behind windows</td><td>On our wish list, not built. Theirs draws a lit room with a lamp and curtains inside the window's shader.</td><td>Small, as a reference. For houses seen from afar, not for the seamless ones.</td><td><code>interiors.js</code></td></tr>
+<tr><td>Snow drifts, gravel bars, rubble stains</td><td>No drifts found. Rivers do not lay gravel inside their bends. Rock slopes have blocks but no stain on the ground.</td><td>Small each. Their numbers are tuned to one valley. Fits when world generation resumes.</td><td><code>landscape/snow-drifts.js</code><br><code>landscape/river-banks.js</code><br><code>landscape/rockfall.js</code></td></tr>
+</table></div>
+
+<h2>Keep for later</h2>
+<ul>
+<li><b>Sun shadows</b> (<code>render/shadow-ledger.js</code>, <code>shadow-rest.js</code>, <code>receiver-volume.js</code>). It redraws only the parts of the shadow map that are most wrong, and keeps plant shadows until a tip has moved one texel. We tried and dropped a kept far shadow map in October, so measure the cost of sun shadows again first.</li>
+<li><b>Dense far grass and hidden leaves</b> (<code>landscape/cover-raster.js</code>, <code>virtual/hidden-parts.js</code>). Clever, but costly to fit into our renderer.</li>
+<li><b>Real relief on any object</b> (<code>layered/</code>). Snow, soil and flaking paint become true geometry, divided finer near the eye. This is a system of 7,000 lines, not a port.</li>
+<li><b>True barrel waves</b> (<code>water/barrel*.js</code>). The only real tube we found. It draws the wave as a second mesh, which breaks our rule of one water surface, and the tool that made its shape table is missing.</li>
+</ul>
+
+<h2>Leave</h2>
+<ul>
+<li><b>Clouds:</b> every volumetric cloud needs the closed module.</li>
+<li><b>Virtual geometry:</b> the preparation step is closed.</li>
+<li><b>Indirect light:</b> our probes already do more against light leaking through walls than the probe volume we read there.</li>
+<li><b>Physics:</b> it is Box3D, compiled. We use Rapier.</li>
+<li><b>Tree cards and shader warm-up:</b> ours go further.</li>
+<li><b>Plant species and valley recipes:</b> fixed content, not general logic.</li>
+</ul>
+
+<h2>Suggested order</h2>
+<p>You called the storm sea "not urgent" today. These steps wait until its turn comes; nothing has been started.</p>
+<ol>
+<li>Crests, rough water and haze in the storm sea scene, each with a live switch. You look at it rough.</li>
+<li>Foam ages, then spray.</li>
+<li>Breakable walls or loose ground, whichever you want to play with first. Each gets its options page before any code.</li>
+</ol>
+
+<h2>What was not read</h2>
+<p>Most of the virtual geometry, the biomes and plant files, their older liquid and river code, floods, floating bodies, and the clouds beyond their headers and the main file. Their character, network and sound code was only skimmed, so it is not compared with ours. The project publishes no frame times that we found.</p>
+</main></body></html>

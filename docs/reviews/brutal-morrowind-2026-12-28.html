@@ -1,0 +1,77 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brutal Morrowind: what is in it for us</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1d1d1b;--mut:#63615b;--line:#d9d6cc;--card:#fff;--acc:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--fg:#e8e6df;--mut:#a29f96;--line:#35342f;--card:#1d1d1b;--acc:#e0ac4c}}
+body{margin:0 auto;max-width:960px;padding:24px 18px;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+h1{font-size:1.5em;margin:0 0 4px}h2{font-size:1.15em;margin:30px 0 8px}
+.c{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:12px 16px;margin:12px 0}
+.m{color:var(--mut)}a{color:inherit}.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.94em}
+td,th{border-bottom:1px solid var(--line);padding:.5rem .6rem;text-align:left;vertical-align:top}th{color:var(--mut);font-weight:600}
+td:first-child{font-weight:600;min-width:9.5rem}
+</style></head><body>
+<h1>Brutal Morrowind: what is in it for us</h1>
+<p class="m">28 December 2026. Version 0.5.2 of <a href="https://github.com/incident201/brutal-morrowind">the mod</a>, read in its code, scripts and notes. Not played, and no animation converted.</p>
+
+<div class="c"><p><b>The big one is the animations.</b> The mod has a complete first-person fighting set, converted from Dark Messiah. It hits our two weakest points: your last looks failed our sword swings and our first-person arms.</p>
+<p><b>Its moves are the ones we planned and never put in a fight:</b> parry, kick, riposte, backstab and ground finisher. The weapon lock, the slide that trips people and the dropped weapons are new to our plan.</p></div>
+
+<h2>The animations</h2>
+<ul>
+<li><b>Your view:</b> sword, sword and shield, one or two daggers, staff, spear, two-handed weapons, bare hands, bow, throwing, swimming, sliding, carrying and throwing things.</li>
+<li><b>Special moves:</b> weapon lock (enter, win, lose), kicks, shield bash, parry, sprint and falling attacks, backstab, ground finisher, wiping the blade.</li>
+<li><b>Other people:</b> attacks, blocks, dodges in several directions, dodge with a strike, kick, bash, losing the weapon, picking one up, standing up from front or back.</li>
+<li><b>The camera:</b> each arm move has its own small head movement. That is a large part of the feel.</li>
+</ul>
+<p><b>How it could reach us:</b> the mod ships almost no clips. Its converter reads the player's own copy of Dark Messiah and writes Morrowind animation files. Our game already reads that file type, so the route is short. Nobody has tried it yet.</p>
+<p><b>The limits:</b> only players who own Dark Messiah would have them, so it can only be an optional extra. We can never ship the clips. Every move still needs a version with our own.</p>
+
+<h2>The moves</h2>
+<div class="w"><table><tr><th>In the mod</th><th>What it does</th><th>What we have</th><th>My suggestion</th></tr>
+<tr><td>Weapon lock (the grapple)</td><td>Attack right after a timed parry and the blades lock for about a second and a half. Press attack enough times to win; a stronger, more skilled foe needs more presses. The loser reels, and you take damage if it is you. It is refused near ledges and on uneven ground.</td><td>Nothing, and not planned</td><td>Take, after the parry. It needs paired animations for both fighters</td></tr>
+<tr><td>Parry and riposte</td><td>Guard at the right moment to turn a blow.</td><td>Planned. Rough poses exist, but no fighter can do it</td><td>Take first: the weapon lock and more depend on it</td></tr>
+<tr><td>Kick</td><td>Shoves people, corpses and objects at the spot the boot hits. Kicks people off ledges.</td><td>Planned, with a rough pose. Not in a fight</td><td>Take first</td></tr>
+<tr><td>Slide that trips</td><td>Crouch out of a sprint. The first person you hit falls on their back in front of you. Needs a real run-up, so it can't be cheated up close.</td><td>A slide exists, switched off. It trips nobody</td><td>Take: a small step for us</td></tr>
+<tr><td>Ground finisher</td><td>A charged attack on a fallen, weak enemy finishes them.</td><td>Planned. Knockdowns already work</td><td>Take</td></tr>
+<tr><td>Backstab</td><td>Sneak up with two daggers for a silent kill.</td><td>Planned, for any weapon</td><td>Take, for any weapon</td></tr>
+<tr><td>Sprint and falling attacks</td><td>A lunge out of a sprint, a heavy strike out of a jump.</td><td>Planned, with a rough pose for the jump</td><td>Take</td></tr>
+<tr><td>Shield bash</td><td>Attack while blocking with a shield.</td><td>Nothing</td><td>Take</td></tr>
+<tr><td>Weapon sets</td><td>Daggers, staffs, spears and two-handers each move their own way. Two short blades can be used together.</td><td>All of them use the one-handed sword's moves. Bow, crossbow and thrown have their own</td><td>Take the idea. This is a large gap</td></tr>
+<tr><td>Grab and throw</td><td>Pick up objects, even severed heads, and throw them at people.</td><td>Built: carry and throw</td><td>Compare how a hit with a thrown object feels</td></tr>
+<tr><td>Adrenaline</td><td>Hits fill a bar. When full: a deadly blow, a super kick or a knockdown throw, in short slow motion.</td><td>Weapon skills paid from focus, planned</td><td>Your call: it is a second bar beside focus</td></tr>
+<tr><td>Weapon bounces off walls</td><td>Hitting stone throws the blade back.</td><td>Not for people</td><td>Take, but gently: it can annoy in small rooms</td></tr>
+</table></div>
+
+<h2>The enemies</h2>
+<div class="w"><table><tr><th>In the mod</th><th>What it does</th><th>What we have</th><th>My suggestion</th></tr>
+<tr><td>Losing the weapon</td><td>A strong blow can knock a weapon or shield away. The person runs to a weapon nearby, crouches, takes it and fights on.</td><td>Nothing</td><td>Take: lively, and it works in any game</td></tr>
+<tr><td>Wounded people</td><td>Under 30% health they limp, their guard gives way and blows stagger them more.</td><td>Nothing in fights</td><td>Take</td></tr>
+<tr><td>Running away</td><td>Under 10% health they flee for up to 20 seconds, then fight again.</td><td>Built: our people lose heart and flee</td><td>Keep ours</td></tr>
+<tr><td>Shield against arrows</td><td>Raises the shield when you aim at them, after a short delay.</td><td>Nothing</td><td>Take: small</td></tr>
+<tr><td>Fighting in a group</td><td>They don't all kick or dodge at the same time.</td><td>Built: turns and varied moves</td><td>Keep ours; add the small time offsets</td></tr>
+<tr><td>Punishing tiredness</td><td>One counterattack when you run out of breath.</td><td>Counters after a guard or dodge</td><td>Take later</td></tr>
+</table></div>
+
+<h2>Bodies and blood</h2>
+<div class="w"><table><tr><th>In the mod</th><th>What it does</th><th>What we have</th><th>My suggestion</th></tr>
+<tr><td>Falling bodies</td><td>Physical falls for people and every creature. Corpses give way when you walk into them. You can be knocked down in first person.</td><td>Built for people and creatures, and the player can be knocked down</td><td>Compare the creature falls</td></tr>
+<tr><td>Blood that stays</td><td>On bodies, weapons, floors and walls, with bloody footprints. It dries, and rain or water washes it off the blade.</td><td>Only the splash at the hit</td><td>Take, bodies and blades first</td></tr>
+<tr><td>Cutting limbs off</td><td>Heads, arms, legs and waist, on any body, with closed wounds.</td><td>Nothing</td><td>You parked it. This is the version to learn from</td></tr>
+</table></div>
+
+<h2>What we must not copy</h2>
+<ul>
+<li><b>The code that turns the body and camera in first person.</b> Its comments say it was taken from Dark Messiah's decompiled program (<code>npcanimation.cpp</code>). Our rules forbid that, even though the mod itself is free software.</li>
+<li><b>Timings and strengths read out of Dark Messiah's files</b>, in the fighting code and the converter. We set our own.</li>
+<li><b>Most of the rest is fine to learn from or port with credit</b>, file by file. The mod uses the same licence as we do.</li>
+</ul>
+
+<h2>The order I suggest</h2>
+<ol>
+<li><b>Try the animations:</b> convert them, then show you the sword set in our sword test scene, beside ours. It needs a copy of Dark Messiah; I found none in the Steam library on this PC.</li>
+<li><b>Parry and kick</b> as real moves in a fight.</li>
+<li><b>Slide trip, ground finisher, lost weapons</b> and the shield against arrows.</li>
+<li><b>Weapon lock</b>, once the parry feels right.</li>
+<li><b>Blood that stays</b>, and a moveset for each kind of weapon.</li>
+</ol>
+</body></html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What we take from Oxide and surface-cascades</title>
+<style>
+:root{--bg:#fbfaf7;--ink:#23211d;--soft:#6a655b;--line:#ddd8cc;--box:#f2efe7;--yes:#2f6b3c;--no:#9a3b2c;--mid:#8a6414}
+@media(prefers-color-scheme:dark){:root{--bg:#191816;--ink:#e9e5db;--soft:#a39d90;--line:#38352f;--box:#23211e;--yes:#86c795;--no:#e08d7c;--mid:#dcb35c}}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",sans-serif;margin:0}
+main{max-width:940px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:20px;margin:40px 0 10px}
+p{margin:10px 0}.soft{color:var(--soft)}.box{background:var(--box);border-radius:8px;padding:14px 18px;margin:18px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:600}
+.y{color:var(--yes);font-weight:600}.n{color:var(--no);font-weight:600}.m{color:var(--mid);font-weight:600}
+code{font-size:13px;background:var(--box);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}li{margin:6px 0}
+</style></head><body><main>
+</head><body><main>
+<h1>What we take from Oxide and surface-cascades</h1>
+<p class="soft">31 December 2026, second version. Read by Claude and, independently, by Neon (Gemini); then each checked the other's claims in the code. Versions read: Oxide 0f3f098, surface-cascades 73a3cf1. Nothing was built or run. Timings are the authors' own, mostly on an RTX 4080 and a 16-core desktop, unless marked "ours".</p>
+
+<div class="box"><p><b>Short answer.</b> From surface-cascades, only the test scenes. From Oxide, about twenty pieces are worth taking: five that matter a lot, then a batch of small ones. Its global illumination, sky, water surface, animation and navigation do not beat ours. Both projects are on our Bevy version and under licences that fit ours.</p></div>
+
+<h2>The five that matter</h2>
+<div class="scroll"><table>
+<tr><th>What</th><th>Why</th><th>Work</th><th>What could spoil it</th></tr>
+<tr><td><b>1. Test scenes</b><br><span class="soft">surface-cascades, Bistro</span></td><td>A controlled place to judge light, shadows and materials. Details below.</td><td>Small for the hall and the Japanese street, medium for the Bistro</td><td>Our importer ignores lights and textures stored inside the file, so each scene goes through a conversion script.</td></tr>
+<tr><td><b>2. Keep assembled shaders on disk</b><br><span class="soft">Oxide, patched Bevy</span></td><td>Each start of our game translates about 550 shaders again: 41 to 58 s of processor work, spread over threads (ours). Oxide saves the assembled text and reuses it. Its 330 shaders take about 7 s on a first start and 2 s after, driver cache included.</td><td>Small to medium</td><td>It saves the assembly, not the whole translation. The gain in real seconds is unknown until measured.</td></tr>
+<tr><td><b>3. LODs that keep leaves</b><br><span class="soft">Oxide, Facet builder</span></td><td>Our cook deletes small loose parts from the third level on, and on a tree those are the leaves. Oxide keeps fewer, wider leaves that cover the same area.</td><td>About 600 lines, no Bevy in them</td><td>Whether our trees visibly suffer has not been looked at.</td></tr>
+<tr><td><b>4. Hand the frame to the driver on its own thread</b><br><span class="soft">Oxide, patched Bevy</span></td><td>That step costs our render thread 2.7 ms per frame on the Medium Balmora walk (ours). Oxide went from 5.2 to 3.8 ms of processor time for drawing, by this and by grouping commands.</td><td>Medium</td><td>Our main thread is just as busy, so the average frame may gain little; slow frames should gain more. To test with DLSS.</td></tr>
+<tr><td><b>5. Ground painted once, then reused</b><br><span class="soft">Oxide, runtime virtual texture</span></td><td>We mix the ground layers again for every pixel, every frame: about 2.1 ms (ours). Oxide's ground pass went from 3.8 to 1.4 ms with a whole valley in view, 1.4 to 0.6 at a lake. It also brings ground decals and painted paths.</td><td>Large, about 3,000 lines</td><td>Oxide's whole frame barely changed among plants or in flight. Wetness, snow, displacement and cliffs must stay live. About 156 MB of graphics memory.</td></tr>
+</table></div>
+
+<h2>The small batch</h2>
+<p>Each is a separate, short piece of work.</p>
+<div class="scroll"><table>
+<tr><th>Piece</th><th>What it gives us</th></tr>
+<tr><td>Spray off breaking crests</td><td>What you asked for on the storm sea, and already planned there. Oxide has it running; ours sprays only at waterfalls and on the shore.</td></tr>
+<tr><td>Boat hull forces</td><td>Boats that heel, trim and slow down properly. Ours float on a few points. 270 lines, no Bevy.</td></tr>
+<tr><td>Selection outline</td><td>A clean line around the object picked in the console, which the roadmap asks for.</td></tr>
+<tr><td>Smoke and tall grass that hide you</td><td>Enemies see less through them. About 60 lines.</td></tr>
+<tr><td>"Best place" search for enemies</td><td>One scoring system, written in a text file, for cover, flanking or fleeing. We only have one for cover.</td></tr>
+<tr><td>Camera on a rail</td><td>For cutscenes and fly-throughs.</td></tr>
+<tr><td>Leaf glow against the sun</td><td>An idea to port into our own leaf shader; Oxide's version needs deferred rendering.</td></tr>
+<tr><td>Sorted particles, underwater dust</td><td>Smoke that layers correctly, and a sense of depth under water.</td></tr>
+<tr><td>Baked reflection probes</td><td>Indoor reflections. Today we only reflect the sky.</td></tr>
+<tr><td>Whole-frame graphics timer, shader cost view</td><td>1.56 ms of our High frame has no name in the measurements (ours).</td></tr>
+<tr><td>Rarely used textures kept in memory</td><td>45 lines. Removed 10 ms spikes in Oxide for views drawn once in a while.</td></tr>
+<tr><td>Driver memory fix</td><td>Stopped a memory growth of more than 1 GB in Oxide, but costs about 0.4 ms. Our 20-minute walk showed no such leak, so off unless we see one.</td></tr>
+<tr><td>Fake bad network</td><td>Lag and losses on demand, to test co-op before building more of it.</td></tr>
+<tr><td>Release checks</td><td>Lists every licence and missing system file when packaging the game.</td></tr>
+<tr><td>Two settings to measure</td><td>Fewer worker threads (110 to 117 frames per second in Oxide) and multi-threaded physics (23.5 to 6.5 ms with 4,000 falling bodies). We use neither. The physics one may break co-op, because results stop being identical.</td></tr>
+</table></div>
+
+<h2>Only if you want the feature</h2>
+<ul>
+<li><b>Flooding water.</b> Rooms and valleys that fill, weirs, broken dams. The one water ability we lack. Large.</li>
+<li><b>Placement graphs.</b> "Fence along this path, lamps every ten metres", drawn as a graph. Clean code without Bevy, about 2,000 lines.</li>
+<li><b>Virtual textures for models.</b> Sponza's textures went from 1,541 to 283 MB. Useful for HD packs, but large, and it breaks our single shared set of materials. First fix our own texture streaming: it exists, but is off because it cost 1.5 ms of processor time (ours).</li>
+<li><b>Material graphs</b> and <b>Gaussian splats</b>. Both work in Oxide; we have no use planned.</li>
+</ul>
+
+<h2>Facet, their Nanite: later than I first said</h2>
+<p>My first version proposed trying it for shadows alone. Neon checked and that is possible: the shadow pass needs no deferred rendering. But the shadow would come from a different simplified tree than the one on screen, with a different wind, so shadows could detach or shimmer. It also needs a second copy of every model, and does nothing for the main picture.</p>
+<p>So: take its leaf LODs now, then its trick of redrawing far shadows in turns, spread over several frames. Oxide's forest shadows went from 27 to 4.4 ms with these two together with other changes. Consider Facet itself only if the forest is still too slow after that.</p>
+
+<h2>What we keep</h2>
+<p>Our GI, clouds, fog, rain, snow and wetness, lamp shadows, water surface and shore, terrain shape, world streaming, animation and foot placement, navigation, saves and interface. Both reviewers found ours as good or better for our game. Patina, Oxide's GI, stays a source if we ever want reflections or light bouncing on cards without ray tracing.</p>
+
+<h2>Test scenes</h2>
+<p><b>Yes to the Godot street.</b> I took it to be the <a href="https://github.com/Jamsers/Bistro-Demo-Tweaked">Bistro</a>, the Paris street with day and night. It does what the hall cannot: a dense, realistic place with trees, glass, string lights and lamps.</p>
+<div class="scroll"><table>
+<tr><th>Scene</th><th>What it tells us</th><th>Licence</th><th>To convert</th></tr>
+<tr><td><b>The hall</b> (5.5 MB)</td><td>Which part is wrong: one lighting problem per room, 17 cameras, 12 lamps</td><td>Free; one robot needs a credit</td><td>Small. One file.</td></tr>
+<tr><td><b>Japanese street</b> (34 MB)</td><td>A small finished street, by day and by night</td><td>CC BY 4.0, credit needed</td><td>Small. Same script.</td></tr>
+<tr><td><b>Bistro</b> (about 1 GB)</td><td>The real test: speed and look with about 2.8 million triangles outside. Bevy also has it as an example, so we can compare with plain Bevy.</td><td>CC BY 4.0, credit needed</td><td>Medium. The 64 model files are standard, but the 118 materials are in Godot's format and need their own reader. Too big for our repository: a local download.</td></tr>
+</table></div>
+<p>Sponza is no longer needed: the Bistro covers the same ground, and the usual Sponza has a restrictive licence.</p>
+<p>Next to them, a switch to a slow, correct picture (path tracing) from the ray tracer we already have, to compare against. It ignores lamps, so it only judges sun and sky for now.</p>
+
+<h2>Where the two reviews disagreed</h2>
+<div class="scroll"><table>
+<tr><th>Point</th><th>Who was right</th></tr>
+<tr><td>Shaders on disk before the submission thread</td><td><b>Neon.</b> I had missed the shader cache in the first version, and it is the safer win.</td></tr>
+<tr><td>Facet for shadows</td><td><b>Both.</b> Possible, as I said; a poor deal, as Neon said.</td></tr>
+<tr><td>Virtual textures split our shared materials</td><td><b>Neon.</b> I thought an Oxide patch solved it. It does not for our case.</td></tr>
+<tr><td>Size of the leaf LOD port</td><td><b>Claude.</b> Neon said 200 lines, then counted about 590.</td></tr>
+<tr><td>Our texture streaming "already fits in 82 MB"</td><td><b>Claude.</b> It is switched off. Neon conceded.</td></tr>
+<tr><td>Skip the outline, it depends on Facet</td><td><b>Claude.</b> The Facet step is optional in the code; ordinary models have their own.</td></tr>
+<tr><td>Skip the sea spray, we have it</td><td><b>Claude.</b> We have none on wave crests.</td></tr>
+<tr><td>One script converts all scenes</td><td><b>Neon.</b> Not the Bistro, because of its materials.</td></tr>
+</table></div>
+<p class="soft">Neon has not answered on the outline and the spray; I settled those two from the code.</p>
+
+<h2>Suggested order</h2>
+<ol>
+<li>The hall and the Japanese street as test levels.</li>
+<li>Shaders kept on disk.</li>
+<li>Leaf LODs, looked at on one tree at several distances.</li>
+<li>Crest spray, with the storm sea.</li>
+<li>Submission thread, behind a switch, measured on the Balmora walk.</li>
+<li>The Bistro, then the ground texture, judged there and on our own terrain.</li>
+</ol>
+
+<h2>Risks</h2>
+<ul>
+<li>Oxide is young (version 0.1.0) and changes every day. We copy a fixed version and credit it; we do not follow it.</li>
+<li>Its world has Z up, ours has Y up. Everything ported needs that checked.</li>
+<li>Its water flow code borrows from a project whose licence Oxide itself marks "to confirm". Check before touching the flooding part.</li>
+<li>Some of its sounds and demo scenes have other licences. We take code only.</li>
+</ul>
+
+<h2>Sources</h2>
+<p class="soft">Oxide: <code>third_party/bevy_render/OXIDE.md</code>, <code>render_resource/shader_cache.rs</code>, <code>renderer/submission.rs</code>, <code>third_party/wgpu-hal/OXIDE.md</code>, <code>facet/core/dag/builder.rs</code>, <code>facet/render.rs:3350</code>, <code>facet/far_shadows.rs</code>, <code>ground_pages.rs</code>, <code>docs/virtual-textures.md</code>, <code>docs/shader-preparation.md</code>, <code>docs/physics.md</code>, <code>outline/mod.rs:394</code>, <code>virtual_texture/standard.rs:34</code>, <code>oxide_water/src/spray.rs</code>, <code>oxide_water_core/src/hull.rs</code>, <code>ai/senses.rs:141</code>, <code>ai/judge.rs</code>. Ours: <code>docs/ledger/perf.md</code> lines 9, 36, 38 and 261, <code>docs/ledger/textures.md:8</code>, <code>specs/frame-budget.md</code>, <code>specs/storm-sea.md</code>, <code>ol_model/src/cook.rs</code> and <code>gltf_import.rs</code>. Scenes: surface-cascades <code>assets/scenes</code> and <code>bench/history.jsonl</code>; <a href="https://github.com/Jamsers/Bistro-Demo-Tweaked">Bistro for Godot</a> and its ATTRIBUTION file; <a href="https://github.com/bevyengine/bevy/tree/main/examples/large_scenes/bistro">Bevy's Bistro example</a>.</p>
+</main></body></html>
