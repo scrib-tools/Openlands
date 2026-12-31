@@ -4,7 +4,7 @@
 // with one fetch (`ol_render_order_bevy::translucent_fog` `froxel_fog_lookup`). Hillaire 2020
 // (EGSR, section 5.4): the aerial perspective volume applied to translucents, in-scatter in RGB,
 // the mean transmittance in A. CPU twin: `ol_atmos::translucent::media_texel` (change both
-// together).
+// together; it knows no rooms: air under a roof holds no outdoor fog, `gi_air_vis.wesl`).
 //
 // The slices continue the froxels' exponential slicing past their far end to `reach`: texel `s`
 // holds the medium to `near (reach / near)^((s + 1) / slices)`; past `reach` the last slice holds.
@@ -22,6 +22,7 @@ import bevy_pbr::atmosphere::functions::{sample_aerial_view_lut, get_view_positi
 import bevy_render::view::apply_hdr_ceiling;
 import super::fog::{fog_phase, layer_depth};
 import super::fog_bank::fog_bank_mask;
+import super::gi_air_vis::{gi_air_on, gi_air_sky_visibility, gi_fog_visibility};
 import super::froxel_common::{Froxels, froxel_fog, cloud_in_fog};
 import super::far_weather::medium_to;
 import super::sun_vis_common::{SunVisUse, SunVisColumn, sun_vis_column, sun_vis_at};
@@ -179,6 +180,9 @@ fn bank_step(bank: vec3<f32>, rd: vec3<f32>, h_cam: f32, mu: f32, a: f32, b: f32
     return bank + vec3(w, w * mask, tau * mask);
 }
 
+// The last slices' `gi_air_sky_visibility` just short of their ends, by slice modulo its size.
+const END_VIS: u32 = 16u; // tunables: const (layout: the ring; a longer way back takes a tap of its own)
+
 // The furthest scene depth (reverse Z: the smallest) of the group's tiles and the ring around them.
 const RING: u32 = 10u; // tunables: const (layout: the 8x8 group and one tile on each side)
 var<workgroup> tile_depth: array<f32, 100>;
@@ -276,6 +280,11 @@ fn media(@builtin(global_invocation_id) id: vec3<u32>, @builtin(local_invocation
     let world_pos = get_view_position();
     let r_air = length(world_pos);
     let mu_air = dot(rd, normalize(world_pos));
+    let rooms = far_media && gi_air_on();
+    // The slices grow exponentially, so the middle of every segment lies this many slices before its end.
+    let half_shift = log(2.0) * slicing.slices / log(slicing.reach / slicing.near);
+    let shared_mid = half_shift < f32(END_VIS - 1u);
+    var end_vis: array<f32, END_VIS>;
     var bank = vec3(0.0);
     var prev = 0.0;
     for (var s = 0u; s < size.z; s += 1u) {
@@ -314,12 +323,34 @@ fn media(@builtin(global_invocation_id) id: vec3<u32>, @builtin(local_invocation
             ratio = select(1.0, bank.y / max(bank.x, 1e-30), bank.x > 1e-7);
             src = fx.fog.albedo * (key * select(1.0, seen.y, key_is_sun) + ambient) * view.exposure;
         }
+        // Air under a roof holds no outdoor fog or haze: the analytic layers as the composite takes them
+        // (the froxels know it per froxel), the haze below as `render_sky` does.
+        var air_vis = 1.0;
+        if rooms {
+            // `gi_segment_fog_visibility`, its middle tap read from the slices already marched.
+            let hit = gi_air_sky_visibility(view.world_position + rd * (d - min(d * 0.1, 0.15)));
+            end_vis[s % END_VIS] = hit;
+            var mid: f32;
+            let back = f32(s) - half_shift;
+            if shared_mid && back >= 0.0 {
+                let slot = u32(back);
+                mid = mix(end_vis[slot % END_VIS], end_vis[min(slot + 1u, s) % END_VIS], fract(back));
+            } else {
+                mid = gi_air_sky_visibility(view.world_position + rd * (0.5 * d));
+            }
+            air_vis = 0.5 * (gi_fog_visibility(mid) + gi_fog_visibility(hit));
+        }
+        var fog_eff = fx.fog;
+        if fx.enabled == 0u {
+            fog_eff.height_density *= air_vis;
+            fog_eff.bank_density *= air_vis;
+        }
         let split = slicing.cloud_fog != 0u;
         let v_atmo = select(1.0, seen.x, sun_vis.sky != 0u);
-        let full = medium_to(fx, froxel_volume, froxel_sampler, far_volume, valley_volume, uv, fx.fog, h_cam, mu_fog, ratio, src, slicing.far_reach, v_atmo, split, d);
+        let full = medium_to(fx, froxel_volume, froxel_sampler, far_volume, valley_volume, uv, fog_eff, h_cam, mu_fog, ratio, src, slicing.far_reach, v_atmo, split, d);
         var front = full;
         if split && cloud.dist < d {
-            front = medium_to(fx, froxel_volume, froxel_sampler, far_volume, valley_volume, uv, fx.fog, h_cam, mu_fog, ratio, src, slicing.far_reach, v_atmo, split, cloud.dist);
+            front = medium_to(fx, froxel_volume, froxel_sampler, far_volume, valley_volume, uv, fog_eff, h_cam, mu_fog, ratio, src, slicing.far_reach, v_atmo, split, cloud.dist);
         }
         prev = d;
         let medium = cloud_in_fog(full, front, cloud.color);
@@ -328,6 +359,7 @@ fn media(@builtin(global_invocation_id) id: vec3<u32>, @builtin(local_invocation
         if sun_vis.enabled != 0u {
             haze -= (1.0 - seen.x) * min(sample_aerial_key(uv, d), haze);
         }
+        haze *= air_vis;
         let aerial = apply_hdr_ceiling(haze * view.exposure);
         let t = sample_transmittance_lut_segment(r_air, mu_air, d);
         textureStore(media_out, vec3<i32>(vec3(id.xy, s)), vec4(medium.rgb + medium.a * aerial, medium.a * (t.r + t.g + t.b) / 3.0));

@@ -47,6 +47,7 @@ mod shape2;
 mod forms;
 mod fog_map;
 mod fog_translucents;
+mod gi_air;
 mod render;
 mod sun_visibility;
 mod transparent;
@@ -599,6 +600,7 @@ impl Plugin for CloudsPlugin {
         load_shader_library!(app, "shaders/cloud_density.wesl");
         load_shader_library!(app, "shaders/fog.wesl");
         load_shader_library!(app, "shaders/valley_fog.wesl");
+        load_shader_library!(app, "shaders/gi_air_vis.wesl");
         load_shader_library!(app, "shaders/key_light.wesl");
         load_shader_library!(app, "shaders/fog_bank.wesl");
         load_shader_library!(app, "shaders/bank_edges.wesl");

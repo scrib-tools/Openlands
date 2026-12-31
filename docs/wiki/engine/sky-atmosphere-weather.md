@@ -79,6 +79,13 @@ cover, fog, precipitation and wind, so changes glide. Volumetric clouds, fog and
   terrain's far shadow heights (`FogShadowHeights` `:129`). Fog fill adds the camera's ambient (`view_ambient` `:457`).
   Valley fog (`sky.fog.valley`, on): a weather's `fog.valley` lies on the low ground of each place: `mw_exterior_bevy/src/fog_ground.rs` gives the
   ground, `ol_atmos_bevy/src/fog_map.rs` resolves the map and marches each view's optical depth, every fog reader takes it (`weather/fog.md`).
+  Indoors (lighting-v2): outdoor fog and haze fade by the open sky the air sees in the DDGI cascades, `smoothstep(0.06, 0.28, sky_vis)`, one rule in
+  `shaders/gi_air_vis.wesl` (bindings: `gi_air.rs`, group 1) for the froxels, the valley march, the composite and the translucent media; the vendored
+  `render_sky.wesl` repeats it for the haze (a test compares the two). Without exterior cascades nothing is hidden.
+- **Bounced light per pixel (`gi.gather.enabled`, off in the game, on in `level-light-hall` and `level-street-*`).** After `gi/probe_update`,
+  `ol_gi_bevy/src/gather.rs` traces one ray per low-resolution pixel (`gather_trace.wesl`), lights its hit as the probes' rays are
+  (`hit_shading.wesl`), denoises and upsamples (`gather_denoise.wesl`). Opaque surfaces read that instead of the probes (`gi_probes.wesl`
+  `gi_gather_sample`); blended ones, water and fog still read the probes. Spec: `openlands/docs/specs/gi-final-gather.md`.
   Ground-fog banks: the half-res trace (`shaders/cloud_trace.wesl`, 6x6-window depth) records the bank ratio at the
   window's nearest and furthest depth as packed (distance, bank) pairs in `dist` G/A; the resolve keeps the far pair's
   history by open/cut population, the near pair's by near distance; the composite blends them by each pixel's

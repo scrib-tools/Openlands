@@ -17,7 +17,7 @@ use bevy_app::App;
 use bevy_asset::{load_embedded_asset, Handle};
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec2, Mat4, Vec2, Vec3, Vec4};
-use bevy_pbr::ExtractedAtmosphere;
+use bevy_pbr::{ExtractedAtmosphere, GiProbeVolumeView};
 use bevy_render::render_resource::binding_types::{sampler, texture_2d, texture_2d_array, texture_storage_2d, texture_storage_3d, uniform_buffer};
 use bevy_render::render_resource::{
     AddressMode, BindGroup, BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, CachedComputePipelineId, ComputePipelineDescriptor, Extent3d,
@@ -30,6 +30,7 @@ use bevy_render::view::ExtractedView;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
 
+use crate::gi_air::GiAir;
 use crate::{CloudCamera, CloudFrame};
 
 const FORMAT: TextureFormat = TextureFormat::Rgba16Float;
@@ -95,7 +96,7 @@ pub(crate) fn build(app: &mut App) {
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
     render_app
         .init_resource::<FogMapInput>()
-        .add_systems(RenderStartup, bevy_render::init_gpu_resource::<FogMapGpu>)
+        .add_systems(RenderStartup, (bevy_render::init_gpu_resource::<GiAir>, bevy_render::init_gpu_resource::<FogMapGpu>).chain())
         .add_systems(ExtractSchedule, extract)
         .add_systems(Render, prepare.in_set(RenderSystems::PrepareResources).after(crate::weather_map::prepare));
 }
@@ -241,10 +242,10 @@ impl FromWorld for FogMapGpu {
             })
         };
         let cache = world.resource::<PipelineCache>();
-        let queue = |label: &'static str, layout: &BindGroupLayoutDescriptor, shader: &Handle<Shader>, entry: &'static str| {
+        let queue = |label: &'static str, layout: Vec<BindGroupLayoutDescriptor>, shader: &Handle<Shader>, entry: &'static str| {
             cache.queue_compute_pipeline(ComputePipelineDescriptor {
                 label: Some(label.into()),
-                layout: vec![layout.clone()],
+                layout,
                 shader: shader.clone(),
                 entry_point: Some(entry.into()),
                 zero_initialize_workgroup_memory: false,
@@ -258,8 +259,8 @@ impl FromWorld for FogMapGpu {
             ground: None,
             resolved: None,
             pending: None,
-            map_pipeline: queue("atmos_fog_map", &map_layout, &shaders[0], "resolve"),
-            march_pipeline: queue("atmos_valley_fog", &march_layout, &shaders[1], "march"),
+            map_pipeline: queue("atmos_fog_map", vec![map_layout.clone()], &shaders[0], "resolve"),
+            march_pipeline: queue("atmos_valley_fog", vec![march_layout.clone(), world.resource::<GiAir>().layout.clone()], &shaders[1], "march"),
             map_layout,
             march_layout,
             linear: linear(AddressMode::ClampToEdge),
@@ -272,7 +273,8 @@ impl FromWorld for FogMapGpu {
 #[derive(Component)]
 pub(crate) struct ValleyFogView {
     texture: CachedTexture,
-    march: Option<BindGroup>,
+    /// The march's own group and the view's GI probes.
+    march: Option<[BindGroup; 2]>,
     size: [u32; 3],
 }
 
@@ -297,19 +299,21 @@ pub(crate) fn weather_place(map: &crate::weather_map::MapView, first: DVec2, tex
     }
 }
 
+type FogViewItem = (Entity, &'static ExtractedView, &'static ExtractedAtmosphere, Has<CloudCamera>, Option<&'static GiProbeVolumeView>);
+
 #[allow(clippy::too_many_arguments, clippy::cast_possible_truncation)]
 pub(crate) fn prepare(
     mut commands: Commands,
     input: Res<FogMapInput>,
     frame: Res<CloudFrame>,
     gpu: Option<ResMut<FogMapGpu>>,
-    weather: Option<Res<crate::weather_map::WeatherMapGpu>>,
-    views: Query<(Entity, &ExtractedView, &ExtractedAtmosphere, Has<CloudCamera>)>,
+    (weather, gi_air): (Option<Res<crate::weather_map::WeatherMapGpu>>, Option<Res<GiAir>>),
+    views: Query<FogViewItem>,
     (device, queue): (Res<RenderDevice>, Res<RenderQueue>),
     cache: Res<PipelineCache>,
     mut textures: ResMut<TextureCache>,
 ) {
-    let (Some(mut gpu), Some(weather)) = (gpu, weather) else { return };
+    let (Some(mut gpu), Some(weather), Some(gi_air)) = (gpu, weather, gi_air) else { return };
     let gpu = &mut *gpu;
     let map = weather.active;
     let valley = frame.fog.filter(|_| frame.active).map_or(ol_atmos::ValleyFog::default(), |f| f.valley);
@@ -364,7 +368,7 @@ pub(crate) fn prepare(
         gpu.place = Vec4::new(at.x as f32, at.y as f32, (1.0 / extent) as f32, (0.5 * extent) as f32);
     }
     let [x, y, _] = frame.froxels.unwrap_or_default().size;
-    for (entity, view, atmosphere, clouds) in &views {
+    for (entity, view, atmosphere, clouds, probes) in &views {
         let on = clouds && gpu.place.w > 0.0;
         let size = if on { [x, y * ROWS_PER_TILE, SLICES] } else { [1, 1, 1] };
         let texture = crate::render::cached_3d(&mut textures, &device, "atmos_valley_fog", size);
@@ -382,11 +386,12 @@ pub(crate) fn prepare(
                     place: gpu.place,
                 });
                 buffer.write_buffer(&device, &queue);
-                Some(device.create_bind_group(
+                let own = device.create_bind_group(
                     "atmos_valley_fog",
                     &cache.get_bind_group_layout(&gpu.march_layout),
                     &BindGroupEntries::sequential((buffer.binding()?, &gpu.view, &gpu.linear, &texture.default_view)),
-                ))
+                );
+                Some([own, gi_air.group(&device, &cache, probes)])
             })
             .flatten();
         commands.entity(entity).insert(ValleyFogView { texture, march, size });
@@ -397,17 +402,17 @@ pub(crate) fn prepare(
 /// `render/atmos_fog_map/elapsed_gpu` and `render/atmos_valley_fog/elapsed_gpu`).
 pub(crate) fn valley_pass(view: ViewQuery<&ValleyFogView>, gpu: Option<ResMut<FogMapGpu>>, cache: Res<PipelineCache>, mut ctx: RenderContext) {
     let Some(mut gpu) = gpu else { return };
-    let Some(march) = view.into_inner().march_groups() else { return };
+    let Some(([own, probes], groups)) = view.into_inner().march_groups() else { return };
     let (Some(resolve), Some(pipeline)) = (cache.get_compute_pipeline(gpu.map_pipeline), cache.get_compute_pipeline(gpu.march_pipeline)) else { return };
     if let Some(group) = gpu.pending.take() {
         let n = gpu.size.div_ceil(8);
-        crate::render::compute(&mut ctx, "atmos_fog_map", resolve, (&group, &[]), [n, n, 1]);
+        crate::render::compute(&mut ctx, "atmos_fog_map", resolve, &[(&group, &[])], [n, n, 1]);
     }
-    crate::render::compute(&mut ctx, "atmos_valley_fog", pipeline, (march.0, &[]), march.1);
+    crate::render::compute(&mut ctx, "atmos_valley_fog", pipeline, &[(own, &[]), (probes, &[])], groups);
 }
 
 impl ValleyFogView {
-    fn march_groups(&self) -> Option<(&BindGroup, [u32; 3])> {
+    fn march_groups(&self) -> Option<(&[BindGroup; 2], [u32; 3])> {
         let [x, y, _] = self.size;
         self.march.as_ref().map(|g| (g, [x.div_ceil(8), y.div_ceil(8), 1]))
     }

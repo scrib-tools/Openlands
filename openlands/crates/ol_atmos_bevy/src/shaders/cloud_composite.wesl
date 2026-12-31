@@ -21,9 +21,9 @@
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
 import bevy_pbr::atmosphere::bindings::{view, settings, atmosphere_lut_sampler};
 import bevy_pbr::atmosphere::functions::{uv_to_ndc, ndc_to_camera_dist, uv_to_ray_direction, sample_aerial_view_lut};
-import bevy_pbr::render::mesh_view_types::GiProbeVolume;
 import super::cloud_common::Clouds;
 import super::fog::fog_phase;
+import super::gi_air_vis::{gi_air_on, gi_segment_fog_visibility};
 import super::froxel_common::{Froxels, cloud_in_fog};
 import super::far_weather::medium_to;
 import super::bank_edges::{bank_decode, bank_same_depth, bank_tap, cut_near_share};
@@ -71,95 +71,6 @@ fn sample_aerial_key(uv: vec2<f32>, t: f32) -> vec3<f32> {
 @group(1) @binding(11) var cloud_near: texture_2d<f32>;
 // The valley fog's optical depth (`valley_march.wesl`), or a stand-in (`fog.valley.w` 0).
 @group(1) @binding(12) var valley_volume: texture_3d<f32>;
-// Unified GI probe volume sky visibility for the analytic height-fog fallback (lighting-v2).
-@group(1) @binding(13) var<uniform> gi_volume: GiProbeVolume;
-@group(1) @binding(14) var gi_irradiance: texture_2d<f32>;
-@group(1) @binding(15) var gi_visibility: texture_2d<f32>;
-@group(1) @binding(16) var<storage, read> gi_states: array<vec4<f32>>;
-
-fn composite_oct_encode(n: vec3<f32>) -> vec2<f32> {
-    let p = n.xy / (abs(n.x) + abs(n.y) + abs(n.z));
-    if n.z < 0.0 {
-        return (1.0 - abs(p.yx)) * select(vec2(-1.0), vec2(1.0), p >= vec2(0.0));
-    }
-    return p;
-}
-
-fn composite_gi_air_vis(p: vec3<f32>) -> f32 {
-    let count = min(gi_volume.counts.x, 4u);
-    if count == 0u || gi_volume.counts.y == 0u || (gi_volume.counts.z & 2u) == 0u {
-        return 1.0;
-    }
-    let irr_inner = f32(gi_volume.counts.y);
-    let vis_inner = gi_volume.params.z;
-    let reloc_on = (gi_volume.counts.z & 1u) != 0u;
-    let irr_size = vec2<f32>(textureDimensions(gi_irradiance));
-    let vis_size = vec2<f32>(textureDimensions(gi_visibility));
-    let oct_up = composite_oct_encode(vec3(0.0, 1.0, 0.0));
-    var covered = false;
-    for (var k = 0u; k < count; k += 1u) {
-        let cas = gi_volume.cascades[k];
-        let spacing = cas.origin_spacing.w;
-        if spacing <= 0.0 {
-            continue;
-        }
-        let dims = cas.dims_row_offset.xyz;
-        let local_box = (p - cas.origin_spacing.xyz) / spacing;
-        if any(local_box < vec3(0.0)) || any(local_box > vec3<f32>(dims)) {
-            continue;
-        }
-        covered = true;
-        let row_offset = cas.dims_row_offset.w;
-        let scroll = cas.scroll_base.xyz;
-        let state_base = cas.scroll_base.w;
-        let local = clamp(local_box - 0.5, vec3(0.0), vec3<f32>(dims - 1u));
-        let base = min(vec3<u32>(local), dims - 1u);
-        let alpha = local - vec3<f32>(base);
-        var sky_sum = 0.0;
-        var w_sum = 0.0;
-        for (var i = 0u; i < 8u; i += 1u) {
-            let offset = vec3(i & 1u, (i >> 1u) & 1u, (i >> 2u) & 1u);
-            let c = min(base + offset, dims - 1u);
-            let s = (c + scroll) % dims;
-            let slot_idx = s.x + dims.x * (s.y + dims.y * s.z);
-            let state = gi_states[state_base + slot_idx];
-            if state.w < 0.0 {
-                continue;
-            }
-            let reloc = select(vec3(0.0), state.xyz, reloc_on);
-            let probe_pos = cas.origin_spacing.xyz + (vec3<f32>(c) + 0.5) * spacing + reloc;
-            let to_p = p - probe_pos;
-            let dist = max(length(to_p), 0.0001);
-            let tile = vec2<f32>(vec2(s.x + dims.x * s.y, row_offset + s.z));
-            let vis_uv = (tile * (vis_inner + 2.0) + 1.0 + (composite_oct_encode(to_p / dist) * 0.5 + 0.5) * vis_inner) / vis_size;
-            let moments = textureSampleLevel(gi_visibility, froxel_sampler, vis_uv, 0.0).rg;
-            var w = 1.0;
-            if dist > moments.x {
-                let variance = abs(moments.x * moments.x - moments.y);
-                let d = dist - moments.x;
-                let cheb = variance / (variance + d * d);
-                w *= max(cheb * cheb * cheb, 0.0);
-            }
-            let crush = 0.2;
-            if w < crush {
-                w *= w * w / (crush * crush);
-            }
-            let tri = mix(1.0 - alpha, alpha, vec3<f32>(offset));
-            w *= tri.x * tri.y * tri.z;
-            if w <= 0.0 {
-                continue;
-            }
-            let uv_u = (tile * (irr_inner + 2.0) + 1.0 + (oct_up * 0.5 + 0.5) * irr_inner) / irr_size;
-            let sky_v = saturate(textureSampleLevel(gi_irradiance, froxel_sampler, uv_u, 0.0).a);
-            sky_sum += sky_v * w;
-            w_sum += w;
-        }
-        if w_sum > 1e-6 {
-            return saturate(sky_sum / w_sum);
-        }
-    }
-    return select(1.0, 0.0, covered);
-}
 
 @fragment
 fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
@@ -302,12 +213,8 @@ fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
         var fog_eff = fog;
         // When froxels are off (analytic near-field height fog), occlude outdoor fog density
         // (both inscattering and extinction) inside enclosed buildings covered by DDGI probes.
-        if !sky && froxels.enabled == 0u && (gi_volume.counts.z & 2u) != 0u && gi_volume.counts.x > 0u {
-            let p_cam = view.world_position;
-            let p_hit = p_cam + rd * d;
-            let vis_mid = composite_gi_air_vis(mix(p_cam, p_hit, 0.5));
-            let vis_hit = composite_gi_air_vis(p_hit - rd * min(d * 0.1, 0.15));
-            let air_vis = 0.5 * (vis_mid + vis_hit);
+        if !sky && froxels.enabled == 0u && gi_air_on() {
+            let air_vis = gi_segment_fog_visibility(view.world_position, rd, d);
             fog_eff.height_density *= air_vis;
             fog_eff.bank_density *= air_vis;
         }

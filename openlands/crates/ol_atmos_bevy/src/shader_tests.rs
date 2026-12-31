@@ -587,6 +587,106 @@ fn blended_and_solid_surfaces_share_the_medium() {
     assert_eq!(size, <crate::render::MediaUniform as bevy_render::render_resource::ShaderType>::min_size().get(), "Media layout");
 }
 
+/// The bindings a linked module declares (wesl strips the unused ones): group, binding, address space.
+fn declared(wgsl: &str) -> Vec<(u32, u32, naga::AddressSpace)> {
+    let module = naga::front::wgsl::parse_str(wgsl).expect("parses");
+    module.global_variables.iter().filter_map(|(_, v)| v.binding.as_ref().map(|b| (b.group, b.binding, v.space))).collect()
+}
+
+/// lighting-v2 Stage 2b/3a: outdoor fog and haze stay out of rooms by one rule. Every fog pass takes the
+/// DDGI sky visibility from `gi_air_vis.wesl`, at the bindings `gi_air.rs` fills, through the fog curve, and
+/// has no sampler of its own.
+#[test]
+fn every_fog_pass_takes_the_shared_indoor_occlusion() {
+    let jobs: [(&str, &[&str], &str); 5] = [
+        ("froxel_inject", &[], "sigma *= gi_fog_visibility(gi_air_sky_visibility(p));"),
+        ("valley_march", &[], "segment *= gi_fog_visibility(gi_air_sky_visibility(mid));"),
+        ("cloud_composite", &[], "gi_segment_fog_visibility(view.world_position, rd, d)"),
+        ("cloud_composite", &["MULTISAMPLED"], "gi_segment_fog_visibility(view.world_position, rd, d)"),
+        ("translucent_media", &[], "air_vis = 0.5 * (gi_fog_visibility(mid) + gi_fog_visibility(hit));"),
+    ];
+    for (shader, defs, uses) in jobs {
+        let wgsl = compile(&format!("ol_atmos_bevy::shaders::{shader}"), defs).unwrap_or_else(|e| panic!("{e}"));
+        let source = std::fs::read_to_string(PathBuf::from(CRATE).join(format!("src/shaders/{shader}.wesl"))).expect("source");
+        assert!(source.contains(uses), "{shader}: not through the shared rule");
+        assert!(!source.contains("_oct_encode") && !source.contains("cascades["), "{shader}: its own probe sampler");
+        let group_1: Vec<u32> = declared(&wgsl).iter().filter(|b| b.0 == 1).map(|b| b.1).collect();
+        for binding in crate::gi_air::BINDINGS {
+            assert!(group_1.contains(&binding), "{shader} {defs:?}: no GI binding {binding} in {group_1:?}");
+        }
+    }
+    // The analytic layers and the haze of a blended surface, as the composite's and `render_sky`'s.
+    let media = include_str!("shaders/translucent_media.wesl");
+    for line in ["fog_eff.height_density *= air_vis;", "fog_eff.bank_density *= air_vis;", "haze *= air_vis;"] {
+        assert!(media.contains(line), "translucent_media: {line}");
+    }
+    assert!(!media.contains("uv, fx.fog,"), "translucent_media: a fog column without the occlusion");
+    // It shares the middle taps between slices, so it writes the segment's rule out: the same two places.
+    let shared = include_str!("shaders/gi_air_vis.wesl");
+    assert!(shared.contains("rd * (0.5 * d)") && media.contains("rd * (0.5 * d)"), "the middle");
+    assert!(shared.contains("rd * (d - min(d * 0.1, 0.15))") && media.contains("rd * (d - min(d * 0.1, 0.15))"), "the end");
+}
+
+/// The vendored `render_sky.wesl` can't import this crate, so it repeats the sampler and the curve: the same
+/// lines, and the variance floor, crush and confidence of the surfaces' sampler (`gi_probes.wesl`).
+#[test]
+fn render_sky_repeats_the_shared_indoor_occlusion() {
+    fn body(source: &str, name: &str) -> String {
+        let start = source.find(&format!("fn {name}(")).unwrap_or_else(|| panic!("{name}"));
+        let end = start + source[start..].find("\n}").expect("its end");
+        source[start..end].lines().skip(1).map(str::trim).filter(|l| !l.starts_with("//")).collect::<Vec<_>>().join("\n")
+    }
+    let vendored = PathBuf::from(CRATE).join("../../vendor/bevy_pbr/src");
+    let sky = std::fs::read_to_string(vendored.join("atmosphere/render_sky.wesl")).expect("render_sky");
+    let ours = include_str!("shaders/gi_air_vis.wesl");
+    // From the loop's first constant on; before it only the guard is written differently.
+    let sampler = |source: &str, name: &str| body(source, name).split_once("let irr_inner").expect("the sampler").1.to_string();
+    let theirs = sampler(&sky, "render_sky_gi_air_vis")
+        .replace("gi_probe_volume", "gi_volume")
+        .replace("gi_probe_irradiance_atlas", "gi_irradiance")
+        .replace("gi_probe_visibility_atlas", "gi_visibility")
+        .replace("gi_probe_states", "gi_states")
+        .replace("atmosphere_lut_sampler", "gi_sampler")
+        .replace("render_sky_oct_encode", "gi_oct_encode");
+    assert_eq!(theirs, sampler(ours, "gi_air_sky_visibility"));
+    assert_eq!(body(&sky, "render_sky_gi_haze_share"), body(ours, "gi_fog_visibility"));
+    assert_eq!(sky.matches("= render_sky_gi_haze_share(render_sky_gi_air_vis(").count(), 2, "both taps go through the curve");
+    let surfaces = std::fs::read_to_string(vendored.join("render/gi_probes.wesl")).expect("gi_probes");
+    for (theirs, here) in [
+        ("min(0.03 * spacing, 0.035)", "min(0.03 * spacing, 0.035)"),
+        ("let crush = 0.2;", "let crush = 0.2;"),
+        ("smoothstep(0.0, 0.004, raw_vis_ratio)", "raw_sum > 0.004 * tri_sum"),
+    ] {
+        assert!(surfaces.contains(theirs) && ours.contains(here), "the surfaces' {theirs}, here {here}");
+    }
+}
+
+/// The translucent media pass stays inside wgpu's default limits (its layouts count, read or not), and its
+/// layouts hold every binding the shader reads.
+#[test]
+fn translucent_media_fits_the_default_limits() {
+    use bevy_render::render_resource::{BindingType, BufferBindingType, WgpuLimits};
+    let layouts = [crate::render::media_atmosphere_layout(), crate::render::media_layout()];
+    let count = |of: fn(&BindingType) -> bool| u32::try_from(layouts.iter().flat_map(|l| &l.entries).filter(|e| of(&e.ty)).count()).expect("few");
+    let textures = count(|t| matches!(t, BindingType::Texture { .. }));
+    let samplers = count(|t| matches!(t, BindingType::Sampler(_)));
+    let storage_textures = count(|t| matches!(t, BindingType::StorageTexture { .. }));
+    let uniforms = count(|t| matches!(t, BindingType::Buffer { ty: BufferBindingType::Uniform, .. }));
+    let storage = count(|t| matches!(t, BindingType::Buffer { ty: BufferBindingType::Storage { .. }, .. }));
+    println!("{textures} textures, {samplers} samplers, {storage_textures} storage textures, {uniforms} uniform and {storage} storage buffers");
+    let limits = WgpuLimits::default();
+    assert!(textures <= limits.max_sampled_textures_per_shader_stage, "{textures} sampled textures");
+    assert!(samplers <= limits.max_samplers_per_shader_stage, "{samplers} samplers");
+    assert!(storage_textures <= limits.max_storage_textures_per_shader_stage, "{storage_textures} storage textures");
+    assert!(uniforms <= limits.max_uniform_buffers_per_shader_stage, "{uniforms} uniform buffers");
+    assert!(storage <= limits.max_storage_buffers_per_shader_stage, "{storage} storage buffers");
+
+    let wgsl = compile("ol_atmos_bevy::shaders::translucent_media", &[]).unwrap_or_else(|e| panic!("{e}"));
+    for (group, binding, space) in declared(&wgsl) {
+        assert!(layouts[group as usize].entries.iter().any(|e| e.binding == binding), "no @group({group}) @binding({binding}) ({space:?}) in the layout");
+    }
+}
+
 /// The environment map's clouds: both passes link and validate, and the march is the trace's own.
 #[test]
 fn clouds_in_the_environment_map_compile() {

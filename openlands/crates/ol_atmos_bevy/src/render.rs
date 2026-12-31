@@ -19,7 +19,7 @@ use bevy_image::Image;
 use bevy_math::{DVec2, IVec2, Mat4, UVec2, Vec2, Vec3, Vec4};
 use bevy_pbr::resources::{AtmosphereSampler, AtmosphereTextures, AtmosphereTransform, AtmosphereTransforms, AtmosphereTransformsOffset, GpuAtmosphere};
 use bevy_pbr::{
-    main_transmissive_pass_3d, ExtractedAtmosphere, GiProbeVolumeUniform, GiProbeVolumeView, GpuAtmosphereSettings,
+    main_transmissive_pass_3d, ExtractedAtmosphere, GiProbeVolumeView, GpuAtmosphereSettings,
     GpuLights, GpuScatteringMedium, LightMeta, ScatteringMediumSampler, ShadowSamplers, ViewLightsUniformOffset,
     ViewShadowBindings,
 };
@@ -28,11 +28,11 @@ use bevy_render::diagnostic::RecordDiagnostics;
 use bevy_render::extract_component::{ComponentUniforms, DynamicUniformIndex};
 use bevy_render::render_asset::RenderAssets;
 use bevy_render::render_resource::binding_types::{
-    sampler, storage_buffer_read_only, texture_2d, texture_2d_array, texture_2d_multisampled, texture_3d, texture_storage_3d, uniform_buffer,
+    sampler, texture_2d, texture_2d_array, texture_2d_multisampled, texture_3d, texture_storage_3d, uniform_buffer,
 };
 use bevy_render::render_resource::{
     BindGroup, BindGroupEntries, BindGroupEntry, BindGroupLayoutDescriptor, BindGroupLayoutEntries, BindingResource, BlendComponent, BlendFactor, BlendOperation, BlendState,
-    Buffer, BufferInitDescriptor, BufferUsages, CachedComputePipelineId, CachedRenderPipelineId, ColorTargetState, ComputePassDescriptor, ComputePipelineDescriptor,
+    CachedComputePipelineId, CachedRenderPipelineId, ColorTargetState, ComputePassDescriptor, ComputePipelineDescriptor,
     StorageTextureAccess, ColorWrites, FilterMode, FragmentState, LoadOp, MultisampleState, Operations, PipelineCache, RenderPassColorAttachment, RenderPassDescriptor,
     RenderPipelineDescriptor, Sampler, SamplerBindingType, SamplerDescriptor, ShaderStages, ShaderType, StoreOp, TextureDescriptor, TextureDimension, TextureFormat,
     TextureSampleType, TextureUsages, UniformBuffer,
@@ -46,6 +46,7 @@ use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, Re
 use bevy_shader::Shader;
 
 use crate::env_clouds::{EnvLayer, EnvLayers};
+use crate::gi_air::GiAir;
 use crate::{CloudCamera, CloudFrame};
 
 pub(crate) fn build(app: &mut App) {
@@ -65,8 +66,10 @@ pub(crate) fn build(app: &mut App) {
             Core3d,
             (
                 crate::weather_map::map_pass.after(Core3dSystems::Prepass).before(shadow_pass),
-                // Before the froxels, the composite, the media pass and the sun visibility that read it.
-                crate::fog_map::valley_pass.after(crate::weather_map::map_pass).before(Core3dSystems::MainPass),
+                // After the opaque pass, so after the GI's `probe_update` (before `MainPass`): the march reads this
+                // frame's probes. Before everything that reads the volume or the fog map: the froxels (`trace_pass`),
+                // through it the media pass and the composite; the sun visibility orders itself after it.
+                crate::fog_map::valley_pass.after(crate::weather_map::map_pass).after(main_opaque_pass_3d).before(trace_pass),
                 shadow_pass.after(Core3dSystems::Prepass).before(Core3dSystems::MainPass),
                 // After the water (transmissive pass): the march and the composite stop at its depth (W-ORDER).
                 trace_pass.after(main_opaque_pass_3d).after(main_transmissive_pass_3d).before(main_transparent_pass_3d),
@@ -435,8 +438,10 @@ struct CloudPipelines {
     froxel_inject: BindGroupLayoutDescriptor,
     froxel_integrate: BindGroupLayoutDescriptor,
     froxel_shaders: [Handle<Shader>; 2],
-    /// Group 0 of the translucent media pass: [`atmosphere_layout`] for compute, without the depth.
+    /// Group 0 of the far weather's march: [`atmosphere_layout`] for compute, without the depth.
     atmosphere_compute: BindGroupLayoutDescriptor,
+    /// Group 0 of the translucent media pass ([`media_atmosphere_layout`]).
+    media_atmosphere: BindGroupLayoutDescriptor,
     /// Group 1 of the translucent media pass (`translucent_media.wesl`).
     media: BindGroupLayoutDescriptor,
     media_shader: Handle<Shader>,
@@ -449,9 +454,6 @@ struct CloudPipelines {
     no_depth: bevy_render::render_resource::TextureView,
     /// The composite's key aerial LUT while the view has none ([`aerial_key_none`]).
     aerial_key_none: bevy_render::render_resource::TextureView,
-    /// Fallback DDGI probe-volume uniform (`counts.x == 0`) & states buffer when a view has no GI.
-    gi_none_uniform: Buffer,
-    gi_none_states: Buffer,
 }
 
 /// f16 bits of −30.0: the aerial LUTs store `ln(light)`, so this texel reads as `e^−30` ≈ 0.
@@ -508,10 +510,10 @@ pub(crate) fn atmosphere_layout(label: &'static str, msaa: bool) -> BindGroupLay
 }
 
 /// [`atmosphere_layout`] for a compute pass that reads no depth (bindings 0..12, the same
-/// resources): the translucent media pass's group 0.
+/// resources): the far weather march's group 0.
 fn atmosphere_compute_layout() -> BindGroupLayoutDescriptor {
     BindGroupLayoutDescriptor::new(
-        "atmos_translucent_media_atmosphere",
+        "atmos_far_weather_atmosphere",
         &BindGroupLayoutEntries::with_indices(
             ShaderStages::COMPUTE,
             (
@@ -531,6 +533,59 @@ fn atmosphere_compute_layout() -> BindGroupLayoutDescriptor {
             ),
         ),
     )
+}
+
+/// The translucent media pass's group 0: of [`atmosphere_layout`] only the bindings it reads. The unread
+/// look-up tables count too, and would take the pass past wgpu's default 16 sampled textures a stage.
+pub(crate) fn media_atmosphere_layout() -> BindGroupLayoutDescriptor {
+    BindGroupLayoutDescriptor::new(
+        "atmos_translucent_media_atmosphere",
+        &BindGroupLayoutEntries::with_indices(
+            ShaderStages::COMPUTE,
+            (
+                (0, uniform_buffer::<GpuAtmosphere>(true)),
+                (1, uniform_buffer::<GpuAtmosphereSettings>(true)),
+                (2, uniform_buffer::<AtmosphereTransform>(true)),
+                (3, uniform_buffer::<ViewUniform>(true)),
+                (4, uniform_buffer::<GpuLights>(true)),
+                (8, texture_2d(TextureSampleType::default())),
+                (11, texture_3d(TextureSampleType::default())),
+                (12, sampler(SamplerBindingType::Filtering)),
+            ),
+        ),
+    )
+}
+
+/// The translucent media pass's group 1 (`translucent_media.wesl`).
+pub(crate) fn media_layout() -> BindGroupLayoutDescriptor {
+    let unfiltered = TextureSampleType::Float { filterable: false };
+    let mut entries = BindGroupLayoutEntries::sequential(
+        ShaderStages::COMPUTE,
+        (
+            uniform_buffer::<FroxelUniform>(false),
+            texture_3d(TextureSampleType::default()),
+            sampler(SamplerBindingType::Filtering),
+            texture_2d(unfiltered),
+            uniform_buffer::<MediaUniform>(false),
+            texture_storage_3d(FROXEL, StorageTextureAccess::WriteOnly),
+            // The resolved clouds, the bank noise, the sun visibility, the key aerial LUT.
+            texture_2d(unfiltered),
+            texture_2d(unfiltered),
+            texture_2d(TextureSampleType::default()),
+            sampler(SamplerBindingType::Filtering),
+            uniform_buffer::<crate::sun_visibility::SunVisUseUniform>(false),
+            texture_2d(TextureSampleType::default()),
+            texture_3d(TextureSampleType::default()),
+            texture_3d(TextureSampleType::default()),
+            // The valley fog's optical depth.
+            texture_3d(TextureSampleType::default()),
+            // The scene depth.
+            texture_2d(TextureSampleType::Depth),
+        ),
+    )
+    .to_vec();
+    entries.extend(crate::gi_air::layout_entries(ShaderStages::COMPUTE));
+    BindGroupLayoutDescriptor::new("atmos_translucent_media", &entries)
 }
 
 /// GPU layout of `Media` in `translucent_media.wesl` (field order is the layout): the media
@@ -645,16 +700,7 @@ impl FromWorld for CloudPipelines {
                     ),
                 )
                 .to_vec();
-                entries.extend_from_slice(&BindGroupLayoutEntries::with_indices(
-                    ShaderStages::FRAGMENT,
-                    (
-                        // Unified GI probe volume sky visibility for analytic fog fallback.
-                        (13, uniform_buffer::<GiProbeVolumeUniform>(false)),
-                        (14, texture_2d(TextureSampleType::default())),
-                        (15, texture_2d(TextureSampleType::default())),
-                        (16, storage_buffer_read_only::<Vec4>(false)),
-                    ),
-                ));
+                entries.extend(crate::gi_air::layout_entries(ShaderStages::FRAGMENT));
                 BindGroupLayoutDescriptor::new("clouds_composite", &entries)
             },
             fog_light: BindGroupLayoutDescriptor::new(
@@ -665,8 +711,9 @@ impl FromWorld for CloudPipelines {
                 "clouds_irradiance_sum",
                 &BindGroupLayoutEntries::single(ShaderStages::FRAGMENT, texture_2d(unfiltered)),
             ),
-            froxel_inject: {
-                let mut entries = BindGroupLayoutEntries::sequential(
+            froxel_inject: BindGroupLayoutDescriptor::new(
+                "atmos_froxel_inject",
+                &BindGroupLayoutEntries::sequential(
                     ShaderStages::COMPUTE,
                     (
                         uniform_buffer::<FroxelUniform>(false),
@@ -683,22 +730,9 @@ impl FromWorld for CloudPipelines {
                         texture_storage_3d(FROXEL, StorageTextureAccess::WriteOnly),
                         // The valley fog's map.
                         texture_2d(TextureSampleType::default()),
-                        // Unified GI probe volume sky visibility (lighting-v2 Stage 2b/3a).
-                        uniform_buffer::<GiProbeVolumeUniform>(false),
-                        texture_2d(TextureSampleType::default()),
-                        sampler(SamplerBindingType::Filtering),
                     ),
-                )
-                .to_vec();
-                entries.extend_from_slice(&BindGroupLayoutEntries::with_indices(
-                    ShaderStages::COMPUTE,
-                    (
-                        (16, texture_2d(TextureSampleType::default())),
-                        (17, storage_buffer_read_only::<Vec4>(false)),
-                    ),
-                ));
-                BindGroupLayoutDescriptor::new("atmos_froxel_inject", &entries)
-            },
+                ),
+            ),
             froxel_integrate: BindGroupLayoutDescriptor::new(
                 "atmos_froxel_integrate",
                 &BindGroupLayoutEntries::sequential(
@@ -708,33 +742,8 @@ impl FromWorld for CloudPipelines {
             ),
             froxel_shaders: [load_embedded_asset!(world, "shaders/froxel_inject.wesl"), load_embedded_asset!(world, "shaders/froxel_integrate.wesl")],
             atmosphere_compute: atmosphere_compute_layout(),
-            media: BindGroupLayoutDescriptor::new(
-                "atmos_translucent_media",
-                &BindGroupLayoutEntries::sequential(
-                    ShaderStages::COMPUTE,
-                    (
-                        uniform_buffer::<FroxelUniform>(false),
-                        texture_3d(TextureSampleType::default()),
-                        sampler(SamplerBindingType::Filtering),
-                        texture_2d(unfiltered),
-                        uniform_buffer::<MediaUniform>(false),
-                        texture_storage_3d(FROXEL, StorageTextureAccess::WriteOnly),
-                        // The resolved clouds, the bank noise, the sun visibility, the key aerial LUT.
-                        texture_2d(unfiltered),
-                        texture_2d(unfiltered),
-                        texture_2d(TextureSampleType::default()),
-                        sampler(SamplerBindingType::Filtering),
-                        uniform_buffer::<crate::sun_visibility::SunVisUseUniform>(false),
-                        texture_2d(TextureSampleType::default()),
-                        texture_3d(TextureSampleType::default()),
-                        texture_3d(TextureSampleType::default()),
-                        // The valley fog's optical depth.
-                        texture_3d(TextureSampleType::default()),
-                        // The scene depth.
-                        texture_2d(TextureSampleType::Depth),
-                    ),
-                ),
-            ),
+            media_atmosphere: media_atmosphere_layout(),
+            media: media_layout(),
             media_shader: load_embedded_asset!(world, "shaders/translucent_media.wesl"),
             far: BindGroupLayoutDescriptor::new(
                 "atmos_far_weather",
@@ -770,16 +779,6 @@ impl FromWorld for CloudPipelines {
                 .create_view(&bevy_render::render_resource::TextureViewDescriptor::default()),
             linear_sampler,
             aerial_key_none,
-            gi_none_uniform: {
-                let mut u = UniformBuffer::from(GiProbeVolumeUniform::default());
-                u.write_buffer(device, world.resource::<RenderQueue>());
-                u.buffer().expect("atmos gi_none_uniform").clone()
-            },
-            gi_none_states: device.create_buffer_with_data(&BufferInitDescriptor {
-                label: Some("atmos_gi_none_states"),
-                contents: &[0u8; 16],
-                usage: BufferUsages::STORAGE,
-            }),
         }
     }
 }
@@ -863,10 +862,10 @@ struct MediaPipelineId(Option<CachedComputePipelineId>, /* the far weather's mar
 
 impl CloudPipelines {
     #[allow(clippy::unused_self)] // a method so pipelines read alike
-    fn compute(&self, layout: &BindGroupLayoutDescriptor, shader: &Handle<Shader>, entry: &'static str) -> ComputePipelineDescriptor {
+    fn compute(&self, layout: Vec<BindGroupLayoutDescriptor>, shader: &Handle<Shader>, entry: &'static str) -> ComputePipelineDescriptor {
         ComputePipelineDescriptor {
             label: Some(format!("atmos_froxel_{entry}").into()),
-            layout: vec![layout.clone()],
+            layout,
             shader: shader.clone(),
             entry_point: Some(entry.into()),
             zero_initialize_workgroup_memory: false,
@@ -877,14 +876,14 @@ impl CloudPipelines {
 
 fn queue_pipelines(
     views: Query<&Msaa, With<CloudCamera>>,
-    pipelines: Option<Res<CloudPipelines>>,
+    (pipelines, gi_air): (Option<Res<CloudPipelines>>, Option<Res<GiAir>>),
     cache: Res<PipelineCache>,
     mut ids: ResMut<CloudPipelineIds>,
     (mut froxel_ids, mut media_id): (ResMut<FroxelPipelineIds>, ResMut<MediaPipelineId>),
     frame: Res<CloudFrame>,
     mut plan: Option<ResMut<bevy_pbr::precache::ViewPipelinePlan>>,
 ) {
-    let Some(pipelines) = pipelines else { return };
+    let (Some(pipelines), Some(gi_air)) = (pipelines, gi_air) else { return };
     // BG-233: the planned camera targets as well as the cloud cameras (a session that starts
     // indoors exits with them built), while the cloud or fog passes are switched on (the
     // froxel passes: their own switch), whatever the weather does now.
@@ -895,8 +894,8 @@ fn queue_pipelines(
     let plan_froxels = frame.planned_froxels && !planned.is_empty();
     if froxel_ids.0.is_none() && frame.planned_froxels && (!views.is_empty() || plan_froxels) {
         froxel_ids.0 = Some((
-            cache.queue_compute_pipeline(pipelines.compute(&pipelines.froxel_inject, &pipelines.froxel_shaders[0], "inject")),
-            cache.queue_compute_pipeline(pipelines.compute(&pipelines.froxel_integrate, &pipelines.froxel_shaders[1], "integrate")),
+            cache.queue_compute_pipeline(pipelines.compute(vec![pipelines.froxel_inject.clone(), gi_air.layout.clone()], &pipelines.froxel_shaders[0], "inject")),
+            cache.queue_compute_pipeline(pipelines.compute(vec![pipelines.froxel_integrate.clone()], &pipelines.froxel_shaders[1], "integrate")),
         ));
     }
     for samples in views.iter().map(Msaa::samples).chain(planned.iter().copied()) {
@@ -918,7 +917,7 @@ fn queue_pipelines(
     if media_id.0.is_none() && (!views.is_empty() || !planned.is_empty()) {
         media_id.0 = Some(cache.queue_compute_pipeline(ComputePipelineDescriptor {
             label: Some("atmos_translucent_media".into()),
-            layout: vec![pipelines.atmosphere_compute.clone(), pipelines.media.clone()],
+            layout: vec![pipelines.media_atmosphere.clone(), pipelines.media.clone()],
             shader: pipelines.media_shader.clone(),
             entry_point: Some("media".into()),
             zero_initialize_workgroup_memory: false,
@@ -992,6 +991,8 @@ struct CloudView {
 /// The froxel passes' bind groups and dispatch sizes (F3).
 struct FroxelPass {
     inject: BindGroup,
+    /// The view's GI probes (the inject's group 1).
+    probes: BindGroup,
     integrate: BindGroup,
     size: [u32; 3],
 }
@@ -1130,7 +1131,7 @@ fn atmosphere_compute_group(
 ) -> BindGroup {
     let [a0, a1, a2, a3, a4] = uniforms;
     device.create_bind_group(
-        "atmos_translucent_media_atmosphere",
+        "atmos_far_weather_atmosphere",
         &cache.get_bind_group_layout(layout),
         &BindGroupEntries::with_indices((
             (0, a0),
@@ -1195,6 +1196,9 @@ pub(crate) type AtmosphereResources<'w> = (
     Res<'w, AtmosphereSampler>,
 );
 
+/// The weather map, the valley fog's map and the GI probes' stand-ins.
+type FogInputs<'w> = (Option<Res<'w, crate::weather_map::WeatherMapGpu>>, Option<Res<'w, crate::fog_map::FogMapGpu>>, Option<Res<'w, GiAir>>);
+
 type ViewItem = (
     Entity,
     &'static ExtractedView,
@@ -1225,7 +1229,7 @@ fn prepare_views(
     (mut history, mut env_layers): (ResMut<CloudHistory>, ResMut<EnvLayers>),
     images: Res<RenderAssets<GpuImage>>,
     shadow_samplers: Option<Res<ShadowSamplers>>,
-    (map, fog_map): (Option<Res<crate::weather_map::WeatherMapGpu>>, Option<Res<crate::fog_map::FogMapGpu>>),
+    (map, fog_map, gi_air): FogInputs,
     atmos: AtmosphereResources,
 ) {
     let (atmosphere_uniforms, settings_uniforms, transforms, view_uniforms, lights, media, medium_sampler, atmosphere_sampler) = atmos;
@@ -1246,7 +1250,7 @@ fn prepare_views(
         return;
     };
     let s = frame.settings;
-    let (Some(map), Some(fog_map)) = (map, fog_map) else { return };
+    let (Some(map), Some(fog_map), Some(gi_air)) = (map, fog_map, gi_air) else { return };
     #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
     let (map_on, map_size, map_inv_texel, map_offset, map_wrap) = match map.active {
         Some(v) => {
@@ -1551,22 +1555,6 @@ fn prepare_views(
         // it); the shared `FroxelVolume` image is the media pass's output (BG-16).
         let integrated = cached_3d(&mut textures, &device, "atmos_froxels_integrated", size);
         let integrated_view = &integrated.default_view;
-        let (gi_uniform, gi_irradiance, gi_visibility, gi_states, gi_sampler) = match gi_probes {
-            Some(gi) => (
-                gi.0.uniform.as_entire_binding(),
-                &gi.0.irradiance,
-                &gi.0.visibility,
-                gi.0.states.as_entire_binding(),
-                &gi.0.sampler,
-            ),
-            None => (
-                pipelines.gi_none_uniform.as_entire_binding(),
-                &fog_map.view,
-                &fog_map.view,
-                pipelines.gi_none_states.as_entire_binding(),
-                &pipelines.linear_sampler,
-            ),
-        };
         let froxels = match (settings, shadow_maps, shadow_samplers.as_deref(), cloud_shadow) {
             (Some(_), Some(maps), Some(shadow_samplers), Some(cloud_shadow)) => {
                 let (a, b) = (cached_3d(&mut textures, &device, "atmos_froxels_a", size), cached_3d(&mut textures, &device, "atmos_froxels_b", size));
@@ -1589,11 +1577,6 @@ fn prepare_views(
                         BindGroupEntry { binding: 10, resource: BindingResource::TextureView(&read.default_view) },
                         BindGroupEntry { binding: 11, resource: BindingResource::TextureView(&write.default_view) },
                         BindGroupEntry { binding: 12, resource: BindingResource::TextureView(&fog_map.view) },
-                        BindGroupEntry { binding: 13, resource: gi_uniform.clone() },
-                        BindGroupEntry { binding: 14, resource: BindingResource::TextureView(gi_irradiance) },
-                        BindGroupEntry { binding: 15, resource: BindingResource::Sampler(gi_sampler) },
-                        BindGroupEntry { binding: 16, resource: BindingResource::TextureView(gi_visibility) },
-                        BindGroupEntry { binding: 17, resource: gi_states.clone() },
                     ],
                 );
                 let integrate = device.create_bind_group(
@@ -1601,7 +1584,7 @@ fn prepare_views(
                     &cache.get_bind_group_layout(&pipelines.froxel_integrate),
                     &BindGroupEntries::sequential((froxel_binding.clone(), &write.default_view, integrated_view)),
                 );
-                Some(FroxelPass { inject, integrate, size })
+                Some(FroxelPass { inject, probes: gi_air.group(&device, &cache, gi_probes), integrate, size })
             }
             _ => None,
         };
@@ -1622,16 +1605,29 @@ fn prepare_views(
         let tiles = frame.froxels.unwrap_or_default().size;
         let far_size = if far_weather == 2 { [tiles[0], tiles[1], 2 * ol_atmos::storm::STORM_SEGMENTS] } else { [1, 1, 2] };
         let far_texture = cached_3d(&mut textures, &device, "atmos_far_weather", far_size);
-        let compute_atmosphere = atmosphere_compute_group(
-            &device,
-            &cache,
-            &pipelines.atmosphere_compute,
-            [a0.clone(), a1.clone(), a2.clone(), a3.clone(), a4.clone()],
-            luts,
-            (&medium_sampler, &atmosphere_sampler),
+        let media_atmosphere = device.create_bind_group(
+            "atmos_translucent_media_atmosphere",
+            &cache.get_bind_group_layout(&pipelines.media_atmosphere),
+            &BindGroupEntries::with_indices((
+                (0, a0.clone()),
+                (1, a1.clone()),
+                (2, a2.clone()),
+                (3, a3.clone()),
+                (4, a4.clone()),
+                (8, &luts.transmittance_lut.default_view),
+                (11, &luts.aerial_view_lut.default_view),
+                (12, &**atmosphere_sampler),
+            )),
         );
         let far = (far_weather == 2).then(|| MediaPass {
-            atmosphere: compute_atmosphere.clone(),
+            atmosphere: atmosphere_compute_group(
+                &device,
+                &cache,
+                &pipelines.atmosphere_compute,
+                [a0.clone(), a1.clone(), a2.clone(), a3.clone(), a4.clone()],
+                luts,
+                (&medium_sampler, &atmosphere_sampler),
+            ),
             group: device.create_bind_group("atmos_far_weather", &cache.get_bind_group_layout(&pipelines.far), &BindGroupEntries::sequential((&far_texture.default_view, key_lut))),
             size: far_size,
         });
@@ -1643,9 +1639,7 @@ fn prepare_views(
         let media = frame.volume.as_ref().and_then(|(image, size, params)| Some((images.get(image)?, *size, *params))).and_then(|(image, size, params)| {
             let mut buffer = UniformBuffer::from(MediaUniform { near: params.x, reach: params.y, slices: params.z, far_media: u32::from(frame.far_media), clouds: u32::from(resolved), clouds_far: s.look.far, cloud_fog: u32::from(frame.fog_cloud_split), far_reach, depth_width: depth_size.x, depth_height: depth_size.y });
             buffer.write_buffer(&device, &queue);
-            let group = device.create_bind_group(
-                "atmos_translucent_media",
-                &cache.get_bind_group_layout(&pipelines.media),
+            let entries = [
                 &BindGroupEntries::sequential((
                     froxel_binding.clone(),
                     integrated_view,
@@ -1663,13 +1657,14 @@ fn prepare_views(
                     &far_texture.default_view,
                     valley.volume(),
                     if msaa.samples() == 1 { depth_view } else { &pipelines.no_depth },
-                )),
-            );
-            Some(MediaPass { atmosphere: compute_atmosphere, group, size })
+                ))[..],
+                &gi_air.entries(gi_probes)[..],
+            ]
+            .concat();
+            let group = device.create_bind_group("atmos_translucent_media", &cache.get_bind_group_layout(&pipelines.media), &entries);
+            Some(MediaPass { atmosphere: media_atmosphere, group, size })
         });
-        let composite = device.create_bind_group(
-            "clouds_composite",
-            &cache.get_bind_group_layout(&pipelines.composite),
+        let composite_entries = [
             &[
                 BindGroupEntry { binding: 0, resource: uniform_binding.clone() },
                 BindGroupEntry { binding: 1, resource: BindingResource::TextureView(&w_color.default_view) },
@@ -1684,12 +1679,11 @@ fn prepare_views(
                 BindGroupEntry { binding: 10, resource: BindingResource::TextureView(&far_texture.default_view) },
                 BindGroupEntry { binding: 11, resource: BindingResource::TextureView(&w_near.default_view) },
                 BindGroupEntry { binding: 12, resource: BindingResource::TextureView(valley.volume()) },
-                BindGroupEntry { binding: 13, resource: gi_uniform },
-                BindGroupEntry { binding: 14, resource: BindingResource::TextureView(gi_irradiance) },
-                BindGroupEntry { binding: 15, resource: BindingResource::TextureView(gi_visibility) },
-                BindGroupEntry { binding: 16, resource: gi_states },
-            ],
-        );
+            ][..],
+            &gi_air.entries(gi_probes)[..],
+        ]
+        .concat();
+        let composite = device.create_bind_group("clouds_composite", &cache.get_bind_group_layout(&pipelines.composite), &composite_entries);
         let irradiance = v2_on.then(|| {
             let group = device.create_bind_group(
                 "clouds_irradiance",
@@ -1783,14 +1777,16 @@ fn fullscreen(
 }
 
 /// One compute dispatch with its GPU timer (`render/<label>/elapsed_gpu`).
-pub(crate) fn compute(ctx: &mut RenderContext, label: &'static str, pipeline: &bevy_render::render_resource::ComputePipeline, group: (&BindGroup, &[u32]), groups: [u32; 3]) {
+pub(crate) fn compute(ctx: &mut RenderContext, label: &'static str, pipeline: &bevy_render::render_resource::ComputePipeline, groups: &[(&BindGroup, &[u32])], [x, y, z]: [u32; 3]) {
     let diagnostics = ctx.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
     let mut pass = ctx.command_encoder().begin_compute_pass(&ComputePassDescriptor { label: Some(label), timestamp_writes: None });
     let span = diagnostics.pass_span(&mut pass, label);
     pass.set_pipeline(pipeline);
-    pass.set_bind_group(0, group.0, group.1);
-    pass.dispatch_workgroups(groups[0], groups[1], groups[2]);
+    for (i, &(group, offsets)) in (0..).zip(groups) {
+        pass.set_bind_group(i, group, offsets);
+    }
+    pass.dispatch_workgroups(x, y, z);
     span.end(&mut pass);
 }
 
@@ -1849,8 +1845,8 @@ fn trace_pass(
         let [x, y, _] = froxels.size;
         // A 14×14 tile per workgroup (its apron is the history clip's neighbourhood, FOG-CLAMP).
         let [gx, gy, gz] = ol_atmos::froxel::inject_groups(froxels.size);
-        compute(&mut ctx, "atmos_froxel_inject", inject, (&froxels.inject, &offsets[4..5]), [gx, gy, gz]);
-        compute(&mut ctx, "atmos_froxel_integrate", integrate, (&froxels.integrate, &[]), [x.div_ceil(8), y.div_ceil(8), 1]);
+        compute(&mut ctx, "atmos_froxel_inject", inject, &[(&froxels.inject, &offsets[4..5]), (&froxels.probes, &[])], [gx, gy, gz]);
+        compute(&mut ctx, "atmos_froxel_integrate", integrate, &[(&froxels.integrate, &[])], [x.div_ceil(8), y.div_ceil(8), 1]);
     }
     // The far weather's volume, before the composite and the media pass that read it.
     if let (Some(far), Some(pipeline)) = (cloud.far.as_ref(), media_id.1.and_then(|id| cache.get_compute_pipeline(id))) {

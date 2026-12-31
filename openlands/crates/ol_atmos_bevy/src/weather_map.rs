@@ -358,5 +358,5 @@ pub(crate) fn map_pass(gpu: Option<ResMut<WeatherMapGpu>>, cache: Res<PipelineCa
     let Some(pipeline) = cache.get_compute_pipeline(gpu.pipeline) else { return };
     let Some((group, rects)) = gpu.pending.take() else { return };
     let groups = gpu.size.unsigned_abs().div_ceil(8);
-    crate::render::compute(&mut ctx, "weather_map", pipeline, (&group, &[]), [groups, groups, rects]);
+    crate::render::compute(&mut ctx, "weather_map", pipeline, &[(&group, &[])], [groups, groups, rects]);
 }

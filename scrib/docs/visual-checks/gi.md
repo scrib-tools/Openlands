@@ -101,9 +101,15 @@
     - Night jump (`11:00 -> 23:00`) clean across all 4 cascades (irradiance history reset + settle refresh preserves geometry/relocation).
     - Double-sided cloth + `-N` transmission GI sampling + `gi_probe_sky_occlusion_enabled()` gates on terrain/water/particles.
     - Afar-to-near sudden interior darkening ("1- it's okay"): wider C0 (`±10 m`), finer C1 (`2.0 m`), 2.5-cell blend shell, `DEPTH_SHARPNESS = 36`, world-capped `min_var` (3–3.5 cm), clamped `enclose_dist`.
-    - Close-range moving dark patches & window-edge flicker eliminated via NVIDIA RTXGI 32-fixed-ray prefix for deterministic relocation/classification, removing the `push ↔ relax` oscillator and freezing static probe offsets after settle, `-closest_front_dir` push, same-frame re-trace on relocation, `1/n` convergence ramp + `gi.cascades.hysteresis = 0.97` + `0.985` static visibility hysteresis, and uncrushed `chebyshev³` `conf`.
+    - Close-range moving dark patches & window-edge flicker eliminated via NVIDIA RTXGI 32-fixed-ray prefix for deterministic relocation/classification, removing the `push ↔ relax` oscillator and freezing static probe offsets after settle, `-closest_front_dir` push, same-frame re-trace on relocation, `1/n` convergence ramp + `gi.cascades.hysteresis = 0.97` + `0.985` static visibility hysteresis, and uncrushed `chebyshev³` `conf`. **Not solved in general:** the patches still move in `level-street-day` (owner 2026-12-31, BG-692).
     - Added live console GI-only debug view: `gi.debug off|irradiance|diffuse|sky_vis`.
     - `ExposureMode::Standard` tuned (~0.6 stops darker indoors + snappier `6.0 / 3.0` stops/s indoor↔outdoor adaptation).
   - **Remaining before Stage 4c (O1 retirement):**
-    1. `GI-v2-1` (`level-gi-rooms`) re-check + indoor categorizer (`valley_fog` / `translucent_media` indoor haze).
-    2. Balmora real-town look + `ab gi.cascades.enabled false,true` perf measurement before switching `gi.cascades.enabled` on by default or retiring O1.
+    1. `GI-v2-1` (`level-gi-rooms`) re-check.
+    2. Outdoor fog indoors (`gi_air_vis.wesl`, `froxel_inject`, `cloud_composite`, `valley_march`, `translucent_media`, `render_sky`) — **FAIL / partial** (owner 2026-12-30, `level-hlaalu-gi`, 3 screenshots):
+       - **Thunderstorm indoors (`exposure.mode=auto`):** room is free of fog, but super dark / barely visible (`auto`); switching to `exposure.mode=standard` makes everything overblown.
+       - **Foggy weather indoors:** large patchy fog blobs still appear inside the room (around walls, windows, ceiling, and bed).
+       - **Foggy weather outdoors:** concentric circles/rings visible on the ground following the camera.
+       - **Rain indoors / not outdoors:** observed after cycling weather with the `C` key.
+       - **Patry local exposure & Single-source sky IBL:** both seem to work correctly, subtle visual difference in this scene.
+    3. Balmora real-town look + `ab gi.cascades.enabled false,true` perf measurement before switching `gi.cascades.enabled` on by default or retiring O1.

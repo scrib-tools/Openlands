@@ -167,6 +167,7 @@ arboard = { version = "3", default-features = false, features = ["wayland-data-c
 getrandom = { version = "0.4", default-features = false, features = ["std", "sys_rng"] }
 glamx = { version = "0.3", default-features = false, features = ["approx", "i32", "nalgebra", "nostd-libm", "std"] }
 naga = { version = "30", default-features = false, features = ["hlsl-out"] }
+nalgebra = { version = "0.35", default-features = false, features = ["alloc", "convert-glam033", "macros", "std"] }
 num-rational = { version = "0.4" }
 wgpu-core = { path = "../../vendor/wgpu-core", features = ["dx12", "fragile-send-sync-non-atomic-wasm", "metal", "portable-atomic", "renderdoc", "vulkan", "webgl", "wgsl"] }
 wgpu-core-deps-windows-linux-android = { version = "30", default-features = false, features = ["dx12", "renderdoc", "vulkan"] }
@@ -185,6 +186,7 @@ glamx = { version = "0.3", default-features = false, features = ["approx", "i32"
 libc = { version = "0.2", features = ["extra_traits"] }
 linux-raw-sys = { version = "0.12", default-features = false, features = ["auxvec", "elf", "errno", "general", "if_ether", "ioctl", "net", "netlink", "no_std", "prctl", "system", "xdp"] }
 naga = { version = "30", default-features = false, features = ["hlsl-out"] }
+nalgebra = { version = "0.35", default-features = false, features = ["alloc", "convert-glam033", "macros", "std"] }
 num-rational = { version = "0.4" }
 rustix-d585fab2519d2d1 = { package = "rustix", version = "0.38", features = ["event", "pipe", "process", "shm", "system", "thread"] }
 rustix-dff4ba8e3ae991db = { package = "rustix", version = "1", features = ["event", "net", "pipe", "process", "shm", "system", "time"] }
