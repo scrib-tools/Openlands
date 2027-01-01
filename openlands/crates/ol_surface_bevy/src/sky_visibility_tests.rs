@@ -171,6 +171,41 @@ fn the_undersides_are_drawn_and_taken_in_with_the_shelter_map() {
     }
 }
 
+/// While RT GI (`ol_sky_bevy::GiSkyOcclusionActive`) supplies 3D sky occlusion, legacy 2.5D O1
+/// `sky_visibility` stands down (zero GPU march, `uniform.sky == 0`, no `UndersideFrame`
+/// shadow capture) and resumes immediately if RT GI sky occlusion turns off.
+#[test]
+fn rt_gi_sky_occlusion_skips_o1_sky_visibility_and_underside_capture() {
+    let mut app = crate::tests::app();
+    app.add_plugins(TunablesPlugin);
+    app.insert_resource(ol_sky_bevy::GiSkyOcclusionActive(true));
+    app.world_mut().spawn((Camera::default(), SurfaceWeatherCamera, GlobalTransform::default(), DepthPrepass, Msaa::Off));
+    app.world_mut().spawn((Mesh3d::default(), GlobalTransform::from_xyz(3.0, 4.0, 0.0), InheritedVisibility::VISIBLE));
+    app.finish();
+    set(&mut app, &SKY_ENABLED, Value::Bool(true));
+    // Even with a debug view forcing shelter redraws, undersides must stay skipped while RT GI runs.
+    app.world_mut().resource_mut::<SurfaceDebug>().0 = ol_surface::view::DebugView::Exposure;
+    app.update();
+    app.update();
+    assert!(!app.world().resource::<SkyVisibilityWanted>().0, "O1 stands down while RT GI sky occlusion is active");
+    assert_eq!(app.world().resource::<SurfaceUniform>().sky, Vec4::ZERO, "O1 uniform cleared while RT GI runs");
+    assert!(app.world().resource::<UndersideFrame>().0.is_none(), "UndersideFrame skipped while RT GI runs");
+
+    // Flipping RT GI sky occlusion off restores O1 and triggers underside capture live.
+    app.world_mut().resource_mut::<ol_sky_bevy::GiSkyOcclusionActive>().0 = false;
+    let mut asked_below = false;
+    for _ in 0..2 * NEAR_LEVEL.refresh_frames {
+        app.update();
+        if app.world().resource::<UndersideFrame>().0.is_some() {
+            asked_below = true;
+            break;
+        }
+    }
+    assert!(app.world().resource::<SkyVisibilityWanted>().0, "O1 resumes when RT GI sky occlusion turns off");
+    assert!(app.world().resource::<SurfaceUniform>().sky.x > 0.0, "O1 uniform restored");
+    assert!(asked_below, "UndersideFrame capture resumes when RT GI turns off");
+}
+
 /// Flat ambient only. From above: open ground is as bright as with the switch off, the bottom of an alley is
 /// darker. From 2 m over the ground: under a roof without walls it is darker than in the open and
 /// brighter than in a closed room or under a roof that has no underside (one-sided, as a house without a

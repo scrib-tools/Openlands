@@ -11,8 +11,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use bevy_app::{App, Plugin, Update};
 use bevy_asset::{AssetApp, Assets, Handle, RenderAssetUsages, embedded_asset, load_embedded_asset};
 use bevy_camera::{Camera, MainPassResolutionOverride};
-use bevy_core_pipeline::core_3d::main_transparent_pass_3d;
-use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
+use bevy_core_pipeline::schedule::Core3d;
 use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_light::{AmbientLight, GlobalAmbientLight};
@@ -756,6 +755,7 @@ impl Plugin for ShorePlugin {
         let ground_window_shader = load_embedded_asset!(app, "shaders/shore_ground_window.wesl");
         let progress = app.world().resource::<ShoreProgress>().clone();
         let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+        ol_render_order_bevy::configure_frame_stages(render_app);
         render_app
             .insert_resource(progress)
             .insert_resource(ShoreShader(shader))
@@ -774,7 +774,7 @@ impl Plugin for ShorePlugin {
             .add_systems(Render, prepare.in_set(RenderSystems::PrepareBindGroups))
             .add_systems(RenderGraph, solve.after(RenderGraphSystems::Begin).before(RenderGraphSystems::Render))
             .add_systems(RenderGraph, spray_step.after(solve).before(RenderGraphSystems::Render))
-            .add_systems(Core3d, spray_draw.after(main_transparent_pass_3d).before(Core3dSystems::EarlyPostProcess));
+            .add_systems(Core3d, spray_draw.in_set(ol_render_order_bevy::FrameStage::PostTransparent));
         crate::level_map::register(app, level_map_shader);
     }
 }

@@ -63,8 +63,10 @@ get shadow maps (see [shadows](shadows.md)). Night readability comes from an amb
   (`ol_sky_bevy/src/proxy.rs`); GI reads a 64-light list (`ol_gi/src/lights.rs`).
 
 **Night vision** (off: `render.night_vision.enabled`; `mw_environment_bevy/src/look.rs`): in little light the picture turns bluer before the tone curve, as the eye sees it
-(`vendor/bevy_core_pipeline/src/tonemapping/night_vision.wesl`), and not at all once the eye is set for `none_ev`, so lamp-lit rooms keep their colours. **Steady highlights** (off:
+(`vendor/bevy_core_pipeline/src/tonemapping/night_vision.wesl`), and not at all once the eye is set for `none_ev`, so lamp-lit rooms keep their colours. **Steady highlights** (on in `scrib/base/records/tunables.ron`, neutral framework default off:
 `render.specular_aa.enabled`): a surface whose normal turns within a pixel counts as rougher, in `apply_pbr_lighting`; water has its own (def `OWN_SPECULAR_AA`). Both are values of the view: no shader to compile when they turn on.
+- **Local reflection probes & indoor specular protection.** `ol_sky_bevy/src/reflection_probes.rs` (`ReflectionProbe`, `BakeProbe`) captures 6 HDR faces in Bevy's Y-up `-Z` forward frame (`GlobalTransform`, floating-origin safe) into an `Rgba16Float` cubemap and attaches `(LightProbe, ParallaxCorrection::Auto, GeneratedEnvironmentMapLight)`. Vendored `openlands/vendor/bevy_pbr/src/light_probe/environment_map.wesl` tracks `view_sky_share` so `effective_sky_vis` occludes only the fallback outdoor sky map indoors while local interior `LightProbe` cubemaps stay at full strength.
+- **Forward+ foliage backlighting.** Directional diffuse-transmission surfaces (gated off for cloth `through_sharpness > 0`) add a forward-scattering Mie backlit lobe (`foliage_leaf_tint`, `directional_foliage_backlit` in `openlands/vendor/bevy_pbr/src/render/pbr_lighting.wesl`) with an `L * 0.05` shadow-fetch offset for thin leaves and a smooth cutoff fade across the last CSM cascade's far bound.
 
 ## Bevy features used
 

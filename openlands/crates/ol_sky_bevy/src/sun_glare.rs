@@ -15,7 +15,7 @@ use bevy_app::{App, PostUpdate};
 use bevy_asset::{Handle, embedded_asset, load_embedded_asset};
 use bevy_camera::{Camera, Camera3d, CameraUpdateSystems, MainPassResolutionOverride, Projection};
 use bevy_core_pipeline::FullscreenShader;
-use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
+use bevy_core_pipeline::schedule::Core3d;
 use bevy_ecs::prelude::*;
 use bevy_ecs::query::QueryItem;
 use bevy_math::{UVec2, Vec4};
@@ -133,11 +133,12 @@ pub(crate) fn build(app: &mut App) {
     embedded_asset!(app, "shaders/sun_glare.wesl");
     app.add_plugins(ExtractComponentPlugin::<SunGlare>::default());
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+    ol_render_order_bevy::configure_frame_stages(render_app);
     render_app
         .init_resource::<PipelineIds>()
         .add_systems(RenderStartup, bevy_render::init_gpu_resource::<GlarePipeline>)
         .add_systems(Render, (queue.in_set(RenderSystems::Queue), prepare.in_set(RenderSystems::PrepareBindGroups)))
-        .add_systems(Core3d, glare_pass.after(Core3dSystems::EarlyPostProcess).before(Core3dSystems::PostProcess));
+        .add_systems(Core3d, glare_pass.in_set(ol_render_order_bevy::FrameStage::SunGlare));
 }
 
 // -- main world ----------------------------------------------------------------

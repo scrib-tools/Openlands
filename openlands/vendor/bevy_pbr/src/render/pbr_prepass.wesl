@@ -137,7 +137,54 @@ fn fragment(
 }
 }
 
-        out.normal = vec4(normal * 0.5 + vec3(0.5), 1.0);
+        // openlands patch (own, GI reflections): pack perceptual_roughness into normal.a (Rgba16Float).
+@if(!MESHLET_MESH_MATERIAL_PASS && BINDLESS)
+        var perceptual_roughness = pbr_bindings::material_array[material_indices[slot].material].perceptual_roughness;
+@if(!MESHLET_MESH_MATERIAL_PASS && !BINDLESS)
+        var perceptual_roughness = pbr_bindings::material.perceptual_roughness;
+@if(MESHLET_MESH_MATERIAL_PASS)
+        var perceptual_roughness = 1.0;
+
+@if(VERTEX_UVS && !MESHLET_MESH_MATERIAL_PASS) {
+        if (flags & pbr_types::STANDARD_MATERIAL_FLAGS_METALLIC_ROUGHNESS_TEXTURE_BIT) != 0u {
+@if(STANDARD_MATERIAL_METALLIC_ROUGHNESS_UV_B && VERTEX_UVS_B) {
+            let mr_uv = (uv_transform * vec3(in.uv_b, 1.0)).xy;
+@if(BINDLESS)
+            let mr_texture = bindless_textures_2d[material_indices[slot].metallic_roughness_texture];
+@else
+            let mr_texture = pbr_bindings::metallic_roughness_texture;
+@if(BINDLESS)
+            let mr_sampler = bindless_samplers_filtering[material_indices[slot].metallic_roughness_sampler];
+@else
+            let mr_sampler = pbr_bindings::metallic_roughness_sampler;
+            let mr_sample = textureSampleBias(mr_texture, mr_sampler, mr_uv, view.mip_bias);
+            if (flags & pbr_types::STANDARD_MATERIAL_FLAGS_METALLIC_ROUGHNESS_RG_BIT) != 0u {
+                perceptual_roughness *= mr_sample.r;
+            } else {
+                perceptual_roughness *= mr_sample.g;
+            }
+}
+@elif(!STANDARD_MATERIAL_METALLIC_ROUGHNESS_UV_B && VERTEX_UVS_A) {
+            let mr_uv = (uv_transform * vec3(in.uv, 1.0)).xy;
+@if(BINDLESS)
+            let mr_texture = bindless_textures_2d[material_indices[slot].metallic_roughness_texture];
+@else
+            let mr_texture = pbr_bindings::metallic_roughness_texture;
+@if(BINDLESS)
+            let mr_sampler = bindless_samplers_filtering[material_indices[slot].metallic_roughness_sampler];
+@else
+            let mr_sampler = pbr_bindings::metallic_roughness_sampler;
+            let mr_sample = textureSampleBias(mr_texture, mr_sampler, mr_uv, view.mip_bias);
+            if (flags & pbr_types::STANDARD_MATERIAL_FLAGS_METALLIC_ROUGHNESS_RG_BIT) != 0u {
+                perceptual_roughness *= mr_sample.r;
+            } else {
+                perceptual_roughness *= mr_sample.g;
+            }
+}
+        }
+}
+
+        out.normal = vec4(normal * 0.5 + vec3(0.5), clamp(perceptual_roughness, 0.0, 1.0));
     } else {
         out.normal = vec4(in.world_normal * 0.5 + vec3(0.5), 1.0);
     }

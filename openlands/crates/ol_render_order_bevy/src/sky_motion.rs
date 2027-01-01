@@ -15,9 +15,8 @@ use bevy_app::{App, Plugin};
 use bevy_asset::{AssetServer, Handle, load_embedded_asset};
 use bevy_camera::{MainPassResolutionOverride, Viewport};
 use bevy_core_pipeline::FullscreenShader;
-use bevy_core_pipeline::core_3d::main_transparent_pass_3d;
 use bevy_core_pipeline::prepass::ViewPrepassTextures;
-use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
+use bevy_core_pipeline::schedule::Core3d;
 use bevy_ecs::prelude::*;
 use bevy_math::{Mat4, Vec4};
 use bevy_render::camera::ExtractedCamera;
@@ -70,13 +69,14 @@ impl Plugin for SkyMotionPlugin {
         bevy_asset::embedded_asset!(app, "sky_motion.wesl");
         app.init_resource::<SkyMotion>();
         let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+        crate::configure_frame_stages(render_app);
         render_app
             .init_resource::<SkyMotion>()
             .init_resource::<SkyMotionPrev>()
             .add_systems(ExtractSchedule, extract_switch)
             .add_systems(RenderStartup, init_pipeline)
             .add_systems(Render, prepare.in_set(RenderSystems::PrepareBindGroups))
-            .add_systems(Core3d, sky_motion_pass.after(main_transparent_pass_3d).before(Core3dSystems::EarlyPostProcess));
+            .add_systems(Core3d, sky_motion_pass.in_set(crate::FrameStage::SkyMotion));
     }
 }
 

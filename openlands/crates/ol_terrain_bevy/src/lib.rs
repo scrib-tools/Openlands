@@ -31,6 +31,7 @@ mod gpu_fill;
 mod material;
 mod params;
 pub mod rt_proxy;
+pub mod rvt;
 pub mod sand_maps;
 mod render;
 
@@ -89,6 +90,9 @@ use params::Params;
 pub use params::{HEIGHT_LEVELS, LAYER_LEVELS, MACRO_LEVELS};
 pub use render::{ClipmapWrites, TextureWrite};
 pub use ol_terrain;
+pub use ol_terrain::rvt::{
+    RvtSettings, TERRAIN_RVT_ENABLED, TERRAIN_RVT_PAGES_PER_FRAME, TERRAIN_RVT_SWITCH,
+};
 
 /// Default ground reflectance (Bevy scale, F0 = 0.16 x r²): 0.3, F0 0.0144, as the usual
 /// default for legacy assets without PBR maps. Lower than a measured dielectric's 0.5 (F0 0.04)
@@ -192,6 +196,8 @@ pub struct TerrainSettings {
     pub ground_window_margin_m: f32,
     /// Object-terrain blending (`blend.rs`).
     pub blend: BlendSettings,
+    /// BC7/BC5 terrain Runtime Virtual Texture cache (`rvt/`).
+    pub rvt: RvtSettings,
 }
 
 /// Which height clipmap levels shade the terrain (WG-LOD), written to `P_SHADE` each frame: normals,
@@ -646,6 +652,8 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &TERRAIN_BLEND_NOISE_CELL_M,
     &TERRAIN_BLEND_FADE_START,
     &TERRAIN_BLEND_MAX_DISTANCE_M,
+    &TERRAIN_RVT_ENABLED,
+    &TERRAIN_RVT_PAGES_PER_FRAME,
 ];
 
 /// Resolves the cliff rock layer index in `table` (preference list -> first `triplanar` layer -> none).
@@ -824,6 +832,7 @@ impl Default for TerrainSettings {
             sand_wind_steps: TERRAIN_SAND_WIND_STEPS.default_value(),
             ground_window_margin_m: TERRAIN_GROUND_WINDOW_MARGIN_M.default_value(),
             blend: BlendSettings::default(),
+            rvt: RvtSettings::default(),
         }
     }
 }
@@ -992,6 +1001,7 @@ impl Plugin for TerrainPlugin {
         load_shader_library!(app, "shaders/base_height.wesl");
         load_shader_library!(app, "shaders/far_shadow.wesl");
         load_shader_library!(app, "shaders/surface.wesl");
+        load_shader_library!(app, "shaders/rvt.wesl");
         load_shader_library!(app, "shaders/blend.wesl");
         // C4: the Swash sand look (verbatim library + its glue) and the startup bake of its maps.
         load_shader_library!(app, "shaders/terrain_sand.wesl");
@@ -1006,7 +1016,15 @@ impl Plugin for TerrainPlugin {
         let _ = app.add_tunable(&FAR_SHADOWS_ENABLED);
         // Read by the bake, from the same records; here so the console and the index show it.
         let _ = app.add_tunable(&ol_terrain::ground_shapes::GROUND_SHAPES);
-        app.add_feature_switch(&FAR_SHADOWS);
+        // Terrain RVT (BC7/BC5 ground cache): live toggle + per-frame page budget.
+        let _ = app
+            .add_tunable(&TERRAIN_RVT_ENABLED)
+            .bind_resource(|s: &mut TerrainSettings, v| s.rvt.enabled = v);
+        let _ = app
+            .add_tunable(&TERRAIN_RVT_PAGES_PER_FRAME)
+            .bind_resource(|s: &mut TerrainSettings, v| s.rvt.pages_per_frame = v);
+        app.add_feature_switch(&FAR_SHADOWS)
+            .add_feature_switch(&TERRAIN_RVT_SWITCH);
         app.add_plugins(MaterialPlugin::<TerrainMaterial>::default())
             .insert_resource(self.settings.clone())
             .init_resource::<TerrainDebug>()
@@ -1034,10 +1052,11 @@ impl Plugin for TerrainPlugin {
                 PostUpdate,
                 // `update_far_map` runs before `update_terrain` so `FarShadowMap::params`
                 // tracks any `TerrainOrigin` shift before `update_terrain` writes `P_FAR` (SH-11).
-                (setup_terrain, attach_sand_maps, canopy::attach_canopy, far_map::update_far_map, update_terrain, sync_layers_map, blend::sync_source)
+                (setup_terrain, rvt::attach_rvt_assets, attach_sand_maps, canopy::attach_canopy, far_map::update_far_map, update_terrain, sync_layers_map, blend::sync_source)
                     .chain()
                     .in_set(TerrainSystems::Update),
             );
+        rvt::build(app);
 
         if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
             render_app
@@ -1383,6 +1402,7 @@ fn setup_terrain(
     mut heights_map: ResMut<TerrainHeightsMap>,
     mut ground_window: ResMut<GroundWindow>,
     sand_maps: Res<SandMaps>,
+    (rvt_assets, mut rvt_main): (Option<Res<rvt::RvtAssets>>, Option<ResMut<rvt::RvtMain>>),
     mut field_rev: Local<u64>,
 ) {
     // The old state's patches and the query tiles it put in `TerrainHeightsMap` (edits stay).
@@ -1468,6 +1488,17 @@ fn setup_terrain(
     // and a bake): until then the material binds Bevy's fallback image, which the look never reads (it draws only
     // inside the window).
     let maps = if sand_maps.created { sand_maps.handles.clone() } else { SandMapHandles::default() };
+    let rvt_handles = if let Some(existing) = rvt_assets.as_deref() {
+        existing.clone()
+    } else {
+        let dummy = rvt::RvtAssets::new_dummy(&mut images, &mut buffers);
+        commands.insert_resource(dummy.clone());
+        dummy
+    };
+    if let Some(rvt_main) = rvt_main.as_deref_mut() {
+        rvt_main.terrain_rev = rvt_main.terrain_rev.wrapping_add(1);
+        rvt_main.invalidate_all = true;
+    }
     let ground = TerrainMaterial {
         params: params.clone(),
         heights: heights.clone(),
@@ -1491,6 +1522,10 @@ fn setup_terrain(
         canopy: false,
         canopy_cover: None,
         canopy_crowns: None,
+        rvt_params: rvt_handles.params,
+        rvt_albedo_height: rvt_handles.albedo_height,
+        rvt_normal: rvt_handles.normal,
+        rvt_surface: rvt_handles.surface,
     };
     let material = materials.add(ground.clone());
     // What the bake used where there is no source, for tiles that don't exist.
@@ -1937,7 +1972,7 @@ fn detail_params(settings: &TerrainSettings, max_height: f32) -> [f32; 4] {
 /// The terrain camera's place, and its viewport and projection for the pixel target (both optional).
 type TerrainView = (&'static GlobalTransform, Option<&'static Camera>, Option<&'static Projection>);
 
-#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+#[allow(clippy::too_many_arguments, clippy::too_many_lines, clippy::type_complexity)]
 fn update_terrain(
     mut commands: Commands,
     state: Option<ResMut<TerrainState>>,
@@ -1953,17 +1988,23 @@ fn update_terrain(
     ground_window: Option<Res<GroundWindow>>,
     mut buffers: ResMut<Assets<ShaderBuffer>>,
     mut edited: MessageReader<TerrainEdited>,
-    camera: Query<TerrainView, With<TerrainCamera>>,
-    (shading, mut shadings, sand_maps, canopy): (
+    camera: Query<(Entity, TerrainView), With<TerrainCamera>>,
+    (shading, mut shadings, sand_maps, canopy, rvt_assets, rvt_main): (
         Res<TerrainLayerShading>,
         Local<Vec<ol_terrain::LayerShading>>,
         Res<SandMaps>,
         Res<CanopyLayer>,
+        Option<Res<rvt::RvtAssets>>,
+        Option<ResMut<rvt::RvtMain>>,
     ),
 ) {
     let Some(mut state) = state else {
         if height_windows_out.active {
             *height_windows_out = TerrainHeightWindows::default();
+        }
+        if let Some(mut rvt_main) = rvt_main {
+            rvt_main.enabled = false;
+            rvt_main.assets = None;
         }
         return;
     };
@@ -1971,7 +2012,7 @@ fn update_terrain(
     if state.is_added() || shading.is_changed() {
         *shadings = layer_shadings(&state.table, &shading.0);
     }
-    let Some((cam, cam_view, projection)) = camera.iter().next() else {
+    let Some((cam_entity, (cam, cam_view, projection))) = camera.iter().next() else {
         if height_windows_out.active || height_windows_out.windows.iter().any(Option::is_some) {
             *height_windows_out = TerrainHeightWindows::default();
         }
@@ -2107,10 +2148,13 @@ fn update_terrain(
     }
 
     // 3. Edits invalidate the clipmap levels they touch.
+    let mut edited_any = false;
     for TerrainEdited(_) in edited.read() {
         state.height_windows = [None; HEIGHT_LEVELS];
         tiles_changed = true;
+        edited_any = true;
     }
+    let mut rvt_rects: Vec<(DVec2, DVec2)> = Vec::new();
 
     // 4. Clipmap uploads, one whole level move at a time, under the budget.
     let nothing_resident = state.height_windows.iter().all(Option::is_none);
@@ -2144,6 +2188,20 @@ fn update_terrain(
                 continue;
             }
             used += upload_level(state, edits, kind, level, old, new, &mut writes.0, &mut gpu_queue.0);
+            if settings.rvt.enabled {
+                let shift = u32::try_from(if kind == Kind::Height { level } else { level + 1 }).expect("small");
+                let spacing = 0.5 * f64::from(1u32 << shift);
+                for rect in clipmap::exposed(old, new) {
+                    #[allow(clippy::cast_precision_loss)]
+                    let lo = DVec2::new(rect.min[0] as f64 * spacing - 128.0, rect.min[1] as f64 * spacing - 128.0);
+                    #[allow(clippy::cast_precision_loss)]
+                    let hi = DVec2::new(
+                        (rect.min[0] + rect.size[0]) as f64 * spacing - 128.0,
+                        (rect.min[1] + rect.size[1]) as f64 * spacing - 128.0,
+                    );
+                    rvt_rects.push((lo, hi));
+                }
+            }
             match kind {
                 Kind::Height => state.height_windows[level] = Some(new),
                 Kind::Macro => state.macro_windows[level] = Some(new),
@@ -2353,6 +2411,39 @@ fn update_terrain(
     let windows_now = TerrainHeightWindows { active: true, origin: origin.0, windows: state.height_windows };
     if *height_windows_out != windows_now {
         *height_windows_out = windows_now;
+    }
+
+    if let Some(mut rvt_main) = rvt_main {
+        let cam_abs = cam_world.to_f64();
+        rvt_main.enabled = settings.rvt.enabled;
+        rvt_main.pages_per_frame = settings.rvt.pages_per_frame;
+        rvt_main.camera = Some(cam_entity);
+        rvt_main.eye_abs_xz = DVec2::new(cam_abs.x, cam_abs.z);
+        rvt_main.world_origin_abs_xz = DVec2::new(o_abs.x, o_abs.z);
+        if edited_any || debug.is_changed() || shading.is_changed() {
+            rvt_main.invalidate_all = true;
+        }
+        rvt_main.invalidations.extend(rvt_rects);
+        if let Some(rvt_assets) = rvt_assets.as_deref() {
+            rvt_main.allocated = rvt_assets.allocated;
+            rvt_main.compressed = rvt_assets.compressed;
+            rvt_main.atlas = rvt_assets.allocated.then_some(rvt_assets.atlas);
+            rvt_main.assets = Some(rvt::RvtAssetIds {
+                rvt_params: rvt_assets.params.id(),
+                rvt_albedo_height: rvt_assets.albedo_height.id(),
+                rvt_normal: rvt_assets.normal.id(),
+                rvt_surface: rvt_assets.surface.id(),
+                terrain_params: state.params.id(),
+                heights: state.heights.id(),
+                normals: state.normals.id(),
+                layer_ids: state.layer_ids.id(),
+                layer_weights: state.layer_weights.id(),
+                macro_albedo: state.macro_image.id(),
+                albedo_height: state.ground.albedo_height.id(),
+                normal: state.ground.normal.id(),
+                ao_roughness: state.ground.ao_roughness.id(),
+            });
+        }
     }
 
     *terrain_stats = TerrainStats {

@@ -27,16 +27,24 @@ fn far_slice_end(s: u32, slices: u32, reach: f32) -> f32 {
 }
 
 // The far weather between the camera and `d` along screen `uv`'s ray; `reach` 0: none.
+// Distance-linear trilinear Z remapping eliminates concentric Mach-band rings at quadratic slice shells.
 fn far_weather_at(volume: texture_3d<f32>, samp: sampler, uv: vec2<f32>, reach: f32, d: f32) -> FarColumn {
     if reach <= FAR_T0 || d <= FAR_T0 {
         return FarColumn(vec3(0.0), 1.0, vec3(0.0), d);
     }
     let depth = f32(textureDimensions(volume).z);
     let n = 0.5 * depth;
-    let c = sqrt(saturate((d - FAR_T0) / (reach - FAR_T0))) * n;
-    // Texel centres only: the halves never filter into each other.
-    let z = clamp(c - 0.5, 0.5, n - 0.5);
-    let k = saturate(c);
+    let u = sqrt(saturate((d - FAR_T0) / (reach - FAR_T0))) * n;
+    // Texel centres only (`0.5 .. n - 0.5`): the halves never filter into each other.
+    var z = 0.5;
+    var k = 1.0;
+    if u <= 1.0 {
+        k = u * u;
+    } else {
+        let s = min(floor(u), n - 1.0);
+        let t_d = saturate((u * u - s * s) / (2.0 * s + 1.0));
+        z = min(s - 0.5 + t_d, n - 0.5);
+    }
     let a = textureSampleLevel(volume, samp, vec3(uv, z / depth), 0.0);
     let b = textureSampleLevel(volume, samp, vec3(uv, (z + n) / depth), 0.0);
     let opacity = 1.0 - a.a;

@@ -158,6 +158,27 @@ pub const SINGLE_SUBMIT: Def<bool> = def!(bool "render.submit.single" = false)
     .group(Group::Lighting)
     .lifetime(Lifetime::Live);
 
+/// `render.submit.async_thread`: submit Vulkan frames on a dedicated `"Submission"` thread
+/// (`bevy::render::renderer::submission::set_async_submit`, ported from Oxide `0f3f098`), so the
+/// render thread begins extracting and preparing the next frame while wgpu submits and presents
+/// the previous one. Live. Same picture.
+// spec: openlands/docs/specs/frame-budget.md
+pub const ASYNC_SUBMIT: Def<bool> = def!(bool "render.submit.async_thread" = false)
+    .help("Submit Vulkan frames on a dedicated submission thread so the render thread starts the next frame sooner (vendored bevy_render)")
+    .source(Source::Industry("OxideEngine dedicated Submission thread (commit 0f3f098): moves wgpu submit and present off the render thread"))
+    .group(Group::Lighting)
+    .lifetime(Lifetime::Live);
+
+/// `render.submit.shared_encoders`: run render-graph sub-schedules on a single-threaded executor
+/// so consecutive `RenderContext` systems share one command encoder (`60 us` budget, ported from
+/// Oxide `0f3f098`), cutting submitted command buffers roughly 3x. Read at start.
+// spec: openlands/docs/specs/frame-budget.md
+pub const SHARED_ENCODERS: Def<bool> = def!(bool "render.submit.shared_encoders" = false)
+    .help("Share command encoders across ordered render passes using single-threaded render sub-schedules (vendored bevy_render); read at start")
+    .source(Source::Industry("OxideEngine shared RenderContext encoders (commit 0f3f098): ~3x fewer Vulkan command buffers submitted per frame"))
+    .group(Group::Lighting)
+    .lifetime(Lifetime::Restart);
+
 /// `render.cluster.keep_gpu_buffers`: the vendored `bevy_pbr` switch (own patch "GPU clustering buffers
 /// kept across frames", `bevy::pbr::set_keep_gpu_cluster_buffers`): each view keeps its GPU clustering
 /// buffers while the cluster count and index capacity hold, so only the offsets-and-counts list is zeroed
@@ -173,6 +194,8 @@ pub const KEEP_GPU_CLUSTER_BUFFERS: Def<bool> = def!(bool "render.cluster.keep_g
 /// This module's tunables.
 pub const TUNABLES: &[&dyn AnyDef] = &[
     &SINGLE_SUBMIT,
+    &ASYNC_SUBMIT,
+    &SHARED_ENCODERS,
     &BLOOM,
     &BLOOM_INTENSITY,
     &WATER_QUALITY,
@@ -298,5 +321,42 @@ mod tests {
         assert!(!running(&app), "off by default");
         set(&mut app, "render.bloom", "on");
         assert!(running(&app));
+    }
+
+    /// Slice 2.2: `render.submit.async_thread` (Live) and `render.submit.shared_encoders` (Restart)
+    /// are in `TUNABLES` and bind cleanly into `bevy::render::renderer::submission`.
+    #[test]
+    fn submit_async_and_shared_encoders_tunables_bind_and_toggle() {
+        use bevy_render::renderer::submission;
+        use ol_tunables_bevy::ol_tunables::Lifetime;
+
+        #[derive(Resource, Default)]
+        struct Seen(bool);
+
+        assert_eq!(ASYNC_SUBMIT.meta().lifetime, Lifetime::Live);
+        assert_eq!(SHARED_ENCODERS.meta().lifetime, Lifetime::Restart);
+        assert!(!ASYNC_SUBMIT.default_value());
+        assert!(!SHARED_ENCODERS.default_value());
+        assert!(TUNABLES.iter().any(|d| d.name() == "render.submit.async_thread"));
+        assert!(TUNABLES.iter().any(|d| d.name() == "render.submit.shared_encoders"));
+
+        let mut app = App::new();
+        app.add_plugins(TunablesPlugin).init_resource::<Seen>();
+        app.register_tunables(TUNABLES);
+        let _bound = app.add_tunable(&ASYNC_SUBMIT).bind_resource(|s: &mut Seen, on| {
+            s.0 = on;
+            submission::set_async_submit(on);
+        });
+        app.update();
+        assert!(!app.world().resource::<Seen>().0);
+        assert!(!submission::async_submit_enabled());
+
+        set(&mut app, "render.submit.async_thread", "true");
+        assert!(app.world().resource::<Seen>().0);
+        assert!(submission::async_submit_enabled());
+
+        set(&mut app, "render.submit.async_thread", "false");
+        assert!(!app.world().resource::<Seen>().0);
+        assert!(!submission::async_submit_enabled());
     }
 }

@@ -195,7 +195,8 @@ impl RenderResources {
             CompressedImageFormatSupport(CompressedImageFormats::from_features(device.features()));
 
         main_world.insert_resource(device.clone());
-        main_world.insert_resource(queue.clone());
+        // openlands patch (own, oxide: async submission): main-world queue copy never waits
+        main_world.insert_resource(queue.that_never_waits());
         main_world.insert_resource(adapter_info.clone());
         main_world.insert_resource(render_adapter.clone());
         main_world.insert_resource(compressed_image_format_support);

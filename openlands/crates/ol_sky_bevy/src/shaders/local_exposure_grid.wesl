@@ -2,6 +2,8 @@
 // (Patry, SIGGRAPH 2021, "Ghost of Tsushima"; exposure-tonemap.md Slice 3; lighting-v2.md Stage 4b).
 // CPU twin: `ol_sky::local_exposure`.
 
+import bevy_render::view::View;
+
 struct LocalExposureUniform {
     // x: highlight_contrast, y: shadow_contrast, z: detail, w: log2(middle_grey).
     params0: vec4<f32>,
@@ -15,6 +17,7 @@ struct LocalExposureUniform {
 @group(0) @binding(3) var<storage, read_write> grid_2d: array<atomic<u32>>;
 @group(0) @binding(4) var bilateral_out: texture_storage_3d<rgba16float, write>;
 @group(0) @binding(5) var gaussian_out: texture_storage_2d<rgba16float, write>;
+@group(0) @binding(6) var<uniform> view: View;
 
 // tunables: const (mirrors ol_sky::local_exposure::GRID_X/Y/Z)
 const GRID_X: u32 = 32u;
@@ -66,7 +69,9 @@ fn splat_grid(@builtin(global_invocation_id) gid: vec3<u32>) {
     if !(lum > 1e-6) {
         return;
     }
-    let log_lum = log2(lum);
+    // Include auto_exposure's GPU-written color_grading.exposure delta so both raster
+    // (pre_exposure=true) and --rt (pre_exposure=false) center log_lum on middle_grey.
+    let log_lum = log2(lum) + view.color_grading.exposure;
     let norm = saturate((log_lum - le.params1.y) * le.params1.z);
     let fixed_val = u32(norm * FIXED_SCALE + 0.5);
 

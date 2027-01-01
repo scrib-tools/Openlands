@@ -292,6 +292,8 @@ impl RenderDevice {
         map_mode: wgpu::MapMode,
         callback: impl FnOnce(Result<(), BufferAsyncError>) + Send + 'static,
     ) {
+        // openlands patch (own, oxide: async submission): wait for any in-flight submit that writes it
+        super::submission::wait();
         buffer.map_async(map_mode, callback);
     }
 

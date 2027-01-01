@@ -19,10 +19,18 @@ Everything else is unshadowed.
 - **Far-cascade hold (F3, 2026-11-15).** Cascades from index 1 keep last frame's padded fit and map until the camera
   moves 4 m, turns 3°, the sun moves 0.1° or 4 frames pass, or (F7, opt-in since SH-42: off by default) a skinned, morphed or moved caster can shadow its slice
   (`movers_shadow_slice`, cascades with texels up to `shadow.sun.hold.mover_texel_m` 0.10 m; `shadow.sun.hold.movers`): `hold_far_cascades` after Bevy's cascade build
-  (`openlands/crates/ol_sky_bevy/src/cascade_hold.rs:90`), render-side skip `skip_held_cascades` (`:162`), decision
+  (`openlands/crates/ol_sky_bevy/src/cascade_hold.rs`), render-side skip `skip_held_cascades`, decision
   logic Bevy-free in `ol_sky/src/cascade_hold.rs`. `shadow.sun.hold.spread`: two held cascades at their age limit take turns (`postponed`), so
   no frame redraws both. Walk -1.0 ms on 3 cascades (ledger perf 2026-11-16). Opt-in: one encoder
-  per cascade (F1, `SCRIB_CASCADE_ENCODERS=1`, `per_view_shadow_encoder_slot`, vendored `bevy_pbr/src/render/light.rs:3752`).
+  per cascade (F1, `SCRIB_CASCADE_ENCODERS=1`, `per_view_shadow_encoder_slot`, vendored `bevy_pbr/src/render/light.rs`).
+- **Cached static sun shadows (`shadow.sun.baked`, off by default, live, 2027-01-01).** `openlands/crates/ol_sky/src/baked_sun.rs`
+  (pure math/policy) and `openlands/crates/ol_sky_bevy/src/baked_sun/` (Bevy + render wiring, zero Bevy patches): cascade 0
+  stays live (stock Bevy, `shadow.sun.anchor` compatible), while cascades `1..N` bake static casters (`GpuBatchedMesh3d`,
+  terrain, static `Mesh3d`) at most 1 cascade per frame into persistent `Depth32Float` maps (`BAKE = 32 + cascade`), blit
+  cached depth via `lay_down.wesl` before `per_view_shadow_pass`, and draw only dynamic movers (`LIVE = 16 + cascade`) on
+  top. Static casters are collected only when a bake starts; `StaticCastersChanged` AABBs invalidate overlapping cells;
+  `big_space` floating-origin shifts rebase cached cells bit-exactly via `OriginShifts` without rebaking. While on,
+  `cascade_hold` yields cascades `>= 1`.
   The moon has its own 2 shorter cascades, shadows off until the sky says so (`lib.rs:473`, `write_light` `:654`).
   The sky turns sun shadows off in interiors and at night (`write_light`); sun and moon use `RenderLayers::none()` indoors.
 - **Stepped sun direction (BG-2, 2026-11-29, on).** `apply_lights` (`openlands/crates/ol_sky_bevy/src/lib.rs:782`) writes
@@ -193,7 +201,7 @@ Live tunables (`set <name> <value>` in the console, BRP `ol.tunables/set`, `--se
 `Mod`), `.fade_time_s`, `.hysteresis`, `.contact`, `.contact_max` (8), `.day_gate` (+ `.receiver_m`, `.contrast`),
 `.face_cull` (+ `.margin_deg`), `.batched_pass`, `.cache.enabled` (+ 11 `shadow.lamp.cache.*` policy values),
 `.atlas.enabled` (+ 14 `shadow.lamp.atlas.*` sizes/tiers/screen tiers/guard/kernel/max_lamps/handover values); sun `shadow.sun.cascades`,
-`.distance_m`, `.split_lambda`, `.overlap`, `.soft`, `.soft_size_texels`,
+`.distance_m`, `.split_lambda`, `.overlap`, `.soft`, `.soft_size_texels`, `.baked` (feature switch),
 `.gate` (+ `.contrast`, `.hysteresis`, `.fade_s`), `.step` (feature switch) + `.step_deg`; views `shadow.contact` (+ `.steps`, `.thickness_m`, `.length_m`),
 `shadow.filter` (auto|hardware|gaussian|temporal) + `.stable`, `render.ssao.quality`. Deprecated env aliases: `SCRIB_POINT_SHADOWS`,
 `_LAMP_CONTACT`, `_SHADOW_FILTER`, `_SSAO`, `_LAMP_DAY_GATE`, `_POINT_FACE_CULL`,

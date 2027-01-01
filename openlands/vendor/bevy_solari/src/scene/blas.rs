@@ -1,10 +1,13 @@
+use super::{extract::StandardMaterialAssets, RaytracingMesh3d};
 use alloc::collections::VecDeque;
 use bevy_asset::AssetId;
 use bevy_ecs::{
     resource::Resource,
-    system::{Res, ResMut},
+    system::{Query, Res, ResMut},
 };
+use bevy_material::AlphaMode;
 use bevy_mesh::{Indices, Mesh};
+use bevy_pbr::{MeshMaterial3d, StandardMaterial};
 use bevy_platform::collections::{HashMap, HashSet};
 use bevy_render::{
     diagnostic::{DiagnosticsRecorder, RecordDiagnostics},
@@ -16,6 +19,45 @@ use bevy_render::{
     render_resource::*,
     renderer::{RenderDevice, RenderQueue},
 };
+
+/// Whether a mesh's BLAS triangles are flagged opaque or non-opaque (for alpha-masked materials).
+///
+/// openlands patch (Renzora 0568699 / Bevy #25996): separate opaque and non-opaque BLAS builds per
+/// mesh so opaque meshes keep hardware-opaque fast trace while alpha-masked foliage/lattices enter
+/// the shader candidate alpha-test loop without forking `bevy_mesh`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum BlasOpacity {
+    /// `AccelerationStructureGeometryFlags::OPAQUE`: hardware commits hits without candidate tests.
+    Opaque,
+    /// `AccelerationStructureGeometryFlags::empty()`: hardware invokes shader alpha testing.
+    NonOpaque,
+}
+
+impl BlasOpacity {
+    pub(crate) fn from_material(material: &StandardMaterial) -> Self {
+        match material.alpha_mode {
+            AlphaMode::Mask(_) | AlphaMode::AlphaToCoverage => Self::NonOpaque,
+            _ => Self::Opaque,
+        }
+    }
+
+    fn geometry_flags(self) -> AccelerationStructureGeometryFlags {
+        match self {
+            Self::Opaque => AccelerationStructureGeometryFlags::OPAQUE,
+            Self::NonOpaque => AccelerationStructureGeometryFlags::empty(),
+        }
+    }
+}
+
+/// Cache key for [`BlasManager`]: one mesh can hold both an opaque and a non-opaque BLAS when
+/// shared across opaque and alpha-masked materials.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct BlasKey {
+    /// The mesh asset id.
+    pub mesh: AssetId<Mesh>,
+    /// Whether this BLAS was built with `OPAQUE` or non-opaque geometry flags.
+    pub opacity: BlasOpacity,
+}
 
 /// After compacting this many vertices worth of meshes per frame, no further BLAS will be compacted.
 /// Lower this number to distribute the work across more frames.
@@ -47,12 +89,14 @@ impl Default for BlasBuildBudget {
 
 #[derive(Resource, Default)]
 pub struct BlasManager {
-    blas: HashMap<AssetId<Mesh>, Blas>,
-    compaction_queue: VecDeque<(AssetId<Mesh>, u32, bool)>,
+    blas: HashMap<BlasKey, Blas>,
+    /// Raytracing-compatible meshes currently resident so non-opaque BLASes can be queued on demand.
+    compatible_meshes: HashSet<AssetId<Mesh>>,
+    compaction_queue: VecDeque<(BlasKey, u32, bool)>,
     /// openlands patch (own, lighting-v2 Stage 3b): FIFO queue of compatible meshes awaiting BLAS build.
-    pending_builds: VecDeque<AssetId<Mesh>>,
-    pending_set: HashSet<AssetId<Mesh>>,
-    changed: Vec<AssetId<Mesh>>,
+    pending_builds: VecDeque<BlasKey>,
+    pending_set: HashSet<BlasKey>,
+    changed: Vec<BlasKey>,
     /// BLAS that are pending deletion, one batch per TLAS build. The back batch collects
     /// retirements since the last build, and every batch ahead of it has one more build to wait
     /// out.
@@ -60,15 +104,15 @@ pub struct BlasManager {
 }
 
 impl BlasManager {
-    pub fn get(&self, mesh: &AssetId<Mesh>) -> Option<&Blas> {
-        self.blas.get(mesh)
+    pub fn get(&self, key: &BlasKey) -> Option<&Blas> {
+        self.blas.get(key)
     }
 
-    pub fn device_address(&self, mesh: &AssetId<Mesh>) -> Option<u64> {
-        self.blas.get(mesh)?.handle()
+    pub fn device_address(&self, key: &BlasKey) -> Option<u64> {
+        self.blas.get(key)?.handle()
     }
 
-    pub fn changed_meshes(&self) -> &[AssetId<Mesh>] {
+    pub fn changed_meshes(&self) -> &[BlasKey] {
         &self.changed
     }
 
@@ -83,19 +127,23 @@ impl BlasManager {
         }
     }
 
-    fn enqueue_build(&mut self, mesh: AssetId<Mesh>) {
-        if self.pending_set.insert(mesh) {
-            self.pending_builds.push_back(mesh);
+    fn enqueue_build(&mut self, key: BlasKey) {
+        if self.pending_set.insert(key) {
+            self.pending_builds.push_back(key);
         }
     }
 
-    fn cancel_build(&mut self, mesh: &AssetId<Mesh>) {
-        self.pending_set.remove(mesh);
+    fn cancel_build(&mut self, key: &BlasKey) {
+        self.pending_set.remove(key);
     }
 
-    /// Pops up to `budget` queued meshes whose vertex counts are provided by `vertex_count`.
+    /// Pops up to `budget` queued BLAS keys whose vertex counts are provided by `vertex_count`.
     /// Always pops at least one available mesh so a single large mesh never stalls the queue.
-    fn take_budgeted_builds<F>(&mut self, budget: BlasBuildBudget, mut vertex_count: F) -> Vec<AssetId<Mesh>>
+    fn take_budgeted_builds<F>(
+        &mut self,
+        budget: BlasBuildBudget,
+        mut vertex_count: F,
+    ) -> Vec<BlasKey>
     where
         F: FnMut(&AssetId<Mesh>) -> Option<u32>,
     {
@@ -103,45 +151,58 @@ impl BlasManager {
         let mut selected = Vec::new();
         let mut vertices = 0u32;
         while selected.len() < max_meshes {
-            let Some(mesh) = self.pending_builds.front().copied() else {
+            let Some(key) = self.pending_builds.front().copied() else {
                 break;
             };
-            if !self.pending_set.contains(&mesh) {
+            if !self.pending_set.contains(&key) {
                 self.pending_builds.pop_front();
                 continue;
             }
-            let Some(verts) = vertex_count(&mesh) else {
+            let Some(verts) = vertex_count(&key.mesh) else {
                 // Mesh was unloaded or is no longer allocated in `MeshAllocator`: drop it.
                 self.pending_builds.pop_front();
-                self.pending_set.remove(&mesh);
+                self.pending_set.remove(&key);
                 continue;
             };
-            if !selected.is_empty() && vertices.saturating_add(verts) > budget.max_vertices_per_frame {
+            if !selected.is_empty()
+                && vertices.saturating_add(verts) > budget.max_vertices_per_frame
+            {
                 break;
             }
             self.pending_builds.pop_front();
-            self.pending_set.remove(&mesh);
-            selected.push(mesh);
+            self.pending_set.remove(&key);
+            selected.push(key);
             vertices = vertices.saturating_add(verts);
         }
         selected
     }
 
-    fn insert(&mut self, mesh: AssetId<Mesh>, blas: Blas) {
-        if let Some(old) = self.blas.insert(mesh, blas) {
+    fn insert(&mut self, key: BlasKey, blas: Blas) {
+        if let Some(old) = self.blas.insert(key, blas) {
             self.retire(old);
         }
 
-        self.changed.push(mesh);
+        self.changed.push(key);
     }
 
-    fn remove(&mut self, mesh: AssetId<Mesh>) {
-        self.cancel_build(&mesh);
-        self.changed.push(mesh);
-
-        if let Some(removed) = self.blas.remove(&mesh) {
+    fn remove_key(&mut self, key: BlasKey) {
+        self.cancel_build(&key);
+        if let Some(removed) = self.blas.remove(&key) {
             self.retire(removed);
+            self.changed.push(key);
         }
+    }
+
+    fn remove_mesh(&mut self, mesh: AssetId<Mesh>) {
+        self.compatible_meshes.remove(&mesh);
+        self.remove_key(BlasKey {
+            mesh,
+            opacity: BlasOpacity::Opaque,
+        });
+        self.remove_key(BlasKey {
+            mesh,
+            opacity: BlasOpacity::NonOpaque,
+        });
     }
 
     fn retire(&mut self, blas: Blas) {
@@ -156,6 +217,8 @@ pub fn prepare_raytracing_blas(
     mut blas_manager: ResMut<BlasManager>,
     budget: Res<BlasBuildBudget>,
     extracted_meshes: Res<ExtractedAssets<RenderMesh>>,
+    instances: Query<(&RaytracingMesh3d, &MeshMaterial3d<StandardMaterial>)>,
+    material_assets: Res<StandardMaterialAssets>,
     mesh_allocator: Res<MeshAllocator>,
     render_device: Res<RenderDevice>,
     render_queue: Res<RenderQueue>,
@@ -169,13 +232,38 @@ pub fn prepare_raytracing_blas(
         .iter()
         .chain(extracted_meshes.modified.iter())
     {
-        blas_manager.remove(*asset_id);
+        blas_manager.remove_mesh(*asset_id);
     }
 
     // Queue newly extracted raytracing-compatible meshes instead of building all in one frame.
     for (asset_id, mesh) in &extracted_meshes.extracted {
         if is_mesh_raytracing_compatible(mesh) {
-            blas_manager.enqueue_build(*asset_id);
+            blas_manager.compatible_meshes.insert(*asset_id);
+            blas_manager.enqueue_build(BlasKey {
+                mesh: *asset_id,
+                opacity: BlasOpacity::Opaque,
+            });
+        }
+    }
+
+    // Queue non-opaque BLAS builds on demand for any instance using an alpha-masked material.
+    for (mesh, material) in &instances {
+        let mesh_id = mesh.id();
+        if !blas_manager.compatible_meshes.contains(&mesh_id) {
+            continue;
+        }
+        let Some(mat) = material_assets.get(&material.id()) else {
+            continue;
+        };
+        let opacity = BlasOpacity::from_material(mat);
+        if opacity == BlasOpacity::NonOpaque {
+            let key = BlasKey {
+                mesh: mesh_id,
+                opacity,
+            };
+            if blas_manager.get(&key).is_none() {
+                blas_manager.enqueue_build(key);
+            }
         }
     }
 
@@ -192,19 +280,19 @@ pub fn prepare_raytracing_blas(
     // Allocate new BLAS for the budgeted batch
     let blas_resources = selected
         .into_iter()
-        .filter_map(|asset_id| {
-            let vertex_slice = mesh_allocator.mesh_vertex_slice(&asset_id)?;
-            let index_slice = mesh_allocator.mesh_index_slice(&asset_id)?;
+        .filter_map(|key| {
+            let vertex_slice = mesh_allocator.mesh_vertex_slice(&key.mesh)?;
+            let index_slice = mesh_allocator.mesh_index_slice(&key.mesh)?;
 
             let (blas, blas_size) =
-                allocate_blas(&vertex_slice, &index_slice, &asset_id, &render_device);
+                allocate_blas(&vertex_slice, &index_slice, &key, &render_device);
 
-            blas_manager.insert(asset_id, blas);
+            blas_manager.insert(key, blas);
             blas_manager
                 .compaction_queue
-                .push_back((asset_id, blas_size.vertex_count, false));
+                .push_back((key, blas_size.vertex_count, false));
 
-            Some((asset_id, vertex_slice, index_slice, blas_size))
+            Some((key, vertex_slice, index_slice, blas_size))
         })
         .collect::<Vec<_>>();
 
@@ -215,7 +303,7 @@ pub fn prepare_raytracing_blas(
     // Build geometry into each BLAS
     let build_entries = blas_resources
         .iter()
-        .map(|(asset_id, vertex_slice, index_slice, blas_size)| {
+        .map(|(key, vertex_slice, index_slice, blas_size)| {
             let geometry = BlasTriangleGeometry {
                 size: blas_size,
                 vertex_buffer: vertex_slice.buffer,
@@ -227,7 +315,7 @@ pub fn prepare_raytracing_blas(
                 transform_buffer_offset: None,
             };
             BlasBuildEntry {
-                blas: &blas_manager.blas[asset_id],
+                blas: &blas_manager.blas[key],
                 geometry: BlasGeometries::TriangleGeometries(vec![geometry]),
             }
         })
@@ -260,10 +348,10 @@ pub fn compact_raytracing_blas(
     {
         meshes_processed += 1;
 
-        let (mesh, vertex_count, compaction_started) =
+        let (key, vertex_count, compaction_started) =
             blas_manager.compaction_queue.pop_front().unwrap();
 
-        let Some(blas) = blas_manager.get(&mesh) else {
+        let Some(blas) = blas_manager.get(&key) else {
             continue;
         };
 
@@ -273,7 +361,7 @@ pub fn compact_raytracing_blas(
 
         if blas.ready_for_compaction() {
             let compacted_blas = render_queue.compact_blas(blas);
-            blas_manager.insert(mesh, compacted_blas);
+            blas_manager.insert(key, compacted_blas);
 
             vertices_compacted += vertex_count;
             continue;
@@ -282,7 +370,7 @@ pub fn compact_raytracing_blas(
         // BLAS not ready for compaction, put back in queue
         blas_manager
             .compaction_queue
-            .push_back((mesh, vertex_count, true));
+            .push_back((key, vertex_count, true));
     }
 }
 
@@ -306,7 +394,7 @@ pub fn delete_raytracing_blas(
 fn allocate_blas(
     vertex_slice: &MeshBufferSlice,
     index_slice: &MeshBufferSlice,
-    asset_id: &AssetId<Mesh>,
+    key: &BlasKey,
     render_device: &RenderDevice,
 ) -> (Blas, BlasTriangleGeometrySizeDescriptor) {
     let blas_size = BlasTriangleGeometrySizeDescriptor {
@@ -314,14 +402,14 @@ fn allocate_blas(
         vertex_count: vertex_slice.range.len() as u32,
         index_format: Some(IndexFormat::Uint32),
         index_count: Some(index_slice.range.len() as u32),
-        flags: AccelerationStructureGeometryFlags::OPAQUE,
+        flags: key.opacity.geometry_flags(),
     };
 
     // TODO: If we ever introduce BLAS refits, we need to be aware of the TLAS double-buffer
     // to avoid invalidating the previous frame TLAS
     let blas = render_device.wgpu_device().create_blas(
         &CreateBlasDescriptor {
-            label: Some(&asset_id.to_string()),
+            label: Some(&key.mesh.to_string()),
             flags: AccelerationStructureFlags::PREFER_FAST_TRACE
                 | AccelerationStructureFlags::ALLOW_COMPACTION,
             update_mode: AccelerationStructureUpdateMode::Build,
@@ -360,18 +448,34 @@ mod tests {
         }
     }
 
+    fn opaque(n: u128) -> BlasKey {
+        BlasKey {
+            mesh: id(n),
+            opacity: BlasOpacity::Opaque,
+        }
+    }
+
+    fn non_opaque(n: u128) -> BlasKey {
+        BlasKey {
+            mesh: id(n),
+            opacity: BlasOpacity::NonOpaque,
+        }
+    }
+
     #[test]
     fn blas_budget_caps_meshes_and_vertices_per_frame() {
         let mut mgr = BlasManager::default();
         for i in 0..10 {
-            mgr.enqueue_build(id(i));
+            mgr.enqueue_build(opaque(i));
         }
         // Deduping an already queued mesh does not duplicate it.
-        mgr.enqueue_build(id(0));
+        mgr.enqueue_build(opaque(0));
         assert_eq!(mgr.pending_build_count(), 10);
 
-        // Cancel mesh 1 before its turn.
-        mgr.remove(id(1));
+        // Cancel mesh 1 (including both opaque and non-opaque entries) before its turn.
+        mgr.enqueue_build(non_opaque(1));
+        assert_eq!(mgr.pending_build_count(), 11);
+        mgr.remove_mesh(id(1));
         assert_eq!(mgr.pending_build_count(), 9);
 
         let budget = BlasBuildBudget {
@@ -380,7 +484,7 @@ mod tests {
         };
         // Frame 1: 1000 + 1000 = 2000 <= 2500, 3rd would exceed 2500 -> takes 2 (id 0, id 2).
         let b1 = mgr.take_budgeted_builds(budget, |_| Some(1_000));
-        assert_eq!(b1, vec![id(0), id(2)]);
+        assert_eq!(b1, vec![opaque(0), opaque(2)]);
         assert_eq!(mgr.pending_build_count(), 7);
 
         // Giant mesh (5000 > 2500) still makes forward progress as the first mesh of its batch.
@@ -391,12 +495,12 @@ mod tests {
                 Some(1_000)
             }
         });
-        assert_eq!(b2, vec![id(3)]);
+        assert_eq!(b2, vec![opaque(3)]);
         assert_eq!(mgr.pending_build_count(), 6);
 
         // Unloaded mesh (None) is dropped cleanly without counting against the budget.
         let b3 = mgr.take_budgeted_builds(budget, |m| if *m == id(4) { None } else { Some(500) });
-        assert_eq!(b3, vec![id(5), id(6), id(7)]);
+        assert_eq!(b3, vec![opaque(5), opaque(6), opaque(7)]);
         assert_eq!(mgr.pending_build_count(), 2);
     }
 }

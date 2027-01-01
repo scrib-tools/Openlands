@@ -54,6 +54,7 @@ struct Froxels {
     // Bit 0: per-froxel sample rotation, history read at the froxel centre
     // (`ol_atmos::FroxelJitter::PerFroxel`; clear: `jitter` as is). Bit 1: the
     // history is clipped to the neighbourhood (`FroxelSettings::clamp`).
+    // Bit 2: clamp froxel injection against single-sample scene depth.
     flags: u32,
     // The terrain far shadow's rule (`ol_atmos_bevy::FarShadowShape`, the `sky.far_shadow.*`
     // tunables): penumbra per meter of occluder distance, its floor (m), bias (m), bias per meter
@@ -63,6 +64,10 @@ struct Froxels {
     far_fade: f32,
     // This frame's exposure over the one the history volume was stored at (`ol_atmos::StoredExposure`).
     history_exposure: f32,
+    // Perspective near plane (`view.clip_from_view[3][2]`) for reverse-Z depth reconstruction.
+    depth_near: f32,
+    // Active viewport size packed as `(width & 0xFFFF) | ((height & 0xFFFF) << 16)`.
+    depth_size_packed: u32,
     fog: Fog,
     lights: array<FogLight, MAX_FOG_LIGHTS>,
 };
@@ -89,13 +94,28 @@ fn froxel_ray(fx: Froxels, uv: vec2<f32>) -> vec3<f32> {
 // The integrated fog (rgb: in-scattered light, pre-exposed; a:
 // transmittance) between the camera and distance `d` (≤ `far`) through
 // screen `uv`. Texel s of the integrated volume holds the integral to the
-// far boundary of slice s. Transparent materials call this too.
+// far boundary of slice s. Distance-linear trilinear Z remapping eliminates
+// concentric Mach-band rings at exponential slice boundaries. Transparent materials call this too.
 fn froxel_fog(fx: Froxels, volume: texture_3d<f32>, samp: sampler, uv: vec2<f32>, d: f32) -> vec4<f32> {
+    if d <= 0.0 {
+        return vec4(0.0, 0.0, 0.0, 1.0);
+    }
     let n = fx.size.z;
+    let d0_end = slice_distance(fx, 1.0 / n);
+    if d <= d0_end {
+        let v0 = textureSampleLevel(volume, samp, vec3(uv, 0.5 / n), 0.0);
+        let t_d = saturate(d / max(d0_end, 1e-6));
+        let tr = pow(max(v0.a, 1e-6), t_d);
+        let scale = select(t_d, (1.0 - tr) / max(1.0 - v0.a, 1e-6), v0.a < 0.9999);
+        return vec4(v0.rgb * scale, tr);
+    }
     let c = slice_coord(fx, d) * n;
-    let v = textureSampleLevel(volume, samp, vec3(uv, max(c - 0.5, 0.5) / n), 0.0);
-    // Inside the first slice: from nothing at the camera.
-    return mix(vec4(0.0, 0.0, 0.0, 1.0), v, saturate(c));
+    let s = min(floor(c), n - 1.0);
+    let d_prev = slice_distance(fx, s / n);
+    let d_next = slice_distance(fx, (s + 1.0) / n);
+    let t_d = saturate((d - d_prev) / max(d_next - d_prev, 1e-6));
+    let z = min(s - 0.5 + t_d, n - 0.5) / n;
+    return textureSampleLevel(volume, samp, vec3(uv, z), 0.0);
 }
 
 // A cloud (premultiplied radiance; a transmittance) inside the fog column: `full` is the fog to the

@@ -48,6 +48,8 @@ pub const TUNABLES: &[&dyn AnyDef] =
         &crate::warmup::WORDS_AFTER_S,
         &crate::warmup::DRIVER_CACHE,
         &crate::warmup::DRIVER_CACHE_MAX_MIB,
+        &crate::warmup::SHADER_CACHE,
+        &crate::warmup::SHADER_CACHE_MAX_MIB,
         &crate::terrain_blend::TERRAIN_BLEND_MIN_HEIGHT_M,
         &crate::reset::CELL_CAP,
         &crate::reset::EPHEMERAL_SETTLED_H,

@@ -54,8 +54,8 @@ pub use wgpu::{
     MeshPipelineDescriptor as RawMeshPipelineDescriptor, MeshState as RawMeshState,
     MipmapFilterMode, MultisampleState, Operations, Origin3d, PipelineCompilationOptions,
     PipelineLayout, PipelineLayoutDescriptor, PollType, PolygonMode, PrimitiveState,
-    PrimitiveTopology, RenderPassColorAttachment, RenderPassDepthStencilAttachment,
-    RenderPassDescriptor, RenderPipelineDescriptor as RawRenderPipelineDescriptor,
+    PrimitiveTopology, QuerySet, QuerySetDescriptor, QueryType, RenderPassColorAttachment, // openlands patch (own, oxide: gpu_frame)
+    RenderPassDepthStencilAttachment, RenderPassDescriptor, RenderPipelineDescriptor as RawRenderPipelineDescriptor,
     Sampler as WgpuSampler, SamplerBindingType, SamplerDescriptor, ShaderModule,
     ShaderModuleDescriptor, ShaderSource, ShaderStages, StencilFaceState, StencilOperation,
     StencilState, StorageTextureAccess, StoreOp, TaskState as RawTaskState, TexelCopyBufferInfo,

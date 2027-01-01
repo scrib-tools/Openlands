@@ -379,6 +379,82 @@ fn an_empty_redraw_is_asked_for_again() {
     assert_eq!(redraws(), 2);
 }
 
+/// Rain occlusion uses its own `DepthViewAnchor`, so it still captures and commits even when no
+/// `DirectionalLight` exists or when storm/night `sun_gate` disables directional shadow maps.
+#[test]
+fn occlusion_runs_without_shadowed_directional_light() {
+    use bevy_camera::{Camera, Camera3d};
+    use bevy_light::DirectionalLight;
+    use bevy_transform::components::GlobalTransform;
+    use ol_sky_bevy::sun_view::SunViewReport;
+    for spawn_unshadowed_sun in [false, true] {
+        let mut app = App::new();
+        app.insert_resource(Assets::<bevy_image::Image>::default());
+        let rain = PrecipSlot { intensity: 0.7, wind_follow: 0.0, ..PrecipSlot::default() };
+        app.insert_resource(Precip { slots: [Some(rain), None], ..Precip::default() });
+        occlusion::build(&mut app);
+        app.insert_resource(SunViewReport::<occlusion::Frame>::new(false));
+        if spawn_unshadowed_sun {
+            app.world_mut().spawn(DirectionalLight { shadow_maps_enabled: false, ..Default::default() });
+        }
+        app.world_mut().spawn((Camera::default(), Camera3d::default(), GlobalTransform::default()));
+        app.update();
+        assert_eq!(app.world().resource::<PrecipOcclusionStats>().redraws, 1, "requested without sun shadows ({spawn_unshadowed_sun})");
+        app.update();
+        assert!((app.world().resource::<PrecipOcclusion>().params.x - 1.0).abs() < 1e-6, "committed once Drawn");
+    }
+}
+
+/// Double-buffering holds the previous front image and matrix while a recenter redraw is `Waiting`,
+/// swapping cleanly to the back image + new matrix only when `Capture::Drawn` arrives.
+#[test]
+fn occlusion_double_buffer_holds_front_until_drawn() {
+    use bevy_camera::{Camera, Camera3d};
+    use bevy_transform::components::GlobalTransform;
+    use ol_sky_bevy::sun_view::{Capture, SunViewReport};
+    let mut app = App::new();
+    app.insert_resource(Assets::<bevy_image::Image>::default());
+    let rain = PrecipSlot { intensity: 0.8, wind_follow: 0.0, ..PrecipSlot::default() };
+    app.insert_resource(Precip { slots: [Some(rain), None], ..Precip::default() });
+    occlusion::build(&mut app);
+    let report = SunViewReport::<occlusion::Frame>::new(true);
+    app.insert_resource(report.clone());
+    let cam = app.world_mut().spawn((Camera::default(), Camera3d::default(), GlobalTransform::default())).id();
+
+    // First capture requested into back buffer; front stays invalid (params.x == 0) while Waiting.
+    app.update();
+    assert_eq!(app.world().resource::<PrecipOcclusionStats>().redraws, 1);
+    assert_eq!(app.world().resource::<PrecipOcclusion>().params.x, 0.0);
+    report.tell(1, Capture::Waiting);
+    app.update();
+    assert_eq!(app.world().resource::<PrecipOcclusion>().params.x, 0.0);
+
+    // Drawn -> swaps front buffer and commits first matrix.
+    report.tell(1, Capture::Drawn);
+    app.update();
+    let first_img = app.world().resource::<PrecipOcclusion>().image.id();
+    let first_clip = app.world().resource::<PrecipOcclusion>().clip_from_world;
+    assert_eq!(app.world().resource::<PrecipOcclusion>().params.x, 1.0);
+
+    // Move camera past RECENTER_M -> requests serial 2 into the other image, keeps first_img & first_clip while Waiting.
+    *app.world_mut().get_mut::<GlobalTransform>(cam).unwrap() = GlobalTransform::from_xyz(20.0, 0.0, 0.0);
+    app.update();
+    assert_eq!(app.world().resource::<PrecipOcclusionStats>().redraws, 2);
+    assert_eq!(app.world().resource::<PrecipOcclusion>().image.id(), first_img);
+    assert_eq!(app.world().resource::<PrecipOcclusion>().clip_from_world, first_clip);
+
+    report.tell(2, Capture::Waiting);
+    app.update();
+    assert_eq!(app.world().resource::<PrecipOcclusion>().image.id(), first_img);
+    assert_eq!(app.world().resource::<PrecipOcclusion>().clip_from_world, first_clip);
+
+    // Drawn -> swaps to the back image and commits the new matrix.
+    report.tell(2, Capture::Drawn);
+    app.update();
+    assert_ne!(app.world().resource::<PrecipOcclusion>().image.id(), first_img);
+    assert_ne!(app.world().resource::<PrecipOcclusion>().clip_from_world, first_clip);
+}
+
 /// Switched off in a running game, neither system runs, nothing is drawn and no map is asked for; switched on it all comes
 /// back, with a new map though the camera never moved. The weather's own state is not touched.
 #[test]

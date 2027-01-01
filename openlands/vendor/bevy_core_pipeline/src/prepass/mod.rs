@@ -56,7 +56,8 @@ use bevy_render::{
     texture::ColorAttachment,
 };
 
-pub const NORMAL_PREPASS_FORMAT: TextureFormat = TextureFormat::Rgb10a2Unorm;
+// openlands patch (own, GI reflections): Rgba16Float stores perceptual_roughness in .a at full precision.
+pub const NORMAL_PREPASS_FORMAT: TextureFormat = TextureFormat::Rgba16Float;
 pub const MOTION_VECTOR_PREPASS_FORMAT: TextureFormat = TextureFormat::Rg16Float;
 
 /// If added to a [`bevy_camera::Camera3d`] then depth values will be copied to a separate texture available to the main pass.
@@ -117,6 +118,15 @@ pub struct PreviousViewUniforms {
 #[derive(Component)]
 pub struct PreviousViewUniformOffset {
     pub offset: u32,
+}
+
+/// openlands patch (own, RO-6): render-res reactive mask (`R8Unorm`) populated by translucent
+/// passes (e.g. precipitation in `FrameStage::TranslucentMotion`) and consumed by DLSS Super
+/// Resolution (`bias`) / Ray Reconstruction (`responsivity_mask`).
+#[derive(Component, Clone)]
+pub struct ViewReactiveMask {
+    pub view: TextureView,
+    pub written: bool,
 }
 
 /// Textures that are written to by the prepass.

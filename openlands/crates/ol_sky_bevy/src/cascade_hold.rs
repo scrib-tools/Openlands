@@ -124,8 +124,10 @@ pub(crate) fn finish(app: &mut App) {
 
 /// Replaces held-index cascades with `ol_sky`'s padded fit, held or fresh, and with the texel grid anchored at the camera
 /// (`shadow.sun.anchor`) every other one with its own fit on that grid.
+#[allow(clippy::too_many_arguments, reason = "Bevy system parameters")]
 pub fn hold_far_cascades(
     config: Res<SunCascadeHold>,
+    baked: Option<Res<crate::BakedSunShadows>>,
     map: Option<Res<DirectionalLightShadowMap>>,
     views: Query<(&GlobalTransform, &Projection)>,
     mut lights: Query<(Entity, &GlobalTransform, &DirectionalLight, &CascadeShadowConfig, &mut Cascades)>,
@@ -135,12 +137,16 @@ pub fn hold_far_cascades(
 ) {
     held.0.clear();
     let config = config.0;
-    let (true, Some(map)) = (config.enabled || config.anchor, map) else {
+    let baked_on = baked.is_some_and(|b| b.enabled);
+    // When `shadow.sun.baked` owns cascades 1..N, only cascade 0 (if `shadow.sun.anchor` is on)
+    // is handled here; far-cascade hold stands down completely.
+    let active = if baked_on { config.anchor } else { config.enabled || config.anchor };
+    let (true, Some(map)) = (active, map) else {
         captures.clear();
         return;
     };
-    let hold_from = if config.enabled { config.hold_from } else { usize::MAX };
-    let movers: Vec<MoverSphere> = if config.movers {
+    let hold_from = if config.enabled && !baked_on { config.hold_from } else { usize::MAX };
+    let movers: Vec<MoverSphere> = if config.movers && !baked_on {
         movers
             .iter()
             .filter(|(_, _, visible)| visible.get())
@@ -165,6 +171,9 @@ pub fn hold_far_cascades(
             let world_from_view = camera_transform.to_matrix();
             let mut redrawn = false;
             for (index, cascade) in view_cascades.iter_mut().enumerate().skip(if config.anchor { 0 } else { hold_from }) {
+                if baked_on && index >= 1 {
+                    break;
+                }
                 let Some(&far) = cascade_config.bounds.get(index) else { continue };
                 // Bevy's near bounds: the minimum distance, then the previous far bound less the overlap.
                 let near = if index == 0 { cascade_config.minimum_distance } else { overlap * cascade_config.bounds[index - 1] };

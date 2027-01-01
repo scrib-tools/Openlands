@@ -211,12 +211,18 @@ fn composite(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
         let ambient = textureLoad(fog_light, vec2(0, 0), 0).rgb * fog.ambient;
         let src = fog.albedo * (sun + ambient) * view.exposure;
         var fog_eff = fog;
-        // When froxels are off (analytic near-field height fog), occlude outdoor fog density
-        // (both inscattering and extinction) inside enclosed buildings covered by DDGI probes.
-        if !sky && froxels.enabled == 0u && gi_air_on() {
-            let air_vis = gi_segment_fog_visibility(view.world_position, rd, d);
-            fog_eff.height_density *= air_vis;
-            fog_eff.bank_density *= air_vis;
+        // Occlude outdoor analytic fog inside enclosed buildings covered by DDGI probes: the whole
+        // segment when froxels are off, and the analytic tail past `froxels.far` when on.
+        if !sky && gi_air_on() {
+            if froxels.enabled == 0u {
+                let air_vis = gi_segment_fog_visibility(view.world_position, rd, d);
+                fog_eff.height_density *= air_vis;
+                fog_eff.bank_density *= air_vis;
+            } else if d > froxels.far {
+                let air_vis = gi_segment_fog_visibility(view.world_position + rd * froxels.far, rd, d - froxels.far);
+                fog_eff.height_density *= air_vis;
+                fog_eff.bank_density *= air_vis;
+            }
         }
         let h_cam = r - clouds.inner_radius;
         let ratio = bank / bank_w;

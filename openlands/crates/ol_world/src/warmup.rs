@@ -54,3 +54,20 @@ pub const DRIVER_CACHE_MAX_MIB: Def<u32> = def!(count "stream.warmup.driver_cach
     .unit(Unit::Count)
     .help("MiB the file of compiled shaders may take on disk; over it, the file is deleted and the next start fills a new one")
     .source(Source::Guess);
+
+/// `stream.warmup.shader_cache`: composed WESL shaders are kept in a file of ours
+/// ([`crate::shader_cache`]) so later launches skip WESL parsing and linking.
+// spec: openlands/docs/specs/pipeline-warmup.md
+// cost: none (startup WESL composition disk cache only; zero steady-state frame cost)
+pub const SHADER_CACHE: Def<bool> = def!(bool "stream.warmup.shader_cache" = true)
+    .help("Keeps composed WESL shaders on disk so later starts skip WESL composition; counts from the next start")
+    .source(Source::Industry("Oxide ComposedShaders disk cache (commit 0f3f098); docs/ledger/perf.md 2026-12-26: 41-58 s of WESL front-end work repeated on every launch"));
+
+/// `stream.warmup.shader_cache_max_mib`: a composed-shader cache file over this is removed and
+/// rebuilt from scratch on the next launch.
+// spec: openlands/docs/specs/pipeline-warmup.md
+pub const SHADER_CACHE_MAX_MIB: Def<u32> = def!(count "stream.warmup.shader_cache_max_mib" = 128)
+    .range(16, 512)
+    .unit(Unit::Count)
+    .help("MiB the file of composed WESL shaders may take on disk; over it, the file is deleted and the next start fills a new one")
+    .source(Source::Guess);

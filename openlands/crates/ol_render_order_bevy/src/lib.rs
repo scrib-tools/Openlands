@@ -43,11 +43,13 @@ mod medium;
 mod passes;
 mod scene_depth;
 mod sky_motion;
+pub use bevy_core_pipeline::core_3d::CORE_3D_DEPTH_FORMAT;
+pub use bevy_core_pipeline::prepass::ViewReactiveMask;
 pub use fog::{NO_FOG, TranslucentFog, froxel_fog_lookup_text, particle_fog_text};
 pub use landing::{Landing, LandingMap, landing_depth_text};
 pub use light::{DeckShare, Lamp, LightItem, LightTransmittance, SkyIrradiance, lamp_light, lamp_light_text, light_of, light_pairs, strongest, view_ambient};
 pub use medium::{EyeMedium, MEDIUM_NONE, MEDIUM_PLANE, MEDIUM_TEXELS, MEDIUM_WHOLE, NO_MEDIUM, TranslucentMedium, ViewMedium, medium_texels};
-pub use passes::{PassStage, add_pass};
+pub use passes::{FrameStage, PassStage, add_pass, assert_frame_order, configure_frame_stages};
 pub use scene_depth::SceneDepth;
 pub use sky_motion::{SkyMotion, SkyMotionPlugin};
 
@@ -125,6 +127,7 @@ impl Plugin for RenderOrderPlugin {
         }
         app.add_plugins(SkyMotionPlugin);
         let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+        configure_frame_stages(render_app);
         render_app.init_resource::<ExtractedBands>().add_systems(ExtractSchedule, extract_bands).add_systems(
             Render,
             apply_bands.in_set(RenderSystems::PhaseSort).before(sort_phase_system::<Transparent3d>),
@@ -134,6 +137,9 @@ impl Plugin for RenderOrderPlugin {
     fn finish(&self, app: &mut App) {
         scene_depth::finish(app);
         landing::finish(app);
+        if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
+            passes::anchor_night_after_render_sky(render_app, &[]);
+        }
     }
 }
 

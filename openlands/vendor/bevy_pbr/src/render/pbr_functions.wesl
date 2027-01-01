@@ -867,17 +867,48 @@ fn apply_pbr_lighting(
         // gets its own gate (a leaf's sunlit side skips it, its shaded side fetches it).
         let transmitted_light_contrib =
             lighting::directional_light(i, &transmissive_lighting_input, enable_diffuse);
+        // openlands patch (ported from Oxide `foliage_light.wesl` @ 0f3f098, MIT/Apache-2.0):
+        // Forward+ foliage backlit Mie lobe (gated off for cloth `through_sharpness > 0`),
+        // fading smoothly to 0 at the last CSM cascade's far bound so distant trees never glow
+        // inside mountain shadows.
+        var is_cloth_through = false;
+        @if(STANDARD_MATERIAL_LIGHT_THROUGH)
+        is_cloth_through = in.material.through_sharpness > 0.0;
+        var cascade_fade = 1.0;
+        let num_cascades = (*light).num_cascades;
+        if (num_cascades > 0u) {
+            let far = (*light).cascades[num_cascades - 1u].far_bound;
+            cascade_fade = 1.0 - smoothstep(far * 0.7, far, -view_z);
+        }
+        var backlit_contrib = vec3<f32>(0.0);
+        if (!is_cloth_through && enable_diffuse && diffuse_transmission > 0.0 && cascade_fade > 0.0) {
+            let leaf_tint = lighting::foliage_leaf_tint(output_color.rgb, metallic)
+                * (1.0 - specular_transmission) * diffuse_transmission;
+            backlit_contrib = lighting::directional_foliage_backlit(
+                i,
+                in.world_position.xyz,
+                in.N,
+                in.V,
+                leaf_tint,
+            ) * cascade_fade;
+        }
         var transmitted_shadow: f32 = 1.0;
-        let transmitted_lit = any(transmitted_light_contrib != vec3(0.0));
+        let transmitted_lit = any((transmitted_light_contrib + backlit_contrib) != vec3(0.0));
         if (transmitted_lit && (in.flags & (MESH_FLAGS_SHADOW_RECEIVER_BIT | MESH_FLAGS_TRANSMITTED_SHADOW_RECEIVER_BIT)) == (MESH_FLAGS_SHADOW_RECEIVER_BIT | MESH_FLAGS_TRANSMITTED_SHADOW_RECEIVER_BIT)
                 && (view_bindings::lights.directional_lights[i].flags & mesh_view_types::DIRECTIONAL_LIGHT_FLAGS_SHADOWS_ENABLED_BIT) != 0u) {
-            transmitted_shadow = shadows::fetch_directional_shadow(i, diffuse_transmissive_lobe_world_position, -in.world_normal, view_z, in.frag_coord.xy);
+            let L = (*light).direction_to_light.xyz;
+            let shadow_pos = select(
+                diffuse_transmissive_lobe_world_position + vec4<f32>(L * 0.05, 0.0),
+                diffuse_transmissive_lobe_world_position,
+                is_cloth_through,
+            );
+            transmitted_shadow = shadows::fetch_directional_shadow(i, shadow_pos, -in.world_normal, view_z, in.frag_coord.xy);
             // openlands patch (own, CW-8: directional shadow fade): the material's own term shades the light through
             // it too (tree pictures).
             transmitted_shadow *= mix(1.0, in.directional_shadow_factor, view_bindings::lights.directional_lights[i].shadow_fade);
         }
 
-        transmitted_light += transmitted_light_contrib * transmitted_shadow;
+        transmitted_light += (transmitted_light_contrib + backlit_contrib) * transmitted_shadow;
 }
     }
 
@@ -954,15 +985,18 @@ fn apply_pbr_lighting(
     var gi_sky_vis = 1.0;
     var gi_debug_irr = vec3(0.0);
     var gi_debug_sky = 1.0;
+    var gi_debug_ao = diffuse_occlusion;
     var gi_debug_valid = false;
     @if(GI_PROBES)
     if (!found_diffuse_indirect) {
         // Opaque surfaces take the final gather while it runs (gi-final-gather.md); the rest, the probes.
         var gi = gi_probes::GiProbeSample(vec3(0.0), 1.0, false);
+        var gi_from_gather = false;
         if (sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_OPAQUE
             || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_MASK
             || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_ALPHA_TO_COVERAGE) {
-            gi = gi_probes::gi_gather_sample(in.frag_coord.xy - view_bindings::view.main_pass_viewport.xy);
+            gi = gi_probes::gi_gather_sample(in.frag_coord.xy - view_bindings::view.main_pass_viewport.xy, in.N, normalize(in.world_normal));
+            gi_from_gather = gi.valid;
         }
         if (!gi.valid) {
             gi = gi_probes::gi_probe_sample_geo(in.world_position.xyz, in.N, normalize(in.world_normal), in.V);
@@ -971,7 +1005,12 @@ fn apply_pbr_lighting(
             gi_debug_irr = gi.irradiance;
             gi_debug_sky = gi.sky_visibility;
             gi_debug_valid = true;
-            indirect_light += gi.irradiance * diffuse_color * diffuse_occlusion;
+            // Final gather traces true per-pixel hemisphere occlusion directly; attenuate screen-space
+            // diffuse GTAO on the gather term to 20% micro-crevice detail so corners aren't double-darkened
+            // or injected with GTAO shimmer (specular occlusion and probe path stay untouched).
+            let gi_ao = select(diffuse_occlusion, mix(vec3(1.0), diffuse_occlusion, 0.2), gi_from_gather);
+            gi_debug_ao = gi_ao;
+            indirect_light += gi.irradiance * diffuse_color * gi_ao;
             found_diffuse_indirect = true;
             ambient_scale = gi_probes::gi_probe_ambient_scale();
             if (gi_probes::gi_probe_sky_occlusion_enabled()) {
@@ -1030,7 +1069,9 @@ fn apply_pbr_lighting(
         found_diffuse_indirect = true;
     }
 
-    // Environment map light (indirect)
+    // Environment map light (indirect) + forward glossy reflections (openlands patch)
+    var spec_indirect = vec3<f32>(0.0);
+    var use_ssr = false;
 @if(ENVIRONMENT_MAP) {
     // If screen space reflections are going to be used for this material, only
     // accumulate the diffuse part of the environment map light. The SSR shader
@@ -1038,10 +1079,8 @@ fn apply_pbr_lighting(
     // if SSR misses).
     @if(SCREEN_SPACE_REFLECTIONS)
     // openlands patch (own, PA-7): the material's own roughness, as the reflection pass reads it.
-    let use_ssr = in.material.perceptual_roughness <= view_bindings::ssr_settings.max_perceptual_roughness
+    use_ssr = in.material.perceptual_roughness <= view_bindings::ssr_settings.max_perceptual_roughness
         && in.material.perceptual_roughness >= view_bindings::ssr_settings.min_perceptual_roughness;
-    @else   // SCREEN_SPACE_REFLECTIONS
-    let use_ssr = false;
 
     @if(STANDARD_MATERIAL_ANISOTROPY)
     var bent_normal_lighting_input = lighting_input;
@@ -1058,27 +1097,49 @@ fn apply_pbr_lighting(
         found_diffuse_indirect,
     );
 
-    // openlands patch (own, lighting-v2 Stage 2a / BG-675): when covered by exterior DDGI
-    // cascades, their sky-hit visibility occludes sky reflections; otherwise fall back to
-    // surface-weather sky visibility (+ shade bounce).
-    var sky_diffuse = vec3(effective_sky_vis);
-    var sky_specular = vec3(effective_sky_vis);
+    // openlands patch (own, lighting-v2 Stage 2a / BG-675 / local LightProbe indoor protection):
+    // sky visibility occludes only the view's fallback sky cubemap (`view_sky_share`), so local
+    // interior `LightProbe` cubemaps shine at full strength even where `effective_sky_vis == 0`.
+    let spec_sky_vis = mix(1.0, effective_sky_vis, environment_light.view_sky_share);
+    var sky_diffuse = vec3(spec_sky_vis);
+    var sky_specular = vec3(spec_sky_vis);
     @if(SURFACE_WEATHER) {
         if (!gi_sky_occluded) {
             let bounce = surface_sky_bounce(sky_visibility);
             if (bounce.w > 0.0 && bounce.x < 1.0) {
                 let below = environment_map::view_map_from_below();
-                sky_diffuse = shade_bounce(environment_light.irradiance, below, bounce, sky_visibility);
-                sky_specular = shade_bounce(environment_light.radiance, below, bounce, sky_visibility);
+                sky_diffuse = mix(vec3(1.0), shade_bounce(environment_light.irradiance, below, bounce, sky_visibility), environment_light.view_sky_share);
+                sky_specular = mix(vec3(1.0), shade_bounce(environment_light.radiance, below, bounce, sky_visibility), environment_light.view_sky_share);
             }
         }
     }
 
     indirect_light += environment_light.diffuse * diffuse_occlusion * sky_diffuse;
     if (!use_ssr) {
-        indirect_light += environment_light.specular * specular_occlusion * sky_specular;
+        spec_indirect = environment_light.specular * specular_occlusion * sky_specular;
     }
 }
+
+    // openlands patch (own, GI glossy reflections): energy-conserving blend of pre-pass screen/RT
+    // reflections (`@binding(63)`, gated by `counts.z` bit 4 / 16u) over cubemap/probe specular.
+@if(GI_PROBES) {
+    if (!use_ssr
+        && (view_bindings::gi_probe_volume.counts.z & 16u) != 0u
+        && (sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_OPAQUE
+            || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_MASK
+            || sky_alpha_mode == pbr_types::STANDARD_MATERIAL_FLAGS_ALPHA_MODE_ALPHA_TO_COVERAGE)) {
+        let refl_px = vec2<i32>(in.frag_coord.xy - view_bindings::view.main_pass_viewport.xy);
+        let refl = textureLoad(view_bindings::gi_reflections, refl_px, 0);
+        if (refl.a >= 0.0) {
+            let fade = saturate((0.55 - perceptual_roughness) / 0.1);
+            let cov = fade * saturate(refl.a);
+            let refl_rad = max(refl.rgb, vec3(0.0)) / max(view_bindings::view.exposure, 1e-6);
+            let fss_ess = (F0 * F_ab.x + F_ab.y) * saturate(dot(F0, vec3(50.0 * 0.33)));
+            spec_indirect = mix(spec_indirect, fss_ess * refl_rad * specular_occlusion, cov);
+        }
+    }
+}
+    indirect_light += spec_indirect;
 
     // Ambient light (indirect)
     // If we are lightmapped, disable the ambient contribution if requested.
@@ -1207,18 +1268,23 @@ fn apply_pbr_lighting(
     );
 
     // openlands patch (own, GI debug view): live console `gi.debug` override
-    // (`irradiance` = pure GI on neutral 0.5 grey, `diffuse` = GI x albedo only, `sky_vis` = 0..1).
+    // (`irradiance` = pure GI on neutral 0.5 grey, `diffuse` = GI x albedo only, `sky_vis` = 0..1,
+    // `history` = gather history heat map, `traced_mismatch` = RT vs depth prepass,
+    // `reference` = progressive path-traced ground truth in `irradiance` units).
     @if(GI_PROBES) {
         let gi_debug_mode = gi_probes::gi_probe_debug_mode();
-        if (gi_debug_mode == 1u) {
+        if (gi_debug_mode == 1u || gi_debug_mode == 6u) {
             let raw = select(vec3(0.0), gi_debug_irr * 0.5, gi_debug_valid);
             output_color = vec4<f32>(apply_hdr_ceiling(view_bindings::view.exposure * raw), output_color.a);
         } else if (gi_debug_mode == 2u) {
-            let raw = select(vec3(0.0), gi_debug_irr * diffuse_color * diffuse_occlusion, gi_debug_valid);
+            let raw = select(vec3(0.0), gi_debug_irr * diffuse_color * gi_debug_ao, gi_debug_valid);
             output_color = vec4<f32>(apply_hdr_ceiling(view_bindings::view.exposure * raw), output_color.a);
         } else if (gi_debug_mode == 3u) {
             let v = select(0.0, gi_debug_sky, gi_debug_valid);
             output_color = vec4<f32>(vec3(v), output_color.a);
+        } else if (gi_debug_mode == 4u || gi_debug_mode == 5u) {
+            let c = gi_probes::gi_gather_debug_color(in.frag_coord.xy - view_bindings::view.main_pass_viewport.xy);
+            output_color = vec4<f32>(c, output_color.a);
         }
     }
 

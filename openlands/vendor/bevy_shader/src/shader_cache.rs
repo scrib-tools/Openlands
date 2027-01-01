@@ -3,10 +3,104 @@ use alloc::borrow::Cow;
 use alloc::sync::Arc;
 use bevy_asset::AssetId;
 use bevy_platform::collections::{HashMap, HashSet}; // openlands patch (own, W2a): `EntryRef` unused
-use core::hash::Hash;
+use core::hash::{Hash, Hasher}; // openlands patch (own, oxide: composed shader cache)
 use thiserror::Error;
 use tracing::debug;
 use tracing::warn;
+
+// openlands patch (own, oxide: composed shader cache)
+// Ported from Oxide (`third_party/bevy_render/src/render_resource/shader_cache.rs`, commit
+// `0f3f098`, MIT OR Apache-2.0): lets an external store persist composed WGSL across launches while
+// preserving W2a lock-free parallel compilation and hot-reload invalidation.
+
+/// External store where composed WGSL shaders are kept across runs of the application.
+///
+/// The key covers the WESL crate version, the root shader and its reachable imports' source hashes,
+/// and the shader definitions. A cache hit is accepted only after verifying every module hash in
+/// [`Composed::modules`] still matches the live shader library.
+pub trait ComposedShaders: Send + Sync + 'static {
+    /// Returns a previously stored composed shader for `key`, if present.
+    fn get(&self, key: u128) -> Option<Composed>;
+    /// Persists a freshly composed shader under `key`.
+    fn put(&self, key: u128, composed: &Composed);
+}
+
+/// A WESL shader composed to WGSL together with the module hashes that went into it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Composed {
+    /// Composed WGSL source ready for module creation.
+    pub wgsl: String,
+    /// Modules linked into [`Self::wgsl`] as `(module_name, content_hash)` pairs.
+    ///
+    /// Recorded because a WESL shader can reference a module via a package-qualified path without
+    /// an explicit `import`, so the lookup key alone does not cover it.
+    pub modules: Vec<(String, u128)>,
+}
+
+/// Deterministic 128-bit hash stable across runs and processes.
+pub fn hash_of(value: &impl Hash) -> u128 {
+    let half = |seed: u64| {
+        let mut hasher = Fnv(0xcbf2_9ce4_8422_2325 ^ seed);
+        value.hash(&mut hasher);
+        // Avalanche the tail bytes across every bit.
+        let mut h = hasher.0 ^ seed.rotate_left(17);
+        h = (h ^ (h >> 33)).wrapping_mul(0xff51_afd7_ed55_8ccd);
+        h = (h ^ (h >> 33)).wrapping_mul(0xc4ce_b9fe_1a85_ec53);
+        h ^ (h >> 33)
+    };
+    u128::from(half(0)) << 64 | u128::from(half(0x9e37_79b9_7f4a_7c15))
+}
+
+/// Word-oriented FNV-1a with bit rotation so high bits mix back into low bits.
+struct Fnv(u64);
+
+impl Hasher for Fnv {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        let mut mix = |word: u64| {
+            self.0 = (self.0 ^ word)
+                .wrapping_mul(0x0000_0100_0000_01b3)
+                .rotate_left(23);
+        };
+        let (words, rest) = bytes.as_chunks::<8>();
+        for word in words {
+            mix(u64::from_le_bytes(*word));
+        }
+        for byte in rest {
+            mix(u64::from(*byte));
+        }
+        mix(bytes.len() as u64);
+    }
+}
+
+/// Formats a canonical WESL module path as a stable string (e.g. `/shaders/noise.wesl`,
+/// `bevy_pbr::utils`).
+fn name_of_module(path: &wesl::syntax::ModulePath) -> String {
+    match &path.origin {
+        wesl::syntax::PathOrigin::Package(package) => {
+            let package = package.rsplit('/').next().unwrap_or(package);
+            core::iter::once(package)
+                .chain(path.components.iter().map(String::as_str))
+                .collect::<Vec<_>>()
+                .join("::")
+        }
+        _ => alloc::format!("/{}", path.components.join("/")),
+    }
+}
+
+/// Parses a string produced by [`name_of_module`] back into a WESL module path.
+fn module_of_name(name: &str) -> Option<wesl::syntax::ModulePath> {
+    let import = if name.starts_with('/') {
+        ShaderImport::AssetPath(name.into())
+    } else {
+        ShaderImport::Custom(name.into())
+    };
+    wesl_module_path(&import)
+}
+// end openlands patch (own, oxide: composed shader cache)
 
 pub(crate) fn wesl_module_path(import_path: &ShaderImport) -> Option<wesl::syntax::ModulePath> {
     match import_path {
@@ -105,6 +199,9 @@ pub struct ShaderCache<ShaderModule, RenderDevice> {
     // (copy-on-write), the change epoch of each shader, and the modules being composed.
     module_path_to_asset_id: Arc<HashMap<wesl::syntax::ModulePath, AssetId<Shader>>>,
     shaders: Arc<HashMap<AssetId<Shader>, Shader>>,
+    // openlands patch (own, oxide: composed shader cache): CoW content hashes + optional disk store
+    hashes: Arc<HashMap<AssetId<Shader>, u128>>,
+    composed: Option<Arc<dyn ComposedShaders>>,
     epoch: u64,
     changed_at: HashMap<AssetId<Shader>, u64>,
     in_flight: HashSet<(AssetId<Shader>, Box<[ShaderDefVal]>)>,
@@ -164,6 +261,8 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
             data: Default::default(),
             module_path_to_asset_id: Default::default(),
             shaders: Default::default(),
+            hashes: Default::default(),     // openlands patch (own, oxide: composed shader cache)
+            composed: None,                 // openlands patch (own, oxide: composed shader cache)
             import_path_shaders: Default::default(),
             waiting_on_import: Default::default(),
             missing_import_logged: Default::default(),
@@ -171,6 +270,12 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
             changed_at: Default::default(), // openlands patch (own, W2a)
             in_flight: Default::default(),  // openlands patch (own, W2a)
         }
+    }
+
+    // openlands patch (own, oxide: composed shader cache)
+    /// Sets (or clears) the external store checked before running WESL composition.
+    pub fn keep_composed_shaders_in(&mut self, composed: Option<Arc<dyn ComposedShaders>>) {
+        self.composed = composed;
     }
 
     /// Attempts to retrieve or create a compiled shader module for the given
@@ -258,6 +363,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
                     ..Default::default()
                 };
 
+                let mut reached = Vec::new(); // openlands patch (own, oxide: composed shader cache)
                 let mut closure_defs = Vec::new();
                 let mut visited = HashSet::new();
                 let mut to_visit = vec![id];
@@ -268,6 +374,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
                     let Some(dep) = self.shaders.get(&dep_id) else {
                         continue;
                     };
+                    reached.push(dep_id); // openlands patch (own, oxide: composed shader cache)
                     if dep_id != id {
                         closure_defs.extend(dep.shader_defs.iter());
                     }
@@ -277,6 +384,15 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
                         }
                     }
                 }
+                // openlands patch (own, oxide: composed shader cache)
+                let cache_key = self.composed.as_ref().map(|_| {
+                    let sources: Vec<u128> = reached
+                        .iter()
+                        .filter_map(|reached_id| self.hashes.get(reached_id).copied())
+                        .collect();
+                    let root_hash = self.hashes.get(&id).copied().unwrap_or(0);
+                    hash_of(&(env!("CARGO_PKG_VERSION"), root_hash, sources, shader_defs))
+                });
                 let mut constants = alloc::collections::BTreeMap::new();
                 for shader_def in closure_defs
                     .into_iter()
@@ -314,6 +430,10 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
                     module_path,
                     compiler_options,
                     constants_source,
+                    // openlands patch (own, oxide: composed shader cache)
+                    cache_key,
+                    hashes: self.hashes.clone(),
+                    composed: self.composed.clone(),
                 })
             }
             Source::Wgsl(_) | Source::SpirV(_) => None,
@@ -467,6 +587,9 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
                 ),
             }
         }
+        // openlands patch (own, oxide: composed shader cache)
+        let hash = hash_of(&(shader.source.as_str(), &shader.import_path, &shader.shader_defs));
+        Arc::make_mut(&mut self.hashes).insert(id, hash);
         Arc::make_mut(&mut self.shaders).insert(id, shader); // openlands patch (own, W2a)
         pipelines_to_queue
     }
@@ -478,6 +601,7 @@ impl<ShaderModule, RenderDevice> ShaderCache<ShaderModule, RenderDevice> {
     pub fn remove(&mut self, id: AssetId<Shader>) -> Vec<CachedPipelineId> {
         self.epoch += 1; // openlands patch (own, W2a)
         let pipelines_to_queue = self.clear(id);
+        Arc::make_mut(&mut self.hashes).remove(&id); // openlands patch (own, oxide: composed shader cache)
         if let Some(shader) = Arc::make_mut(&mut self.shaders).remove(&id) { // openlands patch (own, W2a)
             if self.import_path_shaders.get(&shader.import_path) == Some(&id) {
                 self.import_path_shaders.remove(&shader.import_path);
@@ -508,6 +632,10 @@ struct WeslJob {
     module_path: wesl::syntax::ModulePath,
     compiler_options: wesl::CompileOptions,
     constants_source: String,
+    // openlands patch (own, oxide: composed shader cache)
+    cache_key: Option<u128>,
+    hashes: Arc<HashMap<AssetId<Shader>, u128>>,
+    composed: Option<Arc<dyn ComposedShaders>>,
 }
 
 /// One module to compose (WESL) and create (`load_module`), owning everything it reads: the
@@ -550,7 +678,40 @@ impl<ShaderModule, RenderDevice> ShaderJob<ShaderModule, RenderDevice> {
                         "Wesl shader `{}` has a malformed import path `{:?}`",
                         shader.path, shader.import_path
                     ))),
-                    (Source::Wesl(_), Some(wesl_job)) => {
+                    (Source::Wesl(_), Some(wesl_job)) => 'wesl: {
+                        // openlands patch (own, oxide: composed shader cache): check the external
+                        // store before invoking WESL, verifying every recorded module's live hash
+                        // so hot reloads and un-imported package-qualified refs never return stale
+                        // WGSL.
+                        if let (Some(store), Some(key)) = (&wesl_job.composed, wesl_job.cache_key)
+                            && let Some(hit) = store.get(key)
+                        {
+                            let mut hit_deps = Vec::with_capacity(hit.modules.len());
+                            let mut all_match = true;
+                            for (name, expected_hash) in &hit.modules {
+                                let Some(dep_path) = module_of_name(name) else {
+                                    all_match = false;
+                                    break;
+                                };
+                                let Some(&dep_id) = self.module_path_to_asset_id.get(&dep_path)
+                                else {
+                                    all_match = false;
+                                    break;
+                                };
+                                if wesl_job.hashes.get(&dep_id) != Some(expected_hash) {
+                                    all_match = false;
+                                    break;
+                                }
+                                if dep_id != self.id {
+                                    hit_deps.push(dep_id);
+                                }
+                            }
+                            if all_match {
+                                dependencies = hit_deps;
+                                break 'wesl Ok(ShaderCacheSource::Wgsl(hit.wgsl));
+                            }
+                        }
+                        // end openlands patch (own, oxide: composed shader cache)
                         let shader_resolver = ShaderResolver::new(
                             &self.module_path_to_asset_id,
                             &self.shaders,
@@ -578,6 +739,7 @@ impl<ShaderModule, RenderDevice> ShaderJob<ShaderModule, RenderDevice> {
                                 }
                             }
                             Ok(compiled) => {
+                                let mut modules = Vec::new(); // openlands patch (own, oxide: composed shader cache)
                                 for used in &compiled.modules {
                                     let used_path = match &used.path.origin {
                                         wesl::syntax::PathOrigin::Package(pkg)
@@ -592,14 +754,32 @@ impl<ShaderModule, RenderDevice> ShaderJob<ShaderModule, RenderDevice> {
                                         }
                                         _ => Cow::Borrowed(&used.path),
                                     };
-                                    if let Some(dep_id) =
+                                    if let Some(&dep_id) =
                                         self.module_path_to_asset_id.get(used_path.as_ref())
-                                        && *dep_id != self.id
                                     {
-                                        dependencies.push(*dep_id);
+                                        if dep_id != self.id {
+                                            dependencies.push(dep_id);
+                                        }
+                                        // openlands patch (own, oxide: composed shader cache)
+                                        if let Some(&hash) = wesl_job.hashes.get(&dep_id) {
+                                            modules.push((name_of_module(used_path.as_ref()), hash));
+                                        }
                                     }
                                 }
-                                Ok(ShaderCacheSource::Wgsl(compiled.to_string()))
+                                let wgsl = compiled.to_string();
+                                // openlands patch (own, oxide: composed shader cache)
+                                if let (Some(store), Some(key)) =
+                                    (&wesl_job.composed, wesl_job.cache_key)
+                                {
+                                    store.put(
+                                        key,
+                                        &Composed {
+                                            wgsl: wgsl.clone(),
+                                            modules,
+                                        },
+                                    );
+                                }
+                                Ok(ShaderCacheSource::Wgsl(wgsl))
                             }
                         }
                     }

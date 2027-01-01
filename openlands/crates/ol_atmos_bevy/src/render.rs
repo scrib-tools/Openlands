@@ -9,17 +9,16 @@ use std::sync::Arc;
 use bevy_app::App;
 use bevy_asset::{load_embedded_asset, AssetId, Handle};
 use bevy_camera::{MainPassResolutionOverride, Viewport};
-use bevy_core_pipeline::core_3d::{main_opaque_pass_3d, main_transparent_pass_3d};
-use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
+use bevy_core_pipeline::schedule::Core3d;
 use bevy_core_pipeline::FullscreenShader;
 
 use bevy_ecs::prelude::*;
-use bevy_ecs::schedule::{IntoSystemSet, SystemSet};
+use bevy_ecs::schedule::IntoSystemSet;
 use bevy_image::Image;
 use bevy_math::{DVec2, IVec2, Mat4, UVec2, Vec2, Vec3, Vec4};
 use bevy_pbr::resources::{AtmosphereSampler, AtmosphereTextures, AtmosphereTransform, AtmosphereTransforms, AtmosphereTransformsOffset, GpuAtmosphere};
 use bevy_pbr::{
-    main_transmissive_pass_3d, ExtractedAtmosphere, GiProbeVolumeView, GpuAtmosphereSettings,
+    ExtractedAtmosphere, GiProbeVolumeView, GpuAtmosphereSettings,
     GpuLights, GpuScatteringMedium, LightMeta, ScatteringMediumSampler, ShadowSamplers, ViewLightsUniformOffset,
     ViewShadowBindings,
 };
@@ -41,7 +40,7 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery}
 use bevy_render::texture::{CachedTexture, GpuImage, TextureCache};
 use bevy_render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget, ViewUniform, ViewUniformOffset, ViewUniforms};
 use bevy_render::sync_world::RenderEntity;
-use ol_render_order_bevy::PassStage;
+use ol_render_order_bevy::FrameStage;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
 
@@ -53,6 +52,7 @@ pub(crate) fn build(app: &mut App) {
     crate::weather_map::build(app);
     crate::fog_map::build(app);
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+    ol_render_order_bevy::configure_frame_stages(render_app);
     render_app
         .init_resource::<CloudHistory>()
         .init_resource::<CloudPipelineIds>()
@@ -65,26 +65,25 @@ pub(crate) fn build(app: &mut App) {
         .add_systems(
             Core3d,
             (
-                crate::weather_map::map_pass.after(Core3dSystems::Prepass).before(shadow_pass),
-                // After the opaque pass, so after the GI's `probe_update` (before `MainPass`): the march reads this
-                // frame's probes. Before everything that reads the volume or the fog map: the froxels (`trace_pass`),
-                // through it the media pass and the composite; the sun visibility orders itself after it.
-                crate::fog_map::valley_pass.after(crate::weather_map::map_pass).after(main_opaque_pass_3d).before(trace_pass),
-                shadow_pass.after(Core3dSystems::Prepass).before(Core3dSystems::MainPass),
-                // After the water (transmissive pass): the march and the composite stop at its depth (W-ORDER).
-                trace_pass.after(main_opaque_pass_3d).after(main_transmissive_pass_3d).before(main_transparent_pass_3d),
-                // After the cloud resolve and the sun visibility it reads (BG-16, BG-293).
-                media_pass.after(trace_pass).after(crate::sun_visibility::sun_visibility_pass).before(main_transparent_pass_3d),
+                crate::weather_map::map_pass.in_set(FrameStage::PreMain).before(shadow_pass),
+                shadow_pass.in_set(FrameStage::PreMain),
+                // After water and before `sun_visibility_pass` inside `PostWaterInputs` (`RenderSkyInputs`).
+                crate::fog_map::valley_pass
+                    .in_set(FrameStage::PostWaterInputs)
+                    .before(crate::sun_visibility::sun_visibility_pass),
+                // After `DepthCopy` (after `render_sky` and `Night`): march stops at opaque + water depth.
+                trace_pass.in_set(FrameStage::AtmosMarch),
+                // After `Clouds` (`composite_pass`), reads `trace_pass` and `sun_visibility_pass`.
+                media_pass.in_set(FrameStage::TranslucentMedia),
             ),
         );
 }
 
-/// Adds the composite ([`PassStage::Clouds`]) after everything that runs between
-/// the opaque and the transparent pass, which includes Bevy's `render_sky`
-/// (render-order.md RO-8).
+/// Adds the composite ([`FrameStage::Clouds`]) after `AtmosMarch` (`trace_pass`), `DepthCopy`,
+/// `Night`, and Bevy's `render_sky` (render-order.md H3).
 pub(crate) fn finish(app: &mut App) {
     let mine = [trace_pass.into_system_set().intern(), shadow_pass.into_system_set().intern()];
-    ol_render_order_bevy::add_pass(app, PassStage::Clouds, composite_pass.into_system_set().intern(), &mine, composite_pass.after(trace_pass).after(crate::sun_visibility::sun_visibility_pass));
+    ol_render_order_bevy::add_pass(app, FrameStage::Clouds, composite_pass.into_system_set().intern(), &mine, composite_pass);
 }
 
 // -- uniform -------------------------------------------------------------------
@@ -394,15 +393,19 @@ pub(crate) struct FroxelUniform {
     enabled: u32,
     shadow_light: Vec3,
     /// Bit 0: `FroxelJitter::PerFroxel` (per-froxel rotation, history at the froxel centre);
-    /// bit 1: `FroxelSettings::clamp` (history clipped to the neighbourhood, FOG-CLAMP).
+    /// bit 1: `FroxelSettings::clamp` (history clipped to the neighbourhood, FOG-CLAMP);
+    /// bit 2: `FLAG_DEPTH_CLAMP` (clamp froxel injection against single-sample scene depth).
     flags: u32,
     /// The far-shadow rule (`FarShadowShape`): penumbra per m, penumbra floor, bias, bias per m.
     far_vis: Vec4,
     /// Where the far shadow fades to lit (fraction of the map's half extent).
     far_fade: f32,
-    /// This frame's `exposure` over the one the history volume was stored at (`StoredExposure`). Fills
-    /// `far_fade`'s padding: the layout doesn't grow.
+    /// This frame's `exposure` over the one the history volume was stored at (`StoredExposure`).
     history_exposure: f32,
+    /// Perspective near plane (`view.clip_from_view[3][2]`) for reverse-Z depth reconstruction in `froxel_inject`.
+    depth_near: f32,
+    /// Active viewport size packed as `(width & 0xFFFF) | ((height & 0xFFFF) << 16)` (fills existing padding).
+    depth_size_packed: u32,
     fog: FogUniform,
     lights: [FogLightGpu; ol_atmos::MAX_FOG_LIGHTS],
 }
@@ -730,6 +733,8 @@ impl FromWorld for CloudPipelines {
                         texture_storage_3d(FROXEL, StorageTextureAccess::WriteOnly),
                         // The valley fog's map.
                         texture_2d(TextureSampleType::default()),
+                        // Single-sample scene depth for wall-clamped froxel injection (or stand-in when MSAA).
+                        texture_2d(TextureSampleType::Depth),
                     ),
                 ),
             ),
@@ -1049,6 +1054,10 @@ struct FroxelFrame {
     far_map: bool,
     /// [`FogUniform::valley`].
     valley: Vec4,
+    /// Clamp froxel injection against single-sample scene depth (`msaa == 1` and viewport origin 0).
+    depth_clamp: bool,
+    /// Active viewport size in pixels (for `scene_depth` tile bounds under `MainPassResolutionOverride`).
+    depth_size: UVec2,
 }
 
 /// Whether the froxels may blend last frame's volume: they run, ran last frame (`prev_grid`, the
@@ -1099,11 +1108,15 @@ fn froxel_uniform(frame: &CloudFrame, view: &ExtractedView, exposure: f32, setti
         enabled: u32::from(settings.is_some()),
         // The sun the cloud and terrain shadow maps were made for (none: neither applies).
         shadow_light: frame.shadow.map_or(Vec3::ZERO, |b| b.light_dir),
-        flags: u32::from(s.jitter == ol_atmos::FroxelJitter::PerFroxel) | (u32::from(s.clamp) << 1),
+        flags: u32::from(s.jitter == ol_atmos::FroxelJitter::PerFroxel)
+            | (u32::from(s.clamp) << 1)
+            | (u32::from(f.depth_clamp) << 2),
         // `sky.far_shadow.*` (shared with the sun-visibility march).
         far_vis: frame.far_shape.froxel_vec(),
         far_fade: frame.far_shape.fade_start,
         history_exposure: f.history_exposure,
+        depth_near: view.clip_from_view.w_axis.z,
+        depth_size_packed: (f.depth_size.x & 0xFFFF) | ((f.depth_size.y & 0xFFFF) << 16),
         fog: FogUniform::new(frame.fog.as_ref(), &frame.fog_offsets, frame.fog_ambient, FOG_STEPS, frame.fog_bank_edges, f.valley),
         lights,
     }
@@ -1537,6 +1550,7 @@ fn prepare_views(
         // The froxels (F3): run when fog draws and the sun's shadow maps are bound.
         let cloud_shadow = images.get(&frame.images.shadow);
         let settings = frame.froxels.filter(|_| frame.fog.is_some() && shadow_maps.is_some() && shadow_samplers.is_some() && cloud_shadow.is_some());
+        let depth_clamp = msaa.samples() == 1 && view.viewport.x == 0 && view.viewport.y == 0;
         let froxel_uniform = froxel_uniform(&frame, view, camera.exposure, settings, prev, FroxelFrame {
             origin_shift,
             planet_center,
@@ -1545,6 +1559,8 @@ fn prepare_views(
             history_exposure,
             far_map: frame.far_map.as_ref().is_some_and(|(image, _)| images.get(image).is_some()),
             valley: fog_map.place,
+            depth_clamp,
+            depth_size: full,
         });
         h.froxels = settings.map(|f| f.size);
         let mut froxel_buffer = UniformBuffer::from(froxel_uniform);
@@ -1577,6 +1593,10 @@ fn prepare_views(
                         BindGroupEntry { binding: 10, resource: BindingResource::TextureView(&read.default_view) },
                         BindGroupEntry { binding: 11, resource: BindingResource::TextureView(&write.default_view) },
                         BindGroupEntry { binding: 12, resource: BindingResource::TextureView(&fog_map.view) },
+                        BindGroupEntry {
+                            binding: 13,
+                            resource: BindingResource::TextureView(if depth_clamp { depth_view } else { &pipelines.no_depth }),
+                        },
                     ],
                 );
                 let integrate = device.create_bind_group(

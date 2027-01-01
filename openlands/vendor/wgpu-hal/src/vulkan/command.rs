@@ -5,6 +5,52 @@ use core::{mem, ops::Range};
 use hashbrown::hash_map::Entry;
 
 const ALLOCATION_GRANULARITY: u32 = 16;
+
+// openlands patch (own, oxide: renew command pool)
+// Ported from Oxide (`third_party/wgpu-hal/src/vulkan/command.rs`, commit `0f3f098`,
+// MIT OR Apache-2.0): NVIDIA's Vulkan driver retains peak command-pool allocations across resets
+// and leaks memory when pools are destroyed without freeing their command buffers first.
+/// After how many resets a command pool is renewed.
+// tunables: const (Vulkan command pool renewal interval)
+const RESETS_OF_A_POOL: u32 = 64;
+
+impl super::CommandEncoder {
+    /// Replaces the encoder's command pool. On NVIDIA only this gives back the memory of what was
+    /// recorded; `vkFreeCommandBuffers` and `vkTrimCommandPool` alone do not.
+    ///
+    /// # Safety
+    ///
+    /// None of the command buffers of the pool can be in use.
+    unsafe fn renew_pool(&mut self) {
+        let vk_info = vk::CommandPoolCreateInfo::default()
+            .queue_family_index(self.device.family_index)
+            .flags(vk::CommandPoolCreateFlags::TRANSIENT);
+        // Without memory for a new one the old one goes on.
+        let Ok(raw) = (unsafe { self.device.raw.create_command_pool(&vk_info, None) }) else {
+            return;
+        };
+        unsafe {
+            self.free_command_buffers();
+            self.device.raw.destroy_command_pool(self.raw, None);
+        }
+        self.raw = raw;
+    }
+
+    /// Frees the command buffers that are not recording. Must be called before the pool is
+    /// destroyed: NVIDIA's driver never returns the memory of those destroyed implicitly with it.
+    ///
+    /// # Safety
+    ///
+    /// None of the command buffers of the pool can be in use.
+    pub(super) unsafe fn free_command_buffers(&mut self) {
+        self.free.append(&mut self.discarded);
+        if !self.free.is_empty() {
+            unsafe { self.device.raw.free_command_buffers(self.raw, &self.free) };
+            self.free.clear();
+        }
+    }
+}
+
 const DST_IMAGE_LAYOUT: vk::ImageLayout = vk::ImageLayout::TRANSFER_DST_OPTIMAL;
 
 impl super::Texture {
@@ -181,6 +227,13 @@ impl crate::CommandEncoder for super::CommandEncoder {
         self.free
             .extend(cmd_bufs.into_iter().map(|cmd_buf| cmd_buf.raw));
         self.free.append(&mut self.discarded);
+        // openlands patch (own, oxide: renew command pool): encoders are shared across all
+        // recordings of a frame and otherwise retain the peak command-buffer memory ever recorded.
+        self.resets += 1;
+        if self.resets >= RESETS_OF_A_POOL {
+            self.resets = 0;
+            unsafe { self.renew_pool() };
+        }
         // Delete framebuffers from the framebuffer cache
         for (_, framebuffer) in self.framebuffers.drain() {
             unsafe { self.device.raw.destroy_framebuffer(framebuffer, None) };

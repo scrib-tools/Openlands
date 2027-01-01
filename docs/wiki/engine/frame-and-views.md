@@ -28,8 +28,14 @@ the main camera and add passes in its `Core3d` schedule (`ol_water_bevy/src/rend
   frames): rain occlusion map (`ol_precip_bevy/src/occlusion.rs`) and the surface shelter and canopy maps
   (`ol_surface_bevy/src/lib.rs:212-213`).
 - Not views: probe GI traces rays in compute through Solari's scene plugin (`ol_gi_bevy`), and only in interiors, High/Ultra
-  (`exterior.rs:346-353`); the sky environment map is Bevy's `AtmosphereEnvironmentMapLight` (time-sliced by
+  (`exterior.rs:346-353`); when exterior RT GI cascades (`GiCascades`) supply 3D sky occlusion (`ol_sky_bevy::GiSkyOcclusionActive`),
+  legacy 2.5D O1 `sky_visibility` (`ol_surface_bevy/src/sky_visibility.rs`) and `UndersideFrame` bottom-up shadow captures
+  stand down automatically; the sky environment map is Bevy's `AtmosphereEnvironmentMapLight` (time-sliced by
   `ol_sky_bevy::EnvMapRefresh`, `--off envslice`); the far shadow is a map read by materials (`ol_lod_bevy` `FarShadowInput`).
+- Unified `Core3d` pass order (H3, `ol_render_order_bevy/src/passes.rs`): every custom `Core3d` pass binds to a `FrameStage`
+  slot (`PrePrepass` -> `PreMain` -> `Snapshot` -> `Reflection` -> `PostWaterInputs` -> `Night` -> `DepthCopy` -> `AtmosMarch`
+  -> `Clouds` -> `TranslucentMedia` -> `Medium` -> `PostTransparent` -> `WaterMotion` -> `SkyMotion` -> `TranslucentMotion`
+  -> `HeatHaze` -> `SunGlare` -> `Lens` -> `Capture`), validated by `assert_frame_order`.
 
 **Plugins that drive the render** (`exterior.rs`): `DefaultPlugins` (`:287`), `WorldStreamingPlugin` (`:295`), `ScenePlugin`
 (`:299`), `SkyPlugin` (`:360`), `ol_atmos_bevy` clouds and fog (`:441, :478`), `FarFieldPlugin` (`:483`), `TerrainPlugin`
@@ -55,7 +61,8 @@ game with `--bench <json> --bench-out --resolution`. Before each run it waits fo
 idle) and retries busy runs (`cli.rs:437, 501`); results go to `target/perf/<tag>/summary.md` (`cli.rs:371-402`).
 In the game, `--bench` adds (`mw_devtools_bevy/src/perf.rs:164-192`) `OlDiagPlugin` (frame times, Bevy diagnostics, scenario
 camera path, JSON/CSV report), `RenderDiagnosticsPlugin` (GPU pass timings, unless `SCRIB_NO_GPU_TIMERS`), `ChurnPlugin`, `FramePhasePlugin`
-(`main/busy/ms`, `render/thread/ms`, `render/acquire/ms`, `render/graph/ms`, `render/present/ms`, `ol_diag_bevy/src/phases.rs:1-18`),
+(`main/busy/ms`, `render/thread/ms`, `render/acquire/ms`, `render/graph/ms`, `render/present/ms`, `gpu/frame/ms` via
+`ol_diag_bevy/src/gpu_frame.rs`, `ol_diag_bevy/src/phases.rs:1-18`),
 `RenderViewsPlugin` (per-view counts) and asset churn plugins. Untraced stage walls (2026-11-15, M1/M3 of
 `openlands/docs/research/cpu-frame-audit-2026-11-15.md`; `ol_diag_bevy/src/{stages,encode}.rs`): `stage/main/<schedule>`
 (first .. last), `stage/render/<set>` (extract_commands .. cleanup, completion-to-completion), `stage/render/{camera_driver,
@@ -88,7 +95,7 @@ and `SCRIB_NO_GPU_TIMERS=1` (bench without `RenderDiagnosticsPlugin`: every `ren
 switches (diagnostics and process wiring, read once at startup), not tunables (tunables T4).
 
 Who upscales: `render.upscaler` (`dlss|auto|fsr`, default `dlss`; FSR 3.1 on every GPU, `ol_upscale_bevy`), resolved in `ol_sky_bevy/src/upscale.rs`
-(`Upscaling::resolve`; TAA where the choice cannot run), `render.fsr.sharpness`. `ActiveUpscaling` is what runs.
+(`Upscaling::resolve`; TAA where the choice cannot run), `render.fsr.sharpness`, and live CAS sharpening `render.cas.strength` (`ol_sky_bevy/src/quality.rs`, driving Bevy's `ContrastAdaptiveSharpening`). `ActiveUpscaling` is what runs. `bevy_core_pipeline::prepass::ViewReactiveMask` carries per-view reactive masks (populated by `ol_precip_bevy/src/reactive.rs` in `FrameStage::TranslucentMotion`) into DLSS SR `bias` and RR `responsivity_mask`.
 
 Tunables (T5a): `render.upscaling` (`off|taa|auto|native|dlaa|quality|balanced|performance|ultra-performance`; `--dlss` at
 `CommandLine`, alias `SCRIB_DLSS`; F4 sets it at the console layer) into `UpscalingSetting`; `render.dlss.model`
@@ -101,13 +108,17 @@ ray-traced path. `render.gi.probes` is `Restart` (the GI plugin is added at star
 
 Schedule executors (perf pass 2026-12-06): `app.executor.single.{pre_update,update,post_update,fixed_update}` (`update` and
 `fixed_update` on since 2026-12-23, the others off = Bevy's multithreaded executor) put that schedule on Bevy's `SingleThreadedExecutor`, live, applied in the next `First`
-(`ol_app_bevy/src/executors.rs`, added in `mw_exterior_bevy/src/exterior.rs` after `phase::add`). Headless: 384 small systems
+(`ol_app_bevy/src/executors.rs`, added in `mw_exterior_bevy/src/exterior.rs` after `phase::add`). Opt-in live `app.executor.adaptive`
+(default off, ported from Oxide `oxide_runtime/src/threads.rs`, commit `0f3f098`) replaces all four schedules with `Measured`,
+periodically sampling both executors in staggered trials and switching only when the challenger wins by `> 10%` and `>= 50 us`
+(flipping it off restores `app.executor.single.*` on the next `First`). Headless: 384 small systems
 cost 0.52 us each under the multithreaded executor, 0.05 single-threaded (`measure_small_system_schedules`).
 Resting systems: `app.idle.rest` (on, live) stands over run conditions made with `ol_tunables_bevy::rest::when(due)`: off, those systems start
 every time and return at once, so `ab app.idle.rest true,false` measures them. It pays where a system fetches much or one condition covers a set,
 and in the multithreaded schedules.
 
-Render-thread fixes (perf render pass 2026-12-06): particles upload only the runs their emitters wrote this frame, runs less than `mw.particles.upload_gap` particles apart joined (`mw_assets::particles::ParticleUpload`; the `ShaderBuffer` asset carries the whole buffer only when it grows), and emitters farther than `mw.particles.far_from_m` can move once in `mw.particles.far_every` frames, in equal turns (`FarRate`; 1 = off, the default until looked at); GPU light clustering keeps each view's buffers across frames (vendored `bevy_pbr` `cluster/gpu.rs`, live `render.cluster.keep_gpu_buffers`, off = stock). Render-app trace slicing: `scrib/tools/trace_render.py` (hand-off per frame, Render sets by the stage marks).
+Render-thread fixes (perf render pass 2026-12-06): particles upload only the runs their emitters wrote this frame, runs less than `mw.particles.upload_gap` particles apart joined (`mw_assets::particles::ParticleUpload`; the `ShaderBuffer` asset carries the whole buffer only when it grows), and emitters farther than `mw.particles.far_from_m` can move once in `mw.particles.far_every` frames, in equal turns (`FarRate`; 1 = off, the default until looked at); GPU light clustering keeps each view's buffers across frames (vendored `bevy_pbr` `cluster/gpu.rs`, live `render.cluster.keep_gpu_buffers`, off = stock).
+Async submission and shared command encoders (Oxide `0f3f098`, vendored `wgpu-hal` + `bevy_render` + `bevy_core_pipeline`): encoders start `finish()` immediately on a private 3-thread `"Encoding"` pool (`bevy_render/src/renderer/submission.rs`); `render.submit.async_thread` (live, default off) moves Vulkan `queue.submit` and `surface.present` onto a dedicated `"Submission"` thread (unblocking `RenderQueue` writes via `wgpu_hal::vulkan::AFTER_SUBMIT` right after `vkQueueSubmit`, skipping the empty second submit, and reporting `encode/submit` one frame behind without stalling `Cleanup`); `render.submit.shared_encoders` (restart, default off) puts `RenderApp` sub-schedules on `SingleThreadedExecutor` (`mw_exterior_bevy/src/quality_presets.rs` `SharedEncodersPlugin`) so consecutive `RenderContext` systems share one encoder (`RECORDED_IN_ONE = 60 us`). Render-app trace slicing: `scrib/tools/trace_render.py` (hand-off per frame, Render sets by the stage marks).
 
 ## Known limits
 

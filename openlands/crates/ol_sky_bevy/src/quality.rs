@@ -20,6 +20,7 @@
 //! Opt-in: an app that doesn't add the plugin keeps these resources as it sets them. A game sets its
 //! own defaults above the framework's at the `Mod` or `Preset` layer, never by redeclaring a def.
 
+use bevy_anti_alias::contrast_adaptive_sharpening::ContrastAdaptiveSharpening;
 use bevy_app::{App, Plugin, PreUpdate, Update};
 use bevy_core_pipeline::prepass::{DeferredPrepass, DepthPrepass, MotionVectorPrepass, NormalPrepass};
 use bevy_ecs::component::Mutable;
@@ -223,11 +224,24 @@ pub const UPSCALING_SWITCH: FeatureSwitch = FeatureSwitch::choice(&UPSCALING, "o
     .cost(&[Cost::Gpu("taa"), Cost::Gpu("dlss_super_resolution"), Cost::Gpu("fsr_upscaling")])
     .at(file!(), line!());
 
+/// `render.cas.strength`: AMD `FidelityFX` Contrast Adaptive Sharpening strength on managed views
+/// (`ContrastAdaptiveSharpening`; 0 disables extraction and skips the pass).
+// spec: openlands/docs/specs/upscaler.md
+// cost: none (off at default 0.0; Bevy skips extraction when strength == 0)
+pub const CAS_STRENGTH: Def<f32> = def!(float "render.cas.strength" = 0.0)
+    .range(0.0, 1.0)
+    .unit(Unit::Ratio)
+    .help("Contrast adaptive sharpening strength (AMD FidelityFX CAS); 0: off")
+    .source(Source::BevyDefault("bevy_anti_alias::contrast_adaptive_sharpening::ContrastAdaptiveSharpening (opt-in)"))
+    .group(Group::Post)
+    .lifetime(Lifetime::Live);
+
 /// This module's tunables.
 pub const TUNABLES: &[&dyn AnyDef] = &[
     &UPSCALING,
     &UPSCALER,
     &FSR_SHARPNESS,
+    &CAS_STRENGTH,
     &DLSS_MODEL,
     &SUN_CASCADES,
     &SUN_DISTANCE,
@@ -235,6 +249,7 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &SUN_OVERLAP,
     &SUN_SOFT,
     &SUN_SOFT_SIZE,
+    &ol_sky::baked_sun::BAKED,
     &CONTACT,
     &CONTACT_STEPS,
     &CONTACT_THICKNESS,
@@ -274,6 +289,8 @@ impl Plugin for ShadowQualityPlugin {
         crate::bind_sun_step_tunables(app);
         // The far sun-cascade hold's mover rule (F7, BG-78).
         crate::bind_cascade_hold_tunables(app);
+        // Cached static sun shadows for cascades 1..N (`shadow.sun.baked`).
+        crate::baked_sun::bind_tunables(app);
         // The sun's cascades and PCSS.
         bind(app, &SUN_CASCADES, |q: &mut SunShadowQuality, v| q.splits.num_cascades = v);
         bind(app, &SUN_DISTANCE, |q: &mut SunShadowQuality, v| q.splits.maximum_distance = v);
@@ -298,6 +315,7 @@ impl Plugin for ShadowQualityPlugin {
         app.add_feature_switch(&SUN_SOFT_SWITCH)
             .add_feature_switch(&sun_step::STEP_SWITCH)
             .add_feature_switch(&ol_sky::cascade_hold::ANCHOR_SWITCH)
+            .add_feature_switch(&ol_sky::baked_sun::BAKED_SWITCH)
             .add_feature_switch(&CONTACT_SWITCH)
             .add_feature_switch(&SSAO_SWITCH)
             .add_feature_switch(&UPSCALING_SWITCH);
@@ -539,6 +557,7 @@ pub struct ViewQualityIds {
     ssao: Id<&'static str>,
     filter: Id<&'static str>,
     stable: Id<bool>,
+    cas_strength: Id<f32>,
 }
 
 impl ViewQualityIds {
@@ -551,10 +570,11 @@ impl ViewQualityIds {
             ssao: app.add_tunable(&SSAO).id(),
             filter: app.add_tunable(&FILTER).id(),
             stable: app.add_tunable(&FILTER_STABLE).id(),
+            cas_strength: app.add_tunable(&CAS_STRENGTH).id(),
         }
     }
 
-    fn generations(&self, tunables: &Tunables) -> [u64; 7] {
+    fn generations(&self, tunables: &Tunables) -> [u64; 8] {
         [
             self.contact.untyped(),
             self.steps.untyped(),
@@ -563,6 +583,7 @@ impl ViewQualityIds {
             self.ssao.untyped(),
             self.filter.untyped(),
             self.stable.untyped(),
+            self.cas_strength.untyped(),
         ]
         .map(|id| tunables.var(id).generation())
     }
@@ -574,6 +595,7 @@ pub struct ViewQuality {
     pub contact: Option<ContactShadows>,
     pub ssao: Option<ScreenSpaceAmbientOcclusionQualityLevel>,
     pub filter: ShadowFilteringMethod,
+    pub cas_strength: f32,
 }
 
 /// `render.ssao.quality` text to Bevy's level (`off`: none).
@@ -612,11 +634,16 @@ impl ViewQuality {
             thickness: tunables.read(ids.thickness),
             length: tunables.read(ids.length),
         });
-        Self { contact, ssao: ssao_level(tunables.read(ids.ssao)), filter: shadow_filter(tunables.read(ids.filter), temporal && !tunables.read(ids.stable)) }
+        Self {
+            contact,
+            ssao: ssao_level(tunables.read(ids.ssao)),
+            filter: shadow_filter(tunables.read(ids.filter), temporal && !tunables.read(ids.stable)),
+            cas_strength: tunables.read(ids.cas_strength),
+        }
     }
 
     /// Inserts what a new view needs: contact shadows and GTAO (their prepasses and MSAA follow,
-    /// [`prepasses_follow_consumers`]) and the shadow filter.
+    /// [`prepasses_follow_consumers`]), the shadow filter, and optional CAS sharpening.
     pub fn insert_into(&self, e: &mut EntityCommands) {
         e.insert(self.filter);
         if let Some(contact) = self.contact {
@@ -624,6 +651,13 @@ impl ViewQuality {
         }
         if let Some(quality_level) = self.ssao {
             e.insert(ScreenSpaceAmbientOcclusion { quality_level, ..Default::default() });
+        }
+        if self.cas_strength > 0.0 {
+            e.insert(ContrastAdaptiveSharpening {
+                enabled: true,
+                sharpening_strength: self.cas_strength,
+                denoise: false,
+            });
         }
     }
 }
@@ -642,7 +676,7 @@ impl ViewQualityParam<'_> {
         Some(ViewQuality::read(self.tunables.as_ref()?, self.ids.as_ref()?, self.temporal()))
     }
 
-    fn key(&self) -> Option<([u64; 7], bool)> {
+    fn key(&self) -> Option<([u64; 8], bool)> {
         Some((self.ids.as_ref()?.generations(self.tunables.as_ref()?), self.temporal()))
     }
 
@@ -654,28 +688,38 @@ impl ViewQualityParam<'_> {
 type ManagedViews<'w, 's> = Query<
     'w,
     's,
-    (Entity, Option<&'static ContactShadows>, Option<&'static ScreenSpaceAmbientOcclusion>, Option<&'static ShadowFilteringMethod>, Has<crate::upscale::TemporalShadowsParked>),
+    (
+        Entity,
+        Option<&'static ContactShadows>,
+        Option<&'static ScreenSpaceAmbientOcclusion>,
+        Option<&'static ShadowFilteringMethod>,
+        Option<&'static ContrastAdaptiveSharpening>,
+        Has<crate::upscale::TemporalShadowsParked>,
+    ),
     With<ViewQualityCamera>,
 >;
 
-/// Inserts, retunes or removes the views' contact shadows and GTAO and sets their shadow filter when
+/// Inserts, retunes or removes the views' contact shadows, GTAO, CAS sharpening and shadow filter when
 /// a per-view tunable or the upscaling setting changed (or a managed view appeared); the sun's
 /// contact flag follows `shadow.contact`.
-#[allow(clippy::needless_pass_by_value)]
+#[allow(clippy::needless_pass_by_value, clippy::float_cmp)]
 fn sync_view_quality(
     mut commands: Commands,
     view: ViewQualityParam,
     options: Option<ResMut<SkyRenderOptions>>,
     cameras: ManagedViews,
     added: Query<(), Added<ViewQualityCamera>>,
-    mut seen: Local<Option<([u64; 7], bool)>>,
+    mut seen: Local<Option<([u64; 8], bool)>>,
+    mut cas_managed: Local<bool>,
 ) {
     let (Some(key), Some(want)) = (view.key(), view.wanted()) else { return };
     if *seen == Some(key) && added.is_empty() {
         return;
     }
     *seen = Some(key);
-    for (camera, contact, ssao, filter, parked) in &cameras {
+    let update_cas = want.cas_strength > 0.0 || *cas_managed;
+    *cas_managed = want.cas_strength > 0.0;
+    for (camera, contact, ssao, filter, cas, parked) in &cameras {
         let mut e = commands.entity(camera);
         match (want.contact, contact) {
             (Some(c), Some(have)) if !same_contact(&c, have) => {
@@ -700,6 +744,17 @@ fn sync_view_quality(
                 e.remove::<ScreenSpaceAmbientOcclusion>();
             }
             _ => {}
+        }
+        if update_cas {
+            let enabled = want.cas_strength > 0.0;
+            let same = cas.is_some_and(|c| c.enabled == enabled && c.sharpening_strength == want.cas_strength);
+            if !same {
+                e.insert(ContrastAdaptiveSharpening {
+                    enabled,
+                    sharpening_strength: want.cas_strength,
+                    denoise: false,
+                });
+            }
         }
         // A temporal filter parked to Gaussian while the view has no jitter counts as temporal
         // (`upscale::shadow_filter_follows_jitter` gives it back).

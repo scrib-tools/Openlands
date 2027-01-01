@@ -88,9 +88,9 @@ of the GPU frame scales with pixels; Performance renders 0.56x Quality's pixels)
 | DLSS SR | 2.22 | 2.22 | **2.8** | Performance's pass costs more: 2.8 vs 2.1 ms (`scrib/docs/perf.md:436`, 10-12; re-measure) |
 | Prepass | 0.82 | 0.82 | 0.45 | resolution |
 | Transmissive | 0.64 | 0.64 | 0.3 | unknown until looked at |
-| Sky light | 0.95 | 0.95 | 0.3 | `gi.sky.resolution_divisor` 4 (−0.60 at High) into `sg.lighting`; off = −1.21 (measured on Medium, `perf.md:20`) |
-| Sun visibility | 0.55 | 0.55 | 0.25 | `sky.sun_vis.samples` 8 (−0.14 at High) into `sg.sky` |
-| Clouds | 1.46 | 0.83 | 0.55 | `sky.clouds.march.steps` 64 (−0.14 at High) into `sg.sky` |
+| Sky light | 0.95 | 0.95 | 0.3 | `gi.sky.resolution_divisor` 4 (−0.60 at High) wired into `sg.lighting` (4/4/4/2/1); off = −1.21 (measured on Medium, `perf.md:20`) |
+| Sun visibility | 0.55 | 0.55 | 0.25 | `sky.sun_vis.samples` 8 (−0.14 at High) wired into `sg.sky` (4/6/8/16/24) |
+| Clouds | 1.46 | 0.83 | 0.55 | `sky.clouds.march.steps` 64 (−0.14 at High) wired into `sg.sky` (48/48/64/120/150) |
 | Atmosphere and fog | 0.90 | 0.90 | 0.5 | froxel grid into `sg.sky`; resolution |
 | Water | 0.61 | 0.61 | 0.5 | already `sg.water` |
 | Post | 0.80 | 0.80 | 0.5 | resolution |
@@ -115,6 +115,18 @@ to come from the same lines: Medium's real margin is the values audit (§7).
 
 Render thread: busy 8.64 standing (graph encoding 5.24, sun cascade encoding 1.09 of it), 9.91 on the 11-30 walk; budget
 10.2 − G. One line until it binds.
+
+**Adaptive main-loop schedule executor (`app.executor.adaptive`, `ol_app_bevy/src/executors.rs`):** opt-in live switch (default
+`false`, ported from Oxide `oxide_runtime/src/threads.rs`, commit `0f3f098`) that wraps `SingleThreadedExecutor` and
+`MultiThreadedExecutor` in a `Measured` executor on `PreUpdate`, `Update`, `PostUpdate`, and `FixedUpdate`. Each schedule runs
+staggered alternating trials with exponential backoff and switches only when the challenger beats the incumbent by both `> 10%`
+and `>= 50 us`, keeping quiet scenes single-threaded while promoting heavy streaming/town frames to multithreaded automatically.
+Flipping `app.executor.adaptive` off restores `app.executor.single.*` on the next `First`.
+
+**Scalability preset updates (`scrib/base/records/graphics_presets.ron`):** `sg.shadows` lowers Medium `shadow.lamp.count` from
+48 to 24 (matching the 4096² atlas; High/Ultra keep 48 in 8192²), `sg.lighting` scales `gi.sky.resolution_divisor` (4/4/4/2/1),
+and `sg.sky` scales `sky.clouds.march.steps` (48/48/64/120/150) and `sky.sun_vis.samples` (4/6/8/16/24), keeping High at its
+previous defaults.
 
 ## 3. Unfinished features are not measured
 

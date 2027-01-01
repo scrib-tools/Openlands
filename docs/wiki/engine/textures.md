@@ -52,7 +52,7 @@ perpendicular to the normal, `ol_model/src/tangent.rs`; the loader Gram-Schmidts
 its smooth normals). Statics without a normal map bind one shared 1x1 Rgba16Float flat map (`ol_world_bevy` matclass
 `FLAT_NORMAL_MAP`, decodes to exactly (0,0,1)), so a material class has one `NORMAL_MAP` key; `--off flatnormal` = old split.
 Runtime material: `mw_assets/src/cooked.rs:296` (`cooked_material_with`). `_nh` height → BC4 `depth_map` (parallax per
-preset, `cook_depth` / `texture.cook.depth`, `map_ab::Parallax`; T4d, textures.md §9).
+preset, `cook_depth` / `texture.cook.depth`, `map_ab::Parallax`; T4d, textures.md §9). Vendored `openlands/vendor/bevy_pbr/src/render/parallax_mapping.wesl` fades POM cleanly across `12..28 m` (scaling layers, depth scale, and relief steps), selects `sample_depth_map` mip level from screen-space derivatives before branching, and early-outs when `dist_fade <= 0.001` or `mip_level >= 4.0`.
 
 **Per-source profiles** (TS-1a, 2026-11-13): `mw_bake::texture_profiles::TextureSources` gives each VFS source its pack
 profile from its `mod.toml` `[texture]` (`profile`, `normal_y`, `suffixes` renames) or, for sources without one (loose

@@ -789,11 +789,15 @@ THE SOFTWARE.
 - Licence: MIT OR Apache-2.0 (http://www.apache.org/licenses/LICENSE-2.0); Copyright (c) 2025 Nixi Studios.
 - Adapted into: `crates/ol_sky_bevy/src/sun_glare.rs`, `src/shaders/sun_glare.wesl`, with the changes the head of the shader lists.
 
-## Renzora engine (light denoiser)
+## Renzora engine (light denoiser, RT scene & debug views)
 
 - Source: https://github.com/renzora/engine, commit `056869987bfe21d16f6b8591d52fc2cb39157f2b`,
-  `bevy/crates/bevy_solari/src/realtime/denoise.wesl`. Licence: MIT OR Apache-2.0.
-- Ported, diffuse only, to `crates/ol_gi_bevy/src/gather_denoise.wesl`: temporal reprojection, a-trous blur, matched upsample and their constants.
+  `bevy/crates/bevy_solari/src/{realtime/denoise.wesl, realtime/debug.wesl, scene/ray_cone.wesl, scene/bindings.wesl, scene/blas.rs, scene/binder/assets.rs}`
+  (carrying upstream Bevy PRs `#25951` ray-cone texture mip LOD and `#25996` alpha-masked ray hits). Licence: MIT OR Apache-2.0.
+- Ported into:
+  - `crates/ol_gi_bevy/src/gather_denoise.wesl`: diffuse-only temporal reprojection, a-trous blur, matched upsample, `debug_history`, and their constants.
+  - `crates/ol_gi_bevy/src/gather_debug.wesl`: `traced_mismatch` primary-ray vs depth-prepass check and progressive multi-bounce `reference` ground-truth concept adapted for Openlands' forward PBR path.
+  - `vendor/bevy_solari/src/scene/{ray_cone.wesl, bindings.wesl, blas.rs, binder/assets.rs}`: ray-cone texture mip LOD, non-opaque alpha-masked BLASes with lightweight UV+alpha candidate intersection, UV transform, and normal-map Y-flip / scale.
 
 ## Quaternius, Universal Animation Library (the sample's person)
 
@@ -873,3 +877,74 @@ SOFTWARE.
   (https://creativecommons.org/licenses/by/4.0/). Changed by surface-cascades: rescaled to metres and centred, materials reduced to the base colour
   textures and one mean roughness (normal and roughness textures left out), lights and cameras added, and a night scene in which the lanterns
   and windows glow.
+
+## OxideEngine (GPU frame gauge, TextureCache retention, Vulkan command-pool renewal, ComposedShaders)
+
+- Source: OxideEngine, commit `0f3f098`:
+  - `crates/oxide_render/src/gpu_frame.rs` -> `openlands/crates/ol_diag_bevy/src/gpu_frame.rs` (4-slot whole-frame GPU timestamp ring with `map_buffer_on_submit`, emitting `gpu/frame/ms`).
+  - `third_party/bevy_render/src/texture/texture_cache.rs` -> `openlands/vendor/bevy_render/src/texture/texture_cache.rs` (240-frame retention for recurring intermittent-pass textures under a 128 MiB waiting cap).
+  - `third_party/wgpu-hal/src/vulkan/{command.rs, mod.rs, device.rs}` -> `openlands/vendor/wgpu-hal/src/vulkan/{command.rs, mod.rs, device.rs}` (explicit `vkFreeCommandBuffers` before `vkDestroyCommandPool`, periodic pool renewal every 64 resets to stop NVIDIA command-pool leaks, and `AFTER_SUBMIT` hook right after `vkQueueSubmit`).
+  - `third_party/bevy_render/src/renderer/{submission.rs, render_context.rs, mod.rs}`, `settings.rs`, `render_resource/buffer.rs`, `view/window/mod.rs`, `diagnostic/internal.rs`, and `crates/oxide_render/src/frame_commands.rs` -> vendored `bevy_render`, `bevy_core_pipeline/src/schedule.rs`, and `scrib/crates/mw_exterior_bevy/src/quality_presets.rs` (`SharedEncodersPlugin`): dedicated Vulkan `"Submission"` thread, private 3-thread `"Encoding"` pool for background `encoder.finish()`, `RenderQueue` driver-wait barriers, and shared command encoders (`RECORDED_IN_ONE = 60 us`) under single-threaded render sub-schedules.
+  - `third_party/bevy_render/src/render_resource/shader_cache.rs` -> `openlands/vendor/bevy_shader/src/shader_cache.rs` (`ComposedShaders`, `Composed`, 128-bit FNV-1a `hash_of`, and module-hash verification hooked into W2a lock-free `ShaderJob::compile`, paired with `openlands/crates/ol_world/src/shader_cache.rs` and `openlands/crates/ol_world_bevy/src/shader_cache.rs`).
+  - `third_party/bevy_render/src/material_bind_groups.rs` -> `openlands/vendor/bevy_render/src/material_bind_groups.rs` (`split_shared_bindings`, `MaterialBindlessSlab::share`: shared non-bindless bindings attached once per bindless slab).
+  - `crates/oxide_render/src/{ground_pages.rs, ground_pages.wesl, ground_feedback.wesl}` and `crates/oxide_render/src/virtual_texture/{cache.rs, compress.rs, compress.wesl, requests.rs}` -> `openlands/crates/ol_terrain/src/rvt.rs`, `openlands/crates/ol_terrain_bevy/src/rvt/{mod.rs, compress.rs, compress.wesl, feedback.wesl, page_render.wesl, requests.rs}`, and `openlands/crates/ol_terrain_bevy/src/shaders/rvt.wesl` (adapted to Y-up XZ, `big_space` floating-origin rebase via per-level `origin_render_xz`, uniform-buffer feedback with no `var<immediate>`, BC7 alpha height packing, live triplanar cliffs, live `SURFACE_WEATHER` & `GROUND_WINDOW`/`SAND_LOOK`).
+  - `crates/oxide_runtime/src/threads.rs` -> `openlands/crates/ol_app_bevy/src/executors.rs` (`Choice` and `Measured` adaptive schedule executor behind live tunable `app.executor.adaptive`, with >10% and >=50 us switching hysteresis).
+  - `crates/oxide_render/src/probes.rs` -> `openlands/crates/ol_sky_bevy/src/reflection_probes.rs` (box-projected local `ReflectionProbe` + `BakeProbe` 6-face HDR cubemap baker, adapted to Bevy's Y-up `-Z` forward frame and `big_space` floating-origin `GlobalTransform`).
+  - `crates/oxide_render/src/patina/shaders/reflections.wesl` -> `openlands/crates/ol_gi_bevy/src/{reflections.rs, reflections_trace.wesl, reflections_denoise.wesl}` and `openlands/vendor/bevy_pbr/src/render/pbr_functions.wesl` (half-res rook-pattern GGX SSRT + Solari HWRT fallback, temporal resolve, specular-lobe bilateral denoiser, and energy-conserving Forward+ specular blend at `@binding(63)`).
+  - `crates/oxide_render/src/foliage_light.wesl` -> `openlands/vendor/bevy_pbr/src/render/{pbr_lighting.wesl, pbr_functions.wesl}` (`foliage_leaf_tint` and `directional_foliage_backlit` Mie lobe with CSM far-cascade cutoff fade, gated off for cloth).
+  - `crates/oxide_render/src/patina/shaders/fog_inscatter.wesl` -> `openlands/crates/ol_atmos_bevy/src/shaders/{gi_air_vis.wesl, froxel_inject.wesl}` (3D GI-lit volumetric fog ambient fill via bidirectional up+down octahedral probe fetch `gi_air_sample`).
+- Licence: MIT OR Apache-2.0 (used here under MIT).
+
+```text
+MIT License
+
+Copyright (c) 2026 Paolo Falomo and OxideEngine contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Renzora Engine (cached static sun shadows)
+
+- Source: Renzora Engine, commit `0568699`, `crates/renzora_lighting/src/baked/{mod.rs, cells.rs, casters.rs, render.rs, lay_down.wesl}`.
+- Licence: MIT (Copyright (c) 2025 Nixi Studios).
+- Ported into: `openlands/crates/ol_sky/src/baked_sun.rs` (pure cell-fit, origin-shift, shadow-box, and invalidation rules) and `openlands/crates/ol_sky_bevy/src/baked_sun/{mod.rs, cells.rs, casters.rs, render.rs, lay_down.wesl}` (adapted to Bevy 0.20.1 / wgpu 30.0.2, cascades `1..N` only while cascade 0 stays live, on-demand static caster collection + `StaticCastersChanged` invalidation + sparse dynamic mover query, bit-exact `big_space` floating-origin rebase via `OriginShifts`, and SH-44 truthful shadow completeness).
+
+```text
+MIT License
+
+Copyright (c) 2025 Nixi Studios
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

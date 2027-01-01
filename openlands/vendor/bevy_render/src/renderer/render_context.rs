@@ -16,18 +16,67 @@ use bevy_ecs::world::unsafe_world_cell::UnsafeWorldCell;
 use bevy_ecs::world::DeferredWorld;
 #[cfg(feature = "trace")]
 use bevy_log::info_span;
+// openlands patch (own, oxide: shared encoders & async finish)
+use bevy_platform::time::Instant;
 #[cfg(not(target_arch = "wasm32"))]
-use bevy_tasks::ComputeTaskPool;
+use bevy_tasks::Task;
 use core::marker::PhantomData;
+use core::time::Duration;
+use std::sync::{Mutex, MutexGuard, PoisonError};
 use wgpu::CommandBuffer;
 
 #[derive(Default)]
 struct PendingCommandBuffersInner {
     commands: Vec<PendingCommandBuffer>,
+    // openlands patch (own, oxide: shared encoders)
+    in_order: bool,
+    open: Option<(CommandEncoder, Duration, Cow<'static, str>)>,
 }
+
+impl PendingCommandBuffersInner {
+    // openlands patch (own, oxide: shared encoders)
+    fn close(&mut self) {
+        if let Some((encoder, _, name)) = self.open.take() {
+            self.push_encoder(encoder, name);
+        }
+    }
+
+    // openlands patch (own, oxide: async finish) + (own, M3 encode timers): start `encoder.finish()`
+    // immediately on the private `"Encoding"` pool while preserving M3 per-encoder timings.
+    fn push_encoder(&mut self, encoder: CommandEncoder, name: Cow<'static, str>) {
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            self.commands.push(PendingCommandBuffer::Finishing(
+                super::submission::encoding().spawn(async move {
+                    #[cfg(feature = "trace")]
+                    let _span =
+                        info_span!("finish_command_buffer", system = name.as_ref()).entered();
+                    let timer = super::encode_timing::start();
+                    let buffer = encoder.finish();
+                    if let Some((hook, start)) = timer {
+                        hook(super::encode_timing::EncodeEvent::Finish {
+                            name: &name,
+                            elapsed: start.elapsed(),
+                        });
+                    }
+                    buffer
+                }),
+            ));
+        }
+        #[cfg(target_arch = "wasm32")]
+        self.commands.push(PendingCommandBuffer::Encoder { encoder, name });
+    }
+}
+
+// openlands patch (own, oxide: shared encoders): time budget for consecutive systems sharing one
+// command encoder before closing it for background `finish()`.
+const RECORDED_IN_ONE: Duration = Duration::from_micros(60);
 
 enum PendingCommandBuffer {
     Buffer(CommandBuffer),
+    // openlands patch (own, oxide: async finish)
+    #[cfg(not(target_arch = "wasm32"))]
+    Finishing(Task<CommandBuffer>),
     Encoder {
         encoder: CommandEncoder,
         // openlands patch (own, M3 encode timers): the name is kept without `trace` too (encode_timing.rs)
@@ -38,41 +87,102 @@ enum PendingCommandBuffer {
 wgpu_wrapper!(struct WgpuPendingCommandBuffersInner(PendingCommandBuffersInner));
 
 /// A resource that holds command buffers and encoders that are pending submission to the render queue.
+///
+/// openlands patch (own, oxide: shared encoders): guarded by a `Mutex` so [`RenderContext`] systems
+/// running in order can hand off a shared command encoder.
 #[derive(Resource)]
-pub struct PendingCommandBuffers(WgpuPendingCommandBuffersInner);
+pub struct PendingCommandBuffers(Mutex<WgpuPendingCommandBuffersInner>);
 
 impl Default for PendingCommandBuffers {
     fn default() -> Self {
-        Self(WgpuPendingCommandBuffersInner::new(
+        Self(Mutex::new(WgpuPendingCommandBuffersInner::new(
             PendingCommandBuffersInner::default(),
-        ))
+        )))
     }
 }
 
 impl PendingCommandBuffers {
+    fn inner(&mut self) -> &mut PendingCommandBuffersInner {
+        self.0.get_mut().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn lock(&self) -> MutexGuard<'_, WgpuPendingCommandBuffersInner> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+
+    // openlands patch (own, oxide: shared encoders)
+    /// Enables or disables encoder sharing across consecutive [`RenderContext`] systems running in
+    /// topological order under a `SingleThreadedExecutor`.
+    pub fn set_in_order(&mut self, in_order: bool) {
+        let inner = self.inner();
+        inner.close();
+        inner.in_order = in_order;
+    }
+
+    // openlands patch (own, oxide: async submission) + (own, M3 encode timers) + (own, CW-5b)
+    /// Submits all pending commands on the dedicated `"Submission"` thread without blocking the
+    /// render thread, preserving M3 `encode_timing` and CW-5b `QueueCounts`.
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn submit_aside(&mut self, queue: &super::RenderQueue, device: &RenderDevice) {
+        let inner = self.inner();
+        inner.close();
+        if inner.commands.is_empty() {
+            return;
+        }
+        let commands = core::mem::take(&mut inner.commands);
+        let queue = queue.at_once().clone();
+        let device = device.clone();
+        super::submission::submit(move || {
+            #[cfg(feature = "trace")]
+            let _span = info_span!("submit_aside").entered();
+            let mut buffers = finish_parallel(commands.into_iter()).peekable();
+            if buffers.peek().is_some() {
+                super::encode_timing::poll_if_enabled(&device);
+                let timer = super::encode_timing::start();
+                let mut n = 0u64;
+                queue.submit(buffers.inspect(|_| n += 1));
+                super::encode_timing::count(super::encode_timing::QueueOp::Submit, n);
+                if let Some((hook, start)) = timer {
+                    hook(super::encode_timing::EncodeEvent::Submit(start.elapsed()));
+                }
+            }
+        });
+    }
+
     pub fn push(&mut self, buffers: impl IntoIterator<Item = CommandBuffer>) {
-        self.0
+        let inner = self.inner();
+        inner.close();
+        inner
             .commands
             .extend(buffers.into_iter().map(PendingCommandBuffer::Buffer));
     }
 
     fn append(&mut self, commands: &mut Vec<PendingCommandBuffer>) {
-        self.0.commands.append(commands);
+        let inner = self.inner();
+        inner.close();
+        for command in commands.drain(..) {
+            match command {
+                PendingCommandBuffer::Encoder { encoder, name } => {
+                    inner.push_encoder(encoder, name);
+                }
+                other => inner.commands.push(other),
+            }
+        }
     }
 
     pub fn push_encoder(&mut self, encoder: CommandEncoder, name: impl Into<Cow<'static, str>>) {
-        // openlands patch (own, M3 encode timers): name kept without `trace`
-        self.0.commands.push(PendingCommandBuffer::Encoder {
-            encoder,
-            name: name.into(),
-        });
+        let inner = self.inner();
+        inner.close();
+        inner.push_encoder(encoder, name.into());
     }
 
     pub fn finish(&mut self) -> impl Iterator<Item = CommandBuffer> {
         #[cfg(feature = "trace")]
         let _finish_command_buffers_span = info_span!("finish_command_buffers").entered();
 
-        let commands = self.0.commands.drain(..);
+        let inner = self.inner();
+        inner.close();
+        let commands = inner.commands.drain(..);
 
         #[cfg(target_arch = "wasm32")]
         {
@@ -86,11 +196,12 @@ impl PendingCommandBuffers {
     }
 
     pub fn is_empty(&self) -> bool {
-        self.0.commands.is_empty()
+        self.len() == 0
     }
 
     pub fn len(&self) -> usize {
-        self.0.commands.len()
+        let inner = self.lock();
+        inner.commands.len() + usize::from(inner.open.is_some())
     }
 }
 
@@ -108,7 +219,7 @@ fn finish_sequential(
     })
 }
 
-/// Finishes pending command encoders in parallel on the [`ComputeTaskPool`],
+/// Finishes pending command encoders in parallel on the private `"Encoding"` pool,
 /// then reassembles the command buffers in their original order.
 #[cfg(not(target_arch = "wasm32"))]
 fn finish_parallel(
@@ -117,11 +228,15 @@ fn finish_parallel(
     let mut command_buffers = Vec::with_capacity(commands.size_hint().0);
     // openlands patch (own, M3 encode timers)
     let wall = super::encode_timing::start();
-    let mut finished_encoders = ComputeTaskPool::get().scope(|scope| {
+    // openlands patch (own, oxide: async finish): private `"Encoding"` pool (never `ComputeTaskPool`)
+    let mut finished_encoders = super::submission::encoding().scope(|scope| {
         for (index, command) in commands.into_iter().enumerate() {
             match command {
                 PendingCommandBuffer::Buffer(command_buffer) => {
                     command_buffers.push((index, command_buffer));
+                }
+                PendingCommandBuffer::Finishing(task) => {
+                    scope.spawn(async move { (index, task.await) });
                 }
                 PendingCommandBuffer::Encoder { encoder, name } => {
                     scope.spawn(async move {
@@ -164,6 +279,9 @@ struct RenderContextStateInner {
     // began, kept only while the encode-timing hook is installed; names the system's encoders when the
     // system name is empty (no `debug` feature).
     first_pass_label: Option<String>,
+    // openlands patch (own, oxide: shared encoders): start instant, prior recorded time, and label
+    // of a shared encoder borrowed from `PendingCommandBuffers::open`.
+    shared: Option<(Instant, Duration, Cow<'static, str>)>,
 }
 
 impl RenderContextStateInner {
@@ -259,12 +377,68 @@ pub struct RenderContext<'w, 's> {
     system_name: SystemName,
     render_device: Res<'w, RenderDevice>,
     diagnostics_recorder: Option<Res<'w, DiagnosticsRecorder>>,
+    // openlands patch (own, oxide: shared encoders)
+    pending: Res<'w, PendingCommandBuffers>,
+}
+
+// openlands patch (own, oxide: shared encoders): hand the open encoder back to
+// `PendingCommandBuffers` for the next system, or close it for background `finish()` once it has
+// accumulated more than `RECORDED_IN_ONE`.
+impl Drop for RenderContext<'_, '_> {
+    fn drop(&mut self) {
+        let inner = &mut *self.state.0;
+        let Some((since, before, mut label)) = inner.shared.take() else {
+            return;
+        };
+        let first_pass = inner.first_pass_label.take();
+        let mut pending = self.pending.lock();
+        for command in inner.commands.drain(..) {
+            pending.close();
+            match command {
+                PendingCommandBuffer::Encoder { encoder, name } => {
+                    pending.push_encoder(encoder, name);
+                }
+                other => pending.commands.push(other),
+            }
+        }
+        let Some(encoder) = inner.command_encoder.take() else {
+            return;
+        };
+        pending.close();
+        if label.is_empty() {
+            let sys = self.system_name.as_str();
+            if let Some(pass) = first_pass {
+                label = Cow::Owned(format!("pass:{pass}"));
+            } else if !sys.is_empty() && !sys.starts_with('<') {
+                label = Cow::Owned(sys.to_owned());
+            } else {
+                label = Cow::Borrowed("shared_encoder");
+            }
+        }
+        let recorded = before + since.elapsed();
+        pending.open = Some((encoder, recorded, label));
+        if recorded > RECORDED_IN_ONE {
+            pending.close();
+        }
+    }
 }
 
 impl<'w, 's> RenderContext<'w, 's> {
     fn ensure_device(&mut self) {
         if self.state.0.render_device.is_none() {
             self.state.0.render_device = Some(self.render_device.clone());
+        }
+        // openlands patch (own, oxide: shared encoders)
+        if self.state.0.command_encoder.is_none() && self.state.0.shared.is_none() {
+            let mut pending = self.pending.lock();
+            if pending.in_order {
+                let (encoder, before, label) = match pending.open.take() {
+                    Some((encoder, before, label)) => (Some(encoder), before, label),
+                    None => (None, Duration::ZERO, Cow::Borrowed("")),
+                };
+                self.state.0.command_encoder = encoder;
+                self.state.0.shared = Some((Instant::now(), before, label));
+            }
         }
     }
 
@@ -309,6 +483,7 @@ impl<'w, 's> RenderContext<'w, 's> {
 
     /// Adds a finished command buffer to be submitted later.
     pub fn add_command_buffer(&mut self, command_buffer: CommandBuffer) {
+        self.ensure_device(); // openlands patch (own, oxide: shared encoders)
         self.state.flush_encoder();
         self.state
             .0

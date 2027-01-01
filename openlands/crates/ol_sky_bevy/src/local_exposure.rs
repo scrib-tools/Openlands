@@ -16,7 +16,8 @@ use bevy_render::camera::ExtractedCamera;
 use bevy_render::diagnostic::RecordDiagnostics;
 use bevy_render::{Extract, ExtractSchedule, RenderApp, RenderStartup};
 use bevy_render::render_resource::binding_types::{
-    sampler, storage_buffer_sized, texture_2d, texture_3d, texture_storage_2d, texture_storage_3d, uniform_buffer_sized,
+    sampler, storage_buffer_sized, texture_2d, texture_3d, texture_storage_2d, texture_storage_3d, uniform_buffer,
+    uniform_buffer_sized,
 };
 use bevy_render::render_resource::{
     AddressMode, BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, Buffer, BufferDescriptor,
@@ -28,7 +29,7 @@ use bevy_render::render_resource::{
     TextureViewDescriptor, TextureViewDimension,
 };
 use bevy_render::renderer::{RenderContext, RenderDevice, ViewQuery};
-use bevy_render::view::ViewTarget;
+use bevy_render::view::{ViewTarget, ViewUniform, ViewUniformOffset, ViewUniforms};
 use bevy_shader::Shader;
 use ol_sky::local_exposure::{
     GRID_X, GRID_Y, GRID_Z, LOCAL_BLEND, LOCAL_DETAIL, LOCAL_ENABLED, LOCAL_HIGHLIGHT_CONTRAST, LOCAL_MIDDLE_GREY,
@@ -119,6 +120,7 @@ fn init_pipelines(
                 storage_buffer_sized(false, None),
                 texture_storage_3d(GRID_FORMAT, StorageTextureAccess::WriteOnly),
                 texture_storage_2d(GRID_FORMAT, StorageTextureAccess::WriteOnly),
+                uniform_buffer::<ViewUniform>(true),
             ),
         ),
     );
@@ -132,6 +134,7 @@ fn init_pipelines(
                 texture_3d(TextureSampleType::Float { filterable: true }),
                 texture_2d(TextureSampleType::Float { filterable: true }),
                 sampler(SamplerBindingType::Filtering),
+                uniform_buffer::<ViewUniform>(true),
             ),
         ),
     );
@@ -259,20 +262,21 @@ fn pack_uniform(s: &LocalExposureSettings) -> [u8; 32] {
 }
 
 fn local_exposure_pass(
-    view: ViewQuery<(&ExtractedCamera, &ViewTarget)>,
+    view: ViewQuery<(&ExtractedCamera, &ViewTarget, &ViewUniformOffset)>,
     config: Res<LocalExposureConfig>,
     pipelines: Option<Res<LocalExposurePipelines>>,
+    view_uniforms: Res<ViewUniforms>,
     cache: Res<PipelineCache>,
     mut ctx: RenderContext,
 ) {
     if !config.0.enabled {
         return;
     }
-    let (camera, view_target) = view.into_inner();
+    let (camera, view_target, view_offset) = view.into_inner();
     if !camera.hdr {
         return;
     }
-    let Some(res) = pipelines else { return };
+    let (Some(res), Some(view_binding)) = (pipelines, view_uniforms.uniforms.binding()) else { return };
     let (Some(clear), Some(splat), Some(blur), Some(apply)) = (
         cache.get_compute_pipeline(res.clear_pipeline),
         cache.get_compute_pipeline(res.splat_pipeline),
@@ -300,6 +304,7 @@ fn local_exposure_pass(
             res.grid_2d.as_entire_binding(),
             &res.bilateral_view,
             &res.gaussian_view,
+            view_binding.clone(),
         )),
     );
     let apply_bg = ctx.render_device().create_bind_group(
@@ -311,6 +316,7 @@ fn local_exposure_pass(
             &res.bilateral_view,
             &res.gaussian_view,
             &res.sampler,
+            view_binding,
         )),
     );
 
@@ -327,7 +333,7 @@ fn local_exposure_pass(
         let mut cpass = ctx
             .command_encoder()
             .begin_compute_pass(&ComputePassDescriptor { label: Some("local_exposure_grid"), timestamp_writes: None });
-        cpass.set_bind_group(0, &grid_bg, &[]);
+        cpass.set_bind_group(0, &grid_bg, &[view_offset.offset]);
         cpass.set_pipeline(clear);
         cpass.dispatch_workgroups(clear_groups, 1, 1);
         cpass.set_pipeline(splat);
@@ -351,7 +357,7 @@ fn local_exposure_pass(
             multiview_mask: None,
         });
         rpass.set_render_pipeline(apply);
-        rpass.set_bind_group(0, &apply_bg, &[]);
+        rpass.set_bind_group(0, &apply_bg, &[view_offset.offset]);
         rpass.draw(0..3, 0..1);
     }
 

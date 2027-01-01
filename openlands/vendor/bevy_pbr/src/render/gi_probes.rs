@@ -27,6 +27,8 @@ pub const GI_PROBE_SAMPLER_BINDING: u32 = 41;
 pub const GI_PROBE_UNIFORM_BINDING: u32 = 42;
 pub const GI_PROBE_STATE_BINDING: u32 = 60;
 pub const GI_GATHER_BINDING: u32 = 61;
+pub const GI_GATHER_L1_BINDING: u32 = 62;
+pub const GI_REFLECTIONS_BINDING: u32 = 63;
 
 /// Maximum simultaneous DDGI cascades supported in [`GiProbeVolumeUniform`] (`ol_gi::MAX_CASCADES`).
 pub const MAX_GI_CASCADES: usize = 4;
@@ -50,7 +52,8 @@ pub struct GiProbeVolumeUniform {
     /// w: multiplier on the flat ambient light inside the volume (0: probes replace it).
     pub params: Vec4,
     /// x: active cascade count (`0` absent, `1..=4` active), y: interior texels per irradiance
-    /// tile side (6), z: flags (bit 0: relocation offsets active, bit 1: sky occlusion, bit 2: final gather), w: reserved (0).
+    /// tile side (6), z: flags (bit 0: relocation offsets active, bit 1: sky occlusion, bit 2: final gather,
+    /// bit 3: directional L1 ZH gather, bit 4: forward glossy reflections), w: debug view (`GiDebugView`).
     pub counts: UVec4,
     /// Cascades ordered finest (`0`) to coarsest (`counts.x - 1`).
     pub cascades: [GiCascadeUniform; MAX_GI_CASCADES],
@@ -67,9 +70,15 @@ pub struct GiProbeBindings {
     pub sampler: Sampler,
     pub uniform: Buffer,
     pub states: Buffer,
-    /// The final gather at view size (rgb irradiance / pi, a sky share, a < 0 no surface), read by opaque
+    /// The final gather at view size (rgb pre-exposed irradiance / pi, a sky share, a < 0 no surface), read by opaque
     /// surfaces while `counts.z` has bit 2; any 1x1 texture otherwise.
     pub gather: TextureView,
+    /// Directional L1 luminance vector (`xyz`) + mean hit distance (`a`) for Geomerics ZH shading while `counts.z`
+    /// has bit 3; any 1x1 texture otherwise.
+    pub gather_l1: TextureView,
+    /// Full-res forward glossy reflections (rgb pre-exposed radiance, a coverage in [0, 1], a < 0 invalid) while
+    /// `counts.z` has bit 4 (16u); any 1x1 texture otherwise.
+    pub reflections: TextureView,
 }
 
 /// On a render-world view entity: the view samples this probe volume.

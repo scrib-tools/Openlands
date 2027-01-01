@@ -63,6 +63,16 @@ impl<'a> BufferSlice<'a> {
     pub fn id(&self) -> BufferId {
         self.id
     }
+
+    // openlands patch (own, oxide: async submission): wait for any in-flight submit before mapping
+    pub fn map_async(
+        &self,
+        mode: wgpu::MapMode,
+        callback: impl FnOnce(Result<(), wgpu::BufferAsyncError>) + Send + 'static,
+    ) {
+        crate::renderer::submission::wait();
+        self.value.map_async(mode, callback);
+    }
 }
 
 impl<'a> Deref for BufferSlice<'a> {

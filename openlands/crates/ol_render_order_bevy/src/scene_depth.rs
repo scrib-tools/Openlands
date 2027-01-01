@@ -26,7 +26,7 @@ use bevy_render::view::{Msaa, ViewDepthStencilTexture, ViewUniform, ViewUniformO
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 use bevy_shader::Shader;
 
-use crate::PassStage;
+use crate::FrameStage;
 
 const SIZE: (u32, u32) = (960, 540); // tunables: const (capacity: a soft edge is wider than a texel of this at any resolution)
 /// As the depth buffer has it: near / distance along the view's axis, 0 for the sky. Half floats keep that to 1 in 2000 of the
@@ -68,7 +68,7 @@ pub(crate) fn finish(app: &mut App) {
         .init_resource::<Copying>()
         .add_systems(ExtractSchedule, extract)
         .add_systems(Render, queue.in_set(RenderSystems::Queue));
-    crate::add_pass(app, PassStage::Night, copy.into_system_set().intern(), &[], copy);
+    crate::add_pass(app, FrameStage::DepthCopy, copy.into_system_set().intern(), &[], copy);
 }
 
 /// Its depth buffer can be bound.

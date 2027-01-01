@@ -102,6 +102,20 @@ pub struct TerrainMaterial {
     pub canopy_cover: Option<Handle<Image>>,
     #[texture(125)]
     pub canopy_crowns: Option<Handle<Image>>,
+    /// Terrain RVT page-table header + table (`shaders/rvt.wesl`, `terrain.rvt.enabled`).
+    /// Dummy 4x4 / header-only when off so toggling live causes zero pipeline recompiles.
+    #[storage(126, read_only)]
+    pub rvt_params: Handle<ShaderBuffer>,
+    /// RVT Atlas 0 (`Bc7RgbaUnormSrgb` or `Rgba8UnormSrgb`): `rgb = albedo`, `a = height`.
+    #[texture(127, dimension = "2d_array")]
+    #[sampler(128)]
+    pub rvt_albedo_height: Handle<Image>,
+    /// RVT Atlas 1 (`Bc5RgUnorm` or `Rg8Unorm`): `rg = Y-up shading normal XZ * 0.5 + 0.5`.
+    #[texture(129, dimension = "2d_array")]
+    pub rvt_normal: Handle<Image>,
+    /// RVT Atlas 2 (`Bc5RgUnorm` or `Rg8Unorm`): `r = roughness`, `g = ao`.
+    #[texture(130, dimension = "2d_array")]
+    pub rvt_surface: Handle<Image>,
 }
 
 impl Material for TerrainMaterial {

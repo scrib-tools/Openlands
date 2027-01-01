@@ -164,10 +164,10 @@ pub fn standard_compensation_points(compensation_stops: f32) -> [(f32, f32); 5] 
     const MID_GREY_LOG2: f32 = -2.473_931; // tunables: const (log2(0.18), photographic 18% grey)
     let day = MID_GREY_LOG2 + compensation_stops;
     [
-        (-4.0, day - 1.8),
-        (2.0, day - 1.6),
-        (6.0, day - 1.1),
-        (10.0, day - 0.35),
+        (-4.0, day - 2.60),
+        (2.0, day - 2.20),
+        (6.0, day - 1.50),
+        (10.0, day - 0.45),
         (18.0, day - 0.15),
     ]
 }

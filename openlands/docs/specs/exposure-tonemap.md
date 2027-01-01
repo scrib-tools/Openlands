@@ -101,7 +101,9 @@ expected reading stay, so the step through the door is no cut, and the view back
 An awning or an alley sees part of the sky and gets part of it. The host tells the camera (`CameraSkyShare`); a camera without it is in the open.
 
 **Path.** `exposure.enclosed.{enabled, dark, closed_sky, open_sky, ease_s}` and the look round (16 ways, 2 a frame, all after a cut) in `ol_sky::enclosure`;
-`CameraSkyShare` and its use in `ol_sky_bevy::exposure`; the rays in the game's host (`mw_exterior_bevy/src/enclosure.rs`), against the static collision as the lens rain's roof check does. Off gives today's picture to the bit.
+`CameraSkyShare` and its use in `ol_sky_bevy::exposure`; when exterior DDGI cascades run, `ol_gi_bevy` (`camera_sky_vis.wesl`, 1-thread GPU query + non-blocking 2-slot readback into `GiCameraSkyVis`) writes eased `CameraSkyShare` directly before `SkySystems::Apply`, and `mw_exterior_bevy/src/enclosure.rs` skips its 16 physics raycasts (falling back to static-collision rays only without exterior cascades). Off gives today's picture to the bit; turned on in Gate 1 test scenes (`scrib/base/scenes.ron`) while framework default stays `false` until Gate 1 `ab` perf.
+
+**Standard curve & Local Exposure `--rt` parity (2027-01-01):** `ol_sky::local_exposure::standard_compensation_points` calibrated to `[(-4.0, day - 2.60), (2.0, day - 2.20), (6.0, day - 1.50), (10.0, day - 0.45), (18.0, day - 0.15)]` (Clear noon ~13.80 EV, Clear indoors ~9.76 EV, Thunderstorm indoors ~6.71 EV, Night cave ~5.39 EV, Night outdoors 4.50 EV). `ol_sky_bevy/src/local_exposure.rs` binds `ViewUniform` so `local_exposure_grid.wesl` and `local_exposure_apply.wesl` add `view.color_grading.exposure` to `log2(lum)`, centering the bilateral grid on `middle_grey` identically under both raster (`pre_exposure = true`) and `--rt` (`pre_exposure = false`).
 
 **Industry comparison** (read 2026-12-27).
 

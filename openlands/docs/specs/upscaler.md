@@ -80,7 +80,7 @@ Ours: `vendor/bevy_anti_alias/src/dlss/` unless stated.
 | Motion vectors | current to previous, in pixels after scaling | `Rg16Float` (`prepass/mod.rs:60`); written as (current − previous) × (0.5, −0.5) (`prepass.wesl:197`); DLSS scale **−render size** (`node.rs:87`) | none: bevy_framegen uses the same −render size (`src/camera.rs:43`) |
 | Jitter | pixels, in −0.5..0.5 | `TemporalJitter`, projected with (2, −2) / size after AMD's own diagram (`bevy_render/src/camera.rs:799-801`); DLSS gets the **negated** offset (`node.rs:85`) | sequence and phase count come from FSR's helpers. **Sign to prove by test** |
 | Exposure | 1×1 texture or auto; pre-exposure | `ViewExposureTexture`, `camera.exposure` (`node.rs:62-74`) | bevy_framegen fixes auto exposure and pre-exposure 1.0 (`src/fsr/upscaler.rs:82-86`, `:173`): **we pass ours**, same opt-in rule as DLSS |
-| Reactive, transparency masks | optional R8, render size | none; `bias: None // TODO` (`node.rs:82`) | **missing** for DLSS too: rain, particles, scrolling water may smear |
+| Reactive, transparency masks | optional R8, render size | `ViewReactiveMask` (`bevy_core_pipeline::prepass`), wired to DLSS SR `bias` & RR `responsivity_mask` (`dlss/node.rs`), populated for precipitation in `FrameStage::TranslucentMotion` (`ol_precip_bevy/src/reactive.rs`) | particles & FSR wiring remain for U8 |
 | Mip bias | log2(render / output) − 1 (AMD doc `:290`) | `MipBias`; DLSS sets its own (`prepare.rs:113`) | we set it |
 | Reset | bool | `TemporalHistory.reset` (`upscale.rs:43`), used by doors and the exterior | wire it |
 | Frame time | ms | Bevy `Time` | extract it |
@@ -154,6 +154,10 @@ U5 must come right after U3 and U4: the owner looks before U6 to U8.
   `default_upscaling` (`mw_environment_bevy/src/render.rs`) says the same: until then a build without DLSS asks for `taa` there and never reaches FSR.
 
 **As built, U5:** `level-upscale` (`scrib/base/levels/upscale-lab.ron` + `.kit.ron`), check UP-1. The panel's first line says what really runs.
+
+**Phase 4 sharpening & DLSS reactive mask (2027-01-01):**
+- `ol_sky_bevy/src/quality.rs` adds live tunable `render.cas.strength` (`0.0..1.0`, default `0.0`) driving Bevy's built-in `ContrastAdaptiveSharpening` on `ViewQualityCamera` views (coexisting with `mw_environment_bevy`'s `render.sharpen`).
+- `bevy_core_pipeline::prepass::ViewReactiveMask` is wired into `vendor/bevy_anti_alias/src/dlss/node.rs` (`bias` for SR, `responsivity_mask` for RR) and populated for precipitation in `FrameStage::TranslucentMotion` (`ol_precip_bevy/src/reactive.rs`).
 
 ## Risks
 

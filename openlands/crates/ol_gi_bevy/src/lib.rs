@@ -15,15 +15,17 @@
 //! GPU timer: `render/gi/probe_update/elapsed_gpu` (Bevy's `RenderDiagnosticsPlugin`, added by
 //! the app); [`GiPlugin`] logs it once per second (`gi: probe_update ...`).
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use bevy_app::{App, Plugin, Update};
 use bevy_asset::embedded_asset;
+use bevy_camera::CameraMainTextureUsages;
 use bevy_diagnostic::{DiagnosticPath, DiagnosticsStore};
 use bevy_ecs::prelude::*;
 use bevy_math::{DVec3, UVec3};
 use bevy_mesh::{Indices, Mesh, PrimitiveTopology};
+use bevy_render::render_resource::TextureUsages;
 use bevy_render::renderer::RenderDevice;
 use bevy_render::RenderApp;
 use bevy_shader::load_shader_library;
@@ -37,8 +39,10 @@ use ol_tunables_bevy::TunablesAppExt;
 mod gather;
 #[cfg(test)]
 mod gather_tests;
+mod reflections;
 mod render;
 pub mod tunables;
+mod world_cache;
 
 pub use bevy_solari::scene::RaytracingMesh3d;
 pub use ol_gi;
@@ -46,8 +50,9 @@ pub use ol_gi;
 pub use ol_sky_bevy::GiSkipEmissive;
 pub use tunables::{
     BLAS_MAX_BUILDS_PER_FRAME, CASCADES_AMBIENT_SCALE, CASCADES_ENABLED, CASCADES_HYSTERESIS, CASCADES_INTENSITY,
-    CASCADES_PROBES_PER_FRAME, CASCADES_RAYS, CASCADES_SWITCH, DEBUG_VIEW, GATHER_BLUR_PASSES, GATHER_CACHE_BOUNCE, GATHER_ENABLED,
-    GATHER_HISTORY_FRAMES, GATHER_PROBE_RAYS, GATHER_RESOLUTION, GATHER_SPECK_GUARD, GATHER_SWITCH, RELOCATION_ENABLED, TUNABLES,
+    CASCADES_PROBES_PER_FRAME, CASCADES_RAYS, CASCADES_SWITCH, DEBUG_VIEW, GATHER_BLUR_PASSES, GATHER_CACHE_BOUNCE,
+    GATHER_DIRECTIONAL, GATHER_ENABLED, GATHER_HISTORY_FRAMES, GATHER_PROBE_RAYS, GATHER_RESOLUTION, GATHER_SPECK_GUARD,
+    GATHER_SWITCH, GATHER_WORLD_CACHE, REFLECTIONS_ENABLED, REFLECTIONS_SWITCH, RELOCATION_ENABLED, TUNABLES,
 };
 
 /// Live GI-only debug view packed into `GiProbeVolumeUniform.counts.w` (`gi_probes.wesl`).
@@ -59,6 +64,12 @@ pub enum GiDebugView {
     Irradiance = 1,
     Diffuse = 2,
     SkyVis = 3,
+    /// Heat-map visualization of accumulated gather temporal history length (`moments.z / history_frames`).
+    History = 4,
+    /// Primary ray against Solari's TLAS vs `depth_prepass` (magenta highlights RT proxy mismatches).
+    TracedMismatch = 5,
+    /// Progressive 1-spp multi-bounce Lambertian path-traced ground truth in `irradiance / pi` units.
+    Reference = 6,
 }
 
 impl GiDebugView {
@@ -68,6 +79,9 @@ impl GiDebugView {
             "irradiance" => Self::Irradiance,
             "diffuse" => Self::Diffuse,
             "sky_vis" => Self::SkyVis,
+            "history" => Self::History,
+            "traced_mismatch" => Self::TracedMismatch,
+            "reference" => Self::Reference,
             _ => Self::Off,
         }
     }
@@ -85,10 +99,14 @@ pub struct GatherSettings {
     pub enabled: bool,
     /// View pixels per ray, along one side.
     pub pixels_per_ray: u32,
-    /// The hit adds the probes' light: second and later bounces.
+    /// The hit adds secondary bounces (from `world_cache` when on, else DDGI probes).
     pub cache_bounce: bool,
-    /// A hit asks one probe by a ray to it, the probes' own hits too.
+    /// A hit asks one probe by a ray to it, the probes' own hits too (used only when `world_cache` is off).
     pub probe_rays: bool,
+    /// Spatial-hash world-space radiance cache at gather hits instead of DDGI probes.
+    pub world_cache: bool,
+    /// L1 Zonal Harmonics directional gather for full-resolution normal-map indirect relief.
+    pub directional: bool,
     /// Lone bright cells held down, newly seen surfaces blurred wider.
     pub speck_guard: bool,
     pub history_frames: u32,
@@ -106,7 +124,7 @@ fn pixels_per_ray(choice: &str) -> u32 {
 
 impl GatherSettings {
     pub(crate) fn asks_probes(self) -> bool {
-        self.enabled && self.probe_rays
+        self.enabled && self.probe_rays && !self.world_cache
     }
 }
 
@@ -117,6 +135,8 @@ impl Default for GatherSettings {
             pixels_per_ray: pixels_per_ray(GATHER_RESOLUTION.default_value()),
             cache_bounce: GATHER_CACHE_BOUNCE.default_value(),
             probe_rays: GATHER_PROBE_RAYS.default_value(),
+            world_cache: GATHER_WORLD_CACHE.default_value(),
+            directional: GATHER_DIRECTIONAL.default_value(),
             speck_guard: GATHER_SPECK_GUARD.default_value(),
             history_frames: u32::try_from(GATHER_HISTORY_FRAMES.default_value()).unwrap_or(32),
             blur_passes: u32::try_from(GATHER_BLUR_PASSES.default_value()).unwrap_or(4),
@@ -128,7 +148,7 @@ impl Default for GatherSettings {
 #[derive(Component)]
 struct GatherNormals;
 
-/// The gather reads the normal prepass: asks for it on the GI's cameras while it is on.
+/// The gather and glossy reflections read the normal prepass: ask for it on the GI's cameras while either is on.
 #[allow(clippy::type_complexity)]
 fn gather_normals(
     mut commands: Commands,
@@ -137,7 +157,7 @@ fn gather_normals(
     volumes: Query<(), AnyGi>,
     mut views: Query<(Entity, &mut ol_sky_bevy::ViewPrepassBase, Has<GatherNormals>), With<ol_sky_bevy::RenderPathCamera>>,
 ) {
-    let wanted = support.0 && config.gather.enabled && !volumes.is_empty();
+    let wanted = support.0 && (config.gather.enabled || config.reflections_enabled) && !volumes.is_empty();
     for (entity, mut base, ours) in &mut views {
         if wanted && !base.normal {
             base.normal = true;
@@ -145,6 +165,32 @@ fn gather_normals(
         } else if !wanted && ours {
             base.normal = false;
             commands.entity(entity).remove::<GatherNormals>();
+        }
+    }
+}
+
+/// Ensures `COPY_SRC` on `CameraMainTextureUsages` for GI cameras while glossy reflections are on
+/// so `reflections::copy_history` can copy the pre-tonemap HDR color into `prev_hdr`.
+fn reflections_camera_usages(
+    mut commands: Commands,
+    support: Res<GiSupport>,
+    config: Res<GiRuntimeConfig>,
+    volumes: Query<(), AnyGi>,
+    mut views: Query<(Entity, Option<&mut CameraMainTextureUsages>), With<ol_sky_bevy::RenderPathCamera>>,
+) {
+    if !support.0 || !config.reflections_enabled || volumes.is_empty() {
+        return;
+    }
+    for (entity, usages) in &mut views {
+        match usages {
+            Some(mut u) => {
+                if !u.0.contains(TextureUsages::COPY_SRC) {
+                    u.0 |= TextureUsages::COPY_SRC;
+                }
+            }
+            None => {
+                commands.entity(entity).insert(CameraMainTextureUsages::default().with(TextureUsages::COPY_SRC));
+            }
         }
     }
 }
@@ -162,6 +208,7 @@ pub struct GiRuntimeConfig {
     pub blas_max_builds_per_frame: usize,
     pub debug_view: GiDebugView,
     pub gather: GatherSettings,
+    pub reflections_enabled: bool,
 }
 
 impl Default for GiRuntimeConfig {
@@ -177,6 +224,7 @@ impl Default for GiRuntimeConfig {
             blas_max_builds_per_frame: usize::try_from(BLAS_MAX_BUILDS_PER_FRAME.default_value()).unwrap_or(16),
             debug_view: GiDebugView::from_choice(DEBUG_VIEW.default_value()),
             gather: GatherSettings::default(),
+            reflections_enabled: REFLECTIONS_ENABLED.default_value(),
         }
     }
 }
@@ -186,6 +234,84 @@ impl Default for GiRuntimeConfig {
 /// stay locked to the world across origin rebases with zero history resets.
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq)]
 pub struct GiWorldOrigin(pub DVec3);
+
+/// Shared by both worlds: upper-hemisphere sky visibility `[0, 1]` at the camera position from
+/// exterior DDGI cascades (`NaN` when exterior cascades are absent or not yet read back).
+/// Used by [`sync_camera_sky_share`] for zero-raycast indoor exposure adaptation.
+#[derive(Resource, Clone)]
+pub struct GiCameraSkyVis(pub Arc<AtomicU32>);
+
+impl Default for GiCameraSkyVis {
+    fn default() -> Self {
+        Self(Arc::new(AtomicU32::new(f32::NAN.to_bits())))
+    }
+}
+
+impl GiCameraSkyVis {
+    /// Returns the latest finite sky visibility in `[0, 1]`, or `None` while unavailable.
+    #[must_use]
+    pub fn get(&self) -> Option<f32> {
+        let v = f32::from_bits(self.0.load(Ordering::Relaxed));
+        v.is_finite().then_some(v.clamp(0.0, 1.0))
+    }
+
+    pub(crate) fn set(&self, v: f32) {
+        self.0.store(v.to_bits(), Ordering::Relaxed);
+    }
+}
+
+/// Feeds exterior DDGI camera sky visibility into `ol_sky_bevy::CameraSkyShare` before
+/// `SkySystems::Apply` so indoor exposure adaptation needs zero physics raycasts while GI runs.
+#[allow(clippy::type_complexity)]
+fn sync_camera_sky_share(
+    sky_vis: Res<GiCameraSkyVis>,
+    config: Option<Res<ol_sky_bevy::CameraEnclosureConfig>>,
+    time: Res<Time<Real>>,
+    mut cameras: Query<
+        (
+            Entity,
+            Option<&ol_sky_bevy::CameraPlace>,
+            Option<&ol_sky_bevy::ExposureReadout>,
+            Option<&mut ol_sky_bevy::CameraSkyShare>,
+        ),
+        With<ol_sky_bevy::RenderPathCamera>,
+    >,
+    mut state: Local<(Option<f32>, u32)>,
+    mut commands: Commands,
+) {
+    let Some(raw) = sky_vis.get() else {
+        state.0 = None;
+        return;
+    };
+    let Some(cfg) = config.as_ref().filter(|c| c.0.enabled) else {
+        state.0 = None;
+        return;
+    };
+    let step = if cfg.0.ease_s > 0.0 {
+        1.0 - (-time.delta_secs().max(0.0) / cfg.0.ease_s).exp()
+    } else {
+        1.0
+    };
+    for (entity, place, readout, share) in &mut cameras {
+        if !matches!(place, None | Some(ol_sky_bevy::CameraPlace::Sky)) {
+            continue;
+        }
+        let cuts = readout.map_or(0, |r| r.cuts);
+        if cuts != state.1 {
+            *state = (None, cuts);
+        }
+        let eased = state.0.map_or(raw, |prev| prev + (raw - prev) * step);
+        state.0 = Some(eased);
+        match share {
+            Some(mut s) => {
+                s.set_if_neq(ol_sky_bevy::CameraSkyShare(eased));
+            }
+            None => {
+                commands.entity(entity).insert(ol_sky_bevy::CameraSkyShare(eased));
+            }
+        }
+    }
+}
 
 /// Shared by both worlds: set by the render world once every probe of the volume/cascades has
 /// been traced at least once; the main world then shows it.
@@ -299,10 +425,18 @@ pub struct GiPlugin;
 impl Plugin for GiPlugin {
     fn build(&self, app: &mut App) {
         embedded_asset!(app, "probe_update.wesl");
+        embedded_asset!(app, "camera_sky_vis.wesl");
         load_shader_library!(app, "hit_shading.wesl");
         load_shader_library!(app, "gather_types.wesl");
+        load_shader_library!(app, "world_cache_types.wesl");
+        load_shader_library!(app, "world_cache_query.wesl");
+        embedded_asset!(app, "world_cache_compact.wesl");
+        embedded_asset!(app, "world_cache_update.wesl");
         embedded_asset!(app, "gather_trace.wesl");
         embedded_asset!(app, "gather_denoise.wesl");
+        embedded_asset!(app, "gather_debug.wesl");
+        embedded_asset!(app, "reflections_trace.wesl");
+        embedded_asset!(app, "reflections_denoise.wesl");
         // Absent without the GPU features: the scene plugin itself warns and stays empty.
         if !app.is_plugin_added::<RaytracingScenePlugin>() {
             app.add_plugins(RaytracingScenePlugin);
@@ -311,11 +445,14 @@ impl Plugin for GiPlugin {
             .init_resource::<GiRuntimeConfig>()
             .init_resource::<GiWorldOrigin>()
             .init_resource::<ol_sky_bevy::GiActive>()
+            .init_resource::<ol_sky_bevy::GiSkyOcclusionActive>()
             .init_resource::<GiLog>()
             .init_resource::<GiTraced>()
             .init_resource::<GiFailed>()
+            .init_resource::<GiCameraSkyVis>()
             .init_resource::<GiReadiness>()
             .init_resource::<GiSceneStats>()
+            .add_systems(Update, sync_camera_sky_share.before(ol_sky_bevy::SkySystems::Apply))
             .add_systems(
                 Update,
                 (
@@ -327,6 +464,7 @@ impl Plugin for GiPlugin {
                     update_readiness,
                     update_active,
                     gather_normals,
+                    reflections_camera_usages,
                     log_gi,
                 )
                     .chain(),
@@ -367,14 +505,20 @@ impl Plugin for GiPlugin {
             .bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.cache_bounce = v);
         let _ = app.add_tunable(&GATHER_SPECK_GUARD).bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.speck_guard = v);
         let _ = app.add_tunable(&GATHER_PROBE_RAYS).bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.probe_rays = v);
+        let _ = app.add_tunable(&GATHER_WORLD_CACHE).bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.world_cache = v);
+        let _ = app.add_tunable(&GATHER_DIRECTIONAL).bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.directional = v);
         let _ = app
             .add_tunable(&GATHER_HISTORY_FRAMES)
             .bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.history_frames = u32::try_from(v.max(1)).unwrap_or(1));
         let _ = app
             .add_tunable(&GATHER_BLUR_PASSES)
             .bind_resource(|c: &mut GiRuntimeConfig, v| c.gather.blur_passes = u32::try_from(v.max(0)).unwrap_or(0));
+        let _ = app
+            .add_tunable(&REFLECTIONS_ENABLED)
+            .bind_resource(|c: &mut GiRuntimeConfig, v| c.reflections_enabled = v);
         app.add_feature_switch(&CASCADES_SWITCH);
         app.add_feature_switch(&GATHER_SWITCH);
+        app.add_feature_switch(&REFLECTIONS_SWITCH);
     }
 
     fn finish(&self, app: &mut App) {
@@ -524,15 +668,26 @@ fn readiness_step(now: bool, tail: &mut u8) -> bool {
     }
 }
 
-/// The ray-traced scene is needed (meshes mirrored, `ol_sky_bevy` `path.rs`) while any GI volume or cascade exists.
+/// The ray-traced scene is needed (meshes mirrored, `ol_sky_bevy` `path.rs`) while any GI volume or cascade exists,
+/// and RT GI supplies 3D sky occlusion (`ol_sky_bevy::GiSkyOcclusionActive`) while an exterior `GiCascades` rig is
+/// shown and not overridden by a fixed interior `GiVolume`.
+#[allow(clippy::type_complexity)]
 fn update_active(
     support: Res<GiSupport>,
+    enabled: Option<Res<ol_sky_bevy::GiEnabled>>,
     volumes: Query<(), AnyGi>,
+    fixed_volumes: Query<(), (With<GiVolume>, With<GiVoxels>)>,
+    shown_cascades: Query<(), (With<GiCascades>, With<GiVoxels>, With<GiShown>)>,
     mut active: ResMut<ol_sky_bevy::GiActive>,
+    mut sky_occlusion: ResMut<ol_sky_bevy::GiSkyOcclusionActive>,
 ) {
     let wanted = support.0 && !volumes.is_empty();
     if active.0 != wanted {
         active.0 = wanted;
+    }
+    let sky_occ = support.0 && enabled.is_none_or(|e| e.0) && fixed_volumes.is_empty() && !shown_cascades.is_empty();
+    if sky_occlusion.0 != sky_occ {
+        sky_occlusion.0 = sky_occ;
     }
 }
 
@@ -709,6 +864,21 @@ mod headless_tests {
         }
         app.update();
         assert_eq!(app.world().resource::<GiRuntimeConfig>().debug_view, GiDebugView::SkyVis);
+        for (choice, expected) in [
+            ("history", GiDebugView::History),
+            ("traced_mismatch", GiDebugView::TracedMismatch),
+            ("reference", GiDebugView::Reference),
+        ] {
+            {
+                let mut tunables = app.world_mut().resource_mut::<ol_tunables_bevy::Tunables>();
+                let id = tunables.id_of(&DEBUG_VIEW).expect("gi.debug registered");
+                tunables
+                    .set(id.untyped(), ol_tunables::Value::Str(choice.into()))
+                    .expect("gi.debug accepts new choice");
+            }
+            app.update();
+            assert_eq!(app.world().resource::<GiRuntimeConfig>().debug_view, expected);
+        }
     }
 }
 

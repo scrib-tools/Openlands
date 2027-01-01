@@ -156,6 +156,7 @@ pbr_input.material.uv_transform = uv_transform;
         let max_relief_mapping_search_steps = pbr_bindings::material_array[material_indices[slot].material].max_relief_mapping_search_steps;
         @else
         let max_relief_mapping_search_steps = pbr_bindings::material.max_relief_mapping_search_steps;
+        let cam_dist = length(view.world_position.xyz - pbr_input.world_position.xyz);
 @if(VERTEX_UVS_A) {
         // TODO: Transforming UVs mean we need to apply derivative chain rule for meshlet mesh material pass
         uv = parallaxed_uv(
@@ -168,6 +169,8 @@ pbr_input.material.uv_transform = uv_transform;
             // about.
             -Vt,
             slot,
+            cam_dist,
+            view.mip_bias,
         );
 }
 
@@ -183,6 +186,8 @@ pbr_input.material.uv_transform = uv_transform;
             // about.
             -Vt,
             slot,
+            cam_dist,
+            view.mip_bias,
         );
 }
 @else

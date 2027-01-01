@@ -18,9 +18,10 @@ pub fn add(app: &mut App) {
 
 type Eye = (Entity, &'static GlobalTransform, Option<&'static CameraPlace>, Option<&'static ExposureReadout>, Option<&'static mut CameraSkyShare>);
 
-#[allow(clippy::needless_pass_by_value)] // system parameters
+#[allow(clippy::needless_pass_by_value, clippy::too_many_arguments)] // system parameters
 fn look(
     config: Option<Res<CameraEnclosureConfig>>,
+    gi_sky_vis: Option<Res<ol_gi_bevy::GiCameraSkyVis>>,
     origin: Option<Res<TerrainOrigin>>,
     physics: Option<Res<Physics>>,
     time: Res<Time<Real>>,
@@ -28,6 +29,12 @@ fn look(
     mut seen: Local<(SkyShare, u32)>,
     mut commands: Commands,
 ) {
+    // When exterior DDGI cascades already report sky visibility at the camera (`ol_gi_bevy`
+    // `sync_camera_sky_share`), skip physics raycasts completely.
+    if gi_sky_vis.as_ref().and_then(|v| v.get()).is_some() {
+        seen.0.forget();
+        return;
+    }
     let world = physics.as_ref().and_then(|p| p.worlds.active_world());
     for (entity, at, place, readout, share) in &mut cameras {
         let under_the_sky = matches!(place, None | Some(CameraPlace::Sky));

@@ -23,6 +23,7 @@ bevy_time = { workspace = true, features = ["std"] }
 bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
 ol_heat.workspace = true
 ol_records.workspace = true
+ol_render_order_bevy.workspace = true
 ol_tunables_bevy.workspace = true
 ol_view_bevy.workspace = true
 workspace-hack.workspace = true

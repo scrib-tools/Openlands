@@ -1013,7 +1013,7 @@ fn lens_pass_matches_its_rust_side() {
     }
     assert!(lens.contains(&format!("const SOFT_MIN_PX: f32 = {};", ol_water::waterline::SOFT_MIN_PX)) && lens.contains(&format!("const SOFT_REACH: f32 = {};", ol_water::waterline::SOFT_REACH)));
     let rust = read("src/lens.rs");
-    assert!(rust.contains("lens_pass.after(Core3dSystems::EarlyPostProcess).before(Core3dSystems::PostProcess)"), "after TAA / DLSS, before bloom");
+    assert!(rust.contains("lens_pass.in_set(ol_render_order_bevy::FrameStage::Lens)"), "after TAA / DLSS (and HeatHaze/SunGlare), before bloom");
     assert!(rust.contains("pass_span(&mut pass, \"water_lens\")"), "GPU-timed");
     assert!(rust.contains("target.post_process_write()"), "reads the frame, writes the other target");
 }

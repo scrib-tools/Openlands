@@ -16,6 +16,8 @@ bevy_app = { workspace = true, features = ["std"] }
 bevy_asset.workspace = true
 # Aabb, NoAutoAabb, visibility sets.
 bevy_camera.workspace = true
+# Core3d + ViewPrepassTextures (terrain RVT feedback pass).
+bevy_core_pipeline.workspace = true
 bevy_ecs = { workspace = true, features = ["std"] }
 # Clipmap and layer array images.
 bevy_image.workspace = true
@@ -54,6 +56,9 @@ ol_bake.workspace = true
 ol_diag_bevy.workspace = true
 ol_records.workspace = true
 ol_sky_bevy.workspace = true
+# Headless WESL + Naga validation for RVT and terrain shaders.
+naga = { workspace = true, features = ["wgsl-in"] }
+wesl = { workspace = true, features = ["naga-ext"] }
 
 [lints]
 workspace = true

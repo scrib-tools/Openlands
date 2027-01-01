@@ -30,6 +30,7 @@ mod records;
 mod rings;
 mod scheduler;
 pub mod select_gate;
+pub mod shader_cache;
 mod serde_util;
 mod source;
 pub mod terrain_blend;

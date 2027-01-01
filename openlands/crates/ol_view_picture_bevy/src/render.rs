@@ -45,6 +45,7 @@ const PIXEL: u32 = 4; // tunables: const (bytes of FORMAT)
 pub(crate) fn build(app: &mut App, inbox: Inbox) {
     embedded_asset!(app, "view_picture.wesl");
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+    ol_render_order_bevy::configure_frame_stages(render_app);
     render_app
         .insert_resource(Orders::new(inbox))
         .init_gpu_resource::<Shrink>()
@@ -55,7 +56,12 @@ pub(crate) fn build(app: &mut App, inbox: Inbox) {
 }
 
 pub(crate) fn pass_order() -> ScheduleConfigs<ScheduleSystem> {
-    view_picture.after(Core3dSystems::PostProcess).before(ui_pass).before(upscaling).run_if(ordered)
+    view_picture
+        .in_set(ol_render_order_bevy::FrameStage::Capture)
+        .after(Core3dSystems::PostProcess)
+        .before(ui_pass)
+        .before(upscaling)
+        .run_if(ordered)
 }
 
 /// What the render world has to draw this frame, and where answers go.

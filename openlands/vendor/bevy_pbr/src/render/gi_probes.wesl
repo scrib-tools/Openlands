@@ -7,12 +7,14 @@
 // ol_gi::{ddgi, cascades} (tested there).
 
 import package::render::mesh_view_bindings::{
+    view,
     gi_probe_irradiance_atlas,
     gi_probe_visibility_atlas,
     gi_probe_sampler,
     gi_probe_volume,
     gi_probe_states,
     gi_gather,
+    gi_gather_l1,
 };
 
 fn gi_sign_not_zero(v: vec2<f32>) -> vec2<f32> {
@@ -280,14 +282,56 @@ fn gi_probe_sample_geo(world_position: vec3<f32>, N: vec3<f32>, N_geo: vec3<f32>
     return GiProbeSample(vec3(0.0), 1.0, false);
 }
 
+// Whether the per-pixel final gather is active this frame (`counts.z` bit 2).
+fn gi_gather_active() -> bool {
+    return (gi_probe_volume.counts.z & 4u) != 0u;
+}
+
+// Geomerics non-negative Zonal Harmonics irradiance evaluation (ringing-free for any |l1| <= y0).
+fn gi_zh_irradiance(y0: f32, l1: vec3<f32>, n: vec3<f32>) -> f32 {
+    let len = length(l1);
+    if (y0 <= 1e-6 || len <= 1e-6) {
+        return max(y0, 0.0);
+    }
+    let r = saturate(len / y0);
+    let q = 0.5 * (1.0 + dot(l1 / len, n));
+    let p = 1.0 + 2.0 * r;
+    let a = (1.0 - r) / (1.0 + r);
+    return y0 * (a + (1.0 - a) * (p + 1.0) * pow(q, p));
+}
+
 // The final gather at an opaque surface's pixel (`viewport_pixel`: inside the viewport), in the probes' units; not valid while
-// the gather is off or where the prepass drew nothing.
-fn gi_gather_sample(viewport_pixel: vec2<f32>) -> GiProbeSample {
-    if ((gi_probe_volume.counts.z & 4u) == 0u) {
+// the gather is off or where the prepass drew nothing. The gather target stores pre-exposed radiance (x view.exposure) to stay
+// inside Rgba16Float precision across day/night; divide it back out here so callers receive unexposed physical irradiance / pi.
+// When `counts.z` bit 3 is set, modulates the chroma-preserving L0 irradiance by the ratio of Geomerics ZH at shading normal `N`
+// over geometric normal `N_geo` (exact 1.0 when `N == N_geo`, crisp directional normal-map relief with zero negative ringing).
+fn gi_gather_sample(viewport_pixel: vec2<f32>, N: vec3<f32>, N_geo: vec3<f32>) -> GiProbeSample {
+    if (!gi_gather_active()) {
         return GiProbeSample(vec3(0.0), 1.0, false);
     }
-    let g = textureLoad(gi_gather, vec2<i32>(viewport_pixel), 0);
-    return GiProbeSample(max(g.rgb, vec3(0.0)) * gi_probe_volume.params.y, saturate(g.a), g.a >= 0.0);
+    let px = vec2<i32>(viewport_pixel);
+    let g = textureLoad(gi_gather, px, 0);
+    var irr = max(g.rgb, vec3(0.0));
+    if (g.a >= 0.0 && (gi_probe_volume.counts.z & 8u) != 0u) {
+        let y0 = dot(irr, vec3(0.2126, 0.7152, 0.0722));
+        let l1 = textureLoad(gi_gather_l1, px, 0).xyz;
+        if (y0 > 1e-6) {
+            let zh_n = gi_zh_irradiance(y0, l1, N);
+            let zh_geo = gi_zh_irradiance(y0, l1, N_geo);
+            let dir_scale = clamp(zh_n / max(zh_geo, 0.25 * y0), 0.0, 2.0);
+            irr *= dir_scale;
+        }
+    }
+    let inv_exposure = 1.0 / max(view.exposure, 1e-6);
+    return GiProbeSample(irr * inv_exposure * gi_probe_volume.params.y, saturate(g.a), g.a >= 0.0);
+}
+
+// Raw RGB from the gather output texture for non-irradiance debug views (`history`, `traced_mismatch`).
+fn gi_gather_debug_color(viewport_pixel: vec2<f32>) -> vec3<f32> {
+    if (!gi_gather_active()) {
+        return vec3(0.0);
+    }
+    return textureLoad(gi_gather, vec2<i32>(viewport_pixel), 0).rgb;
 }
 
 fn gi_probe_sample(world_position: vec3<f32>, N: vec3<f32>, V: vec3<f32>) -> GiProbeSample {

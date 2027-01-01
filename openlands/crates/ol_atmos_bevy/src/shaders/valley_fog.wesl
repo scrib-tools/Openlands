@@ -38,12 +38,18 @@ fn valley_slice_end(s: u32, slices: u32, reach: f32) -> f32 {
 }
 
 // The optical depth of the valley fog from the camera to `d` along screen `uv`'s ray; `reach` 0: none.
+// Distance-linear trilinear Z remapping eliminates concentric Mach-band rings at quadratic slice shells.
 fn valley_read(volume: texture_3d<f32>, samp: sampler, uv: vec2<f32>, reach: f32, d: f32) -> f32 {
     if reach <= 0.0 || d <= 0.0 {
         return 0.0;
     }
     let n = f32(textureDimensions(volume).z);
-    let slice = sqrt(saturate(d / reach)) * n;
-    let z = clamp(slice - 0.5, 0.5, n - 0.5) / n;
-    return textureSampleLevel(volume, samp, vec3(uv, z), 0.0).x * min(slice, 1.0);
+    let u = sqrt(saturate(d / reach)) * n;
+    if u <= 1.0 {
+        return textureSampleLevel(volume, samp, vec3(uv, 0.5 / n), 0.0).x * (u * u);
+    }
+    let s = min(floor(u), n - 1.0);
+    let t_d = saturate((u * u - s * s) / (2.0 * s + 1.0));
+    let z = min(s - 0.5 + t_d, n - 0.5) / n;
+    return textureSampleLevel(volume, samp, vec3(uv, z), 0.0).x;
 }

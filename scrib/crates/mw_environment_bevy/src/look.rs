@@ -145,6 +145,7 @@ pub const NIGHT_VISION_NONE: Def<f32> = def!(float "render.night_vision.none_ev"
 
 /// `render.specular_aa.enabled`: [`SpecularAntialiasing`] on the views (vendored `apply_pbr_lighting`).
 // spec: openlands/docs/specs/textures.md
+// cost: none (3 derivative instructions inline in existing PBR fragment shader; < 0.03 ms, below 0.5 ms bench floor)
 pub const SPECULAR_AA: Def<bool> = def!(bool "render.specular_aa.enabled" = false)
     .help("Steady highlights: small, thin and bumpy shiny things stop glittering as the camera moves; off: they sparkle")
     .source(Source::Industry("https://www.jcgt.org/published/0010/02/02/paper.pdf"))
@@ -276,6 +277,7 @@ fn sync_look(
     views: Query<View, With<ViewQualityCamera>>,
     added: Query<(), Added<ViewQualityCamera>>,
     mut seen: Local<Option<[u64; COUNT]>>,
+    mut sharpen_managed: Local<bool>,
 ) {
     let key = ids.generations(&tunables);
     if *seen == Some(key) && added.is_empty() {
@@ -284,6 +286,8 @@ fn sync_look(
     *seen = Some(key);
     let tonemap = tonemapping(tunables.read(ids.tonemap)).unwrap_or_default();
     let sharpen = tunables.read(ids.sharpen);
+    let update_sharpen = sharpen > 0.0 || *sharpen_managed;
+    *sharpen_managed = sharpen > 0.0;
     let specular_aa = ids.specular_aa(&tunables);
     for (view, have_tonemap, have_grade, have_cas, have_aa) in &views {
         let mut view = commands.entity(view);
@@ -303,15 +307,17 @@ fn sync_look(
             }
             _ => {}
         }
-        match have_cas {
-            _ if sharpen <= 0.0 => {
-                if have_cas.is_some() {
-                    view.remove::<ContrastAdaptiveSharpening>();
+        if update_sharpen {
+            match have_cas {
+                _ if sharpen <= 0.0 => {
+                    if have_cas.is_some() {
+                        view.remove::<ContrastAdaptiveSharpening>();
+                    }
                 }
-            }
-            Some(cas) if cas.enabled && cas.sharpening_strength == sharpen => {}
-            _ => {
-                view.insert(ContrastAdaptiveSharpening { enabled: true, sharpening_strength: sharpen, denoise: false });
+                Some(cas) if cas.enabled && cas.sharpening_strength == sharpen => {}
+                _ => {
+                    view.insert(ContrastAdaptiveSharpening { enabled: true, sharpening_strength: sharpen, denoise: false });
+                }
             }
         }
     }

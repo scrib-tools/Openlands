@@ -4,7 +4,10 @@ use super::{
     ViewDlssRayReconstructionTextures,
 };
 use bevy_camera::MainPassResolutionOverride;
-use bevy_core_pipeline::{prepass::ViewPrepassTextures, tonemapping::ViewExposureTexture};
+use bevy_core_pipeline::{
+    prepass::{ViewPrepassTextures, ViewReactiveMask},
+    tonemapping::ViewExposureTexture,
+};
 use bevy_ecs::system::Res;
 use bevy_render::{
     camera::{ExtractedCamera, TemporalJitter},
@@ -31,6 +34,7 @@ pub fn dlss_super_resolution(
         &TemporalJitter,
         &ViewTarget,
         &ViewPrepassTextures,
+        Option<&ViewReactiveMask>,
     )>,
     adapter: Res<RenderAdapter>,
     mut ctx: RenderContext,
@@ -45,6 +49,7 @@ pub fn dlss_super_resolution(
         temporal_jitter,
         view_target,
         prepass_textures,
+        reactive_mask,
     ) = view.into_inner();
 
     let (Some(prepass_depth_texture), Some(prepass_motion_vectors_texture)) =
@@ -79,7 +84,7 @@ pub fn dlss_super_resolution(
         depth: &prepass_depth_texture.texture.default_view,
         motion_vectors: &prepass_motion_vectors_texture.texture.default_view,
         exposure: dlss_exposure,
-        bias: None, // TODO
+        bias: reactive_mask.filter(|r| r.written).map(|r| &*r.view),
         dlss_output: &view_target.destination,
         reset: dlss.reset,
         jitter_offset: (-temporal_jitter.offset).to_array(),
@@ -109,6 +114,7 @@ pub fn dlss_ray_reconstruction(
         &ViewTarget,
         &ViewPrepassTextures,
         &ViewDlssRayReconstructionTextures,
+        Option<&ViewReactiveMask>,
     )>,
     adapter: Res<RenderAdapter>,
     mut ctx: RenderContext,
@@ -121,6 +127,7 @@ pub fn dlss_ray_reconstruction(
         view_target,
         prepass_textures,
         ray_reconstruction_textures,
+        reactive_mask,
     ) = view.into_inner();
 
     let Some(prepass_motion_vectors_texture) = &prepass_textures.motion_vectors else {
@@ -147,7 +154,7 @@ pub fn dlss_ray_reconstruction(
         color_before_transparency: None,
         screen_space_subsurface_scattering_guide: None, // TODO
         depth_of_field_guide: None,
-        responsivity_mask: None,
+        responsivity_mask: reactive_mask.filter(|r| r.written).map(|r| &*r.view),
         alpha: None,
         dlss_output_alpha: None,
         dlss_output: &view_target.destination,

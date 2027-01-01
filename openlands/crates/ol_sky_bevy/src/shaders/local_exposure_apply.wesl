@@ -3,6 +3,7 @@
 // Mirrors `ol_sky::local_exposure::local_exposure_gain`.
 
 import bevy_core_pipeline::fullscreen_vertex_shader::FullscreenVertexOutput;
+import bevy_render::view::View;
 
 struct LocalExposureUniform {
     // x: highlight_contrast, y: shadow_contrast, z: detail, w: log2(middle_grey).
@@ -16,6 +17,7 @@ struct LocalExposureUniform {
 @group(0) @binding(2) var bilateral_tex: texture_3d<f32>;
 @group(0) @binding(3) var gaussian_tex: texture_2d<f32>;
 @group(0) @binding(4) var linear_sampler: sampler;
+@group(0) @binding(5) var<uniform> view: View;
 
 // tunables: const (Rec. 709 luminance weights)
 const REC709: vec3<f32> = vec3<f32>(0.2126, 0.7152, 0.0722);
@@ -37,7 +39,9 @@ fn fragment(in: FullscreenVertexOutput) -> @location(0) vec4<f32> {
     if !(lum > 1e-6) {
         return src;
     }
-    let log_lum = log2(lum);
+    // Include auto_exposure's GPU-written color_grading.exposure delta so both raster
+    // (pre_exposure=true) and --rt (pre_exposure=false) center log_lum on middle_grey.
+    let log_lum = log2(lum) + view.color_grading.exposure;
     let z = saturate((log_lum - le.params1.y) * le.params1.z);
     let base_b = textureSampleLevel(bilateral_tex, linear_sampler, vec3(in.uv, z), 0.0).r;
     let base_g = textureSampleLevel(gaussian_tex, linear_sampler, in.uv, 0.0).r;

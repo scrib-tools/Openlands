@@ -24,7 +24,7 @@ use bevy_render::texture::GpuImage;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderSystems};
 use bevy_shader::Shader;
 
-use crate::PassStage;
+use crate::FrameStage;
 
 /// The picture's edge, texels. A map of another size is read at the nearest.
 const SIZE: u32 = 512; // tunables: const (capacity: the map there is has as many)
@@ -86,7 +86,7 @@ pub(crate) fn finish(app: &mut App) {
         .init_resource::<Copying>()
         .add_systems(ExtractSchedule, extract)
         .add_systems(Render, queue.in_set(RenderSystems::Queue));
-    crate::add_pass(app, PassStage::Night, copy.into_system_set().intern(), &[], copy);
+    crate::add_pass(app, FrameStage::DepthCopy, copy.into_system_set().intern(), &[], copy);
 }
 
 #[derive(Resource, Default)]

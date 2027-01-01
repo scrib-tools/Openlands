@@ -28,7 +28,8 @@ use bevy_render::{
         CommandEncoderDescriptor, LoadOp, Operations, RenderPassColorAttachment,
         RenderPassDescriptor, StoreOp,
     },
-    renderer::{CurrentView, PendingCommandBuffers, RenderDevice, RenderQueue},
+    renderer::{CurrentView, PendingCommandBuffers, RenderAdapterInfo, RenderDevice, RenderQueue},
+    settings::Backends,
     sync_world::MainEntity,
     view::ExtractedWindow,
 };
@@ -304,14 +305,26 @@ impl Display for RootView {
 
 pub(crate) fn submit_pending_command_buffers(
     world: &mut World,
-    // openlands patch (own, CW-5b submit counters): + `RenderDevice` for the opt-in poll
+    // openlands patch (own, CW-5b submit counters) + (own, oxide: async submission)
     state: &mut SystemState<(
         ResMut<PendingCommandBuffers>,
         Res<RenderQueue>,
         Res<RenderDevice>,
+        Option<Res<RenderAdapterInfo>>,
     )>,
 ) {
-    let (mut pending, queue, device) = state.get_mut(world).unwrap();
+    let (mut pending, queue, device, adapter) = state.get_mut(world).unwrap();
+    // openlands patch (own, oxide: shared encoders & async submission)
+    pending.set_in_order(false);
+    #[cfg(not(target_arch = "wasm32"))]
+    if bevy_render::renderer::submission::async_submit_enabled()
+        && adapter.is_some_and(|a| Backends::from(a.backend) == Backends::VULKAN)
+    {
+        pending.submit_aside(&queue, &device);
+        return;
+    }
+    #[cfg(target_arch = "wasm32")]
+    let _ = adapter;
     #[cfg(feature = "trace")]
     let buffer_count = pending.len();
     let mut buffers = pending.finish().peekable();

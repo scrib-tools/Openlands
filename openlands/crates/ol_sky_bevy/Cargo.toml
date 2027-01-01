@@ -33,6 +33,7 @@ bevy_image.workspace = true
 bevy_color = { workspace = true, features = ["std"] }
 bevy_ecs = { workspace = true, features = ["std"] }
 bevy_light.workspace = true
+bevy_material.workspace = true
 bevy_math = { workspace = true, features = ["std"] }
 bevy_mesh.workspace = true
 bevy_pbr.workspace = true

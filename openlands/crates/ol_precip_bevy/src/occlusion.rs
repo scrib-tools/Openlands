@@ -35,12 +35,12 @@ use bevy_app::{App, PostUpdate, PreUpdate, Startup};
 use bevy_asset::{Assets, Handle, RenderAssetUsages};
 use bevy_camera::primitives::Aabb;
 use bevy_camera::visibility::{
-    check_visibility_ranges, InheritedVisibility, SetViewVisibility, ViewVisibility, VisibilityRange, VisibilitySystems,
+    check_visibility_ranges, InheritedVisibility, RenderLayers, SetViewVisibility, ViewVisibility, VisibilityRange, VisibilitySystems,
 };
 use bevy_camera::Camera;
 use bevy_ecs::prelude::*;
 use bevy_image::{Image, ImageSampler};
-use bevy_light::{DirectionalLight, NotShadowCaster};
+use bevy_light::NotShadowCaster;
 use bevy_math::{Mat4, Vec3, Vec4};
 use bevy_mesh::Mesh3d;
 use bevy_mesh::skinning::SkinnedMesh;
@@ -103,6 +103,38 @@ pub struct PrecipOcclusion {
     pub clip_from_world: Mat4,
     pub params: Vec4,
 }
+
+/// Dedicated shadow-view anchor entity (`ol_sky_bevy::sun_view::depth_view_anchor`) so rain
+/// occlusion never depends on a shadow-casting `DirectionalLight` (which turns off during storms,
+/// overcast weather, or night).
+#[derive(Resource, Clone, Copy, Debug)]
+struct PrecipOcclusionAnchor(Entity);
+
+impl FromWorld for PrecipOcclusionAnchor {
+    fn from_world(world: &mut World) -> Self {
+        Self(world.spawn(ol_sky_bevy::sun_view::depth_view_anchor()).id())
+    }
+}
+
+/// Front/back `Depth32Float` image pair so redraws render into the back buffer and only swap onto
+/// [`PrecipOcclusion`] once `SunViewReport` confirms [`Capture::Drawn`].
+#[derive(Resource, Clone, Debug)]
+struct OcclusionPair {
+    images: [Handle<Image>; 2],
+    front: usize,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Pending {
+    serial: u64,
+    back: usize,
+    clip_from_world: Mat4,
+    range: f32,
+}
+
+/// In-flight back-buffer capture awaiting `Capture::Drawn` (cleared by `rest` when precipitation switches off).
+#[derive(Resource, Clone, Copy, Debug, Default)]
+pub(crate) struct PendingState(pub Option<Pending>);
 
 /// Counters for the status tool.
 #[derive(Resource, Clone, Copy, Debug, Default)]
@@ -195,8 +227,10 @@ pub(crate) fn build(app: &mut App) {
 /// What decides on a redraw; the drawing itself is [`build`]'s.
 pub(crate) fn add_update(app: &mut App) {
     app.init_resource::<crate::Drawn>()
+        .init_resource::<PrecipOcclusionAnchor>()
         .init_resource::<PrecipOcclusionConfig>()
         .init_resource::<PrecipOcclusionStats>()
+        .init_resource::<PendingState>()
         .init_resource::<Frame>()
         .add_message::<StaticCastersChanged>()
         .add_systems(PreUpdate, (update.run_if(crate::drawn).after(ol_tunables_bevy::TunableSystems::Bind), tell_landing).chain());
@@ -247,30 +281,75 @@ fn map_image(size: u32) -> Image {
 }
 
 pub(crate) fn setup(mut commands: Commands, mut images: ResMut<Assets<Image>>, mut textures: ResMut<DebugTextures>) {
-    let image = images.add(map_image(MAP_SIZE));
+    let front = images.add(map_image(MAP_SIZE));
+    let back = images.add(map_image(MAP_SIZE));
     // For the `tex` viewer (`ol_texview_bevy`).
-    if let Some(map) = images.get(&image) {
+    if let Some(map) = images.get(&front) {
         textures.register(DebugTexture::image(
             "precip.occlusion",
             "precipitation occlusion: depth along the drops' travel from upstream (roofs, trees, hills upwind)",
-            image.clone(),
+            front.clone(),
             map,
         ));
     }
-    commands.insert_resource(PrecipOcclusion { image, clip_from_world: Mat4::IDENTITY, params: Vec4::ZERO });
+    commands.insert_resource(OcclusionPair { images: [front.clone(), back], front: 0 });
+    commands.insert_resource(PrecipOcclusion { image: front, clip_from_world: Mat4::IDENTITY, params: Vec4::ZERO });
+}
+
+enum PendingAction {
+    Proceed(bool),
+    Wait,
+}
+
+fn poll_pending(
+    pending: &mut Option<Pending>,
+    report: &SunViewReport<Frame>,
+    pair: &mut Option<ResMut<OcclusionPair>>,
+    out: &mut PrecipOcclusion,
+) -> PendingAction {
+    let Some(p) = *pending else {
+        return PendingAction::Proceed(false);
+    };
+    match report.capture(p.serial) {
+        Capture::Drawn => {
+            if let Some(pair) = pair.as_deref_mut() {
+                pair.front = p.back;
+                out.image = pair.images[p.back].clone();
+            }
+            out.clip_from_world = p.clip_from_world;
+            out.params = Vec4::new(1.0, p.range, 0.0, 0.0);
+            *pending = None;
+            PendingAction::Proceed(false)
+        }
+        Capture::Waiting => PendingAction::Wait,
+        Capture::Redraw => {
+            *pending = None;
+            PendingAction::Proceed(true)
+        }
+    }
 }
 
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 fn update(
     config: Res<PrecipOcclusionConfig>,
     precip: Res<Precip>,
+    anchor: Res<PrecipOcclusionAnchor>,
     (mut frame, report): (ResMut<Frame>, Res<SunViewReport<Frame>>),
     mut stats: ResMut<PrecipOcclusionStats>,
     out: Option<ResMut<PrecipOcclusion>>,
-    lights: Query<(Entity, &DirectionalLight), Without<ol_view_bevy::Offscreen>>,
-    cameras: Query<(Entity, &Camera, &GlobalTransform), ol_view_bevy::GameView>,
+    mut pair: Option<ResMut<OcclusionPair>>,
+    cameras: Query<(Entity, &Camera, &GlobalTransform, Option<&RenderLayers>), ol_view_bevy::GameView>,
     casters: Query<
-        (Entity, &GlobalTransform, Option<&Aabb>, &InheritedVisibility, Option<&RenderEntity>, Option<&VisibilityRange>, Has<IndexedCasterBatch>),
+        (
+            Entity,
+            &GlobalTransform,
+            Option<&Aabb>,
+            &InheritedVisibility,
+            Option<&RenderEntity>,
+            Option<&RenderLayers>,
+            Option<&VisibilityRange>,
+            Has<IndexedCasterBatch>,
+        ),
         (Or<(With<Mesh3d>, With<IndexedCasterBatch>)>, Without<NotShadowCaster>, Without<NoPrecipOcclusion>, Without<SkinnedMesh>),
     >,
     added: Query<(), (Added<Mesh3d>, Without<NotShadowCaster>, Without<NoPrecipOcclusion>, Without<SkinnedMesh>)>,
@@ -278,6 +357,7 @@ fn update(
     mut since: Local<(bool, u32)>,
     mut last: Local<Option<Vec3>>,
     mut last_dir: Local<Option<Vec3>>,
+    mut pending: ResMut<PendingState>,
 ) {
     frame.0 = None;
     since.0 |= !added.is_empty() | report.take_arrived();
@@ -292,28 +372,32 @@ fn update(
         out.params = Vec4::ZERO;
         *last = None;
         *last_dir = None;
+        pending.0 = None;
         return;
     }
     let Some(dir) = travel(&precip) else {
         out.params = Vec4::ZERO;
         *last = None;
         *last_dir = None;
+        pending.0 = None;
         return;
     };
-    let light = lights.iter().filter(|(_, l)| l.shadow_maps_enabled).max_by(|a, b| a.1.illuminance.total_cmp(&b.1.illuminance));
-    let cam = cameras.iter().filter(|(_, c, _)| c.is_active).min_by_key(|(_, c, _)| c.order);
-    let (Some((light, _)), Some((camera, _, camera_tf))) = (light, cam) else {
+    let Some((camera, _, camera_tf, cam_layers)) = cameras.iter().filter(|(_, c, _, _)| c.is_active).min_by_key(|(_, c, _, _)| c.order) else {
         out.params = Vec4::ZERO;
         *last = None;
+        pending.0 = None;
         return;
+    };
+    let need_retry = match poll_pending(&mut pending.0, &report, &mut pair, &mut out) {
+        PendingAction::Proceed(retry) => retry,
+        PendingAction::Wait => return,
     };
     let pos = camera_tf.translation();
     // An empty map (switched off meanwhile) is drawn afresh, wherever the last one was.
     let moved = out.params.x == 0.0 || last.is_none_or(|l| (l - pos).with_y(0.0).length() > RECENTER_M || (l.y - pos.y).abs() > RECENTER_Y_M);
     let streamed = since.0 && since.1 >= REFRESH_FRAMES;
     let turned = since.1 >= REDIRECT_FRAMES && last_dir.is_none_or(|l| l.dot(dir) < REDIRECT_DEG.to_radians().cos());
-    // Cleared and not drawn (its casters' pipelines were building): the map says open sky.
-    let again = last.is_some() && report.capture(stats.redraws) == Capture::Redraw;
+    let again = need_retry || (last.is_some() && report.capture(stats.redraws) == Capture::Redraw);
     if !moved && !streamed && !turned && !again {
         return;
     }
@@ -325,10 +409,16 @@ fn update(
     let (view_from_world, clip_from_world) = along(center, dir);
     let reach = HALF_M * core::f32::consts::SQRT_2;
     let range = UPWIND_M + DOWNWIND_M;
+    let default_layers = RenderLayers::default();
+    let cam_layers = cam_layers.unwrap_or(&default_layers);
     let mut found: Vec<(Entity, MainEntity)> = casters
         .iter()
-        .filter(|(_, _, _, visible, _, lod, _)| visible.get() && lod_casts(*lod, LOD_DISTANCE_M))
-        .filter(|(_, tf, aabb, _, _, _, batch)| {
+        .filter(|(_, _, _, visible, _, layers, lod, _)| {
+            visible.get()
+                && lod_casts(*lod, LOD_DISTANCE_M)
+                && layers.unwrap_or(&default_layers).intersects(cam_layers)
+        })
+        .filter(|(_, tf, aabb, _, _, _, _, batch)| {
             // A batch's instances are anywhere: the GPU culls them.
             if *batch {
                 return true;
@@ -338,18 +428,24 @@ fn update(
             // The view looks down -Z: in range while 0 <= -z <= range.
             p.x.abs() <= reach + radius && p.y.abs() <= reach + radius && p.z <= radius && -p.z <= range + radius
         })
-        .map(|(e, _, _, _, render, _, _)| (render.map_or(Entity::PLACEHOLDER, |r| **r), MainEntity::from(e)))
+        .map(|(e, _, _, _, render, _, _, _)| (render.map_or(Entity::PLACEHOLDER, |r| **r), MainEntity::from(e)))
         .collect();
     found.sort_unstable();
     stats.redraws += 1;
     stats.casters = found.len();
-    out.clip_from_world = clip_from_world;
-    out.params = Vec4::new(1.0, range, 0.0, 0.0);
+    let (back, image) = match pair.as_deref() {
+        Some(p) => {
+            let b = 1 - p.front;
+            (b, p.images[b].id())
+        }
+        None => (0, out.image.id()),
+    };
+    pending.0 = Some(Pending { serial: stats.redraws, back, clip_from_world, range });
     frame.0 = Some(SunViewRequest {
-        light,
+        light: anchor.0,
         camera,
         subview: SUBVIEW,
-        image: out.image.id(),
+        image,
         size: MAP_SIZE,
         view_from_world,
         clip_from_world,

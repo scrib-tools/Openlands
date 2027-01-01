@@ -33,6 +33,11 @@ need at low priority. In play, compiles stay on Bevy's 4 async-compute threads.
   `openlands/vendor/bevy_render/src/render_resource/pipeline_cache.rs:1187`). Shader composition runs outside
   the shader-cache lock (vendored `bevy_shader`, `openlands/vendor/bevy_shader/src/shader_cache.rs:210`;
   `pipeline_cache.rs:1112` `stage_modules`).
+- **Composed-shader disk cache** (W8, `stream.warmup.shader_cache`, on by default; `openlands/crates/ol_world_bevy/src/shader_cache.rs`):
+  persists composed WGSL and linked module hashes in `<store>/gpu/composed-shaders.bin` (`openlands/crates/ol_world/src/shader_cache.rs`,
+  `OLSHDC\x00\x01`, `blake3`, atomic `.tmp` + rename, 128 MiB cap, evicting entries unused for 40 runs). Installed on `PipelineCache`
+  (`keep_composed_shaders_in`) before the first frame and checked outside the shader-cache lock in vendored `bevy_shader` `ShaderJob::compile`
+  (verifying every recorded module's live content hash so hot reloads stay safe). Written after the warm-up (IO thread) and at clean exit.
 - **Driver cache file** (W5, `stream.warmup.driver_cache`, off; `openlands/crates/ol_world_bevy/src/driver_cache.rs`): one `wgpu::PipelineCache` per
   device, which the vendored `RenderDevice` gives to every pipeline (`openlands/vendor/bevy_render/src/renderer/driver_cache.rs`), read from
   `<store>/gpu/<adapter key>/pipeline-cache.bin` before the first frame and written after the warm-up and at a clean exit. The file
@@ -92,7 +97,7 @@ need at low priority. In play, compiles stay on Bevy's 4 async-compute threads.
 
 `--env SCRIB_COMPILE_THREADS=<n>` (0 = stock threads). Tunables `stream.warmup.precompile`,
 `stream.warmup.precompile_max_s`, `stream.warmup.ahead_share`, `stream.warmup.play_in_flight`, `stream.warmup.driver_cache`,
-`stream.warmup.driver_cache_max_mib`. Counters `pipelines/{compile,front,driver,wait,lock}_ms`,
+`stream.warmup.driver_cache_max_mib`, `stream.warmup.shader_cache`, `stream.warmup.shader_cache_max_mib`. Counters `pipelines/{compile,front,driver,wait,lock}_ms`,
 `pipelines/after_reveal`, `draws/skipped_late`, `precache/{requested,hit,missed,pending_assets,throttled,outstanding,draw_waiting,limit}`.
 Log lines: `start: window ... menu usable ... to play ...` (`mw_exterior_bevy/src/start_times.rs`), `reveal: <kind> held ...`, `reveal: <kind> +10.0 s: after_reveal ...`, `warmup: catalog N specimens (B builtins),
 M resolved, P pipelines planned (L view looks), V view pipelines (<source> <n>, ...), T s ...`,

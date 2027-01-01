@@ -599,7 +599,7 @@ fn declared(wgsl: &str) -> Vec<(u32, u32, naga::AddressSpace)> {
 #[test]
 fn every_fog_pass_takes_the_shared_indoor_occlusion() {
     let jobs: [(&str, &[&str], &str); 5] = [
-        ("froxel_inject", &[], "sigma *= gi_fog_visibility(gi_air_sky_visibility(p));"),
+        ("froxel_inject", &[], "sigma *= gi_fog_visibility(air.sky_vis);"),
         ("valley_march", &[], "segment *= gi_fog_visibility(gi_air_sky_visibility(mid));"),
         ("cloud_composite", &[], "gi_segment_fog_visibility(view.world_position, rd, d)"),
         ("cloud_composite", &["MULTISAMPLED"], "gi_segment_fog_visibility(view.world_position, rd, d)"),
@@ -610,6 +610,14 @@ fn every_fog_pass_takes_the_shared_indoor_occlusion() {
         let source = std::fs::read_to_string(PathBuf::from(CRATE).join(format!("src/shaders/{shader}.wesl"))).expect("source");
         assert!(source.contains(uses), "{shader}: not through the shared rule");
         assert!(!source.contains("_oct_encode") && !source.contains("cascades["), "{shader}: its own probe sampler");
+        if shader == "froxel_inject" {
+            assert!(
+                source.contains("let air = gi_air_sample(p);")
+                    && source.contains("let ambient_fill = mix(sky_fill, air.irradiance, air.gi_weight);"),
+                "froxel_inject blends 3D GI air irradiance into volumetric fog ambient fill"
+            );
+            assert!(wgsl.contains("gi_air_sample"), "froxel_inject links gi_air_sample");
+        }
         let group_1: Vec<u32> = declared(&wgsl).iter().filter(|b| b.0 == 1).map(|b| b.1).collect();
         for binding in crate::gi_air::BINDINGS {
             assert!(group_1.contains(&binding), "{shader} {defs:?}: no GI binding {binding} in {group_1:?}");
@@ -636,19 +644,22 @@ fn render_sky_repeats_the_shared_indoor_occlusion() {
         let end = start + source[start..].find("\n}").expect("its end");
         source[start..end].lines().skip(1).map(str::trim).filter(|l| !l.starts_with("//")).collect::<Vec<_>>().join("\n")
     }
+    fn norm_sky(s: String) -> String {
+        s.replace("gi_probe_volume", "gi_volume")
+            .replace("gi_probe_irradiance_atlas", "gi_irradiance")
+            .replace("gi_probe_visibility_atlas", "gi_visibility")
+            .replace("gi_probe_states", "gi_states")
+            .replace("atmosphere_lut_sampler", "gi_sampler")
+            .replace("render_sky_oct_encode", "gi_oct_encode")
+            .replace("render_sky_gi_air_cascade", "gi_air_cascade")
+    }
     let vendored = PathBuf::from(CRATE).join("../../vendor/bevy_pbr/src");
     let sky = std::fs::read_to_string(vendored.join("atmosphere/render_sky.wesl")).expect("render_sky");
     let ours = include_str!("shaders/gi_air_vis.wesl");
+    assert_eq!(norm_sky(body(&sky, "render_sky_gi_air_cascade")), body(ours, "gi_air_cascade"));
     // From the loop's first constant on; before it only the guard is written differently.
     let sampler = |source: &str, name: &str| body(source, name).split_once("let irr_inner").expect("the sampler").1.to_string();
-    let theirs = sampler(&sky, "render_sky_gi_air_vis")
-        .replace("gi_probe_volume", "gi_volume")
-        .replace("gi_probe_irradiance_atlas", "gi_irradiance")
-        .replace("gi_probe_visibility_atlas", "gi_visibility")
-        .replace("gi_probe_states", "gi_states")
-        .replace("atmosphere_lut_sampler", "gi_sampler")
-        .replace("render_sky_oct_encode", "gi_oct_encode");
-    assert_eq!(theirs, sampler(ours, "gi_air_sky_visibility"));
+    assert_eq!(norm_sky(sampler(&sky, "render_sky_gi_air_vis")), sampler(ours, "gi_air_sky_visibility"));
     assert_eq!(body(&sky, "render_sky_gi_haze_share"), body(ours, "gi_fog_visibility"));
     assert_eq!(sky.matches("= render_sky_gi_haze_share(render_sky_gi_air_vis(").count(), 2, "both taps go through the curve");
     let surfaces = std::fs::read_to_string(vendored.join("render/gi_probes.wesl")).expect("gi_probes");

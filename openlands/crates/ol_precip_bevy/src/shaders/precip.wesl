@@ -179,6 +179,7 @@ fn vertex(v: Vertex) -> VertexOutput {
     return out;
 }
 
+@if(!PRECIP_REACTIVE)
 @fragment
 fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     var shape: f32;
@@ -201,4 +202,29 @@ fn fragment(in: VertexOutput) -> @location(0) vec4<f32> {
     let fog = view_fog(fog_volume, fog_sampler, fog_params, fog_medium, view.world_from_clip, uv, view.world_position, in.world_position, view.exposure);
     // Exposed like the scene: the drops darken and brighten with it as the eye adapts.
     return view_fog_apply(vec4<f32>(in.light * view.exposure, alpha), fog, FOG_BLEND);
+}
+
+// RO-6 reactive mask pass (`FrameStage::TranslucentMotion`): writes `saturate(alpha * 4.0)` into
+// an `R8Unorm` render-res mask with `BlendOperation::Max` so DLSS Super Resolution (`bias`) and
+// Ray Reconstruction (`responsivity_mask`) suppress ghosting behind falling rain/snow/ash.
+// Gated behind `PRECIP_REACTIVE` so Bevy's stock `Material` pipeline (`entry_point: None`) sees
+// a single `@fragment` entry point in the default variant.
+@if(PRECIP_REACTIVE)
+@fragment
+fn reactive(in: VertexOutput) -> @location(0) f32 {
+    var shape: f32;
+    if precip.volume.w < 0.5 {
+        shape = (1.0 - in.corner.x * in.corner.x) * (1.0 - in.corner.y * in.corner.y);
+    } else {
+        let r2 = dot(in.corner, in.corner);
+        if r2 >= 1.0 {
+            discard;
+        }
+        shape = 1.0 - r2;
+    }
+    let alpha = in.alpha * shape;
+    if alpha < 0.002 {
+        discard;
+    }
+    return saturate(alpha * 4.0);
 }

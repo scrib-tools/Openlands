@@ -58,6 +58,21 @@ fn view_quality_follows_its_tunables_both_ways() {
 }
 
 #[test]
+fn cas_strength_drives_contrast_adaptive_sharpening() {
+    use bevy_anti_alias::contrast_adaptive_sharpening::ContrastAdaptiveSharpening;
+    let mut app = app();
+    let camera = app.world_mut().spawn(ViewQualityCamera).id();
+    app.update();
+    assert!(app.world().get::<ContrastAdaptiveSharpening>(camera).is_none(), "off at default 0.0");
+    set(&mut app, "render.cas.strength", "0.45");
+    let cas = app.world().get::<ContrastAdaptiveSharpening>(camera).expect("CAS attached");
+    assert!(cas.enabled && (cas.sharpening_strength - 0.45).abs() < 1e-6);
+    set(&mut app, "render.cas.strength", "0.0");
+    let cas = app.world().get::<ContrastAdaptiveSharpening>(camera).expect("CAS updated");
+    assert!(!cas.enabled && cas.sharpening_strength == 0.0);
+}
+
+#[test]
 fn sun_light_follows_cascades_and_pcss() {
     let mut app = app();
     let sun = app.world_mut().spawn((SunLight, DirectionalLight::default(), CascadeShadowConfig::default())).id();

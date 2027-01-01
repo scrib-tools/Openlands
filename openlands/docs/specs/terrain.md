@@ -545,6 +545,42 @@ From J9 (2026-10-12, industry comparison above):
    Decide with a screenshot pair on a large uniform layer and a GPU A/B.
 2. **Object-terrain blending:** redone 2026-12-15 (see "Object-terrain blending (redo...)").
 
+## Runtime Virtual Texture (RVT, 2027-01-01)
+
+Optional GPU-compressed runtime virtual texture (`terrain.rvt.enabled`, default `false`, `Lifetime::Live`;
+`terrain.rvt.pages_per_frame`, default `8`, `1..32`), ported from OxideEngine (`0f3f098`, MIT OR Apache-2.0) into
+`ol_terrain::rvt` (Bevy-free LRU page table, request decoding, `DVec2` floating-origin math) and
+`ol_terrain_bevy::rvt` (GPU page render, BC7/BC5 compute compression, async feedback readback).
+
+- **Y-up XZ + `big_space` floating-origin invariance:** page coordinates `(level, x, z)` are anchored in absolute
+  double-precision world XZ (`DVec2`); each frame the GPU receives `origin_render_xz[l] = (origin_l * page_side_l -
+  world_origin_abs_xz) as Vec2`, so a `big_space` cell rebase evicts zero pages and keeps in-page UVs bit-exact.
+- **Atlases (`48 MiB` budget = 4 × `2048²` array layers = 900 slots of `136²` with 4-texel border):**
+  - Atlas 0 (`Bc7RgbaUnormSrgb`, uncompressed fallback `Rgba8UnormSrgb`): `rgb = albedo`, `a = height` (packed for
+    `SURFACE_WEATHER` puddles and live cliff height-blending).
+  - Atlas 1 (`Bc5RgUnorm` / `Rg8Unorm`): `rg = Y-up shading normal XZ * 0.5 + 0.5`.
+  - Atlas 2 (`Bc5RgUnorm` / `Rg8Unorm`): `r = roughness`, `g = ao`.
+- **Live features preserved:** vertex displacement, steep cliffs (`cliff_w > 0.01`, `terrain_cliff_overlay` evaluates
+  triplanar rock live over the RVT sample), `SURFACE_WEATHER` (puddles read `rvt.height`), `CANOPY`, and `GROUND_WINDOW`
+  / `SAND_LOOK` inside the shore square all stay live. Clipmap uploads invalidate only overlapping RVT pages.
+- **No `var<immediate>`:** `feedback.wesl` uses a 16-byte uniform buffer and a 3-slot `map_buffer_on_submit` ring.
+- **Off cost:** dummy 4×4 images + header-only buffer (`< 1 KiB`), zero RVT passes, zero pipeline recompiles on live toggle.
+
+## Reuse check
+
+- Core terrain heightfield/CDLOD/clipmap: see "Reuse check (2026-10-11)" above.
+- Terrain RVT (`terrain.rvt.enabled`): ported from OxideEngine (`commit 0f3f098`, MIT OR Apache-2.0,
+  `crates/oxide_render/src/{ground_pages.rs, ground_pages.wesl, ground_feedback.wesl}`,
+  `virtual_texture/{cache.rs, compress.rs, compress.wesl, requests.rs}`, and `material_bind_groups.rs`
+  `split_shared_bindings`).
+
+## Owner
+
+- 2026-12-15 (TR-BL1): owner approved object-terrain blending ("the blending works great. well done") and ground relief
+  (optional, off by default until benchmarked).
+- `terrain.rvt.enabled` defaults **off** (`false`, `Lifetime::Live`) pending owner visual verification and
+  `ab terrain.rvt.enabled false,true` GPU frame-time measurement.
+
 ## Ground shapes (2026-12-17, built headless, not baked or seen)
 
 `ol.terrain.ground_shape` records (`ol_terrain/src/ground_shapes.rs`) cut beds into the base ground or raise dykes: a course of points (x east, y north, level, width), `side_slope`, `bowl_m`,

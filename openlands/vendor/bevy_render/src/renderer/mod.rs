@@ -6,6 +6,8 @@ pub mod encode_timing;
 mod driver_cache;
 mod render_context;
 mod render_device;
+// openlands patch (own, oxide: async submission)
+pub mod submission;
 mod wgpu_wrapper;
 
 pub use render_context::{
@@ -98,9 +100,13 @@ pub fn render_system(
 
     world.run_schedule(RenderGraph);
 
-    // openlands patch (own, O12: one submit): the second submit only for what the main one does not hold
+    // openlands patch (own, O12: one submit) + (own, oxide: async submission): skip the empty
+    // second submit whenever O12 or async submission is active (an empty `render_queue.submit`
+    // would immediately block on `wait_for_the_driver()`, defeating async submission).
     let readbacks_recorded = crate::gpu_readback::take_readbacks_recorded(world);
-    if !readbacks_recorded || crate::view::screenshot::screenshot_wanted(world) {
+    let skip_empty_second = readbacks_recorded || submission::async_submit_enabled();
+    let need_readbacks = !readbacks_recorded && crate::gpu_readback::has_readback_commands(world);
+    if !skip_empty_second || need_readbacks || crate::view::screenshot::screenshot_wanted(world) {
         let render_device = world.resource::<RenderDevice>();
         let render_queue = world.resource::<RenderQueue>();
 
@@ -152,11 +158,18 @@ pub fn render_system(
     crate::view::screenshot::collect_screenshots(world);
 }
 
-wgpu_wrapper! {
-    /// This queue is used to enqueue tasks for the GPU to execute asynchronously.
-    #[derive(Resource, Clone)]
-    pub struct RenderQueue(Queue);
+/// This queue is used to enqueue tasks for the GPU to execute asynchronously.
+///
+/// openlands patch (own, oxide: async submission): in the render world (`waits: true`), every
+/// queue access waits via [`submission::wait_for_the_driver`] before writing or submitting so a
+/// buffer is never overwritten while the previous frame's `vkQueueSubmit` is still running.
+#[derive(Resource, Clone)]
+pub struct RenderQueue {
+    queue: Queue,
+    waits: bool,
+}
 
+wgpu_wrapper! {
     /// The handle to the physical device being used for rendering.
     /// See [`Adapter`] for more info.
     #[derive(Resource, Clone, Debug)]
@@ -171,29 +184,57 @@ wgpu_wrapper! {
     pub struct RenderAdapterInfo(AdapterInfo);
 }
 
-// openlands patch (own, CW-5b submit counters): inherent methods with `wgpu::Queue`'s names and signatures, so
-// every call through a `RenderQueue` (method syntax resolves them before `Deref`) is counted in
-// `encode_timing::QueueCounts` while the encode-timing hook is installed; then forwarded unchanged. Calls on a bare
-// `&wgpu::Queue` are not counted.
+// openlands patch (own, CW-5b submit counters) + (own, oxide: async submission): inherent methods
+// with `wgpu::Queue`'s names and signatures wait for the driver (when `self.waits`) and count into
+// `encode_timing::QueueCounts` while the encode-timing hook is installed, then forward unchanged.
 impl RenderQueue {
+    pub fn new(queue: Queue) -> Self {
+        Self { queue, waits: true }
+    }
+
+    pub fn into_inner(self) -> Queue {
+        self.queue
+    }
+
+    // openlands patch (own, oxide: async submission)
+    /// Queue handle for the main world, which never waits on render-world async submissions.
+    pub(crate) fn that_never_waits(&self) -> Self {
+        Self {
+            queue: self.queue.clone(),
+            waits: false,
+        }
+    }
+
+    // openlands patch (own, oxide: async submission)
+    /// Underlying [`Queue`] without waiting, for the dedicated submission thread.
+    #[cfg_attr(target_arch = "wasm32", allow(dead_code))]
+    pub(crate) fn at_once(&self) -> &Queue {
+        &self.queue
+    }
+
     /// [`Queue::submit`], counted (calls and command buffers).
     pub fn submit<I: IntoIterator<Item = wgpu::CommandBuffer>>(
         &self,
         command_buffers: I,
     ) -> wgpu::SubmissionIndex {
+        if self.waits {
+            submission::wait_for_the_driver();
+        }
         let mut n = 0u64;
-        let index = Queue::submit(
-            self,
-            command_buffers.into_iter().inspect(|_| n += 1),
-        );
+        let index = self
+            .queue
+            .submit(command_buffers.into_iter().inspect(|_| n += 1));
         encode_timing::count(encode_timing::QueueOp::Submit, n);
         index
     }
 
     /// [`Queue::write_buffer`], counted (calls and bytes).
     pub fn write_buffer(&self, buffer: &wgpu::Buffer, offset: wgpu::BufferAddress, data: &[u8]) {
+        if self.waits {
+            submission::wait_for_the_driver();
+        }
         encode_timing::count(encode_timing::QueueOp::WriteBuffer, data.len() as u64);
-        Queue::write_buffer(self, buffer, offset, data);
+        self.queue.write_buffer(buffer, offset, data);
     }
 
     /// [`Queue::write_buffer_with`], counted (calls and bytes).
@@ -204,8 +245,11 @@ impl RenderQueue {
         offset: wgpu::BufferAddress,
         size: wgpu::BufferSize,
     ) -> Option<wgpu::QueueWriteBufferView> {
+        if self.waits {
+            submission::wait_for_the_driver();
+        }
         encode_timing::count(encode_timing::QueueOp::WriteBufferWith, size.get());
-        Queue::write_buffer_with(self, buffer, offset, size)
+        self.queue.write_buffer_with(buffer, offset, size)
     }
 
     /// [`Queue::write_texture`], counted (calls and source bytes).
@@ -216,8 +260,24 @@ impl RenderQueue {
         data_layout: wgpu::TexelCopyBufferLayout,
         size: wgpu::Extent3d,
     ) {
+        if self.waits {
+            submission::wait_for_the_driver();
+        }
         encode_timing::count(encode_timing::QueueOp::WriteTexture, data.len() as u64);
-        Queue::write_texture(self, texture, data, data_layout, size);
+        self.queue
+            .write_texture(texture, data, data_layout, size);
+    }
+}
+
+impl core::ops::Deref for RenderQueue {
+    type Target = Queue;
+
+    #[inline]
+    fn deref(&self) -> &Self::Target {
+        if self.waits {
+            submission::wait_for_the_driver();
+        }
+        &self.queue
     }
 }
 

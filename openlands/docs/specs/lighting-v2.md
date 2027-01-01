@@ -102,8 +102,8 @@ Goal: Eliminate competing fake ambient fills, eliminate sun-anchored exposure ha
   - Verify overcast/storm/twilight brightness in `light_budget_tests.rs` and GPU tests without flat `CloudAmbient` or `TwilightHold`.
   - Remove `CloudAmbient`, `TwilightHold`, and `DeckShare` / `thin_flat_light` (keeping a single clean night airglow / artistic floor inside the sky LUT, occluded by GI probes like the rest of the sky).
 - **Slice 4b — Standard Histogram Auto-Exposure + Patry Bilateral Local Exposure:**
-  - Implement Patry's bilateral-grid Local Exposure post-pass (`exposure-tonemap.md` Slice 3: 64×32×64 log-luminance grid, highlight/shadow contrast, Gaussian base blend, ~0.25 ms target) behind live switch `exposure.local.enabled`.
-  - Replace sun-anchored departure (`AutoExposure::anchor`) + `exposure.enclosed` 16-ray camera physics test with standard histogram auto-exposure using a clean compensation curve over metered EV100 + `min_ev100` clamp.
+  - Implement Patry's bilateral-grid Local Exposure post-pass (`exposure-tonemap.md` Slice 3: 32×18×32 bilateral + 32×18 wide Gaussian log-luminance grid, highlight/shadow contrast, Gaussian base blend, ~0.25 ms target) behind live switch `exposure.local.enabled`. Both `local_exposure_grid.wesl` and `local_exposure_apply.wesl` bind `ViewUniform` and add `view.color_grading.exposure` to `log2(lum)` so raster (`pre_exposure = true`) and `--rt` (`pre_exposure = false`) center identically on `middle_grey`.
+  - Calibrated `ExposureMode::Standard` compensation curve (`ol_sky/src/local_exposure.rs`: `[(-4, -2.60), (2, -2.20), (6, -1.50), (10, -0.45), (18, -0.15)]` relative to `log2(0.18)`), plus zero-raycast DDGI camera sky visibility (`ol_gi_bevy/src/camera_sky_vis.wesl`, `GiCameraSkyVis`) feeding `CameraSkyShare` before `SkySystems::Apply` (skipping the 16 physics raycasts in `mw_exterior_bevy/src/enclosure.rs` whenever exterior DDGI cascades run). Both `exposure.enclosed.enabled` and `exposure.local.enabled` stay off in the framework defaults until Gate 1's `ab` perf measurement and are turned on across Gate 1 test scenes in `scrib/base/scenes.ron`.
   - Register live A/B on `level-hlaalu-house` and `level-gi-rooms` (doorway looking out from dark room into bright street).
 - **Slice 4c — Retire 2.5D O1 Stack (ONLY after owner passes Stage 3 + 4a/b looks and `ab` perf):**
   - Remove `sky_visibility.rs/.wesl` O1 heightmap march, `UndersideFrame`, `RefractivePlanes` sky march, `see-through-light` frustum volume (binding 59), and `shade_bounce` from `ol_surface_bevy` and `vendor/bevy_pbr`, reclaiming ~0.9+ ms GPU and trimming `vendor/bevy_pbr`.
@@ -118,3 +118,10 @@ Goal: Eliminate competing fake ambient fills, eliminate sun-anchored exposure ha
   4. BLAS build budget caps builds per frame during streaming.
   5. Every modified/new tunable is registered in `CATALOG` and passes `tools/tunables-catalog.mjs --check`, `tools/tunables-census.mjs --check`, and `tools/design-census.mjs --check`.
 - **No visual verdicts by agents:** Every visible stage pauses cleanly with test scenes and live toggles ready for the owner's eyes.
+
+### Phase 4 Additions (2027-01-01)
+- **Local Reflection Probes & Indoor `LightProbe` Protection (`ol_sky_bevy/src/reflection_probes.rs`, `environment_map.wesl`, `pbr_functions.wesl`):**
+  - `ReflectionProbe` + `BakeProbe` captures 6 HDR faces in Bevy's Y-up `-Z` forward frame (`GlobalTransform`, floating-origin safe) into an `Rgba16Float` cubemap and attaches `(LightProbe { falloff, parallax_correction: ParallaxCorrection::Auto }, GeneratedEnvironmentMapLight)`.
+  - `EnvironmentMapRadiances::view_sky_share` tracks the fraction of specular IBL from the view's fallback outdoor sky map so `spec_sky_vis = mix(1.0, effective_sky_vis, view_sky_share)` occludes outdoor sky specular indoors without blacking out local interior `LightProbe` cubemaps.
+- **Forward+ Foliage Backlit Mie Lobe (`pbr_lighting.wesl`, `pbr_functions.wesl`):**
+  - Directional diffuse-transmission surfaces (gated off for cloth `through_sharpness > 0.0`) add a forward-scattering Mie backlit lobe (`foliage_leaf_tint` + `directional_foliage_backlit`), offset their shadow lookup by `L * 0.05` so thin double-sided leaf cards do not self-shadow, and fade cleanly to `0` across `[0.7 * far, far]` of the last CSM cascade (`205 m`).

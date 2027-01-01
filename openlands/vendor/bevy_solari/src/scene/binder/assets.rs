@@ -6,7 +6,8 @@ use super::{
 use bevy_asset::AssetId;
 use bevy_color::{ColorToComponents, LinearRgba};
 use bevy_image::Image;
-use bevy_math::Vec3;
+use bevy_material::AlphaMode;
+use bevy_math::{Mat2, Vec2, Vec3};
 use bevy_pbr::StandardMaterial;
 use bevy_platform::collections::{HashMap, HashSet};
 use bevy_render::{
@@ -22,8 +23,10 @@ use tracing::{info_span, warn};
 
 pub const MAX_TEXTURE_COUNT: NonZeroU32 = NonZeroU32::new(5_000).unwrap();
 const TEXTURE_MAP_NONE: u32 = u32::MAX;
-// openlands patch (own, lighting-v2 GI): expose StandardMaterial::double_sided in GpuMaterial::flags
-const MATERIAL_FLAG_DOUBLE_SIDED: u32 = 1;
+// openlands patch (own + Renzora 0568699 / Bevy #25996): material flags, UV transform, alpha cutoff, and normal scale
+const MATERIAL_FLAG_DOUBLE_SIDED: u32 = 1 << 0;
+const MATERIAL_FLAG_FLIP_NORMAL_MAP_Y: u32 = 1 << 1;
+const MATERIAL_FLAG_ALPHA_MASK: u32 = 1 << 2;
 
 /// The four textures a [`StandardMaterial`] can reference, in [`GpuMaterial`] field order.
 type MaterialTextures = [Option<AssetId<Image>>; 4];
@@ -38,12 +41,23 @@ pub struct GpuMaterial {
 
     base_color: Vec3,
     perceptual_roughness: f32,
+
     emissive: Vec3,
     metallic: f32,
-    flags: u32,
-    _padding: [u32; 2],
+
     reflectance: f32,
+    flags: u32,
+    uv_translation: Vec2,
+
+    uv_transform: Mat2,
+
+    alpha: f32,
+    alpha_cutoff: f32,
+    normal_map_scale: f32,
+    _padding: f32,
 }
+
+const _: () = assert!(size_of::<GpuMaterial>() == 96);
 
 impl_atomic_pod!(GpuMaterial, GpuMaterialBlob);
 
@@ -54,6 +68,8 @@ pub struct AssetState {
     pub material_slots: SlotAllocator<AssetId<StandardMaterial>>,
     material_textures: HashMap<AssetId<StandardMaterial>, MaterialTextures>,
     pub emissive_materials: HashSet<AssetId<StandardMaterial>>,
+    /// Materials using `AlphaMode::Mask(_)` or `AlphaMode::AlphaToCoverage` (require non-opaque BLAS).
+    pub non_opaque_materials: HashSet<AssetId<StandardMaterial>>,
     /// Materials to retry because at least one required texture is not on the GPU yet.
     unresolved_materials: HashSet<AssetId<StandardMaterial>>,
     /// Bound images whose replacement GPU data has not landed yet.
@@ -68,6 +84,7 @@ impl AssetState {
             material_slots: SlotAllocator::new(),
             material_textures: HashMap::default(),
             emissive_materials: HashSet::default(),
+            non_opaque_materials: HashSet::default(),
             unresolved_materials: HashSet::default(),
             pending_texture_updates: HashSet::default(),
         }
@@ -192,8 +209,24 @@ impl AssetState {
         self.unresolved_materials.remove(&material_id);
 
         let slot = self.material_slots.get_or_allocate(material_id);
+        let base_color = LinearRgba::from(material.base_color);
         let emissive = material.emissive.to_vec3();
         let is_emissive = emissive != Vec3::ZERO;
+        let (alpha_cutoff, is_alpha_mask) = match material.alpha_mode {
+            AlphaMode::Mask(cutoff) => (cutoff, true),
+            AlphaMode::AlphaToCoverage => (0.5, true),
+            _ => (0.0, false),
+        };
+        let mut flags = 0u32;
+        if material.double_sided {
+            flags |= MATERIAL_FLAG_DOUBLE_SIDED;
+        }
+        if material.flip_normal_map_y {
+            flags |= MATERIAL_FLAG_FLIP_NORMAL_MAP_Y;
+        }
+        if is_alpha_mask {
+            flags |= MATERIAL_FLAG_ALPHA_MASK;
+        }
         self.materials.grow_and_set(
             slot,
             GpuMaterial {
@@ -201,13 +234,18 @@ impl AssetState {
                 base_color_texture_id: texture_ids[1],
                 emissive_texture_id: texture_ids[2],
                 metallic_roughness_texture_id: texture_ids[3],
-                base_color: LinearRgba::from(material.base_color).to_vec3(),
+                base_color: base_color.to_vec3(),
                 perceptual_roughness: material.perceptual_roughness.clamp(0.0, 1.0),
                 emissive,
                 metallic: material.metallic.clamp(0.0, 1.0),
-                flags: if material.double_sided { MATERIAL_FLAG_DOUBLE_SIDED } else { 0 },
-                _padding: [0; 2],
                 reflectance: material.reflectance,
+                flags,
+                uv_translation: material.uv_transform.translation,
+                uv_transform: material.uv_transform.matrix2,
+                alpha: base_color.alpha,
+                alpha_cutoff,
+                normal_map_scale: 1.0,
+                _padding: 0.0,
             },
         );
 
@@ -216,7 +254,12 @@ impl AssetState {
         } else {
             self.emissive_materials.remove(&material_id)
         };
-        if !was_resolved || was_emissive != is_emissive {
+        let was_non_opaque = if is_alpha_mask {
+            !self.non_opaque_materials.insert(material_id)
+        } else {
+            self.non_opaque_materials.remove(&material_id)
+        };
+        if !was_resolved || was_emissive != is_emissive || was_non_opaque != is_alpha_mask {
             instances.invalidate_material(material_id);
         }
     }
@@ -255,6 +298,7 @@ impl AssetState {
         self.release_material_textures(material_id);
         self.material_textures.remove(&material_id);
         self.emissive_materials.remove(&material_id);
+        self.non_opaque_materials.remove(&material_id);
         instances.invalidate_material(material_id);
     }
 

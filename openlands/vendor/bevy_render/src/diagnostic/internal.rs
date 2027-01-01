@@ -122,6 +122,8 @@ impl DiagnosticsRecorder {
         #[cfg(feature = "tracing-tracy")]
         let tracy_gpu_context = self.0.tracy_gpu_context.clone();
 
+        // openlands patch (own, oxide: async submission): timestamp buffer must be submitted before mapping
+        crate::renderer::submission::wait();
         let internal = &mut self.0;
         internal
             .current_frame

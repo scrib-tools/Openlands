@@ -10,15 +10,16 @@ use bevy::camera::{Exposure, Hdr, RenderTarget};
 use bevy::core_pipeline::prepass::{DepthPrepass, MotionVectorPrepass, NormalPrepass};
 use bevy::core_pipeline::tonemapping::{DebandDither, Tonemapping};
 use bevy::prelude::*;
+use bevy::image::{ImageAddressMode, ImageFilterMode, ImageSampler, ImageSamplerDescriptor};
 use bevy::render::gpu_readback::{Readback, ReadbackComplete};
 use bevy::render::pipelined_rendering::PipelinedRenderingPlugin;
-use bevy::render::render_resource::{PipelineCache, TextureFormat, TextureUsages};
+use bevy::render::render_resource::{Extent3d, PipelineCache, TextureDimension, TextureFormat, TextureUsages};
 use bevy::render::RenderApp;
 use bevy::window::ExitCondition;
 use ol_sky_bevy::RenderPathCamera;
 use ol_tunables_bevy::{SetBy, SetTunable, TunablesPlugin};
 
-use crate::{GiCascades, GiPlugin, GiRuntimeConfig, GiSupport, GiTraced, RaytracingMesh3d};
+use crate::{GiCascades, GiPlugin, GiRuntimeConfig, GiSupport, GiTraced, GiWorldOrigin, RaytracingMesh3d};
 
 const SIZE: UVec2 = UVec2::new(192, 128);
 const WALL: f32 = 0.16;
@@ -191,6 +192,20 @@ impl Stage {
         self.app.world_mut().write_message(SetTunable::new(name, value, SetBy::Console));
     }
 
+    fn set_exposure(&mut self, ev100: f32) -> f32 {
+        let exp = Exposure { ev100 };
+        *self.app.world_mut().get_mut::<Exposure>(self.camera).expect("the camera") = exp;
+        exp.exposure()
+    }
+
+    fn set_sun_illuminance(&mut self, illuminance: f32) {
+        let world = self.app.world_mut();
+        let mut q = world.query::<&mut DirectionalLight>();
+        for mut light in q.iter_mut(world) {
+            light.illuminance = illuminance;
+        }
+    }
+
     fn look(&mut self, eye: Vec3, at: Vec3) {
         *self.app.world_mut().get_mut::<Transform>(self.camera).expect("the camera") = Transform::from_translation(eye).looking_at(at, Vec3::Y);
     }
@@ -292,6 +307,7 @@ fn a_sealed_box_in_the_sun_stays_dark() {
     let Some(mut stage) = Stage::new(Front::Sealed) else { return };
     // Up into a corner of wall and roof.
     stage.look(Vec3::new(0.8, 1.5, 1.2), Vec3::new(-2.0, 2.6, -2.5));
+    stage.set("gi.gather.world_cache", "false");
     stage.set("gi.gather.probe_rays", "false");
     stage.method(false);
     stage.control("old");
@@ -303,6 +319,11 @@ fn a_sealed_box_in_the_sun_stays_dark() {
     stage.method(true);
     stage.control("new, probes asked by a ray");
     let asked = stage.picture();
+    stage.set("gi.gather.probe_rays", "false");
+    stage.set("gi.gather.world_cache", "true");
+    stage.method(true);
+    stage.control("new, world cache");
+    let wc = stage.picture();
     stage.set("gi.gather.cache_bounce", "false");
     stage.method(true);
     let first = stage.picture();
@@ -310,13 +331,21 @@ fn a_sealed_box_in_the_sun_stays_dark() {
     stage.look(Vec3::new(0.0, 2.0, 12.0), Vec3::new(0.0, 1.0, 2.6));
     stage.run(SETTLE);
     let outside = stage.picture();
-    for (name, p) in [("old", &old), ("new, bounces from the probes", &new), ("new, probes asked by a ray", &asked), ("new, first bounce only", &first), ("outside, new", &outside)] {
+    for (name, p) in [
+        ("old", &old),
+        ("new, bounces from the probes", &new),
+        ("new, probes asked by a ray", &asked),
+        ("new, world cache", &wc),
+        ("new, first bounce only", &first),
+        ("outside, new", &outside),
+    ] {
         println!("sealed box, {name}: mean {:.4}, worst {:.4}", mean(p), worst(p));
         assert!(sound(p), "{name}: every pixel is a number");
     }
     assert!(mean(&outside) > 100.0, "the gather lights what the sun reaches");
     assert!(mean(&new) < mean(&old), "less than the probes let in; what is left comes from them, at the ray's hit");
     assert!(mean(&asked) < mean(&old) * 0.01, "asked by a ray, no probe lights through a wall");
+    assert!(mean(&wc) < 1e-4, "world cache has zero interior leak through 0.16 m walls (got {:.4})", mean(&wc));
     assert!(mean(&first) < mean(&outside) * 1e-4, "no light through the walls on the first bounce");
 }
 
@@ -326,7 +355,13 @@ fn a_wall_keeps_its_light_when_the_camera_walks() {
     let spot = Vec3::new(0.4, 1.3, -ROOM.z * 0.5);
     let (a, b) = (Vec3::new(-1.0, 1.6, 1.0), Vec3::new(1.0, 1.6, 1.0));
     let mut change = Vec::new();
-    for (name, gather, asks) in [("old", false, "false"), ("new", true, "false"), ("new, probes asked by a ray", true, "true")] {
+    for (name, gather, wc, asks) in [
+        ("old", false, "false", "false"),
+        ("new", true, "false", "false"),
+        ("new, probes asked by a ray", true, "false", "true"),
+        ("new, world cache", true, "true", "false"),
+    ] {
+        stage.set("gi.gather.world_cache", wc);
         stage.set("gi.gather.probe_rays", asks);
         stage.look(a, spot);
         stage.method(gather);
@@ -346,7 +381,14 @@ fn a_wall_keeps_its_light_when_the_camera_walks() {
         assert!(x > 1.0 && y > 1.0, "{name}: the point is lit");
         change.push(share);
     }
-    println!("wall point: old changes {:.2} %, new {:.2} %, new asking by a ray {:.2} %", change[0] * 100.0, change[1] * 100.0, change[2] * 100.0);
+    println!(
+        "wall point: old changes {:.2} %, new {:.2} %, new asking by a ray {:.2} %, world cache {:.2} %",
+        change[0] * 100.0,
+        change[1] * 100.0,
+        change[2] * 100.0,
+        change[3] * 100.0
+    );
+    assert!(change[3] < 0.05, "world cache holds light steady across camera walk ({:.2} %)", change[3] * 100.0);
 }
 
 /// Light that really comes in keeps its further bounces: a room lit by one door, seen away from it.
@@ -355,12 +397,14 @@ fn a_room_behind_a_door_keeps_its_bounces() {
     let Some(mut stage) = Stage::new(Front::Door) else { return };
     stage.look(Vec3::new(0.8, 1.5, 1.2), Vec3::new(-2.0, 1.4, -2.5));
     let mut light = Vec::new();
-    for (name, gather, asks, bounces) in [
-        ("old", false, "false", "true"),
-        ("new", true, "false", "true"),
-        ("new, probes asked by a ray", true, "true", "true"),
-        ("new, first bounce only", true, "true", "false"),
+    for (name, gather, wc, asks, bounces) in [
+        ("old", false, "false", "false", "true"),
+        ("new", true, "false", "false", "true"),
+        ("new, probes asked by a ray", true, "false", "true", "true"),
+        ("new, world cache", true, "true", "false", "true"),
+        ("new, first bounce only", true, "false", "true", "false"),
     ] {
+        stage.set("gi.gather.world_cache", wc);
         stage.set("gi.gather.probe_rays", asks);
         stage.set("gi.gather.cache_bounce", bounces);
         stage.method(gather);
@@ -369,7 +413,13 @@ fn a_room_behind_a_door_keeps_its_bounces() {
         println!("room with a door, {name}: mean {:.4}, worst {:.4}", mean(&p), worst(&p));
         light.push(mean(&p));
     }
-    assert!(light[2] > light[3], "asked by a ray, the probes still add light to the first bounce");
+    assert!(light[2] > light[4], "asked by a ray, the probes still add light to the first bounce");
+    assert!(
+        light[3] > light[2],
+        "world cache ({:.1}) recovers multi-bounce energy above probe_rays ({:.1})",
+        light[3],
+        light[2]
+    );
 }
 
 /// Nobody moves and no light changes: how far the light on half a metre of shaded wall wanders, across from a small sunlit spot.
@@ -378,14 +428,16 @@ fn a_wall_across_from_a_small_spot_holds_still() {
     let Some(mut stage) = Stage::new(Front::Hole) else { return };
     let wall = Vec3::new(-ROOM.x * 0.5, 1.0, -0.8);
     stage.look(wall + Vec3::X * 3.0, wall);
-    for (name, gather, asks, bounces, relocation) in [
-        ("old", false, "false", "true", "true"),
-        ("old, probes never relocated", false, "false", "true", "false"),
-        ("new, further bounces", true, "false", "true", "true"),
-        ("new, further bounces asked by a ray", true, "true", "true", "true"),
-        ("new, first bounce only", true, "true", "false", "true"),
+    for (name, gather, wc, asks, bounces, relocation) in [
+        ("old", false, "false", "false", "true", "true"),
+        ("old, probes never relocated", false, "false", "false", "true", "false"),
+        ("new, further bounces", true, "false", "false", "true", "true"),
+        ("new, further bounces asked by a ray", true, "false", "true", "true", "true"),
+        ("new, world cache", true, "true", "false", "true", "true"),
+        ("new, first bounce only", true, "false", "true", "false", "true"),
     ] {
         stage.set("gi.relocation.enabled", relocation);
+        stage.set("gi.gather.world_cache", wc);
         stage.set("gi.gather.probe_rays", asks);
         stage.set("gi.gather.cache_bounce", bounces);
         stage.method(gather);
@@ -492,6 +544,438 @@ fn a_newly_seen_wall_has_no_bright_grains() {
     }
 }
 
+/// Bright sunlit surfaces (> 65,000 nits) stay finite, scale monotonically with sun intensity,
+/// never snap to zero/black, hold low flicker, and keep physical light invariant across exposure shifts.
+#[test]
+fn a_bright_sunlit_wall_does_not_snap_to_black() {
+    let Some(mut stage) = Stage::new(Front::Open) else { return };
+    stage.look(Vec3::new(0.0, 1.5, 1.0), Vec3::new(0.0, 1.2, -ROOM.z * 0.5));
+    let exposure = stage.set_exposure(10.0);
+    stage.set("gi.gather.cache_bounce", "false");
+    stage.set("gi.gather.probe_rays", "true");
+    stage.method(true);
+
+    let mut means = Vec::new();
+    for lux in [100_000.0_f32, 400_000.0, 800_000.0] {
+        stage.set_sun_illuminance(lux);
+        stage.run(60);
+        let p = stage.picture();
+        assert!(sound(&p), "bright sun {lux}: every pixel is finite");
+        // Convert exposed readback back to physical irradiance / pi.
+        let m = middle(&p) / exposure;
+        let center_min = (0..81)
+            .map(|i| {
+                let c = p[((SIZE.y / 2 - 4 + i / 9) * SIZE.x + SIZE.x / 2 - 4 + i % 9) as usize];
+                (c[0] + c[1] + c[2]) / (3.0 * exposure)
+            })
+            .fold(f32::MAX, f32::min);
+        println!("bright sun {lux:.0} lux (1st bounce): middle mean {m:.1}, center min {center_min:.1}");
+        assert!(center_min > m * 0.1, "bright sun {lux}: no pixel snapped to black (min {center_min:.1}, mean {m:.1})");
+        means.push(m);
+    }
+    assert!(means[1] > means[0] * 3.0, "400k lux ({:.1}) scales with 100k lux ({:.1})", means[1], means[0]);
+    assert!(means[2] > means[1] * 1.6, "800k lux ({:.1}) scales with 400k lux ({:.1})", means[2], means[1]);
+
+    // Low frame-to-frame flicker at 800,000 lux (> 150k-nit sunlit hits).
+    let frames = stage.watch(30);
+    let phys: Vec<f32> = frames.into_iter().map(|v| v / exposure).collect();
+    #[allow(clippy::cast_precision_loss)]
+    let n = phys.len() as f32;
+    let avg = phys.iter().sum::<f32>() / n;
+    let step = phys.windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f32>() / (n - 1.0);
+    println!("bright sun 800000 lux flicker: mean {avg:.1}, frame-to-frame {:.3} %", step / avg * 100.0);
+    assert!(phys.iter().all(|v| v.is_finite() && *v > 0.0) && step / avg < 0.05, "bright sun stays calm");
+
+    // 8x auto-exposure shift (EV100 10 -> 13): rescaled history preserves physical irradiance immediately.
+    let shifted_exp = stage.set_exposure(13.0);
+    stage.run(3);
+    let after_shift = stage.picture();
+    assert!(sound(&after_shift), "exposure shift: every pixel is finite");
+    let shifted_mean = middle(&after_shift) / shifted_exp;
+    let drift = (shifted_mean - means[2]).abs() / means[2].max(1.0);
+    println!("bright sun exposure shift (EV10 -> EV13): {shifted_mean:.1} vs {:.1} (drift {:.2} %)", means[2], drift * 100.0);
+    assert!(drift < 0.15, "exposure shift rescaled history cleanly (drift {:.2} %)", drift * 100.0);
+
+    // Multi-bounce with probes also stays finite and brighter than first bounce alone at 400k lux.
+    let exp2 = stage.set_exposure(10.0);
+    stage.set_sun_illuminance(400_000.0);
+    stage.set("gi.gather.cache_bounce", "true");
+    stage.run(120);
+    let multi = stage.picture();
+    assert!(sound(&multi), "bright sun multi-bounce: finite");
+    let multi_mean = middle(&multi) / exp2;
+    println!("bright sun 400000 lux (multi-bounce): middle mean {multi_mean:.1}");
+    assert!(multi_mean > means[1], "multi-bounce ({multi_mean:.1}) adds to first bounce ({:.1})", means[1]);
+}
+
+/// An instant sun jump triggers `FLAG_RESET` on the gather so irradiance drops/recovers within 1-2
+/// frames instead of lagging across the 32-frame temporal history.
+#[test]
+fn a_sun_jump_resets_gather_immediately() {
+    let Some(mut stage) = Stage::new(Front::Open) else { return };
+    stage.look(Vec3::new(0.0, 1.5, 1.0), Vec3::new(0.0, 1.2, -ROOM.z * 0.5));
+    stage.set("gi.gather.history_frames", "32");
+    stage.set("gi.gather.cache_bounce", "true");
+    stage.set("gi.gather.probe_rays", "true");
+    stage.method(true);
+
+    let bright = middle(&stage.picture());
+    assert!(bright > 100.0, "room is brightly lit before the jump ({bright:.1})");
+
+    // Noon -> night snap: drop sun from 80,000 lux to 0.
+    let off_film = stage.film(10, |s| s.set_sun_illuminance(0.0));
+    let off_vals: Vec<f32> = off_film.iter().map(middle).collect();
+    let drop_at = off_vals
+        .iter()
+        .position(|&v| v < bright * 0.9)
+        .expect("the sun-off jump appears in the recorded frames");
+    let after_off_1 = off_vals[drop_at];
+    let after_off_2 = off_vals[(drop_at + 1).min(off_vals.len() - 1)];
+    println!(
+        "sun jump off (history=32): settled {bright:.1}, jump frame {drop_at}: {after_off_1:.2}, +1: {after_off_2:.2} (all: {:?})",
+        off_vals.iter().map(|v| (v * 10.0).round() / 10.0).collect::<Vec<_>>()
+    );
+    assert!(
+        after_off_2 < bright * 0.05,
+        "FLAG_RESET drops gather irradiance within 1-2 frames (got {after_off_2:.2} vs bright {bright:.1})"
+    );
+
+    // Night -> noon snap: restore sun from 0 to 80,000 lux.
+    stage.run(30);
+    let on_film = stage.film(10, |s| s.set_sun_illuminance(80_000.0));
+    let on_vals: Vec<f32> = on_film.iter().map(middle).collect();
+    let rise_at = on_vals
+        .iter()
+        .position(|&v| v > bright * 0.05)
+        .expect("the sun-on jump appears in the recorded frames");
+    let after_on_1 = on_vals[rise_at];
+    let after_on_2 = on_vals[(rise_at + 1).min(on_vals.len() - 1)];
+    println!(
+        "sun jump on (history=32): jump frame {rise_at}: {after_on_1:.1}, +1: {after_on_2:.1} vs settled {bright:.1} (all: {:?})",
+        on_vals.iter().map(|v| (v * 10.0).round() / 10.0).collect::<Vec<_>>()
+    );
+    assert!(
+        after_on_2 > bright * 0.35,
+        "FLAG_RESET recovers gather irradiance within 1-2 frames instead of 1/32 lag (got {after_on_2:.1} vs bright {bright:.1})"
+    );
+}
+
+/// A 256 m `big_space` floating-origin rebase keeps `world_cache` hash keys and stored render-space
+/// cell positions invariant: multi-bounce irradiance holds steady without dropping to 1st-bounce darkness.
+#[test]
+fn a_floating_origin_shift_keeps_world_cache_intact() {
+    let Some(mut stage) = Stage::new(Front::Door) else { return };
+    stage.look(Vec3::new(0.8, 1.5, 1.2), Vec3::new(-2.0, 1.4, -2.5));
+    stage.set("gi.gather.world_cache", "true");
+    stage.set("gi.gather.probe_rays", "false");
+    stage.set("gi.gather.cache_bounce", "true");
+    stage.method(true);
+    let before = mean(&stage.picture());
+    assert!(before > 500.0, "room is brightly multi-bounce lit before rebase ({before:.1})");
+
+    // Rebase world origin by +256 m (+X) and shift all render-space transforms by -256 m (-X).
+    let rebase = Vec3::new(256.0, 0.0, 0.0);
+    {
+        let world = stage.app.world_mut();
+        world.resource_mut::<GiWorldOrigin>().0 += rebase.as_dvec3();
+        let mut q = world.query::<&mut Transform>();
+        for mut tf in q.iter_mut(world) {
+            tf.translation -= rebase;
+        }
+    }
+    stage.run(3);
+    let immediate = stage.picture();
+    stage.run(40);
+    let after = stage.picture();
+    assert!(sound(&immediate) && sound(&after), "floating-origin rebase: every pixel finite");
+    let (m_imm, m_after) = (mean(&immediate), mean(&after));
+    let drift_imm = (m_imm - before).abs() / before;
+    let drift_after = (m_after - before).abs() / before;
+    println!(
+        "floating-origin 256m rebase (world_cache): before {before:.1}, +3 frames {m_imm:.1} ({:.2} %), +43 frames {m_after:.1} ({:.2} %)",
+        drift_imm * 100.0,
+        drift_after * 100.0
+    );
+    assert!(drift_imm < 0.15, "world_cache stayed intact immediately after 256 m rebase (drift {:.2} %)", drift_imm * 100.0);
+    assert!(drift_after < 0.15, "world_cache stayed accurate after 43 frames post-rebase (drift {:.2} %)", drift_after * 100.0);
+}
+
+fn make_normal_map(w: u32, h: u32, striped: bool) -> Image {
+    let mut data = Vec::with_capacity((w * h * 4) as usize);
+    for _y in 0..h {
+        for x in 0..w {
+            if striped {
+                // Tangent +X on +Z-facing quad: even columns tilted +45 deg (+X), odd -45 deg (-X).
+                let nx: u8 = if x % 2 == 0 { 218 } else { 38 };
+                data.extend_from_slice(&[nx, 128, 218, 255]);
+            } else {
+                data.extend_from_slice(&[128, 128, 255, 255]);
+            }
+        }
+    }
+    let mut img = Image::new(
+        Extent3d { width: w, height: h, depth_or_array_layers: 1 },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8Unorm,
+        RenderAssetUsages::default(),
+    );
+    img.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        mag_filter: ImageFilterMode::Nearest,
+        min_filter: ImageFilterMode::Nearest,
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::Repeat,
+        ..default()
+    });
+    img
+}
+
+fn stripe_contrast(p: &Picture) -> (f32, f32) {
+    let (mut hi_sum, mut lo_sum, mut count) = (0.0_f32, 0.0_f32, 0.0_f32);
+    for y in (SIZE.y / 2 - 16)..(SIZE.y / 2 + 16) {
+        for x in ((SIZE.x / 2 - 16)..(SIZE.x / 2 + 16)).step_by(2) {
+            let a = p[(y * SIZE.x + x) as usize];
+            let b = p[(y * SIZE.x + x + 1) as usize];
+            let la = (a[0] + a[1] + a[2]) / 3.0;
+            let lb = (b[0] + b[1] + b[2]) / 3.0;
+            hi_sum += la.max(lb);
+            lo_sum += la.min(lb);
+            count += 1.0;
+        }
+    }
+    (hi_sum / count, lo_sum / count)
+}
+
+/// Under strongly directional side indirect light, L1 Zonal Harmonics brightens normal-mapped facets
+/// tilted toward the light over facets tilted away, while flat `N == N_geo` matches L0 exactly.
+#[test]
+fn a_normal_mapped_wall_receives_directional_l1_zh_relief() {
+    let Some(mut stage) = Stage::new(Front::Sealed) else { return };
+    let (panel_mat, stripe_tex);
+    {
+        let world = stage.app.world_mut();
+        stripe_tex = world.resource_mut::<Assets<Image>>().add(make_normal_map(128, 128, true));
+        let flat_tex = world.resource_mut::<Assets<Image>>().add(make_normal_map(4, 4, false));
+        panel_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            base_color: Color::linear_rgb(0.8, 0.8, 0.8),
+            perceptual_roughness: 1.0,
+            reflectance: 0.0,
+            normal_map_texture: Some(flat_tex),
+            ..default()
+        });
+        let emitter = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            emissive: LinearRgba::rgb(2000.0, 2000.0, 2000.0),
+            ..default()
+        });
+        let mut em_mesh = Mesh::from(Cuboid::from_size(Vec3::new(0.05, 2.0, 2.0)));
+        em_mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[0.0_f32, 0.0, 1.0, 1.0]; em_mesh.count_vertices()]);
+        em_mesh.asset_usage = RenderAssetUsages::default();
+        let em_mesh = world.resource_mut::<Assets<Mesh>>().add(em_mesh);
+        world.spawn((
+            Mesh3d(em_mesh.clone()),
+            RaytracingMesh3d(em_mesh),
+            MeshMaterial3d(emitter),
+            Transform::from_xyz(ROOM.x * 0.5 - 0.06, 1.5, -1.2),
+        ));
+        let mut wall_mesh = Mesh::from(Rectangle::new(2.0, 2.0));
+        wall_mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[1.0_f32, 0.0, 0.0, 1.0]; wall_mesh.count_vertices()]);
+        wall_mesh.asset_usage = RenderAssetUsages::default();
+        let wall_mesh = world.resource_mut::<Assets<Mesh>>().add(wall_mesh);
+        world.spawn((
+            Mesh3d(wall_mesh.clone()),
+            RaytracingMesh3d(wall_mesh),
+            MeshMaterial3d(panel_mat.clone()),
+            Transform::from_xyz(0.0, 1.5, -ROOM.z * 0.5 + 0.02),
+        ));
+    }
+
+    stage.look(Vec3::new(0.0, 1.5, -ROOM.z * 0.5 + 1.8), Vec3::new(0.0, 1.5, -ROOM.z * 0.5 + 0.02));
+    stage.set("gi.gather.world_cache", "true");
+    stage.set("gi.gather.directional", "false");
+    stage.method(true);
+    let flat_off = middle(&stage.picture());
+
+    stage.set("gi.gather.directional", "true");
+    stage.run(10);
+    let flat_on = middle(&stage.picture());
+    let flat_diff = (flat_on - flat_off).abs() / flat_off.max(1e-3);
+    println!("L1 ZH flat wall (N == N_geo): dir=false {flat_off:.2}, dir=true {flat_on:.2} (diff {:.2} %)", flat_diff * 100.0);
+    assert!(flat_off > 5.0 && flat_diff < 0.05, "flat N == N_geo matches L0 ({flat_on:.2} vs {flat_off:.2})");
+
+    stage.app.world_mut().resource_mut::<Assets<StandardMaterial>>().get_mut(&panel_mat).expect("panel mat").normal_map_texture =
+        Some(stripe_tex);
+    stage.run(20);
+
+    stage.set("gi.gather.directional", "false");
+    stage.run(10);
+    let p_off = stage.picture();
+    let (hi_off, lo_off) = stripe_contrast(&p_off);
+    let ratio_off = hi_off / lo_off.max(1e-4);
+
+    stage.set("gi.gather.directional", "true");
+    stage.run(10);
+    let p_on = stage.picture();
+    assert!(sound(&p_off) && sound(&p_on), "L1 ZH striped wall: finite");
+    let (hi_on, lo_on) = stripe_contrast(&p_on);
+    let ratio_on = hi_on / lo_on.max(1e-4);
+    println!(
+        "L1 ZH normal-mapped stripes: dir=false hi={hi_off:.2} lo={lo_off:.2} ({ratio_off:.2}x), dir=true hi={hi_on:.2} lo={lo_on:.2} ({ratio_on:.2}x)"
+    );
+    assert!(
+        ratio_on > ratio_off * 1.25 && ratio_on > 1.35,
+        "L1 ZH produces strong directional relief on normal-mapped facets ({ratio_on:.2}x vs L0 {ratio_off:.2}x)"
+    );
+}
+
+/// An alpha-masked cutout (`AlphaMode::Mask(0.5)`) across a sunlit doorway lets light pass through
+/// transparent texels while opaque texels still cast shadow (non-opaque BLAS + candidate alpha test).
+#[test]
+fn an_alpha_masked_cutout_lets_light_through() {
+    let Some(mut stage) = Stage::new(Front::Door) else { return };
+    stage.look(Vec3::new(0.8, 1.5, 1.2), Vec3::new(-2.0, 1.4, -2.5));
+    stage.set("gi.gather.world_cache", "true");
+    stage.set("gi.gather.probe_rays", "false");
+    stage.set("gi.gather.cache_bounce", "true");
+
+    // Build an 8x8 checkerboard texture: 50% opaque (alpha=255), 50% transparent (alpha=0).
+    let (w, h) = (8u32, 8u32);
+    let mut data = Vec::with_capacity((w * h * 4) as usize);
+    for y in 0..h {
+        for x in 0..w {
+            let a = if (x + y) % 2 == 0 { 255u8 } else { 0u8 };
+            data.extend_from_slice(&[200, 200, 200, a]);
+        }
+    }
+    let mut cutout_img = Image::new(
+        Extent3d { width: w, height: h, depth_or_array_layers: 1 },
+        TextureDimension::D2,
+        data,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::default(),
+    );
+    cutout_img.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        mag_filter: ImageFilterMode::Nearest,
+        min_filter: ImageFilterMode::Nearest,
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::Repeat,
+        ..default()
+    });
+
+    let (door_entity, mask_mat);
+    {
+        let world = stage.app.world_mut();
+        let tex = world.resource_mut::<Assets<Image>>().add(cutout_img);
+        let opaque_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            base_color: Color::linear_rgb(0.8, 0.8, 0.8),
+            perceptual_roughness: 1.0,
+            reflectance: 0.0,
+            double_sided: true,
+            cull_mode: None,
+            alpha_mode: AlphaMode::Opaque,
+            ..default()
+        });
+        mask_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            base_color: Color::WHITE,
+            base_color_texture: Some(tex),
+            perceptual_roughness: 1.0,
+            reflectance: 0.0,
+            double_sided: true,
+            cull_mode: None,
+            alpha_mode: AlphaMode::Mask(0.5),
+            ..default()
+        });
+        let mut quad = Mesh::from(Rectangle::new(1.1, 2.2));
+        quad.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[1.0_f32, 0.0, 0.0, 1.0]; quad.count_vertices()]);
+        quad.asset_usage = RenderAssetUsages::default();
+        let quad = world.resource_mut::<Assets<Mesh>>().add(quad);
+        door_entity = world
+            .spawn((
+                Mesh3d(quad.clone()),
+                RaytracingMesh3d(quad),
+                MeshMaterial3d(opaque_mat),
+                Transform::from_xyz(0.0, 1.05, f32::midpoint(ROOM.z, WALL)),
+            ))
+            .id();
+    }
+
+    // 1) Opaque panel completely seals the doorway from a clean state.
+    stage.method(true);
+    let blocked_pic = stage.picture();
+    assert!(sound(&blocked_pic), "opaque doorway panel: finite");
+    let blocked = mean(&blocked_pic);
+
+    // 2) Switch the same mesh instance to AlphaMode::Mask(0.5) (non-opaque BLAS + candidate alpha test).
+    stage
+        .app
+        .world_mut()
+        .entity_mut(door_entity)
+        .insert(MeshMaterial3d(mask_mat));
+    stage.run(300);
+    let masked_pic = stage.picture();
+    assert!(sound(&masked_pic), "alpha-masked doorway panel: finite");
+    let masked = mean(&masked_pic);
+
+    // 3) Remove the panel completely to measure the unobstructed open doorway.
+    stage.app.world_mut().entity_mut(door_entity).despawn();
+    stage.run(300);
+    let open_pic = stage.picture();
+    assert!(sound(&open_pic), "open doorway: finite");
+    let open = mean(&open_pic);
+
+    println!(
+        "alpha-masked doorway (50% cutout): opaque blocker {blocked:.4}, masked {masked:.1} ({:.1}%), open {open:.1}",
+        masked / open.max(1.0) * 100.0
+    );
+    // Zero-thickness quad slices across the sunlit floor/jambs within RAY_T_MIN (0.001 m), so
+    // allow up to 0.5% seam bounce here; solid-wall sealing (< 1e-4 = 0.0000) is enforced in
+    // `a_sealed_box_in_the_sun_stays_dark`.
+    assert!(blocked < open * 0.005, "opaque doorway panel seals >99.5% of light ({blocked:.4} vs open {open:.1})");
+    assert!(masked > 150.0 && masked > open * 0.15, "alpha-masked cutout lets light through ({masked:.1} vs opaque {blocked:.4})");
+    assert!(masked < open * 0.85, "opaque texels of cutout still cast shadow ({masked:.1} vs open {open:.1})");
+}
+
+/// Progressive `gi.debug = reference` path-traced ground truth agrees with settled `gi.debug = irradiance`
+/// in the doorway room, and `history` / `traced_mismatch` debug views run cleanly with finite output.
+#[test]
+fn reference_debug_view_matches_gather_in_doorway_room() {
+    let Some(mut stage) = Stage::new(Front::Door) else { return };
+    stage.look(Vec3::new(0.8, 1.5, 1.2), Vec3::new(-2.0, 1.4, -2.5));
+    stage.set("gi.gather.world_cache", "true");
+    stage.set("gi.gather.probe_rays", "false");
+    stage.set("gi.gather.cache_bounce", "true");
+    stage.method(true);
+    let gather_pic = stage.picture();
+    assert!(sound(&gather_pic), "gather irradiance: finite");
+    let gather_mean = mean(&gather_pic);
+
+    // Smoke-test `history` and `traced_mismatch` debug overlays on the live GPU.
+    stage.set("gi.debug", "history");
+    stage.run(10);
+    let hist_pic = stage.picture();
+    assert!(sound(&hist_pic), "gi.debug = history: every pixel finite");
+
+    stage.set("gi.debug", "traced_mismatch");
+    stage.run(5);
+    let mismatch_pic = stage.picture();
+    assert!(sound(&mismatch_pic), "gi.debug = traced_mismatch: every pixel finite");
+
+    // Accumulate unbiased 8-bounce Lambertian path-traced ground truth (`gi.debug = reference`).
+    stage.set("gi.debug", "reference");
+    stage.run(200);
+    let ref_pic = stage.picture();
+    assert!(sound(&ref_pic), "gi.debug = reference: every pixel finite");
+    let ref_mean = mean(&ref_pic);
+    let ratio = gather_mean / ref_mean.max(1e-3);
+    println!(
+        "reference parity (doorway room): gather {gather_mean:.1}, reference (200 spp, 8 bounces) {ref_mean:.1}, ratio {ratio:.3}"
+    );
+    assert!(ref_mean > 400.0, "reference path tracer captures multi-bounce room light ({ref_mean:.1})");
+    assert!(
+        (0.70..=1.40).contains(&ratio),
+        "gather ({gather_mean:.1}) agrees with unbiased reference ({ref_mean:.1}), ratio {ratio:.3}"
+    );
+}
+
 /// The normal prepass comes with the gather and goes with it, and a view that had its own keeps it.
 #[test]
 fn the_gather_asks_for_normals_while_it_runs() {
@@ -507,4 +991,219 @@ fn the_gather_asks_for_normals_while_it_runs() {
         app.update();
         assert_eq!(normals(&app), [on, true], "gather {on}");
     }
+    for on in [false, true, false] {
+        app.world_mut().resource_mut::<GiRuntimeConfig>().reflections_enabled = on;
+        app.update();
+        assert_eq!(normals(&app), [on, true], "reflections {on}");
+    }
+}
+
+/// Forward+ glossy reflections (`gi.reflections.enabled`): a smooth glossy floor (`roughness = 0.08`)
+/// indoors facing a bright red emissive wall reflects visibly red specular radiance when enabled vs
+/// dark when disabled, with zero NaNs/Infs across the whole frame.
+#[test]
+fn glossy_floor_reflects_bright_red_wall_indoors() {
+    let Some(mut stage) = Stage::new(Front::Sealed) else { return };
+    {
+        let world = stage.app.world_mut();
+        // Smooth dark dielectric/metallic glossy floor (`perceptual_roughness = 0.08`) so diffuse is negligible
+        // and any bright red signal on the floor comes purely from glossy reflections.
+        let floor_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            base_color: Color::linear_rgb(0.02, 0.02, 0.02),
+            metallic: 0.9,
+            perceptual_roughness: 0.08,
+            ..default()
+        });
+        let red_wall_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            base_color: Color::linear_rgb(0.8, 0.05, 0.05),
+            emissive: LinearRgba::rgb(400.0, 10.0, 10.0),
+            perceptual_roughness: 0.9,
+            ..default()
+        });
+        let mut floor_mesh = Mesh::from(Cuboid::from_size(Vec3::new(3.8, 0.04, 4.6)));
+        floor_mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[1.0_f32, 0.0, 0.0, 1.0]; floor_mesh.count_vertices()]);
+        floor_mesh.asset_usage = RenderAssetUsages::default();
+        let floor_mesh = world.resource_mut::<Assets<Mesh>>().add(floor_mesh);
+        world.spawn((
+            Mesh3d(floor_mesh.clone()),
+            RaytracingMesh3d(floor_mesh),
+            MeshMaterial3d(floor_mat),
+            Transform::from_xyz(0.0, 0.02, 0.0),
+        ));
+        let mut wall_mesh = Mesh::from(Cuboid::from_size(Vec3::new(3.6, 2.6, 0.08)));
+        wall_mesh.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[1.0_f32, 0.0, 0.0, 1.0]; wall_mesh.count_vertices()]);
+        wall_mesh.asset_usage = RenderAssetUsages::default();
+        let wall_mesh = world.resource_mut::<Assets<Mesh>>().add(wall_mesh);
+        world.spawn((
+            Mesh3d(wall_mesh.clone()),
+            RaytracingMesh3d(wall_mesh),
+            MeshMaterial3d(red_wall_mat),
+            Transform::from_xyz(0.0, 1.4, -2.35),
+        ));
+    }
+
+    // Normal PBR shading (`gi.debug = off`) looking down at the glossy floor toward the red wall.
+    stage.set("gi.debug", "off");
+    stage.set("gi.gather.enabled", "true");
+    stage.set("gi.gather.world_cache", "true");
+    stage.look(Vec3::new(0.0, 1.2, 1.8), Vec3::new(0.0, 0.04, -0.4));
+
+    stage.set("gi.reflections.enabled", "false");
+    stage.ready();
+    stage.run(40);
+    let pic_off = stage.picture();
+    assert!(sound(&pic_off), "reflections off: every pixel finite");
+
+    stage.set("gi.reflections.enabled", "true");
+    stage.ready();
+    stage.run(60);
+    let pic_on = stage.picture();
+    assert!(sound(&pic_on), "reflections on: every pixel finite");
+
+    // Sample the center 16x16 patch of the glossy floor.
+    let floor_rgb = |p: &Picture| -> [f32; 3] {
+        let mut sum = [0.0_f32; 3];
+        let mut n = 0.0_f32;
+        for y in (SIZE.y / 2 - 8)..(SIZE.y / 2 + 8) {
+            for x in (SIZE.x / 2 - 8)..(SIZE.x / 2 + 8) {
+                let c = p[(y * SIZE.x + x) as usize];
+                sum[0] += c[0];
+                sum[1] += c[1];
+                sum[2] += c[2];
+                n += 1.0;
+            }
+        }
+        [sum[0] / n, sum[1] / n, sum[2] / n]
+    };
+    let off = floor_rgb(&pic_off);
+    let on = floor_rgb(&pic_on);
+    println!("glossy floor indoor reflection: off={off:?}, on={on:?}");
+    assert!(on[0] > off[0] + 1.0, "glossy reflections add strong red reflection on floor (on={on:?}, off={off:?})");
+    assert!(on[0] > on[1] * 2.0 && on[0] > on[2] * 2.0, "reflected color is visibly red (on={on:?})");
+}
+
+/// Fast 45-degree camera turn onto an indirect-lit wall leaves neither bright grains nor dark
+/// blotchy islands on frames 1-2 (SVGF `history_fix` + symmetric `sigma` + age-ramped `lum_w`).
+#[test]
+fn a_fast_camera_turn_has_no_dark_blotch_islands() {
+    let Some(mut stage) = Stage::new(Front::Door) else { return };
+    stage.set("gi.gather.world_cache", "true");
+    stage.set("gi.gather.speck_guard", "true");
+    let eye = Vec3::new(0.0, 1.4, 0.8);
+    let toward = |degrees: f32| eye + Quat::from_rotation_y(degrees.to_radians()) * Vec3::NEG_Z;
+    let (before, after) = (toward(45.0), toward(0.0));
+
+    stage.look(eye, after);
+    stage.method(true);
+    let settled = stage.picture();
+    assert!(sound(&settled), "fast turn settled: finite");
+
+    stage.look(eye, before);
+    stage.run(60);
+    let film = stage.film(16, |s| s.look(eye, after));
+    let change: Vec<f32> = film
+        .windows(2)
+        .map(|w| w[0].iter().zip(&w[1]).map(|(a, b)| (a[0] - b[0]).abs()).sum())
+        .collect();
+    let most = change.iter().copied().fold(0.0, f32::max);
+    let first = change.iter().position(|c| *c > most * 0.3).expect("the 45 deg turn shows") + 1;
+
+    let cell = |p: &Picture, x: u32, y: u32| {
+        let c = p[((y * 3 + 1) * SIZE.x + x * 3 + 1) as usize];
+        (c[0] + c[1] + c[2]) / 3.0
+    };
+    for frame in [1usize, 2, 4] {
+        let p = &film[first + frame - 1];
+        assert!(sound(p), "fast 45 deg turn frame {frame}: finite");
+        let g = grains(p, &settled);
+        let mut ratios = Vec::new();
+        let mut dark = 0usize;
+        for y in 4..38 {
+            for x in 37..60 {
+                let s = cell(&settled, x, y);
+                if s < 1.0 {
+                    continue;
+                }
+                let r = cell(p, x, y) / s;
+                if r < 0.40 {
+                    dark += 1;
+                }
+                ratios.push(r);
+            }
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let n = ratios.len().max(1) as f32;
+        let avg = ratios.iter().sum::<f32>() / n;
+        let std = (ratios.iter().map(|r| (r - avg).powi(2)).sum::<f32>() / n).sqrt();
+        let cv = std / avg.max(1e-4);
+        #[allow(clippy::cast_precision_loss)]
+        let dark_pct = dark as f32 / n * 100.0;
+        println!(
+            "fast 45 deg turn, frame {frame}: over_ring={}, dark(<40%)={dark}/{} ({dark_pct:.2}%), ratio mean={avg:.3}, blotch CV={cv:.3}",
+            g.over_ring,
+            ratios.len()
+        );
+        assert_eq!(g.over_ring, 0, "fast 45 deg turn frame {frame}: zero bright grains");
+        assert!(dark_pct < 2.0, "fast 45 deg turn frame {frame}: no dark blotch islands ({dark_pct:.2}%)");
+        assert!(cv < 0.22, "fast 45 deg turn frame {frame}: smooth spatial uniformity (CV={cv:.3})");
+    }
+}
+
+/// Stationary camera looking at an indirect-lit white wall 8 m away holds steady with minimal
+/// per-pixel shimmer (deterministic cell center + calmer 64-sample `world_cache`).
+#[test]
+fn a_distant_still_wall_does_not_shimmer() {
+    let Some(mut stage) = Stage::new(Front::Open) else { return };
+    stage.set("gi.gather.world_cache", "true");
+    stage.set("gi.gather.speck_guard", "true");
+    // Back wall is at z = -2.5; eye at z = 5.5 places the shaded white wall 8.0 m from the camera.
+    stage.look(Vec3::new(0.0, 1.4, 5.5), Vec3::new(0.0, 1.4, -ROOM.z * 0.5));
+    stage.method(true);
+
+    let frames = stage.film(45, |_| {});
+    let start = frames.len().saturating_sub(40);
+    let seq = &frames[start..];
+    assert!(seq.len() >= 30, "captured enough still frames");
+
+    let mut patch_means: Vec<f64> = Vec::with_capacity(seq.len());
+    let mut pixel_step_sum = 0.0_f64;
+    let mut pixel_lum_sum = 0.0_f64;
+    let mut pixel_pairs = 0_u64;
+    let lum = |c: [f32; 3]| (c[0] + c[1] + c[2]) / 3.0;
+
+    for (idx, p) in seq.iter().enumerate() {
+        assert!(sound(p), "still 8 m wall frame {idx}: finite");
+        let mut s = 0.0_f64;
+        let mut c = 0_u64;
+        for y in (SIZE.y / 2 - 12)..(SIZE.y / 2 + 12) {
+            for x in (SIZE.x / 2 - 12)..(SIZE.x / 2 + 12) {
+                let l = f64::from(lum(p[(y * SIZE.x + x) as usize]));
+                s += l;
+                c += 1;
+                if idx > 0 {
+                    let prev = f64::from(lum(seq[idx - 1][(y * SIZE.x + x) as usize]));
+                    pixel_step_sum += (l - prev).abs();
+                    pixel_lum_sum += l;
+                    pixel_pairs += 1;
+                }
+            }
+        }
+        #[allow(clippy::cast_precision_loss)]
+        patch_means.push(s / c as f64);
+    }
+
+    #[allow(clippy::cast_precision_loss)]
+    let mean_patch = patch_means.iter().sum::<f64>() / patch_means.len() as f64;
+    #[allow(clippy::cast_precision_loss)]
+    let patch_step = patch_means.windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f64>() / (patch_means.len() - 1) as f64;
+    let pixel_shimmer = (pixel_step_sum / pixel_lum_sum.max(1e-6)) * 100.0;
+    let patch_shimmer = (patch_step / mean_patch.max(1e-6)) * 100.0;
+    println!(
+        "still 8 m white wall ({} frames, {} px pairs): mean={mean_patch:.1}, per-pixel frame-to-frame={pixel_shimmer:.3}%, patch frame-to-frame={patch_shimmer:.3}%",
+        seq.len(),
+        pixel_pairs
+    );
+    assert!(mean_patch > 50.0, "8 m white wall is lit by indirect bounce ({mean_patch:.1})");
+    assert!(pixel_shimmer < 2.5, "8 m white wall per-pixel shimmer is low ({pixel_shimmer:.3}%)");
+    assert!(patch_shimmer < 0.8, "8 m white wall patch shimmer is calm ({patch_shimmer:.3}%)");
 }

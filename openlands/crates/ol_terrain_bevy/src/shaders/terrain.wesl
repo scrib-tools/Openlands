@@ -3,8 +3,9 @@
 // clustered lights, fog and atmosphere match every other object.
 
 import super::common;
-import super::common::{MIN_LOD, DEBUG_LOD, DEBUG_WIREFRAME, DEBUG_NO_SPECULAR, DEBUG_NO_INDIRECT, DEBUG_NO_ENV_SPECULAR, DEBUG_PROBE, DEBUG_PROBE_ALBEDO, world_xz, origin_y, debug_flags, base_reflectance, shade_levels, shade_normal, height_at, pf, P_GROUND_SAND};
-import super::surface::terrain_surface;
+import super::common::{MIN_LOD, DEBUG_LOD, DEBUG_WIREFRAME, DEBUG_NO_SPECULAR, DEBUG_NO_INDIRECT, DEBUG_NO_ENV_SPECULAR, DEBUG_PROBE, DEBUG_PROBE_ALBEDO, DEBUG_RAW_LAYERS, world_xz, origin_y, debug_flags, base_reflectance, shade_levels, shade_normal, height_at, pf, P_GROUND_SAND};
+import super::surface::{TerrainSurface, terrain_surface, terrain_cliff_overlay};
+import super::rvt::{rvt_is_enabled, rvt_sample};
 import super::far_shadow::far_shadow_term;
 // C4: the Swash sand look on sand layers (`terrain_sand.wesl` verbatim, `terrain_sand_fit.wesl` its glue).
 @if(SAND_LOOK)
@@ -212,7 +213,23 @@ fn fragment(in: TerrainVertexOutput) -> @location(0) vec4<f32> {
     var puddles = false;
 @if(SURFACE_WEATHER)
     puddles = surface_puddles_on() && surface_puddle_flat(n_ground.y) > 0.0;
-    var s = terrain_surface(xz, wpos, dpx, dpy, n_geo, n_geo, dist, in.lod, shade, puddles);
+    var use_rvt = rvt_is_enabled() && (debug & (DEBUG_PROBE | DEBUG_PROBE_ALBEDO | DEBUG_RAW_LAYERS)) == 0u;
+@if(GROUND_WINDOW) {
+    if common::ground_window_uv(xz).x > 0.0 {
+        use_rvt = false;
+    }
+}
+    var s: TerrainSurface;
+    if use_rvt {
+        let rvt_s = rvt_sample(xz, dpx.xz, dpy.xz);
+        if rvt_s.valid {
+            s = terrain_cliff_overlay(rvt_s.surface, xz, wpos, dpx, dpy, n_geo, n_geo, dist);
+        } else {
+            s = terrain_surface(xz, wpos, dpx, dpy, n_geo, n_geo, dist, in.lod, shade, puddles);
+        }
+    } else {
+        s = terrain_surface(xz, wpos, dpx, dpy, n_geo, n_geo, dist, in.lod, shade, puddles);
+    }
 @if(CANOPY)
     s = canopy_surface(s, in.world_position.xyz, n_ground, dpx, dpy);
     var ao = s.ao;

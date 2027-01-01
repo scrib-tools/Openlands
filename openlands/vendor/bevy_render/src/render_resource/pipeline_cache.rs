@@ -22,6 +22,8 @@ use bevy_shader::{
     CachedPipelineId, Shader, ShaderCache, ShaderCacheError, ShaderCacheSource, ShaderDefVal,
     ValidateShader,
 };
+// openlands patch (own, oxide: composed shader cache)
+pub use bevy_shader::{Composed, ComposedShaders};
 use bevy_tasks::Task;
 use bevy_utils::default;
 use core::{future::Future, mem};
@@ -302,6 +304,16 @@ impl PipelineCache {
     pub fn take_compile_timings(&self) -> Vec<PipelineCompileTiming> {
         let mut sink = self.compile_timings.0.lock().unwrap_or_else(PoisonError::into_inner);
         sink.as_mut().map(mem::take).unwrap_or_default()
+    }
+
+    // openlands patch (own, oxide: composed shader cache)
+    /// Sets (or clears) the external store checked before composing WESL shaders.
+    pub fn keep_composed_shaders_in(&self, composed: Option<Arc<dyn ComposedShaders>>) {
+        let mut shader_cache = self
+            .shader_cache
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner);
+        shader_cache.keep_composed_shaders_in(composed);
     }
 
     /// Create a new pipeline cache associated with the given render device.

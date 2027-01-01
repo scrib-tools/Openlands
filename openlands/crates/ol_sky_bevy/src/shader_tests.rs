@@ -745,3 +745,59 @@ fn local_exposure_shaders_compile_and_validate() {
     let apply = compile("ol_sky_bevy::local_exposure_apply", &[]).unwrap_or_else(|e| panic!("{e}"));
     assert!(apply.contains("fn local_exposure_gain") && apply.contains("fn fragment"));
 }
+
+/// Cached static sun shadows (`shadow.sun.baked`, `baked_sun/lay_down.wesl`): fullscreen depth
+/// copy shader parses and passes Naga validation cleanly.
+#[test]
+fn baked_sun_lay_down_shader_validates() {
+    let path = PathBuf::from(CRATE).join("src/baked_sun/lay_down.wesl");
+    let src = std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let parsed = naga::front::wgsl::parse_str(&src)
+        .unwrap_or_else(|e| panic!("lay_down.wesl parse:\n{}", e.emit_to_string(&src)));
+    naga::valid::Validator::new(naga::valid::ValidationFlags::all(), naga::valid::Capabilities::all())
+        .validate(&parsed)
+        .unwrap_or_else(|e| panic!("lay_down.wesl validate:\n{}", e.emit_to_string(&src)));
+    assert!(src.contains("fn fragment") && src.contains("@builtin(frag_depth)"));
+}
+
+/// Phase 4 vendored PBR patches:
+/// 1) `pbr_prepass.wesl` packs `perceptual_roughness` into `out.normal.a` (both BINDLESS and non-BINDLESS);
+/// 2) `environment_map.wesl` + `pbr_functions.wesl` protect local `LightProbe` reflections indoors via `view_sky_share`
+///    and blend forward glossy reflections (`gi_reflections` at `@binding(63)`, `counts.z & 16u`);
+/// 3) `parallax_mapping.wesl` + `pbr_fragment.wesl` fade POM with distance and select mip level before branching;
+/// 4) `pbr_lighting.wesl` + `pbr_functions.wesl` add foliage backlit Mie lobe faded at CSM cascade far bound.
+#[test]
+fn phase4_vendored_pbr_patches_compile_and_validate() {
+    let prepass_defs: Vec<&str> = BASE
+        .iter()
+        .copied()
+        .chain(["PREPASS_PIPELINE", "PREPASS_FRAGMENT", "NORMAL_PREPASS", "NORMAL_PREPASS_OR_DEFERRED_PREPASS", "MOTION_VECTOR_PREPASS", "STANDARD_MATERIAL_NORMAL_MAP"])
+        .collect();
+    let prepass_bindless: Vec<&str> = prepass_defs.iter().copied().chain(["BINDLESS"]).collect();
+    for defs in [&prepass_defs[..], &prepass_bindless[..]] {
+        let wgsl = compile("bevy_pbr::render::pbr_prepass", defs).unwrap_or_else(|e| panic!("{e}"));
+        assert!(wgsl.contains("perceptual_roughness"), "{defs:?}: prepass packs perceptual_roughness");
+    }
+
+    let full_pbr: Vec<&str> = BASE
+        .iter()
+        .chain(HIGH)
+        .copied()
+        .chain([
+            "AVAILABLE_STORAGE_BUFFER_BINDINGS__GE_3",
+            "GI_PROBES",
+            "MULTIPLE_LIGHT_PROBES_IN_ARRAY",
+            "RELIEF_MAPPING",
+            "STANDARD_MATERIAL_DIFFUSE_TRANSMISSION",
+            "STANDARD_MATERIAL_DIFFUSE_OR_SPECULAR_TRANSMISSION",
+            "STANDARD_MATERIAL_LIGHT_THROUGH",
+        ])
+        .collect();
+    let wgsl = compile("bevy_pbr::render::pbr", &full_pbr).unwrap_or_else(|e| panic!("{e}"));
+    for symbol in ["view_sky_share", "gi_reflections", "foliage_leaf_tint", "directional_foliage_backlit", "dist_fade", "mip_level"] {
+        assert!(wgsl.contains(symbol), "pbr missing phase 4 symbol {symbol}");
+    }
+
+    let full_pbr_bindless: Vec<&str> = full_pbr.iter().copied().chain(["BINDLESS"]).collect();
+    compile("bevy_pbr::render::pbr", &full_pbr_bindless).unwrap_or_else(|e| panic!("{e}"));
+}

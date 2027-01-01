@@ -39,7 +39,7 @@ use ol_tunables_bevy::ol_tunables::Def;
 use ol_tunables_bevy::{Presets, SetBy, TunableSystems, Tunables, TunablesAppExt, Value};
 use ol_texture_bevy::ol_texture::stream as texture_stream;
 
-pub use mw_environment_bevy::quality_tunables::{BIND_GROUP_WALK_ONCE, MEMORY_BLOCK_MIB, STAGING_IN_HOST_MEMORY, KEEP_GPU_CLUSTER_BUFFERS, CLOUD_MAP_PER_SAMPLE, DEPTH_ONLY_SKIP_MATERIAL, GI_PROBES, PUDDLES, SHELTER, SINGLE_SUBMIT, TEXTURE_MAX_SIZE};
+pub use mw_environment_bevy::quality_tunables::{ASYNC_SUBMIT, BIND_GROUP_WALK_ONCE, MEMORY_BLOCK_MIB, SHARED_ENCODERS, STAGING_IN_HOST_MEMORY, KEEP_GPU_CLUSTER_BUFFERS, CLOUD_MAP_PER_SAMPLE, DEPTH_ONLY_SKIP_MATERIAL, GI_PROBES, PUDDLES, SHELTER, SINGLE_SUBMIT, TEXTURE_MAX_SIZE};
 pub use mw_game_core::exterior::Quality;
 
 /// The overall driver's name (`ol.graphics_preset`).
@@ -67,6 +67,11 @@ pub fn register(app: &mut App) {
         &ol_shore::tunables::CELLS,
         &ol_water_bevy::WATER_CLIPMAP_BASE_SPACING,
         &ol_water_bevy::WATER_CLIPMAP_RINGS,
+        // `sg.lighting` scales sky-visibility march resolution (`frame-budget.md` §2).
+        &ol_surface_bevy::sky_visibility::SKY_DIVISOR,
+        // `sg.sky` scales cloud raymarch steps and sun-visibility samples (`frame-budget.md` §2).
+        &ol_atmos_bevy::MARCH_STEPS,
+        &ol_atmos_bevy::SUN_VIS_SAMPLES,
     ])
     .register_tunables(mw_environment_bevy::quality_tunables::TUNABLES)
     // Texture streaming (textures.md §6, S4c): `texture.stream.enabled` and the floor are read at
@@ -81,15 +86,53 @@ pub fn register(app: &mut App) {
 /// the `CommandLine` layer.
 pub const SELECT_GATE: Def<bool> = ol_world::SELECT_GATE.env_alias("SCRIB_SELECT_GATE");
 
-/// The value of `render.submit.single` last handed to Bevy (`bevy::render::gpu_readback::set_single_submit`).
+/// The values of `render.submit.*` last handed to Bevy (`single`, `async_thread`, `shared_encoders`).
 #[derive(Resource, Debug)]
 pub struct SubmitSettings {
     pub single: bool,
+    pub async_thread: bool,
+    pub shared_encoders: bool,
 }
 
 impl Default for SubmitSettings {
     fn default() -> Self {
-        Self { single: SINGLE_SUBMIT.default_value() }
+        Self {
+            single: SINGLE_SUBMIT.default_value(),
+            async_thread: ASYNC_SUBMIT.default_value(),
+            shared_encoders: SHARED_ENCODERS.default_value(),
+        }
+    }
+}
+
+/// Runs `RenderApp` sub-schedules (everything except `Render`, `ExtractSchedule`, `RenderStartup`)
+/// on `SingleThreadedExecutor` so `RenderContext` systems share command encoders without racing
+/// (`render.submit.shared_encoders`; ported from Oxide `FrameCommandsPlugin`, commit `0f3f098`).
+struct SharedEncodersPlugin;
+
+impl Plugin for SharedEncodersPlugin {
+    fn build(&self, _app: &mut App) {}
+
+    fn finish(&self, app: &mut App) {
+        use bevy::render::renderer::{PendingCommandBuffers, RenderGraph, RenderGraphSystems};
+        use bevy::render::RenderApp;
+        let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+        render_app.add_systems(
+            RenderGraph,
+            (|mut pending: ResMut<PendingCommandBuffers>| pending.set_in_order(true))
+                .in_set(RenderGraphSystems::Begin),
+        );
+    }
+
+    fn cleanup(&self, app: &mut App) {
+        use bevy::ecs::schedule::{ScheduleLabel, Schedules, SingleThreadedExecutor};
+        use bevy::render::{ExtractSchedule, Render, RenderApp, RenderStartup};
+        let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+        let many_threads = [Render.intern(), ExtractSchedule.intern(), RenderStartup.intern()];
+        for (_, schedule) in render_app.world_mut().resource_mut::<Schedules>().iter_mut() {
+            if !many_threads.contains(&schedule.label()) {
+                schedule.set_executor(SingleThreadedExecutor::new());
+            }
+        }
     }
 }
 
@@ -580,6 +623,29 @@ fn bind_terrain_cliff(app: &mut App) {
         .bind_resource(|t: &mut ol_terrain_bevy::TerrainSettings, v| t.cliff.crevice_strength = v);
 }
 
+/// Binds `render.submit.*` (`single`, `async_thread`, `shared_encoders`) into `SubmitSettings`
+/// and Bevy's vendored submission/readback switches.
+fn bind_submit_tunables(app: &mut App) {
+    app.init_resource::<SubmitSettings>();
+    let _submit = app.add_tunable(&SINGLE_SUBMIT).bind_resource(|s: &mut SubmitSettings, on| {
+        s.single = on;
+        bevy::render::gpu_readback::set_single_submit(on);
+    });
+    let _async_submit = app.add_tunable(&ASYNC_SUBMIT).bind_resource(|s: &mut SubmitSettings, on| {
+        s.async_thread = on;
+        bevy::render::renderer::submission::set_async_submit(on);
+    });
+    let shared_encoders = {
+        let tunables = app.world().resource::<Tunables>();
+        tunables.id_of(&SHARED_ENCODERS).is_ok_and(|id| tunables.read(id))
+    };
+    app.world_mut().resource_mut::<SubmitSettings>().shared_encoders = shared_encoders;
+    bevy::render::renderer::submission::set_shared_encoders(shared_encoders);
+    if shared_encoders && !app.is_plugin_added::<SharedEncodersPlugin>() {
+        app.add_plugins(SharedEncodersPlugin);
+    }
+}
+
 /// The exterior's CW gates: registers their alias copies (env switches apply now), `--off selectgate`
 /// (`select_gate_off`) at `CommandLine`, and binds them live into terrain, far field and streaming
 /// settings, Bevy's skin upload settings and worldspace parking (CW-9). Returns `select.gate`'s effective value (the plugins'
@@ -654,12 +720,8 @@ pub fn add_gates(app: &mut App, select_gate_off: bool) -> bool {
         .bind_resource(|p: &mut ol_world_bevy::WorldspaceParking, s| p.settle_s = s);
     app.init_resource::<SkinUploadSettings>();
     let _skin = app.add_tunable(&SKIN_SKIP_UNCHANGED).bind_resource(|s: &mut SkinUploadSettings, on| s.skip_unchanged = on);
-    // `render.submit.single` (vendored `bevy_render`, `openlands patch (own, O12: one submit)`): the same kind of switch.
-    app.init_resource::<SubmitSettings>();
-    let _submit = app.add_tunable(&SINGLE_SUBMIT).bind_resource(|s: &mut SubmitSettings, on| {
-        s.single = on;
-        bevy::render::gpu_readback::set_single_submit(on);
-    });
+    // `render.submit.*` (vendored `bevy_render`): `single`, `async_thread`, `shared_encoders`.
+    bind_submit_tunables(app);
     // `render.cluster.keep_gpu_buffers` (vendored `bevy_pbr`, `openlands patch (own: GPU clustering
     // buffers kept across frames)`): a process-wide switch Bevy reads every frame, mirrored here so it is live.
     app.init_resource::<GpuClusterBufferSettings>();
@@ -705,6 +767,59 @@ mod tests {
         assert!(matches!(memory_hints(64), MemoryHints::Manual { suballocated_device_memory_block_size: r } if r == (8 * MIB..64 * MIB)));
         assert!(matches!(memory_hints(4), MemoryHints::Manual { suballocated_device_memory_block_size: r } if r == (4 * MIB..4 * MIB)));
         assert!(matches!(memory_hints(256), MemoryHints::Performance));
+    }
+
+    /// Slice 2.2: `render.submit.async_thread` toggles live and `render.submit.shared_encoders` is
+    /// read at start and installs `SharedEncodersPlugin`; both are in `CATALOG`.
+    #[test]
+    fn async_submit_and_shared_encoders_tunables_wire_and_toggle() {
+        use bevy::render::renderer::submission;
+        use ol_tunables_bevy::ol_tunables::Lifetime;
+
+        assert_eq!(ASYNC_SUBMIT.meta().lifetime, Lifetime::Live);
+        assert_eq!(SHARED_ENCODERS.meta().lifetime, Lifetime::Restart);
+        assert!(!ASYNC_SUBMIT.default_value());
+        assert!(!SHARED_ENCODERS.default_value());
+
+        let store = mw_devtools_bevy::perf::tunables::catalog_store().expect("catalog");
+        assert!(store.id("render.submit.async_thread").is_some());
+        assert!(store.id("render.submit.shared_encoders").is_some());
+
+        let mut app = App::new();
+        app.add_plugins(ol_tunables_bevy::TunablesPlugin);
+        register(&mut app);
+        {
+            let mut tunables = app.world_mut().resource_mut::<Tunables>();
+            let shared_id = tunables.id("render.submit.shared_encoders").expect("registered");
+            tunables.set_text(shared_id, "true").expect("bool");
+        }
+        add_gates(&mut app, false);
+        assert!(app.is_plugin_added::<SharedEncodersPlugin>());
+        assert!(app.world().resource::<SubmitSettings>().shared_encoders);
+        assert!(submission::shared_encoders_enabled());
+
+        app.update();
+        assert!(!app.world().resource::<SubmitSettings>().async_thread);
+        assert!(!submission::async_submit_enabled());
+
+        {
+            let mut tunables = app.world_mut().resource_mut::<Tunables>();
+            let async_id = tunables.id("render.submit.async_thread").expect("registered");
+            tunables.set_text(async_id, "true").expect("bool");
+        }
+        app.update();
+        assert!(app.world().resource::<SubmitSettings>().async_thread);
+        assert!(submission::async_submit_enabled());
+
+        {
+            let mut tunables = app.world_mut().resource_mut::<Tunables>();
+            let async_id = tunables.id("render.submit.async_thread").expect("registered");
+            tunables.set_text(async_id, "false").expect("bool");
+        }
+        app.update();
+        assert!(!app.world().resource::<SubmitSettings>().async_thread);
+        assert!(!submission::async_submit_enabled());
+        submission::set_shared_encoders(false);
     }
 
     /// A `MinimalPlugins` app with the render settings' tunables, the table's, the gates and
@@ -940,7 +1055,7 @@ mod tests {
         type Row = (usize, usize, bool, Option<u32>, Option<L>, (usize, f32, f32, f32), Option<f32>, (F, F));
         let old: [(Quality, Row); 4] = [
             (Quality::Low, (0, 512, false, None, None, (3, 160.0, 0.82, 0.15), None, (F::Hardware2x2, F::Hardware2x2))),
-            (Quality::Medium, (48, 512, false, Some(8), Some(L::Low), (3, 190.0, 0.80, 0.15), None, (F::Gaussian, F::Temporal))),
+            (Quality::Medium, (24, 512, false, Some(8), Some(L::Low), (3, 190.0, 0.80, 0.15), None, (F::Gaussian, F::Temporal))),
             (Quality::High, (48, 512, true, Some(16), Some(L::Medium), (3, 205.0, 0.80, 0.16), Some(10.0), (F::Gaussian, F::Temporal))),
             (Quality::Ultra, (48, 1024, true, Some(16), Some(L::High), (4, 280.0, 0.85, 0.2), Some(10.0), (F::Gaussian, F::Temporal))),
         ];
@@ -1166,6 +1281,7 @@ mod tests {
 
     /// The old `Quality` table (T5a's `quality_preset_values`, copied as it was): the golden fixture the
     /// shipped records must equal for Low..Ultra.
+    #[allow(clippy::too_many_lines)]
     fn old_table(quality: Quality) -> Vec<(&'static str, Value)> {
         use mw_environment_bevy::quality_tunables as qt;
         let high = matches!(quality, Quality::High | Quality::Ultra);
@@ -1174,8 +1290,8 @@ mod tests {
         // 6 / 8 / 12, which the atlas ignored) and the lamp atlas is sized per level.
         let (lamps, face, lamp_atlas): (i64, i64, i64) = match quality {
             Quality::Low => (0, 512, 1024),
-            // Owner 2026-11-30 (census far shadows): Medium holds every lamp in the fade band too.
-            Quality::Medium => (48, 512, 4096),
+            // `frame-budget.md` §2: 24 lamps in Medium's 4096^2 atlas keeps clean tile resolution.
+            Quality::Medium => (24, 512, 4096),
             Quality::High => (48, 512, 8192),
             _ => (48, 1024, 8192),
         };
@@ -1239,6 +1355,33 @@ mod tests {
             (q::UPSCALING.name(), text(upscaling)),
             (q::DLSS_MODEL.name(), text(if quality == Quality::Medium { "k" } else { "default" })),
             (CLOUD_MAP_PER_SAMPLE.name(), Value::Bool(high)),
+            (
+                ol_atmos_bevy::MARCH_STEPS.name(),
+                Value::Int(match quality {
+                    Quality::Low | Quality::ExtremelyLow => 48,
+                    Quality::Medium => 64,
+                    Quality::High => 120,
+                    Quality::Ultra => 150,
+                }),
+            ),
+            (
+                ol_atmos_bevy::SUN_VIS_SAMPLES.name(),
+                Value::Int(match quality {
+                    Quality::ExtremelyLow => 4,
+                    Quality::Low => 6,
+                    Quality::Medium => 8,
+                    Quality::High => 16,
+                    Quality::Ultra => 24,
+                }),
+            ),
+            (
+                ol_surface_bevy::sky_visibility::SKY_DIVISOR.name(),
+                Value::Int(match quality {
+                    Quality::ExtremelyLow | Quality::Low | Quality::Medium => 4,
+                    Quality::High => 2,
+                    Quality::Ultra => 1,
+                }),
+            ),
             (qt::WATER_QUALITY.name(), text(water)),
             (
                 ol_shore::tunables::CELLS.name(),

@@ -1,7 +1,7 @@
 // What a GI ray finds: a hit lit by the sun, the light list, its own emission and last frame's probes, or the sky. Shared by the
 // probe update (probe_update.wesl) and the final gather (gather_trace.wesl), with the parts of the bind group it reads (group 1).
 
-import bevy_solari::scene::bindings::{trace_ray, resolve_ray_hit_full, RAY_T_MIN, RAY_T_MAX};
+import bevy_solari::scene::bindings::{trace_ray, resolve_ray_hit_full_lod, RAY_T_MIN, RAY_T_MAX};
 import bevy_solari::scene::sampling::sample_environment_map_light;
 
 enable wgpu_ray_query;
@@ -271,17 +271,32 @@ struct RaySample {
     is_backface: bool,
 }
 
-// Radiance arriving at `origin` from direction `dir`, with true hardware triangle backface
-// detection via `hit.front_face` (honouring `double_sided` materials; single-sided backfaces
-// return 0 radiance and `is_backface = true`). `bounce`: add the probes' light at the hit.
-fn incoming(origin: vec3<f32>, dir: vec3<f32>, bounce: bool) -> RaySample {
+struct DirectHit {
+    radiance: vec3<f32>,
+    albedo: vec3<f32>,
+    world_position: vec3<f32>,
+    shading_normal: vec3<f32>,
+    geo_normal: vec3<f32>,
+    distance: f32,
+    is_sky: bool,
+    is_backface: bool,
+}
+
+// Diffuse bounce ray-cone spread factor (radians of cone width per metre of travel).
+// tunables: const (ray-cone diffuse mip spread)
+const DIFFUSE_RAY_CONE_SPREAD: f32 = 0.35;
+
+// Primary hit shading without the multi-bounce cache term: direct sun + light list + emissive, or
+// sky environment map on miss. Shared by `incoming()` (DDGI probes) and `gather_trace.wesl` (which
+// selects between `world_cache` and DDGI probes for the bounce term).
+fn incoming_direct(origin: vec3<f32>, dir: vec3<f32>) -> DirectHit {
     let hit = trace_ray(origin, dir, RAY_T_MIN, RAY_T_MAX, RAY_FLAG_NONE);
     if hit.kind == RAY_QUERY_INTERSECTION_NONE {
-        return RaySample(sample_environment_map_light(dir), RAY_T_MAX, true, false);
+        return DirectHit(sample_environment_map_light(dir), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), RAY_T_MAX, true, false);
     }
-    let h = resolve_ray_hit_full(hit);
+    let h = resolve_ray_hit_full_lod(hit, -dir, hit.t * DIFFUSE_RAY_CONE_SPREAD);
     if !hit.front_face && !h.material.double_sided {
-        return RaySample(vec3(0.0), hit.t, false, true);
+        return DirectHit(vec3(0.0), vec3(0.0), h.world_position, vec3(0.0), vec3(0.0), hit.t, false, true);
     }
     var n = h.world_normal;
     if dot(n, dir) > 0.0 {
@@ -306,9 +321,19 @@ fn incoming(origin: vec3<f32>, dir: vec3<f32>, bounce: bool) -> RaySample {
     }
     // Lambert: albedo / pi x irradiance.
     radiance += albedo / PI * list_irradiance(p, n);
-    if bounce {
+    return DirectHit(radiance, albedo, h.world_position, n, geo_n, hit.t, false, false);
+}
+
+// Radiance arriving at `origin` from direction `dir`, with true hardware triangle backface
+// detection via `hit.front_face` (honouring `double_sided` materials; single-sided backfaces
+// return 0 radiance and `is_backface = true`). `bounce`: add the probes' light at the hit.
+fn incoming(origin: vec3<f32>, dir: vec3<f32>, bounce: bool) -> RaySample {
+    let h = incoming_direct(origin, dir);
+    var radiance = h.radiance;
+    if bounce && !h.is_sky && !h.is_backface {
         // Probes hold irradiance / pi: Lambertian exitance is albedo x probe value.
-        radiance += albedo * previous_irradiance(p, n);
+        let p = h.world_position + h.geo_normal * SURFACE_BIAS;
+        radiance += h.albedo * previous_irradiance(p, h.shading_normal);
     }
-    return RaySample(radiance, hit.t, false, false);
+    return RaySample(radiance, h.distance, h.is_sky, h.is_backface);
 }

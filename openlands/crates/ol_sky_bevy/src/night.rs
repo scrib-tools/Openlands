@@ -35,7 +35,7 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue, ViewQuery}
 use bevy_render::sync_world::RenderEntity;
 use bevy_render::texture::{FallbackImage, GpuImage};
 use bevy_render::view::{Msaa, ViewDepthStencilTexture, ViewTarget, ViewUniform, ViewUniformOffset, ViewUniforms};
-use ol_render_order_bevy::PassStage;
+use ol_render_order_bevy::FrameStage;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::Shader;
 use bevy_time::Time;
@@ -122,10 +122,10 @@ pub(crate) fn build(app: &mut App) {
         .add_systems(Render, (queue_pipelines, prepare_bind_group).chain().in_set(RenderSystems::PrepareBindGroups));
 }
 
-/// Orders the pass after Bevy's `render_sky` and before the cloud composite
-/// ([`PassStage::Night`], render-order.md RO-8).
+/// Orders the pass after Bevy's `render_sky` and before `DepthCopy` / clouds
+/// ([`FrameStage::Night`], render-order.md H3).
 pub(crate) fn finish(app: &mut App) {
-    ol_render_order_bevy::add_pass(app, PassStage::Night, night_pass.into_system_set().intern(), &[], night_pass);
+    ol_render_order_bevy::add_pass(app, FrameStage::Night, night_pass.into_system_set().intern(), &[], night_pass);
 }
 
 // -- main world ----------------------------------------------------------------

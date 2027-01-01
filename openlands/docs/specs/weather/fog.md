@@ -296,3 +296,25 @@ Why: Foggy was a cloud deck at 40 m (a flat white sheet from afar), and height f
   changes no place. No tile: the water surface. The grid follows the camera in steps of 512 m. It reads the exterior worldspace only.
 - **Guards:** `fog_ground::tests`, `valley_fog_tests` (the scene over the real land), `an_override_of_the_fade_widens_the_border`,
   `valley_fog_keeps_foggys_daylight`. **Left:** GPU cost; a GPU-filled world has no coarse height tiles, so its fog lies at sea level.
+
+### Indoor fog sealing, depth-clamped froxels & radial ring elimination (2027-01-01)
+
+- **No C0 -> C1 indoor corner fallthrough + 2-cell crossfade (`gi_air_vis.wesl`, `render_sky.wesl`, `gi_air.rs`):**
+  `gi_air_cascade` returns `vec2(0.0, 1.0)` (occluded) whenever active probes exist in a cell (`tri_sum > 0.0`) and all are behind walls,
+  instead of returning invalid and falling through to coarse outdoor C1/C2 probes. Near cascade borders (`edge_dist < 2.5` cells),
+  `gi_air_sky_visibility` crossfades smoothly with `smoothstep(0.5, 2.5, edge_dist)` into cascade `k + 1` (or `1.0` at the outermost
+  boundary). `render_sky.wesl` mirrors both functions line for line (`render_sky_repeats_the_shared_indoor_occlusion`).
+- **Depth-clamped froxel injection (`froxel_inject.wesl`, `render.rs`):** binds single-sample `scene_depth` at `@group(0) @binding(13)`
+  (`FLAG_DEPTH_CLAMP = 4u`, `depth_near`, packed active viewport size in existing `FroxelUniform` padding), computes conservative
+  3×3-dilated tile furthest solid distance `tile_max_d`, skips slices past `tile_max_d`, clamps wall-straddling slices to the camera side
+  of the wall, and clamps temporal reprojection distance `mid_d <= tile_max_d`. `cloud_composite.wesl` also gates the analytic tail past
+  `froxels.far` with `gi_segment_fog_visibility`.
+- **Distance-linear trilinear Z remapping (`valley_fog.wesl`, `far_weather.wesl`, `froxel_common.wesl`):**
+  remaps hardware trilinear Z inside each radial slice linearly in world distance `d` (with quadratic `u * u` in slice 0 for
+  `valley_read` / `far_weather_at` and exponential Beer-Lambert scaling in slice 0 for `froxel_fog`), eliminating concentric `sqrt(d)` /
+  `log(d)` Mach-band rings at zero extra texture fetches.
+- **3D GI-lit volumetric fog (`gi_air_vis.wesl`, `froxel_inject.wesl`, Phase 4, 2027-01-01):**
+  `gi_air_sample(p)` reuses the existing upward octahedral probe fetch for `(sky_vis, irr_up)` and adds one L1-cached downward
+  octahedral fetch `oct_down = (0, -1, 0)` (in sqrt-space, `0.5 * (irr_up + irr_down)`), crossfading across cascades and fading
+  `gi_weight = smoothstep(0.5, 2.5, edge_dist)` at the outermost cascade border. `froxel_inject.wesl` blends
+  `ambient_fill = mix(sky_fill, air.irradiance, air.gi_weight)` (1:1 cd/m² unit match, zero new bindings, zero double-counting).

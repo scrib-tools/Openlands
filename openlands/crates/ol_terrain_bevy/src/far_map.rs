@@ -330,6 +330,7 @@ mod tests {
             canopy: false,
             canopy_cover: None,
             canopy_crowns: None,
+            ..TerrainMaterial::default()
         });
         app.update();
         let image = app.world().resource::<FarShadowMap>().image.clone();

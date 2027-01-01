@@ -46,6 +46,8 @@ pub mod still;
 mod phases;
 pub use phases::FramePhasePlugin;
 #[cfg(feature = "render")]
+mod gpu_frame;
+#[cfg(feature = "render")]
 pub use encode::set_poll_before_submit;
 #[cfg(any(test, feature = "render"))]
 mod encode;

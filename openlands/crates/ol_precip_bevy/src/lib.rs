@@ -50,6 +50,7 @@ use ol_tunables_bevy::TunablesAppExt;
 use ol_view_bevy::{GameView, Offscreen};
 
 mod occlusion;
+mod reactive;
 pub use occlusion::{NoPrecipOcclusion, PrecipOcclusion, PrecipOcclusionConfig, PrecipOcclusionStats};
 
 #[cfg(test)]
@@ -331,6 +332,7 @@ impl Plugin for PrecipPlugin {
         }
         add_switch(app);
         occlusion::build(app);
+        reactive::build(app);
         app.add_plugins(MaterialPlugin::<PrecipMaterial>::default())
             .init_resource::<Precip>()
             .init_resource::<PrecipStats>()
@@ -353,13 +355,22 @@ fn add_update(app: &mut App) {
 }
 
 /// Switched off: the boxes are hidden, the map is empty and asked for no more. The systems that would do so do not run.
-fn rest(mut layers: Query<&mut Visibility, With<PrecipLayer>>, mut stats: ResMut<PrecipStats>, frame: Option<ResMut<occlusion::Frame>>, map: Option<ResMut<PrecipOcclusion>>) {
+fn rest(
+    mut layers: Query<&mut Visibility, With<PrecipLayer>>,
+    mut stats: ResMut<PrecipStats>,
+    frame: Option<ResMut<occlusion::Frame>>,
+    pending: Option<ResMut<occlusion::PendingState>>,
+    map: Option<ResMut<PrecipOcclusion>>,
+) {
     for mut visibility in &mut layers {
         *visibility = Visibility::Hidden;
     }
     stats.drops = 0;
     if let Some(mut frame) = frame {
         frame.0 = None;
+    }
+    if let Some(mut pending) = pending {
+        pending.0 = None;
     }
     if let Some(mut map) = map {
         map.params = Vec4::ZERO;

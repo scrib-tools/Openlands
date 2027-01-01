@@ -34,14 +34,13 @@ use std::collections::HashMap;
 use bevy_app::{App, PostUpdate};
 use bevy_asset::{load_embedded_asset, Handle};
 use bevy_camera::MainPassResolutionOverride;
-use bevy_core_pipeline::core_3d::{main_opaque_pass_3d, main_transparent_pass_3d};
 use bevy_core_pipeline::schedule::Core3d;
 use bevy_core_pipeline::FullscreenShader;
 use bevy_ecs::prelude::*;
 use bevy_light::DirectionalLight;
 use bevy_math::{DVec3, Mat4, UVec2, Vec2, Vec3, Vec4};
 use bevy_pbr::resources::AtmosphereTextures;
-use bevy_pbr::{main_transmissive_pass_3d, AtmosphereLightShafts, AtmosphereSettings, ExtractedAtmosphere, GpuAtmosphereLightShafts, GpuAtmosphereSettings, RenderSkyInputs, ShadowSamplers, ViewShadowBindings};
+use bevy_pbr::{AtmosphereLightShafts, AtmosphereSettings, ExtractedAtmosphere, GpuAtmosphereLightShafts, GpuAtmosphereSettings, ShadowSamplers, ViewShadowBindings};
 use bevy_render::camera::TemporalJitter;
 use bevy_render::diagnostic::RecordDiagnostics;
 use bevy_render::render_asset::RenderAssets;
@@ -195,6 +194,7 @@ pub(crate) fn build(app: &mut App) {
     let _bound = app.add_tunable(&SUN_VIS_SKY_DISTANCE).bind_resource(|s: &mut SunVisibility, v| s.sky_distance_m = v);
 
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+    ol_render_order_bevy::configure_frame_stages(render_app);
     render_app
         .init_resource::<SunVisFrame>()
         .init_resource::<SunVisHistory>()
@@ -209,16 +209,12 @@ pub(crate) fn build(app: &mut App) {
                 prepare_bind_groups.in_set(RenderSystems::PrepareBindGroups),
             ),
         )
-        // After the water (its depth stops the march, W-ORDER), before `render_sky` and the
-        // composite that read the result.
+        // After the water (its depth stops the march, W-ORDER), inside `RenderSkyInputs` before `render_sky`.
         .add_systems(
             Core3d,
             sun_visibility_pass
-                .after(main_opaque_pass_3d)
-                .after(main_transmissive_pass_3d)
-                .after(crate::fog_map::valley_pass)
-                .in_set(RenderSkyInputs)
-                .before(main_transparent_pass_3d),
+                .in_set(ol_render_order_bevy::FrameStage::PostWaterInputs)
+                .after(crate::fog_map::valley_pass),
         );
 }
 

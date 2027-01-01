@@ -211,4 +211,8 @@
     value: "true",
     source: "owner: 2026-12-25: the sounds listened to and approved (\"all the sounds seem very good\"); things that hit and slide (framework default off)",
   )),
+  define(kind: "ol.tunable", id: "render.specular_aa.enabled", value: (
+    value: "true",
+    source: "industry: Tokuyoshi & Kaplanyan 2021 JCGT geometric specular AA (3 derivative instructions inline in PBR fragment shader; < 0.03 ms, framework default off)",
+  )),
 ]

@@ -111,7 +111,15 @@ impl ExtractedWindow {
             // though `present()` doesn't present the frame, it schedules it to be presented
             // by wgpu.
             // https://docs.rs/winit/0.29.9/wasm32-unknown-unknown/winit/window/struct.Window.html#method.pre_present_notify
-            surface_texture.present(queue);
+            // openlands patch (own, oxide: async submission): queue present after any pending submit
+            if crate::renderer::submission::is_pending() {
+                let queue = queue.clone();
+                crate::renderer::submission::aside(move || {
+                    surface_texture.present(&queue);
+                });
+            } else {
+                surface_texture.present(queue);
+            }
         }
     }
 }
@@ -125,6 +133,10 @@ fn extract_windows(
     mut removed_primary: Extract<RemovedComponents<PrimaryWindow>>,
     mapper: Extract<Query<&RenderEntity>>,
 ) {
+    // openlands patch (own, oxide: async submission): wait before closing/removing a presenting window
+    if !closing.is_empty() || !removed.is_empty() {
+        crate::renderer::submission::wait();
+    }
     for (render_entity, window, handle, is_primary) in windows.iter() {
         if is_primary {
             commands.entity(render_entity).insert(PrimaryWindow);
@@ -312,6 +324,8 @@ pub fn prepare_windows(
         };
 
         let surface = &surface_data.surface;
+        // openlands patch (own, oxide: async submission): previous image must have been presented
+        crate::renderer::submission::wait();
         match surface.get_current_texture() {
             wgpu::CurrentSurfaceTexture::Success(surface_texture)
             | wgpu::CurrentSurfaceTexture::Suboptimal(surface_texture) => {
@@ -380,6 +394,8 @@ pub fn create_surfaces(
     render_adapter: Res<RenderAdapter>,
     render_device: Res<RenderDevice>,
 ) {
+    // openlands patch (own, oxide: async submission): do not configure a surface while it presents
+    crate::renderer::submission::wait();
     for (entity, mut window, handle, mut maybe_surface_data) in &mut windows {
         let Some(data) = maybe_surface_data.as_mut() else {
             let surface_target = SurfaceTargetUnsafe::RawHandle {

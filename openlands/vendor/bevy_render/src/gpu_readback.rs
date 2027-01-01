@@ -394,7 +394,9 @@ fn record_readbacks_before_submit(
     mut pending: ResMut<PendingCommandBuffers>,
     mut recorded: ResMut<ReadbacksRecorded>,
 ) {
-    recorded.0 = SINGLE_SUBMIT.load(Ordering::Relaxed);
+    // openlands patch (own, O12: one submit) + (own, oxide: async submission)
+    recorded.0 = SINGLE_SUBMIT.load(Ordering::Relaxed)
+        || crate::renderer::submission::async_submit_enabled();
     if !recorded.0 || readbacks.requested.is_empty() {
         return;
     }
@@ -410,6 +412,13 @@ pub(crate) fn take_readbacks_recorded(world: &mut World) -> bool {
     world
         .get_resource_mut::<ReadbacksRecorded>()
         .is_some_and(|mut recorded| core::mem::take(&mut recorded.0))
+}
+
+// openlands patch (own, oxide: async submission)
+pub(crate) fn has_readback_commands(world: &World) -> bool {
+    world
+        .get_resource::<GpuReadbacks>()
+        .is_some_and(|readbacks| !readbacks.requested.is_empty())
 }
 
 pub(crate) fn submit_readback_commands(world: &World, command_encoder: &mut CommandEncoder) {

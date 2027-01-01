@@ -1,3 +1,4 @@
+use super::super::blas::{BlasKey, BlasOpacity};
 use super::{
     allocator::{IndexAllocator, RetainedBindingArray},
     assets::AssetState,
@@ -73,6 +74,7 @@ fn storage_buffer<T: AtomicPod>(label: &str) -> AtomicSparseBufferVec<T> {
 struct Instance {
     slot: u32,
     mesh: AssetId<Mesh>,
+    opacity: BlasOpacity,
     material: AssetId<StandardMaterial>,
     buffers: Option<(BufferId, BufferId)>,
 }
@@ -113,16 +115,24 @@ impl InstanceState {
         }
     }
 
-    /// Every drawable instance's slot, mesh and world-from-local transform.
+    /// Every drawable instance's slot, BLAS key and world-from-local transform.
     ///
     /// Only the `wgpu-core` TLAS build path needs this, to fill in the instance descriptors that
     /// the raw path sets up on the GPU. Slots with a null acceleration structure reference are not
     /// currently drawable, and are left out.
-    pub fn drawable(&self) -> impl Iterator<Item = (u32, AssetId<Mesh>, [f32; 12])> + '_ {
+    pub fn drawable(&self) -> impl Iterator<Item = (u32, BlasKey, [f32; 12])> + '_ {
         self.records.values().filter_map(|instance| {
             let slot = instance.slot;
-            (self.blas_refs.get(slot) != GpuBlasRef::NONE)
-                .then(|| (slot, instance.mesh, self.transforms.get(slot).rows()))
+            (self.blas_refs.get(slot) != GpuBlasRef::NONE).then(|| {
+                (
+                    slot,
+                    BlasKey {
+                        mesh: instance.mesh,
+                        opacity: instance.opacity,
+                    },
+                    self.transforms.get(slot).rows(),
+                )
+            })
         })
     }
 
@@ -210,7 +220,7 @@ impl InstanceState {
             .blas_manager
             .changed_meshes()
             .iter()
-            .copied()
+            .map(|key| key.mesh)
             .chain(moved_meshes)
         {
             if let Some(mesh_instances) = self.mesh_instances.get(&mesh_id) {
@@ -268,9 +278,15 @@ impl InstanceState {
             self.write_transforms(slot, transform, previous_frame_transform);
         }
 
+        let opacity = if inputs.assets.non_opaque_materials.contains(&material_id) {
+            BlasOpacity::NonOpaque
+        } else {
+            BlasOpacity::Opaque
+        };
         let mut instance = Instance {
             slot,
             mesh: mesh_id,
+            opacity,
             material: material_id,
             buffers: previous.and_then(|instance| instance.buffers),
         };
@@ -290,11 +306,15 @@ impl InstanceState {
         instance: &mut Instance,
     ) -> bool {
         let slot = instance.slot;
+        let blas_key = BlasKey {
+            mesh: instance.mesh,
+            opacity: instance.opacity,
+        };
         let (Some(vertex_slice), Some(index_slice), Some(material_slot), Some(blas_address)) = (
             inputs.mesh_allocator.mesh_vertex_slice(&instance.mesh),
             inputs.mesh_allocator.mesh_index_slice(&instance.mesh),
             inputs.assets.material_slots.get(&instance.material),
-            inputs.blas_manager.device_address(&instance.mesh),
+            inputs.blas_manager.device_address(&blas_key),
         ) else {
             self.deactivate_instance(lights, entity, instance);
             return false;

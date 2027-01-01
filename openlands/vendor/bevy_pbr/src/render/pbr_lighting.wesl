@@ -1183,3 +1183,39 @@ fn sample_transmittance_lut(r: f32, mu: f32) -> vec3<f32> {
         view_bindings::atmosphere_transmittance_texture,
         view_bindings::atmosphere_transmittance_sampler, uv, 0.0).rgb);
 }
+
+// openlands patch (ported from Oxide `foliage_light.wesl` @ 0f3f098, MIT/Apache-2.0):
+// Pigment-saturated foliage tint and directional backlit Mie forward-scattering lobe.
+fn foliage_leaf_tint(base_color: vec3<f32>, metallic: f32) -> vec3<f32> {
+    let lum = dot(base_color, vec3<f32>(0.2126, 0.7152, 0.0722));
+    return max(mix(vec3<f32>(lum), base_color, 1.15), vec3<f32>(0.0)) * (1.0 - metallic);
+}
+
+fn directional_foliage_backlit(
+    light_id: u32,
+    P: vec3<f32>,
+    N: vec3<f32>,
+    V: vec3<f32>,
+    tint: vec3<f32>,
+) -> vec3<f32> {
+    let light = &view_bindings::lights.directional_lights[light_id];
+    let L = (*light).direction_to_light.xyz;
+    let towards = normalize(L + N * 0.35);
+    let glow = pow(saturate(dot(V, -towards)), 4.0) * 0.8;
+    if (glow <= 0.0) {
+        return vec3<f32>(0.0);
+    }
+    var color = (*light).color.rgb;
+@if(ATMOSPHERE) {
+    let atmosphere = view_bindings::atmosphere;
+    let P_as = (atmosphere.world_to_atmosphere * vec4(P, 1.0)).xyz;
+    let P_clamped = clamp_to_surface(atmosphere, P_as);
+    let r = length(P_clamped);
+    let local_up = normalize(P_clamped);
+    let mu_light = dot(L, local_up);
+    let transmittance = sample_transmittance_lut(r, mu_light);
+    let sun_visibility = calculate_visible_sun_ratio(atmosphere, r, mu_light, (*light).sun_disk_angular_size);
+    color *= transmittance * sun_visibility;
+}
+    return tint * glow * color * (1.0 / PI);
+}

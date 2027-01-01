@@ -8,7 +8,7 @@ import package::render::{
 @if(BINDLESS)
 import package::render::pbr_bindings::material_indices;
 
-fn sample_depth_map(uv: vec2<f32>, material_bind_group_slot: u32) -> f32 {
+fn sample_depth_map(uv: vec2<f32>, material_bind_group_slot: u32, mip_level: f32) -> f32 {
     // We use `textureSampleLevel` over `textureSample` because the wgpu DX12
     // backend (Fxc) panics when using "gradient instructions" inside a loop.
     // It results in the whole loop being unrolled by the shader compiler,
@@ -24,14 +24,14 @@ fn sample_depth_map(uv: vec2<f32>, material_bind_group_slot: u32) -> f32 {
         bindless_textures_2d[material_indices[material_bind_group_slot].depth_map_texture],
         bindless_samplers_filtering[material_indices[material_bind_group_slot].depth_map_sampler],
         uv,
-        0.0
+        mip_level
     ).r;
     @else
     return textureSampleLevel(
         depth_map_texture,
         depth_map_sampler,
         uv,
-        0.0
+        mip_level
     ).r;
 }
 
@@ -46,8 +46,25 @@ fn parallaxed_uv(
     /// The vector from the camera to the fragment at the surface in tangent space
     Vt: vec3<f32>,
     material_bind_group_slot: u32,
+    cam_dist: f32,
+    mip_bias: f32,
 ) -> vec2<f32> {
-    if max_layer_count < 1.0 {
+    // openlands patch (own, POM distance fade + mip-level selection): compute UV derivatives
+    // BEFORE any non-uniform early-out branch so `dpdx`/`dpdy` stay valid in WGSL.
+    @if(BINDLESS)
+    let depth_tex_size = vec2<f32>(textureDimensions(
+        bindless_textures_2d[material_indices[material_bind_group_slot].depth_map_texture],
+        0
+    ));
+    @else
+    let depth_tex_size = vec2<f32>(textureDimensions(depth_map_texture, 0));
+    let duv_dx = dpdx(original_uv) * depth_tex_size;
+    let duv_dy = dpdy(original_uv) * depth_tex_size;
+    let rho_sq = max(dot(duv_dx, duv_dx), dot(duv_dy, duv_dy));
+    let mip_level = max(0.5 * log2(max(rho_sq, 1e-8)) + mip_bias, 0.0);
+    let dist_fade = 1.0 - smoothstep(12.0, 28.0, cam_dist);
+
+    if max_layer_count < 1.0 || dist_fade <= 0.001 || mip_level >= 4.0 {
         return original_uv;
     }
     var uv = original_uv;
@@ -62,27 +79,29 @@ fn parallaxed_uv(
     // repeat until below the surface.
     //
     // Where `layer_count` is interpolated between `1.0` and
-    // `max_layer_count` according to the steepness of Vt.
+    // `eff_max_layers` according to the steepness of Vt.
 
+    let eff_max_layers = max(mix(2.0, max_layer_count, dist_fade), 1.0);
+    let eff_depth_scale = depth_scale * dist_fade;
     let view_steepness = abs(Vt.z);
-    // Keep at least a quarter of `max_layer_count` (and at least 4 layers) when looking
+    // Keep at least a quarter of `eff_max_layers` (and at least 4 layers) when looking
     // more straight-on so high-contrast heightmaps (cobblestones, brick) do not collapse to
     // 3-5 visible steps at 45-60 degrees.
-    let min_layer_count = min(max_layer_count, max(max_layer_count * 0.25, 4.0));
-    let layer_count = mix(max_layer_count, min_layer_count, view_steepness);
+    let min_layer_count = min(eff_max_layers, max(eff_max_layers * 0.25, 4.0));
+    let layer_count = mix(eff_max_layers, min_layer_count, view_steepness);
     let layer_depth = 1.0 / layer_count;
     // Clamp the 1 / Vt.z tangent projection on grazing flanks and fade the offset at the
     // silhouette so curved meshes (boulders, mushroom caps) do not swim as the camera moves.
     let grazing_fade = smoothstep(0.05, 0.25, view_steepness);
     let total_delta_uv =
-        depth_scale * grazing_fade * Vt.xy * vec2(1.0, -1.0) / max(view_steepness, 0.35);
+        eff_depth_scale * grazing_fade * Vt.xy * vec2(1.0, -1.0) / max(view_steepness, 0.35);
     var delta_uv = total_delta_uv * layer_depth;
     // Center the heightfield on neutral 0.5 depth (OpenMW `_nh` convention: `h * scale - 0.5 * scale`)
     // so mid-height texels stay locked to the mesh's base UV across view angles.
     uv = original_uv - 0.5 * total_delta_uv;
 
     var current_layer_depth = 0.0;
-    var texture_depth = sample_depth_map(uv, material_bind_group_slot);
+    var texture_depth = sample_depth_map(uv, material_bind_group_slot, mip_level);
 
     // texture_depth > current_layer_depth means the depth map depth is deeper
     // than the depth the ray would be at this UV offset so the ray has not
@@ -90,7 +109,7 @@ fn parallaxed_uv(
     for (var i: i32 = 0; texture_depth > current_layer_depth && i <= i32(layer_count); i++) {
         current_layer_depth += layer_depth;
         uv += delta_uv;
-        texture_depth = sample_depth_map(uv, material_bind_group_slot);
+        texture_depth = sample_depth_map(uv, material_bind_group_slot, mip_level);
     }
 
     @if(RELIEF_MAPPING) {
@@ -101,14 +120,15 @@ fn parallaxed_uv(
     // and the next one to find a point closer to the depth map surface.
     // This reduces the jaggy step artifacts from steep parallax mapping.
 
+    let relief_steps = u32(ceil(f32(max_steps) * dist_fade));
     delta_uv *= 0.5;
     var delta_depth = 0.5 * layer_depth;
 
     uv -= delta_uv;
     current_layer_depth -= delta_depth;
 
-    for (var i: u32 = 0u; i < max_steps; i++) {
-        texture_depth = sample_depth_map(uv, material_bind_group_slot);
+    for (var i: u32 = 0u; i < relief_steps; i++) {
+        texture_depth = sample_depth_map(uv, material_bind_group_slot, mip_level);
 
         // Halve the deltas for the next step
         delta_uv *= 0.5;
@@ -132,7 +152,7 @@ fn parallaxed_uv(
     // may skip small details and result in writhing material artifacts.
     let previous_uv = uv - delta_uv;
     let next_depth = texture_depth - current_layer_depth;
-    let previous_depth = sample_depth_map(previous_uv, material_bind_group_slot) -
+    let previous_depth = sample_depth_map(previous_uv, material_bind_group_slot, mip_level) -
         current_layer_depth + layer_depth;
 
     let weight = next_depth / (next_depth - previous_depth);

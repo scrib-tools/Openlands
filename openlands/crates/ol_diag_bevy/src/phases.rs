@@ -59,6 +59,7 @@ impl Plugin for FramePhasePlugin {
     #[cfg(feature = "render")]
     fn finish(&self, app: &mut App) {
         render::add(app);
+        crate::gpu_frame::add(app);
         crate::stages::render::add(app);
     }
 }
@@ -129,7 +130,11 @@ mod render {
         c.render_ms = ms(c.submit.take());
     }
 
-    fn frame_end(mut c: ResMut<Clock>, counters: Res<DiagCounters>) {
+    fn frame_end(
+        mut c: ResMut<Clock>,
+        counters: Res<DiagCounters>,
+        gpu_frame: Option<Res<crate::gpu_frame::GpuFrameShared>>,
+    ) {
         let Some(start) = c.frame.take() else { return };
         let thread = ms(Some(start));
         let present = (c.render_ms - c.graph_ms).max(0.0);
@@ -138,5 +143,8 @@ mod render {
         counters.add_named("render/graph/ms", unit::MS, c.graph_ms);
         counters.add_named("render/present/ms", unit::MS, present);
         counters.add_named(RENDER_BUSY, unit::MS, (thread - c.acquire_ms - present).max(0.0));
+        if let Some(gpu_ms) = gpu_frame.as_ref().and_then(|g| g.read()) {
+            counters.set_named("gpu/frame/ms", unit::MS, gpu_ms);
+        }
     }
 }

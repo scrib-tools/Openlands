@@ -127,9 +127,10 @@ longest busy stage, which is what streaming changes can fix:
 | `render/thread/ms` − `render/acquire/ms` − `render/present/ms` = `render/busy/ms` | render thread without swap-chain waits | `MsCPUBusy` (render thread) |
 | `render/acquire/ms`, `render/present/ms` | swap-chain acquire, final submit + present | `MsCPUWait` |
 | `gpu/timed/ms` | sum of Bevy's timed passes (`*/elapsed_gpu`), carried forward; untimed passes missing | `MsGPUBusy` (partial) |
+| `gpu/frame/ms` | whole-frame GPU timestamp span (`gpu_frame_begin` to `gpu_frame_end` in `RenderGraph`, 4-slot async `map_buffer_on_submit` ring, `ol_diag_bevy::gpu_frame`, ported from Oxide `0f3f098`) | `MsGPUBusy` |
 | `frame/work/ms` | max(main busy, render busy, GPU timed) | none (PresentMon has no single "work" number) |
 | `stage/main/<schedule>`, `stage/render/<set>` (2026-11-15) | untraced wall per main schedule (first .. last) and per `Render` set (completion-to-completion, an upper bound; sum = schedule span to Cleanup) | none |
-| `encode/<system>/{sum,max,count}`, `encode/finish_critical`, `encode/finish_wall`, `encode/submit` | untraced `encoder.finish()` per system, the longest one, the parallel finish's wall, `queue.submit` (vendored `bevy_render` `encode_timing.rs`) | none |
+| `encode/<system>/{sum,max,count}`, `encode/finish_critical`, `encode/finish_wall`, `encode/submit` | untraced `encoder.finish()` per system, the longest one, the parallel finish's wall, `queue.submit` (vendored `bevy_render` `encode_timing.rs`; under `render.submit.async_thread`, `encode/submit` reports one frame behind without stalling `Cleanup`) | none |
 
 We keep our `area/stage/metric` names (renaming would break the CSVs and
 baselines) and map them to PresentMon in this table. PresentMon itself

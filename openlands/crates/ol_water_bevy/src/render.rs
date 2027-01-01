@@ -11,9 +11,9 @@ use std::collections::HashMap;
 use bevy_app::App;
 use bevy_asset::{load_embedded_asset, AssetId, Handle};
 use bevy_camera::{MainPassResolutionOverride, Viewport};
-use bevy_core_pipeline::core_3d::{main_transparent_pass_3d, CORE_3D_DEPTH_FORMAT};
+use bevy_core_pipeline::core_3d::CORE_3D_DEPTH_FORMAT;
 use bevy_core_pipeline::prepass::ViewPrepassTextures;
-use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
+use bevy_core_pipeline::schedule::Core3d;
 use bevy_core_pipeline::FullscreenShader;
 use bevy_ecs::prelude::*;
 use bevy_ecs::schedule::IntoSystemSet;
@@ -40,7 +40,7 @@ use bevy_render::renderer::{RenderContext, RenderDevice, RenderGraph, RenderGrap
 use bevy_render::sync_world::{MainEntity, RenderEntity};
 use bevy_render::texture::GpuImage;
 use bevy_render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget, ViewUniform, ViewUniformOffset, ViewUniforms};
-use ol_render_order_bevy::PassStage;
+use ol_render_order_bevy::FrameStage;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
 use bevy_shader::{Shader, ShaderDefVal};
 
@@ -462,30 +462,31 @@ pub(crate) fn build(app: &mut App) {
         .add_systems(
             Core3d,
             (
-                fft_pass.after(Core3dSystems::Prepass).before(Core3dSystems::MainPass),
-                crate::level_map::level_map_pass.after(fft_pass).before(crate::reactive_pass::reactive_pass),
-                crate::reactive_pass::reactive_pass.after(fft_pass).before(crate::foam_field_pass::foam_pass),
-                crate::foam_field_pass::foam_pass.after(fft_pass).before(Core3dSystems::MainPass),
-                velocity_pass.after(main_transparent_pass_3d).before(Core3dSystems::EarlyPostProcess),
+                fft_pass.in_set(FrameStage::PreMain),
+                crate::level_map::level_map_pass.in_set(FrameStage::PreMain).after(fft_pass).before(crate::reactive_pass::reactive_pass),
+                crate::reactive_pass::reactive_pass.in_set(FrameStage::PreMain).after(fft_pass).before(crate::foam_field_pass::foam_pass),
+                crate::foam_field_pass::foam_pass.in_set(FrameStage::PreMain).after(fft_pass),
+                velocity_pass.in_set(FrameStage::WaterMotion),
             ),
         )
         .add_systems(RenderGraph, crate::foam_swash::run.in_set(RenderGraphSystems::Begin));
+    ol_render_order_bevy::configure_frame_stages(render_app);
 }
 
-/// The snapshot ([`PassStage::Snapshot`]) and the SSPR ([`PassStage::Reflection`]) go after the
+/// The snapshot ([`FrameStage::Snapshot`]) and the SSPR ([`FrameStage::Reflection`]) go after the
 /// opaque pass and before the water draws in Bevy's transmissive pass; the sky, clouds and fog
-/// run after the water (render-order.md "Frame graph", W-ORDER).
+/// run after the water (render-order.md H3, W-ORDER).
 pub(crate) fn finish(app: &mut App) {
     let mine = [fft_pass.into_system_set().intern(), velocity_pass.into_system_set().intern(), crate::caustics::caustics_pass.into_system_set().intern()];
-    ol_render_order_bevy::add_pass(app, PassStage::Snapshot, snapshot_pass.into_system_set().intern(), &mine, snapshot_pass);
+    ol_render_order_bevy::add_pass(app, FrameStage::Snapshot, snapshot_pass.into_system_set().intern(), &mine, snapshot_pass);
     // SSPR (W-SSPR): after the snapshot it reads, before the water samples it.
-    ol_render_order_bevy::add_pass(app, PassStage::Reflection, sspr_pass.into_system_set().intern(), &mine, sspr_pass);
-    // The underwater post (U3): after the composite (which skips an underwater view), so it fogs
+    ol_render_order_bevy::add_pass(app, FrameStage::Reflection, sspr_pass.into_system_set().intern(), &mine, sspr_pass);
+    // The underwater post (U3): after `TranslucentMedia` and `Clouds`, so it fogs
     // the finished opaque + water image; before the transparent pass (render-order.md step 8b).
     // The shafts volume (U6b1) first: the post applies it (U6c).
     let shafts = crate::shafts::shafts_pass;
-    ol_render_order_bevy::add_pass(app, PassStage::Medium, shafts.into_system_set().intern(), &mine, shafts.before(underwater_pass));
-    ol_render_order_bevy::add_pass(app, PassStage::Medium, underwater_pass.into_system_set().intern(), &mine, underwater_pass);
+    ol_render_order_bevy::add_pass(app, FrameStage::Medium, shafts.into_system_set().intern(), &mine, shafts.before(underwater_pass));
+    ol_render_order_bevy::add_pass(app, FrameStage::Medium, underwater_pass.into_system_set().intern(), &mine, underwater_pass);
 }
 
 /// Reports each water view's main pass size to the main world ([`crate::MainPassReport`]): the

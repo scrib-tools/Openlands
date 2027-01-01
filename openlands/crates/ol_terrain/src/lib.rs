@@ -39,6 +39,7 @@ pub mod cdlod;
 pub mod clipmap;
 pub mod gpu_fill;
 pub mod ground_shapes;
+pub mod rvt;
 mod constrain;
 mod edits;
 mod layers;

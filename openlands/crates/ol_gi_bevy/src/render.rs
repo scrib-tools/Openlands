@@ -10,7 +10,8 @@
 //! One workgroup per dispatched probe, one ray per lane.
 
 use std::collections::HashMap;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicU8, Ordering};
+use std::sync::Arc;
 
 use bevy_app::App;
 use bevy_asset::{load_embedded_asset, AssetId, AssetServer, Handle};
@@ -18,20 +19,22 @@ use bevy_camera::visibility::{InheritedVisibility, RenderLayers};
 use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
 use bevy_ecs::prelude::*;
 use bevy_light::{AmbientLight, DirectionalLight, GlobalAmbientLight, PointLight, SpotLight};
-use bevy_math::{DVec3, Mat3, UVec3, UVec4, Vec3, Vec4};
+use bevy_math::{Affine3, Affine3Ext, DVec3, Mat3, UVec3, UVec4, Vec3, Vec4};
 use bevy_mesh::Mesh;
 use bevy_pbr::{GiCascadeUniform, GiProbeBindings, GiProbeVolumeUniform, GiProbeVolumeView, MAX_GI_CASCADES};
 use bevy_render::diagnostic::RecordDiagnostics;
 use bevy_render::mesh::RenderMesh;
 use bevy_render::render_asset::{prepare_assets, ExtractedAssets};
 use bevy_render::render_resource::binding_types::{
-    storage_buffer_read_only_sized, storage_buffer_sized, texture_storage_2d, uniform_buffer_sized,
+    sampler, storage_buffer_read_only_sized, storage_buffer_sized, texture_2d, texture_storage_2d, uniform_buffer,
+    uniform_buffer_sized,
 };
 use bevy_render::render_resource::{
     encase, AddressMode, BindGroup, BindGroupEntries, BindGroupLayoutDescriptor, BindGroupLayoutEntries, Buffer,
     BufferDescriptor, BufferInitDescriptor, BufferUsages, CachedComputePipelineId, CachedPipelineState,
-    ComputePassDescriptor, ComputePipelineDescriptor, Extent3d, FilterMode, PipelineCache, SamplerDescriptor, ShaderStages,
-    StorageTextureAccess, TextureDescriptor, TextureDimension, TextureFormat, TextureUsages, TextureViewDescriptor,
+    ComputePassDescriptor, ComputePipelineDescriptor, Extent3d, FilterMode, MapMode, PipelineCache, SamplerBindingType,
+    SamplerDescriptor, ShaderStages, StorageTextureAccess, TextureDescriptor, TextureDimension, TextureFormat,
+    TextureSampleType, TextureUsages, TextureViewDescriptor,
 };
 use bevy_render::renderer::{RenderContext, RenderDevice, RenderQueue};
 use bevy_render::sync_world::RenderEntity;
@@ -46,10 +49,11 @@ use ol_gi::{CascadeDesc, CascadeRig, GiLight, LightTracker, MAX_CASCADES};
 use ol_sky_bevy::RenderPathCamera;
 
 use crate::gather::{self, Gather};
+use crate::reflections::{self, Reflections};
 
 use crate::{
-    solari_verdict, GatherSettings, GiCascades, GiDebugView, GiFailed, GiRuntimeConfig, GiSceneStats, GiTraced, GiVolume, GiVoxels,
-    GiWorldOrigin, SceneCounts, Verdict,
+    solari_verdict, GatherSettings, GiCameraSkyVis, GiCascades, GiDebugView, GiFailed, GiRuntimeConfig, GiSceneStats, GiTraced,
+    GiVolume, GiVoxels, GiWorldOrigin, SceneCounts, Verdict,
 };
 
 /// Uniform block size (7 x vec4 + 4 x 3 x vec4 = 19 x 16 = 304 bytes, `GiUniforms` in shader).
@@ -66,17 +70,19 @@ pub(crate) fn build(app: &mut App) {
     let traced = app.world().resource::<GiTraced>().clone();
     let failed = app.world().resource::<GiFailed>().clone();
     let stats = app.world().resource::<GiSceneStats>().clone();
+    let sky_vis = app.world().resource::<GiCameraSkyVis>().clone();
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
     render_app
         .insert_resource(traced)
         .insert_resource(failed)
         .insert_resource(stats)
+        .insert_resource(sky_vis)
         .init_resource::<MeshVerdicts>()
         .init_resource::<ExtractedGi>()
         .init_resource::<GiLightTracker>()
         .add_systems(
             RenderStartup,
-            (init_pipeline, ApplyDeferred, gather::init)
+            (init_pipeline, ApplyDeferred, gather::init, reflections::init)
                 .chain()
                 .after(bevy_render::init_gpu_resource::<RaytracingSceneBindings>),
         )
@@ -85,7 +91,7 @@ pub(crate) fn build(app: &mut App) {
             Render,
             (
                 classify_meshes.in_set(RenderSystems::PrepareAssets).before(prepare_assets::<RenderMesh>),
-                (gather::prepare, prepare)
+                (prepare, gather::prepare, reflections::prepare)
                     .chain()
                     .in_set(RenderSystems::PrepareBindGroups)
                     .after(prepare_raytracing_scene_bind_group),
@@ -94,7 +100,15 @@ pub(crate) fn build(app: &mut App) {
         )
         .add_systems(
             Core3d,
-            (probe_update, gather::gather).chain().after(Core3dSystems::Prepass).before(Core3dSystems::MainPass),
+            (
+                (probe_update, gather::gather, reflections::run)
+                    .chain()
+                    .after(Core3dSystems::Prepass)
+                    .before(Core3dSystems::MainPass),
+                reflections::copy_history
+                    .after(Core3dSystems::MainPass)
+                    .before(Core3dSystems::EarlyPostProcess),
+            ),
         );
 }
 
@@ -206,10 +220,14 @@ impl RigExtract {
 pub(crate) struct ExtractedGi {
     pub(crate) rig: Option<RigExtract>,
     pub(crate) gather: GatherSettings,
+    pub(crate) reflections_enabled: bool,
+    pub(crate) debug_view: GiDebugView,
     /// World-space coordinates (f64) of render-space `(0, 0, 0)`.
     pub(crate) world_origin: DVec3,
     /// Active render-path camera position in render space.
     pub(crate) camera_render: Vec3,
+    /// Active render-path camera world transform (rows of affine matrix) to detect camera moves for progressive reference reset.
+    pub(crate) camera_affine: [Vec4; 3],
     lights: Vec<GiLight>,
     changed: u32,
     sun: Option<(Vec3, Vec3)>,
@@ -265,13 +283,13 @@ type SpotQuery<'w, 's> = Extract<
     >,
 >;
 
-#[allow(clippy::too_many_arguments, clippy::too_many_lines)]
+#[allow(clippy::too_many_arguments, clippy::too_many_lines, clippy::type_complexity)]
 fn extract(
     volumes: VolumeQuery,
     cascades: CascadeQuery,
     resources: ExtractResources,
     cameras: CameraQuery,
-    (pipeline, gathered): (Option<Res<GiPipeline>>, Option<Res<Gather>>),
+    (pipeline, gathered, refl): (Option<Res<GiPipeline>>, Option<Res<Gather>>, Option<Res<Reflections>>),
     traced: Res<GiTraced>,
     mut blas_budget: Option<ResMut<BlasBuildBudget>>,
     mut commands: Commands,
@@ -293,8 +311,12 @@ fn extract(
         }
     }
     out.gather = config.as_ref().map_or_else(GatherSettings::default, |c| c.gather);
+    out.reflections_enabled = config.as_ref().is_some_and(|c| c.reflections_enabled);
+    out.debug_view = debug_view;
     out.world_origin = world_origin.as_ref().map_or(DVec3::ZERO, |o| o.0);
-    out.camera_render = cameras.iter().next().map_or(Vec3::ZERO, |(_, t, _, _)| t.translation());
+    let cam_tf = cameras.iter().next().map(|(_, t, _, _)| *t);
+    out.camera_render = cam_tf.map_or(Vec3::ZERO, |t| t.translation());
+    out.camera_affine = cam_tf.map_or([Vec4::ZERO; 3], |t| Affine3::from(t.affine()).to_transpose());
 
     // Static fitted interior volume takes precedence if present alongside anything else.
     out.rig = volumes
@@ -349,6 +371,12 @@ fn extract(
                 let mut bindings = atlases.bindings.clone();
                 if let Some(output) = gathered.as_ref().and_then(|g| g.output()) {
                     bindings.gather = output.clone();
+                }
+                if let Some(output_l1) = gathered.as_ref().and_then(|g| g.output_l1()) {
+                    bindings.gather_l1 = output_l1.clone();
+                }
+                if let Some(output_refl) = refl.as_ref().and_then(|r| r.output()) {
+                    bindings.reflections = output_refl.clone();
                 }
                 view.try_insert(GiProbeVolumeView(bindings));
             }
@@ -436,6 +464,7 @@ struct Atlases {
     irradiance_storage: bevy_render::render_resource::TextureView,
     visibility_storage: bevy_render::render_resource::TextureView,
     bindings: GiProbeBindings,
+    view_uniform: GiProbeVolumeUniform,
     uniform_bytes: Vec<u8>,
 }
 
@@ -477,10 +506,158 @@ fn lighting_jumped(prev: LightingSnapshot, curr: LightingSnapshot) -> bool {
     sun_jumped || env_jumped || sky_ev_jumped || ambient_jumped
 }
 
+/// Pending gather/world-cache reset requested by `render::prepare`, consumed exclusively by
+/// `gather::prepare` so `probe_update` clearing `clear_irradiance_history` never swallows it.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(crate) enum GatherReset {
+    #[default]
+    None,
+    /// Lighting jump or mode toggle: drop gather temporal history and reset world-cache radiance in-place.
+    Lighting,
+    /// Worldspace / atlas rebuild: drop gather history and wipe world-cache geometry buffer.
+    Full,
+}
+
+// Staging ring states for async 4-byte camera sky-visibility readback.
+const SLOT_FREE: u8 = 0;
+const SLOT_COPIED: u8 = 1;
+const SLOT_MAPPING: u8 = 2;
+const SLOT_MAPPED: u8 = 3;
+
+/// Single-thread GPU pass + non-blocking 2-slot readback ring for [`GiCameraSkyVis`].
+struct CameraSkyVisPass {
+    layout: BindGroupLayoutDescriptor,
+    pipeline: CachedComputePipelineId,
+    cam_pos: Buffer,
+    gpu_out: Buffer,
+    staging: [Buffer; 2],
+    states: [Arc<AtomicU8>; 2],
+}
+
+impl CameraSkyVisPass {
+    fn new(cache: &PipelineCache, assets: &AssetServer, device: &RenderDevice) -> Self {
+        let layout = BindGroupLayoutDescriptor::new(
+            "gi_camera_sky_vis",
+            &BindGroupLayoutEntries::sequential(
+                ShaderStages::COMPUTE,
+                (
+                    uniform_buffer::<GiProbeVolumeUniform>(false),
+                    texture_2d(TextureSampleType::default()),
+                    texture_2d(TextureSampleType::default()),
+                    storage_buffer_read_only_sized(false, None),
+                    sampler(SamplerBindingType::Filtering),
+                    uniform_buffer_sized(false, std::num::NonZeroU64::new(16)),
+                    storage_buffer_sized(false, std::num::NonZeroU64::new(4)),
+                ),
+            ),
+        );
+        let shader: Handle<Shader> = load_embedded_asset!(assets, "camera_sky_vis.wesl");
+        let pipeline = cache.queue_compute_pipeline(ComputePipelineDescriptor {
+            label: Some("gi_camera_sky_vis".into()),
+            layout: vec![layout.clone()],
+            shader,
+            entry_point: Some("sample_camera_sky_vis".into()),
+            ..ComputePipelineDescriptor::default()
+        });
+        let cam_pos = device.create_buffer(&BufferDescriptor {
+            label: Some("gi_camera_sky_vis_pos"),
+            size: 16,
+            usage: BufferUsages::UNIFORM | BufferUsages::COPY_DST,
+            mapped_at_creation: false,
+        });
+        let gpu_out = device.create_buffer(&BufferDescriptor {
+            label: Some("gi_camera_sky_vis_out"),
+            size: 4,
+            usage: BufferUsages::STORAGE | BufferUsages::COPY_SRC,
+            mapped_at_creation: false,
+        });
+        let mk_staging = |label| {
+            device.create_buffer(&BufferDescriptor {
+                label: Some(label),
+                size: 4,
+                usage: BufferUsages::MAP_READ | BufferUsages::COPY_DST,
+                mapped_at_creation: false,
+            })
+        };
+        Self {
+            layout,
+            pipeline,
+            cam_pos,
+            gpu_out,
+            staging: [mk_staging("gi_cam_sky_vis_0"), mk_staging("gi_cam_sky_vis_1")],
+            states: [Arc::new(AtomicU8::new(SLOT_FREE)), Arc::new(AtomicU8::new(SLOT_FREE))],
+        }
+    }
+
+    fn poll_readback(&self, out: &GiCameraSkyVis) {
+        for i in 0..2 {
+            let st = self.states[i].load(Ordering::Acquire);
+            if st == SLOT_MAPPED {
+                let slice = self.staging[i].slice(..);
+                if let Ok(data) = slice.get_mapped_range() {
+                    if data.len() >= 4 {
+                        let v = f32::from_le_bytes([data[0], data[1], data[2], data[3]]);
+                        if v.is_finite() {
+                            out.set(v.clamp(0.0, 1.0));
+                        }
+                    }
+                    drop(data);
+                }
+                self.staging[i].unmap();
+                self.states[i].store(SLOT_FREE, Ordering::Release);
+            } else if st == SLOT_COPIED {
+                self.states[i].store(SLOT_MAPPING, Ordering::Release);
+                let flag = self.states[i].clone();
+                self.staging[i].slice(..).map_async(MapMode::Read, move |res| {
+                    flag.store(if res.is_ok() { SLOT_MAPPED } else { SLOT_FREE }, Ordering::Release);
+                });
+            }
+        }
+    }
+
+    fn dispatch(
+        &self,
+        encoder: &mut bevy_render::render_resource::CommandEncoder,
+        cache: &PipelineCache,
+        device: &RenderDevice,
+        atlases: &Atlases,
+    ) {
+        let Some(pipe) = cache.get_compute_pipeline(self.pipeline) else { return };
+        let Some(slot) = (0..2).find(|&i| self.states[i].load(Ordering::Acquire) == SLOT_FREE) else {
+            return;
+        };
+        let bg = device.create_bind_group(
+            "gi_camera_sky_vis",
+            &cache.get_bind_group_layout(&self.layout),
+            &BindGroupEntries::sequential((
+                atlases.bindings.uniform.as_entire_binding(),
+                &atlases.bindings.irradiance,
+                &atlases.bindings.visibility,
+                atlases.bindings.states.as_entire_binding(),
+                &atlases.bindings.sampler,
+                self.cam_pos.as_entire_binding(),
+                self.gpu_out.as_entire_binding(),
+            )),
+        );
+        {
+            let mut pass = encoder.begin_compute_pass(&ComputePassDescriptor {
+                label: Some("gi/camera_sky_vis"),
+                timestamp_writes: None,
+            });
+            pass.set_pipeline(pipe);
+            pass.set_bind_group(0, &bg, &[]);
+            pass.dispatch_workgroups(1, 1, 1);
+        }
+        encoder.copy_buffer_to_buffer(&self.gpu_out, 0, &self.staging[slot], 0, 4);
+        self.states[slot].store(SLOT_COPIED, Ordering::Release);
+    }
+}
+
 #[derive(Resource)]
 pub(crate) struct GiPipeline {
     pub(crate) layout: BindGroupLayoutDescriptor,
     pipeline: CachedComputePipelineId,
+    cam_sky_vis: CameraSkyVisPass,
     frame: u32,
     atlases: Option<Atlases>,
     directions: Option<(u32, Buffer)>,
@@ -488,17 +665,49 @@ pub(crate) struct GiPipeline {
     covered: u32,
     last_lighting: Option<LightingSnapshot>,
     last_asks: bool,
+    last_world_cache: bool,
     clear_irradiance_history: bool,
+    gather_reset: GatherReset,
     settle_refresh_frames: u8,
-    pending: Option<(BindGroup, u32, u32)>,
+    pending: Option<(BindGroup, u32, u32, bool)>,
     /// This frame's bind group, for the gather's rays.
     pub(crate) group: Option<BindGroup>,
 }
 
 impl GiPipeline {
-    /// The light jumped and the probes start over: what was gathered before is stale too.
-    pub(crate) fn lighting_changed(&self) -> bool {
-        self.clear_irradiance_history
+    /// Consumes the pending gather/world-cache reset signal set by [`prepare`].
+    pub(crate) fn take_gather_reset(&mut self) -> GatherReset {
+        std::mem::replace(&mut self.gather_reset, GatherReset::None)
+    }
+
+    /// Keeps `GiProbeVolumeUniform.counts.z` bit 2 (`gathered`) and bit 3 (`directional`) in sync
+    /// after `gather::prepare` decides whether materials should read the final gather this frame.
+    pub(crate) fn sync_gather_flag(&mut self, active: bool, directional: bool, queue: &RenderQueue) {
+        let Some(atlases) = self.atlases.as_mut() else { return };
+        let bits = (u32::from(active) << 2) | (u32::from(active && directional) << 3);
+        if (atlases.view_uniform.counts.z & 0b1100) == bits {
+            return;
+        }
+        atlases.view_uniform.counts.z = (atlases.view_uniform.counts.z & !0b1100) | bits;
+        if let Some(bytes) = uniform_update(&atlases.uniform_bytes, &atlases.view_uniform) {
+            queue.write_buffer(&atlases.bindings.uniform, 0, &bytes);
+            atlases.uniform_bytes = bytes;
+        }
+    }
+
+    /// Keeps `GiProbeVolumeUniform.counts.z` bit 4 (`16u`, forward glossy reflections) in sync
+    /// after `reflections::prepare` decides whether materials should read `@binding(63)` this frame.
+    pub(crate) fn sync_reflections_flag(&mut self, active: bool, queue: &RenderQueue) {
+        let Some(atlases) = self.atlases.as_mut() else { return };
+        let bit = u32::from(active) << 4;
+        if (atlases.view_uniform.counts.z & 16u32) == bit {
+            return;
+        }
+        atlases.view_uniform.counts.z = (atlases.view_uniform.counts.z & !16u32) | bit;
+        if let Some(bytes) = uniform_update(&atlases.uniform_bytes, &atlases.view_uniform) {
+            queue.write_buffer(&atlases.bindings.uniform, 0, &bytes);
+            atlases.uniform_bytes = bytes;
+        }
     }
 }
 
@@ -507,6 +716,7 @@ fn init_pipeline(
     cache: Res<PipelineCache>,
     scene: Res<RaytracingSceneBindings>,
     assets: Res<AssetServer>,
+    device: Res<RenderDevice>,
 ) {
     let layout = BindGroupLayoutDescriptor::new(
         "gi_probe_update",
@@ -533,9 +743,11 @@ fn init_pipeline(
         entry_point: Some("update".into()),
         ..ComputePipelineDescriptor::default()
     });
+    let cam_sky_vis = CameraSkyVisPass::new(&cache, assets.as_ref(), &device);
     commands.insert_resource(GiPipeline {
         layout,
         pipeline,
+        cam_sky_vis,
         frame: 0,
         atlases: None,
         directions: None,
@@ -543,7 +755,9 @@ fn init_pipeline(
         covered: 0,
         last_lighting: None,
         last_asks: false,
+        last_world_cache: false,
         clear_irradiance_history: false,
+        gather_reset: GatherReset::None,
         settle_refresh_frames: 0,
         pending: None,
         group: None,
@@ -563,6 +777,8 @@ fn volume_uniform(
     relocation: bool,
     sky_occlusion: bool,
     gathered: bool,
+    directional: bool,
+    reflections: bool,
     debug_view: GiDebugView,
 ) -> GiProbeVolumeUniform {
     let mut cascades = [GiCascadeUniform::default(); MAX_GI_CASCADES];
@@ -576,7 +792,11 @@ fn volume_uniform(
         };
     }
     let count = u32::try_from(rig.len().min(MAX_GI_CASCADES)).unwrap_or(0);
-    let flags = u32::from(relocation) | (u32::from(sky_occlusion) << 1) | (u32::from(gathered) << 2);
+    let flags = u32::from(relocation)
+        | (u32::from(sky_occlusion) << 1)
+        | (u32::from(gathered) << 2)
+        | (u32::from(gathered && directional) << 3)
+        | (u32::from(reflections) << 4);
     #[allow(clippy::cast_precision_loss)] // 14
     GiProbeVolumeUniform {
         params: Vec4::new(
@@ -654,6 +874,8 @@ fn make_atlases(device: &RenderDevice, extract: &RigExtract, world_origin: DVec3
         extract.relocation,
         sky_occlusion,
         false,
+        false,
+        false,
         extract.debug_view,
     );
     let u_bytes = uniform_bytes(&u);
@@ -673,6 +895,16 @@ fn make_atlases(device: &RenderDevice, extract: &RigExtract, world_origin: DVec3
         ..SamplerDescriptor::default()
     });
     let view = |t: &bevy_render::render_resource::Texture| t.create_view(&TextureViewDescriptor::default());
+    let dummy_gather = view(&device.create_texture(&TextureDescriptor {
+        label: Some("gi_gather_none"),
+        size: Extent3d::default(),
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: TextureDimension::D2,
+        format: ATLAS_FORMAT,
+        usage: TextureUsages::TEXTURE_BINDING,
+        view_formats: &[],
+    }));
     // Clear any unused warning on `mut rig`.
     let _ = &mut rig;
     Atlases {
@@ -688,17 +920,11 @@ fn make_atlases(device: &RenderDevice, extract: &RigExtract, world_origin: DVec3
             sampler,
             uniform,
             states,
-            gather: view(&device.create_texture(&TextureDescriptor {
-                label: Some("gi_gather_none"),
-                size: Extent3d::default(),
-                mip_level_count: 1,
-                sample_count: 1,
-                dimension: TextureDimension::D2,
-                format: ATLAS_FORMAT,
-                usage: TextureUsages::TEXTURE_BINDING,
-                view_formats: &[],
-            })),
+            gather: dummy_gather.clone(),
+            gather_l1: dummy_gather.clone(),
+            reflections: dummy_gather,
         },
+        view_uniform: u,
         uniform_bytes: u_bytes,
     }
 }
@@ -764,21 +990,26 @@ fn prepare(
     extracted: Res<ExtractedGi>,
     pipeline: Option<ResMut<GiPipeline>>,
     gathered: Option<Res<Gather>>,
+    refl: Option<Res<Reflections>>,
     solari_scene: Option<Res<RaytracingSceneBindings>>,
     env_map: Option<Res<ExtractedEnvironmentMapLight>>,
     cache: Res<PipelineCache>,
     device: Res<RenderDevice>,
     queue: Res<RenderQueue>,
     traced: Res<GiTraced>,
+    cam_sky_vis: Res<GiCameraSkyVis>,
 ) {
     let Some(mut gi) = pipeline else { return };
+    gi.cam_sky_vis.poll_readback(&cam_sky_vis);
     gi.pending = None;
     gi.group = None;
     let Some(extract) = extracted.rig.as_ref() else {
         gi.atlases = None;
         gi.last_lighting = None;
         gi.clear_irradiance_history = false;
+        gi.gather_reset = GatherReset::Full;
         gi.settle_refresh_frames = 0;
+        cam_sky_vis.set(f32::NAN);
         return;
     };
     if cache.get_compute_pipeline(gi.pipeline).is_none() {
@@ -797,6 +1028,7 @@ fn prepare(
         gi.covered = 0;
         gi.last_lighting = Some(curr_lighting);
         gi.clear_irradiance_history = false;
+        gi.gather_reset = GatherReset::Full;
         gi.settle_refresh_frames = 0;
         created_atlases = true;
         traced.0.store(false, Ordering::Relaxed);
@@ -852,20 +1084,33 @@ fn prepare(
 
     let mut jumped_this_frame = false;
     if !created_atlases {
-        // Other visibility at the hits: the light the probes hold is no longer right either.
+        // Other visibility/cache mode at the hits: the light the probes/gather hold is no longer right either.
         let asks = extracted.gather.asks_probes();
-        let switched = std::mem::replace(&mut gi.last_asks, asks) != asks;
-        if switched || gi.last_lighting.is_some_and(|prev| lighting_jumped(prev, curr_lighting)) {
+        let wc_on = extracted.gather.enabled && extracted.gather.world_cache;
+        let switched_asks = std::mem::replace(&mut gi.last_asks, asks) != asks;
+        let switched_wc = std::mem::replace(&mut gi.last_world_cache, wc_on) != wc_on;
+        if switched_asks || gi.last_lighting.is_some_and(|prev| lighting_jumped(prev, curr_lighting)) {
             atlases.rig.schedule_lighting_refresh();
             gi.clear_irradiance_history = true;
+            if gi.gather_reset == GatherReset::None {
+                gi.gather_reset = GatherReset::Lighting;
+            }
             gi.settle_refresh_frames = 3;
             jumped_this_frame = true;
+        } else if switched_wc && gi.gather_reset == GatherReset::None {
+            gi.gather_reset = GatherReset::Lighting;
         }
         gi.last_lighting = Some(curr_lighting);
     }
 
     // Refresh view uniform whenever cascades scrolled, floating origin shifted, or tunables changed.
     let sky_occlusion = matches!(extract.kind, GridKind::ToroidalCascades { .. });
+    if sky_occlusion {
+        let cam_bytes = floats(&[extracted.camera_render.x, extracted.camera_render.y, extracted.camera_render.z, 0.0]);
+        queue.write_buffer(&gi.cam_sky_vis.cam_pos, 0, &cam_bytes);
+    } else {
+        cam_sky_vis.set(f32::NAN);
+    }
     let view_uniform = volume_uniform(
         &atlases.rig,
         extracted.world_origin,
@@ -874,8 +1119,11 @@ fn prepare(
         extract.relocation,
         sky_occlusion,
         gathered.as_ref().is_some_and(|g| g.active()),
+        extracted.gather.directional,
+        refl.as_ref().is_some_and(|r| r.active()),
         extract.debug_view,
     );
+    atlases.view_uniform = view_uniform;
     if let Some(bytes) = uniform_update(&atlases.uniform_bytes, &view_uniform) {
         queue.write_buffer(&atlases.bindings.uniform, 0, &bytes);
         atlases.uniform_bytes = bytes;
@@ -895,6 +1143,9 @@ fn prepare(
             // any Frame-1 pre-filter cubemap samples across all cascades.
             atlases.rig.schedule_lighting_refresh();
             gi.clear_irradiance_history = true;
+            if gi.gather_reset == GatherReset::None {
+                gi.gather_reset = GatherReset::Lighting;
+            }
         }
     }
 
@@ -963,7 +1214,7 @@ fn prepare(
         )),
     );
     gi.group = Some(group.clone());
-    gi.pending = Some((group, workgroups, total));
+    gi.pending = Some((group, workgroups, total, sky_occlusion));
 }
 
 /// The dispatch with its GPU timer (`render/gi/probe_update/elapsed_gpu`); once per frame
@@ -972,6 +1223,7 @@ fn probe_update(
     pipeline: Option<ResMut<GiPipeline>>,
     cache: Res<PipelineCache>,
     scene: Res<RaytracingSceneBindings>,
+    device: Res<RenderDevice>,
     traced: Res<GiTraced>,
     failed: Res<GiFailed>,
     mut ctx: RenderContext,
@@ -1000,7 +1252,7 @@ fn probe_update(
     let (Some(compute), Some(scene_group)) = (cache.get_compute_pipeline(gi.pipeline), &scene.bind_group) else {
         return;
     };
-    let Some((group, workgroups, total)) = gi.pending.take() else { return };
+    let Some((group, workgroups, total, sky_occlusion)) = gi.pending.take() else { return };
     if gi.clear_irradiance_history {
         if let Some(atlases) = &gi.atlases {
             ctx.command_encoder().clear_buffer(&atlases.irradiance_history, 0, None);
@@ -1009,18 +1261,25 @@ fn probe_update(
     }
     let diagnostics = ctx.diagnostic_recorder();
     let diagnostics = diagnostics.as_deref();
-    let mut pass = ctx
-        .command_encoder()
-        .begin_compute_pass(&ComputePassDescriptor { label: Some("gi/probe_update"), timestamp_writes: None });
-    let span = diagnostics.pass_span(&mut pass, "gi/probe_update");
-    pass.set_pipeline(compute);
-    pass.set_bind_group(0, scene_group, &[]);
-    pass.set_bind_group(1, &group, &[]);
-    pass.dispatch_workgroups(workgroups, 1, 1);
-    span.end(&mut pass);
+    {
+        let mut pass = ctx
+            .command_encoder()
+            .begin_compute_pass(&ComputePassDescriptor { label: Some("gi/probe_update"), timestamp_writes: None });
+        let span = diagnostics.pass_span(&mut pass, "gi/probe_update");
+        pass.set_pipeline(compute);
+        pass.set_bind_group(0, scene_group, &[]);
+        pass.set_bind_group(1, &group, &[]);
+        pass.dispatch_workgroups(workgroups, 1, 1);
+        span.end(&mut pass);
+    }
     gi.covered = gi.covered.saturating_add(workgroups);
     if gi.covered >= total {
         traced.0.store(true, Ordering::Relaxed);
+    }
+    if sky_occlusion && traced.0.load(Ordering::Relaxed)
+        && let Some(atlases) = &gi.atlases
+    {
+        gi.cam_sky_vis.dispatch(ctx.command_encoder(), &cache, &device, atlases);
     }
 }
 
@@ -1040,7 +1299,7 @@ mod tests {
     fn ambient_scale_and_cascades_reach_the_uniform() {
         let rig = single_rig();
         for scale in [0.0, 0.25, 1.0] {
-            let uniform = volume_uniform(&rig, DVec3::ZERO, 1.5, scale, true, false, false, GiDebugView::Irradiance);
+            let uniform = volume_uniform(&rig, DVec3::ZERO, 1.5, scale, true, false, false, false, false, GiDebugView::Irradiance);
             assert_eq!(uniform.params.w, scale);
             assert_eq!(uniform.params.y, 1.5);
             assert_eq!(uniform.counts.x, 1);
@@ -1059,10 +1318,10 @@ mod tests {
     #[test]
     fn changed_gain_reaches_the_uniform_through_the_update() {
         let rig = single_rig();
-        let before = volume_uniform(&rig, DVec3::ZERO, 1.5, 0.0, true, false, false, GiDebugView::Off);
+        let before = volume_uniform(&rig, DVec3::ZERO, 1.5, 0.0, true, false, false, false, false, GiDebugView::Off);
         let uploaded = uniform_bytes(&before);
         assert_eq!(uniform_update(&uploaded, &before), None);
-        let tuned = volume_uniform(&rig, DVec3::ZERO, 3.0, 0.1, true, false, false, GiDebugView::Diffuse);
+        let tuned = volume_uniform(&rig, DVec3::ZERO, 3.0, 0.1, true, false, false, false, false, GiDebugView::Diffuse);
         let bytes = uniform_update(&uploaded, &tuned).expect("a changed gain re-uploads");
         assert_eq!(bytes.len(), 224);
         assert_eq!(f32::from_le_bytes(bytes[4..8].try_into().unwrap()), 3.0);
@@ -1077,11 +1336,15 @@ mod tests {
     fn multi_cascade_rig_encodes_four_stacked_cascades() {
         let mut rig = CascadeRig::default_open_world();
         rig.update_camera(DVec3::new(10.0, 2.0, -5.0));
-        let u = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, false, GiDebugView::Off);
+        let u = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, false, false, false, GiDebugView::Off);
         assert_eq!(u.counts.x, 4);
         assert_eq!(u.counts.z, 3);
-        let gathered = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, true, GiDebugView::Off);
+        let gathered = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, true, false, false, GiDebugView::Off);
         assert_eq!(gathered.counts.z, 7);
+        let directional = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, true, true, false, GiDebugView::Off);
+        assert_eq!(directional.counts.z, 15);
+        let reflected = volume_uniform(&rig, DVec3::ZERO, 1.0, 0.0, true, true, true, true, true, GiDebugView::Off);
+        assert_eq!(reflected.counts.z, 31);
         assert_eq!(u.cascades[0].origin_spacing.w, 1.0);
         assert_eq!(u.cascades[1].origin_spacing.w, 2.0);
         assert_eq!(u.cascades[2].origin_spacing.w, 5.0);

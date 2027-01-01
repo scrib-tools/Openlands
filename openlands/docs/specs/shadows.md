@@ -295,6 +295,33 @@ over moved, skinned or morphed casters per frame, and a box test per held cascad
 win for a per-frame redraw cost, `shadow.sun.hold.movers` defaults off (the old hold); the rule stays behind the switch.
 Left: one `perf ab` on the switch in Balmora; if the redraw is free there, it may go back on.
 
+## Cached static sun shadows (`shadow.sun.baked`, 2027-01-01)
+
+**Problem.** With `cascade_hold` alone, cascades `1..N` either redraw all static geometry every few frames (whenever the
+camera moves 4 m, turns 3°, or reaches `max_age`) or hold stale mover shadows. Separating static geometry from dynamic
+movers per cascade (the industry standard noted under F7 above) eliminates static shadow redraws while keeping mover
+shadows at full frame rate.
+
+**Design (zero Bevy patches).** Ported from Renzora (`crates/renzora_lighting/src/baked`, commit `0568699`, MIT) into
+`ol_sky::baked_sun` (pure math/policy) and `ol_sky_bevy::baked_sun` (Bevy + render wiring):
+
+- **Cascade 0 stays live** (stock Bevy fit, `shadow.sun.anchor` compatible) for crisp near contact shadows and wind-swayed
+  foliage.
+- **Cascades `1..N`** bake static casters (`GpuBatchedMesh3d`, terrain, `LampShadowMobility::Static | AnimatedStatic`,
+  `NoCpuCulling`) into persistent `Depth32Float` maps using a walk-padded orthographic box (`ROOM = 1.75`, `LEAST_ROOM =
+  64 m`), at most 1 cascade per frame (`BAKE = 32 + cascade` subviews). Each frame `lay_down_bakes` (`lay_down.wesl`,
+  `CompareFunction::Always`) blits the cached static depth into the cascade's depth slice before `per_view_shadow_pass`,
+  and the `LIVE = 16 + cascade` subview draws only dynamic movers (`SkinnedMesh`, `MeshMorphWeights`, `MovesInPlace`,
+  `DynamicShadowCaster`, `LampShadowMobility::Movable`) on top.
+- **No per-frame O(N) static scan:** static casters are gathered on demand only when a bake starts; invalidation watches
+  `StaticCastersChanged` AABBs and changed/removed static entities; `big_space` floating-origin shifts rebase cached cells
+  in place via `OriginShifts` (`clip_from_world_new = clip_from_world_old * Mat4::from_translation(-delta)`) with zero
+  rebakes; SH-44 truthful completeness waits for `lay_down`, specialized shadow pipelines, GPU preprocess pipelines/bind
+  groups, and `PendingShadowQueues` before committing a bake.
+- **Switch & exclusivity:** `shadow.sun.baked` (`bool = false`, `Lifetime::Live`, feature switch "Baked static sun
+  shadows", bound in `ShadowQualityPlugin`). While on, `cascade_hold::hold_far_cascades` yields cascades `>= 1` (keeping
+  `shadow.sun.anchor` on cascade 0); turning off calls `forget_shadows` and restores stock Bevy cascades cleanly.
+
 ## What Bevy 0.20 gives (read in `bevy_light-0.20.0` / `bevy_pbr-0.20.0`, 2026-10-19)
 
 - **Per light:** `PointLight::shadow_maps_enabled`, `shadow_depth_bias`, `shadow_normal_bias`,
@@ -448,15 +475,30 @@ Superseded by the shadow reset (2026-10-21); moved verbatim to [archive/shadows-
 
 ## Industry comparison
 
+Primary references:
+- Unreal Engine Virtual Shadow Maps static/dynamic caching: https://dev.epicgames.com/documentation/en-us/unreal-engine/virtual-shadow-maps-in-unreal-engine
+- Unity HDRP Cached Shadow Maps (mixed static + dynamic): https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.0/manual/Shadow-Caching.html
+- Renzora Engine cached static sun cascades (commit `0568699`, MIT): `renzora_lighting/src/baked/cells.rs:1` and `renzora_lighting/src/baked/render.rs:1`
+
 | Technique | Industry | Us | Verdict |
 |---|---|---|---|
 | Shadowed-light budget + fade | HDRP max shadows + fade distance; UE per-light fade; Clockwork | `PointShadowBudget`, importance, hysteresis, crossfade | **match** |
 | Selection by contribution incl. off-screen lights | Clockwork; HDRP (screen-size based) | `shadow_importance` on shown lights, in view or not | **match** |
-| Static caster caching | Doom 2016, HDRP mixed cached, UE cached shadows, Flax | `ol_shadow_cache_bevy` (auto mobility); Bevy still runs its per-face views | **GAP** (audit 2026-11-16): cache off in the game since 2026-10-21 (`POINT_SHADOW_CACHE = false`); vendored PRs #26149/#26161 only skip unchanged views (see "Reset B1 as built") |
-| Dynamic casters over cached copy | HDRP, UE, Clockwork (30 Hz) | `ol_shadow_cache_bevy` composites movers over the static copy; #26161 alone redraws whole cubes (see "Reset B1 as built") | **GAP**: no mover compositing in the game; 2 + 1 lights redraw per frame |
-| Atlas, per-light resolution | Doom, HDRP | one global cube size | **GAP (P2)**: slice 3 |
-| Moving sun without shimmer | Unity Time of Day `Light.UpdateInterval` (light moved less often than the sky); Fortnite VSM tolerates slow sun motion | light direction held until the sky turns > 0.1 deg (`sun_step`, "Sun direction step") | **match** (angle instead of a timer), awaiting owner SH-35 |
+| Static caster caching (lamps) | Doom 2016, HDRP mixed cached, UE cached shadows, Flax | 2D Static + Live Atlas (`ol_sky_bevy/src/local_shadows.rs`) | **match** |
+| Static caster caching (sun cascades) | UE VSM static cache, Insomniac CSM scrolling, Renzora `baked` | `shadow.sun.baked` (`ol_sky_bevy/src/baked_sun/`, cascades `1..N`, cascade 0 live) | **match** (opt-in, awaiting owner A/B) |
+| Atlas, per-light resolution | Doom, HDRP | 2D buddy-quadtree atlas with screen-size tiers (`ol_sky::shadow_atlas`) | **match** |
+| Moving sun without shimmer | Unity Time of Day `Light.UpdateInterval`; Fortnite VSM | light direction held until the sky turns > 0.1 deg (`sun_step`, "Sun direction step") | **match** |
 | Contact shadows for unshadowed lights | UE | sun and moon, 0.3 m; lamps on High and Ultra (`PointShadowBudget::contact_shadows`) | **differ**: engines use one key light, short ray |
+
+## Reuse check
+
+- **Bevy 0.20:** stock `DirectionalLight` cascades clear and redraw every static and dynamic caster every frame with no static/dynamic split or persistent cascade cache.
+- **Ported (MIT):** Renzora Engine (`commit 0568699`, `crates/renzora_lighting/src/baked/{mod.rs, cells.rs, casters.rs, render.rs, lay_down.wesl}`) is ported into `ol_sky::baked_sun` and `ol_sky_bevy::baked_sun` with zero vendored Bevy patches, adapted to Openlands' `GpuBatchedMesh3d`, `StaticCastersChanged`, `OriginShifts`, and SH-44 shadow completeness.
+
+## Owner
+
+- 2026-11-29 (SH-40/41, recorded above): owner preferred the temporal kernel ("so much better" / "definitely looks better") and kept far-cascade hold (SH-26) for its frame-time saving.
+- `shadow.sun.baked` defaults **off** (`false`, `Lifetime::Live`) pending owner visual verification and `ab shadow.sun.baked false,true` frame-time measurement in Balmora / Seyda Neen.
 
 ## Co-op
 

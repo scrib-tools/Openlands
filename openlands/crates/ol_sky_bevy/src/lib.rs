@@ -23,6 +23,7 @@
 //!   `shadow.lamp.atlas.enabled`): static layers kept, only what changed redrawn. Off: Bevy's cube maps.
 
 mod background;
+pub mod baked_sun;
 mod cascade_hold;
 mod caster_grid;
 mod cascades;
@@ -40,6 +41,7 @@ mod night;
 mod path;
 mod proxy;
 pub mod quality;
+pub mod reflection_probes;
 pub mod shadow_atlas;
 mod shadow_budget;
 mod sun_gate;
@@ -107,9 +109,10 @@ use ol_sky::{MediumScales, RenderPath, SkyClock, SkyLight, SkySettings, SkyState
 use ol_tunables::{AnyDef, Def, Group, Net, Scope, Source, Unit, def};
 use ol_tunables_bevy::TunablesAppExt;
 
+pub use baked_sun::{BakedSunShadows, BakedSunStats, DynamicShadowCaster};
 pub use cascade_hold::{bind_tunables as bind_cascade_hold_tunables, CascadeHoldStats, HeldSunCascades, MovesInPlace, SunCascadeHold};
 pub use cascades::{cascade_texel_sizes, CascadeSplits};
-pub use path::{GiActive, GiEnabled, GiSkipEmissive, NoRayTracing, RayTracingMesh, RayTracingSupport, RenderPathCamera};
+pub use path::{GiActive, GiEnabled, GiSkipEmissive, GiSkyOcclusionActive, NoRayTracing, RayTracingMesh, RayTracingSupport, RenderPathCamera};
 pub use lamp_common::{
     CarriedLight, LampCaptureWarmup, LampCapturesPending, LampEnclosure, LampFixture, LampShadowMobility, SpawnShadowBias,
 };
@@ -125,6 +128,7 @@ pub use env_refresh::EnvMapRefresh;
 pub use background::ExposedBackground;
 pub use exposure::{AutoExposureSupport, CameraEnclosureConfig, CameraExposureConfig, CameraPlace, CameraSkyShare, ExposureCut, ExposureReadout};
 pub use quality::{ShadowQualityPlugin, SunShadowQuality, ViewPrepassBase, ViewQuality, ViewQualityCamera, ViewQualityParam};
+pub use reflection_probes::{BakeProbe, LastProbeBake, ReflectionProbe, ReflectionProbePlugin};
 pub use shadow_atlas::{LampShadowAtlas, LampShadowAtlasReports};
 pub use sun_glare::{SunGlare, SunGlareSettings, SunGlow};
 pub use sun_gate::{ShadowGateState, SunLightOcclusion, SunShadowGateStats, SunShadowGating};
@@ -453,6 +457,9 @@ impl Plugin for SkyPlugin {
         if !app.is_plugin_added::<PointShadowPlugin>() {
             app.add_plugins(PointShadowPlugin);
         }
+        if !app.is_plugin_added::<ReflectionProbePlugin>() {
+            app.add_plugins(ReflectionProbePlugin);
+        }
         app.add_systems(FixedUpdate, advance_clock.in_set(SkySystems::Clock))
             .add_systems(
                 Update,
@@ -482,6 +489,7 @@ impl Plugin for SkyPlugin {
                 place_atmosphere.in_set(SkySystems::Origin).after(TransformSystems::Propagate),
             );
         cascade_hold::build(app);
+        baked_sun::build(app);
         sun_gate::build(app);
         sun_step::build(app);
         night::build(app);
@@ -498,6 +506,7 @@ impl Plugin for SkyPlugin {
 
     fn finish(&self, app: &mut App) {
         cascade_hold::finish(app);
+        baked_sun::finish(app);
         exposure::finish(app);
         night::finish(app);
         path::finish(app);

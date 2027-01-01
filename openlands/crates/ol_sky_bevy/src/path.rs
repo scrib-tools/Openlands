@@ -35,6 +35,13 @@ pub struct RayTracingSupport(pub bool);
 #[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct GiActive(pub bool);
 
+/// True while RT GI (`ol_gi_bevy`) is actively supplying 3D sky occlusion to the PBR shader
+/// (exterior `GiCascades` shown, not overridden by an interior `GiVolume`). Legacy 2.5D O1
+/// `sky_visibility` and `UndersideFrame` stand down while this is true so neither wastes GPU/CPU
+/// work when `pbr_functions.wesl` already uses RT GI sky occlusion.
+#[derive(Resource, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct GiSkyOcclusionActive(pub bool);
+
 /// The live switch of the dynamic probe GI (`ol_gi_bevy`; a console's `render.gi`). Present
 /// only while the GI can run (its plugin is added and the GPU has the ray-tracing features).
 /// False: volumes stay (and with them [`GiActive`]: the ray-traced scene is kept for a quick
@@ -98,6 +105,7 @@ pub(crate) struct PathSystems;
 pub(crate) fn build(app: &mut App) {
     app.init_resource::<RayTracingSupport>();
     app.init_resource::<GiActive>();
+    app.init_resource::<GiSkyOcclusionActive>();
     app.configure_sets(bevy_app::Update, PathSystems.in_set(crate::SkySystems::RenderPath));
     #[cfg(feature = "solari")]
     solari::build(app);
@@ -122,15 +130,18 @@ mod solari {
     use bevy_app::{App, Update};
     use std::collections::HashMap;
 
-    use bevy_asset::{AssetId, AssetMut, Assets, Handle};
+    use bevy_asset::{AssetEvent, AssetId, AssetMut, Assets, Handle};
     use bevy_camera::{Camera3d, CameraMainTextureUsages};
-    use bevy_color::LinearRgba;
+    use bevy_color::{ColorToComponents, LinearRgba};
     use bevy_core_pipeline::prepass::{
         DeferredPrepass, DeferredPrepassDoubleBuffer, DepthPrepass, DepthPrepassDoubleBuffer,
         MotionVectorPrepass,
     };
+    use bevy_ecs::message::MessageReader;
     use bevy_ecs::prelude::*;
     use bevy_ecs::system::EntityCommands;
+    use bevy_material::AlphaMode;
+    use bevy_math::Vec3;
     use bevy_mesh::Mesh3d;
     use bevy_pbr::{DefaultOpaqueRendererMethod, MeshMaterial3d, StandardMaterial};
     use bevy_render::RenderApp;
@@ -183,6 +194,20 @@ mod solari {
     /// is never rasterized and the mesh keeps its own look on screen.
     #[derive(Component, Clone, Copy, Debug)]
     pub(super) struct GiEmissiveProxy(Entity);
+
+    /// Whether a mesh using `material` should be mirrored into the ray-tracing TLAS.
+    ///
+    /// Opaque and alpha-tested surfaces (`Opaque`, `Mask`, `AlphaToCoverage`) always enter the TLAS
+    /// (masked materials use non-opaque BLASes with shader alpha testing). Translucent / blended
+    /// surfaces (glass windows, decals, additive flames) are excluded on the raster GI path so
+    /// sunlight and sky light pass freely through windows; on the full Solari ray-traced path,
+    /// only emissive blended surfaces stay so emissive flames/lamps remain light sources.
+    pub(super) fn should_trace_material(material: &StandardMaterial, raster: bool) -> bool {
+        match material.alpha_mode {
+            AlphaMode::Opaque | AlphaMode::Mask(_) | AlphaMode::AlphaToCoverage => true,
+            _ => !raster && material.emissive.to_vec3() != Vec3::ZERO,
+        }
+    }
 
     /// `material` without emission: what probe GI sees of a [`GiSkipEmissive`] mesh.
     pub(super) fn without_emission(material: &StandardMaterial) -> StandardMaterial {
@@ -518,6 +543,7 @@ mod solari {
         lights: Query<Option<&RenderLayers>, Or<(With<PointLight>, With<SpotLight>, With<DirectionalLight>)>>,
         mut seen: Local<Option<RenderLayers>>,
         mut materials: ResMut<Assets<StandardMaterial>>,
+        mut material_events: MessageReader<AssetEvent<StandardMaterial>>,
         mut stripped: Local<HashMap<AssetId<StandardMaterial>, Handle<StandardMaterial>>>,
         unmirrored: Query<
             (
@@ -536,18 +562,37 @@ mod solari {
             ),
         >,
         changed: Query<
-            (Entity, &InheritedVisibility, Option<&RenderLayers>, Option<&GiEmissiveProxy>),
+            (
+                Entity,
+                &MeshMaterial3d<StandardMaterial>,
+                &InheritedVisibility,
+                Option<&RenderLayers>,
+                Option<&GiEmissiveProxy>,
+            ),
             (
                 With<MirroredRayTracing>,
-                Or<(Changed<InheritedVisibility>, Changed<RenderLayers>)>,
+                Or<(
+                    Changed<InheritedVisibility>,
+                    Changed<RenderLayers>,
+                    Changed<MeshMaterial3d<StandardMaterial>>,
+                )>,
             ),
         >,
         flagged: Query<(Entity, Option<&GiEmissiveProxy>, Ref<GiSkipEmissive>), With<MirroredRayTracing>>,
         mirrored: Query<
-            (Entity, &InheritedVisibility, Option<&RenderLayers>, Option<&GiEmissiveProxy>),
+            (
+                Entity,
+                &MeshMaterial3d<StandardMaterial>,
+                &InheritedVisibility,
+                Option<&RenderLayers>,
+                Option<&GiEmissiveProxy>,
+            ),
             With<MirroredRayTracing>,
         >,
     ) {
+        let material_changed = material_events
+            .read()
+            .any(|e| matches!(e, AssetEvent::Modified { .. } | AssetEvent::Removed { .. }));
         let wanted = active.0 == RenderPath::RayTraced || gi.0;
         if wanted && options.auto_ray_tracing_meshes {
             let view = super::scene_layers(super::camera_layers(cameras.iter()), lights.iter());
@@ -555,6 +600,12 @@ mod solari {
             let raster = active.0 != RenderPath::RayTraced;
             for (entity, mesh, variant, material, skip, visibility, layers) in &unmirrored {
                 if visibility.get() && super::traced_by(&view, layers) {
+                    let Some(mat) = materials.get(&material.0) else {
+                        continue;
+                    };
+                    if !should_trace_material(mat, raster) {
+                        continue;
+                    }
                     let mesh = variant.map_or(&mesh.0, |v| &v.0).clone();
                     mirror_one(
                         &mut commands,
@@ -567,19 +618,25 @@ mod solari {
                     );
                 }
             }
-            let leaving = |(entity, visibility, layers, proxy): (
+            let leaving = |(entity, material, visibility, layers, proxy): (
                 Entity,
+                &MeshMaterial3d<StandardMaterial>,
                 &InheritedVisibility,
                 Option<&RenderLayers>,
                 Option<&GiEmissiveProxy>,
             )| {
-                (!visibility.get() || !super::traced_by(&view, layers)).then_some((entity, proxy.copied()))
+                let traceable = materials
+                    .get(&material.0)
+                    .is_some_and(|m| should_trace_material(m, raster));
+                (!visibility.get() || !super::traced_by(&view, layers) || !traceable)
+                    .then_some((entity, proxy.copied()))
             };
-            let mut gone: Vec<(Entity, Option<GiEmissiveProxy>)> = if view_changed {
-                mirrored.iter().filter_map(leaving).collect()
-            } else {
-                changed.iter().filter_map(leaving).collect()
-            };
+            let mut gone: Vec<(Entity, Option<GiEmissiveProxy>)> =
+                if view_changed || active.is_changed() || material_changed {
+                    mirrored.iter().filter_map(leaving).collect()
+                } else {
+                    changed.iter().filter_map(leaving).collect()
+                };
             // Re-mirror flagged meshes whose rule changed: the path switched
             // (proxy on raster, own material on Solari) or the flag is new.
             gone.extend(
@@ -594,7 +651,7 @@ mod solari {
             *seen = Some(view);
         } else if active.is_changed() || options.is_changed() || gi.is_changed() {
             *seen = None;
-            for (entity, _, _, proxy) in &mirrored {
+            for (entity, _, _, _, proxy) in &mirrored {
                 unmirror(&mut commands, entity, proxy);
             }
         }
@@ -711,6 +768,93 @@ mod solari {
             let (new, kept) = trace(&mut world);
             assert_eq!(kept.len(), 2);
             assert!(kept.contains(&stays) && kept.contains(&new) && !kept.contains(&goes));
+        }
+
+        #[test]
+        fn should_trace_material_excludes_glass_on_raster_and_keeps_opaque_and_mask() {
+            let opaque = StandardMaterial { alpha_mode: AlphaMode::Opaque, ..Default::default() };
+            let mask = StandardMaterial { alpha_mode: AlphaMode::Mask(0.5), ..Default::default() };
+            let a2c = StandardMaterial { alpha_mode: AlphaMode::AlphaToCoverage, ..Default::default() };
+            let glass = StandardMaterial { alpha_mode: AlphaMode::Blend, ..Default::default() };
+            let premul = StandardMaterial { alpha_mode: AlphaMode::Premultiplied, ..Default::default() };
+            let add = StandardMaterial { alpha_mode: AlphaMode::Add, ..Default::default() };
+            let mul = StandardMaterial { alpha_mode: AlphaMode::Multiply, ..Default::default() };
+            let emissive_blend = StandardMaterial {
+                alpha_mode: AlphaMode::Blend,
+                emissive: LinearRgba::rgb(4.0, 2.0, 0.5),
+                ..Default::default()
+            };
+
+            for m in [&opaque, &mask, &a2c] {
+                assert!(should_trace_material(m, true));
+                assert!(should_trace_material(m, false));
+            }
+            for m in [&glass, &premul, &add, &mul] {
+                assert!(!should_trace_material(m, true));
+                assert!(!should_trace_material(m, false));
+            }
+            assert!(!should_trace_material(&emissive_blend, true), "raster GI skips blended even if emissive");
+            assert!(should_trace_material(&emissive_blend, false), "full ray-traced path keeps emissive blend");
+        }
+
+        #[test]
+        fn mirror_meshes_skips_blend_on_raster_and_unmirrors_on_material_or_path_change() {
+            let mut app = App::new();
+            app.init_resource::<Assets<StandardMaterial>>()
+                .init_resource::<Messages<AssetEvent<StandardMaterial>>>()
+                .insert_resource(ActiveRenderPath(RenderPath::Raster))
+                .insert_resource(SkyRenderOptions::default())
+                .insert_resource(GiActive(true))
+                .add_systems(Update, mirror_meshes);
+
+            let world = app.world_mut();
+            world.spawn(RenderPathCamera);
+            let mut mats = world.resource_mut::<Assets<StandardMaterial>>();
+            let opaque_h = mats.add(StandardMaterial { alpha_mode: AlphaMode::Opaque, ..Default::default() });
+            let mask_h = mats.add(StandardMaterial { alpha_mode: AlphaMode::Mask(0.5), ..Default::default() });
+            let glass_h = mats.add(StandardMaterial { alpha_mode: AlphaMode::Blend, ..Default::default() });
+            let glow_glass_h = mats.add(StandardMaterial {
+                alpha_mode: AlphaMode::Blend,
+                emissive: LinearRgba::rgb(5.0, 3.0, 1.0),
+                ..Default::default()
+            });
+
+            let spawn = |world: &mut World, mat: Handle<StandardMaterial>| {
+                world.spawn((Mesh3d(Handle::default()), MeshMaterial3d(mat), InheritedVisibility::VISIBLE)).id()
+            };
+            let e_opaque = spawn(world, opaque_h.clone());
+            let e_mask = spawn(world, mask_h);
+            let e_glass = spawn(world, glass_h);
+            let e_glow_glass = spawn(world, glow_glass_h);
+
+            app.update();
+            assert!(app.world().get::<MirroredRayTracing>(e_opaque).is_some());
+            assert!(app.world().get::<MirroredRayTracing>(e_mask).is_some());
+            assert!(app.world().get::<MirroredRayTracing>(e_glass).is_none());
+            assert!(app.world().get::<MirroredRayTracing>(e_glow_glass).is_none());
+
+            // Switching to RayTraced mirrors emissive Blend while plain glass stays out.
+            app.world_mut().resource_mut::<ActiveRenderPath>().0 = RenderPath::RayTraced;
+            app.update();
+            assert!(app.world().get::<MirroredRayTracing>(e_glow_glass).is_some());
+            assert!(app.world().get::<MirroredRayTracing>(e_glass).is_none());
+
+            // Switching back to Raster unmirrors emissive Blend.
+            app.world_mut().resource_mut::<ActiveRenderPath>().0 = RenderPath::Raster;
+            app.update();
+            assert!(app.world().get::<MirroredRayTracing>(e_glow_glass).is_none());
+
+            // Modifying an opaque material to Blend unmirrors it on the next frame.
+            app.world_mut()
+                .resource_mut::<Assets<StandardMaterial>>()
+                .get_mut(&opaque_h)
+                .unwrap()
+                .alpha_mode = AlphaMode::Blend;
+            app.world_mut()
+                .resource_mut::<Messages<AssetEvent<StandardMaterial>>>()
+                .write(AssetEvent::Modified { id: opaque_h.id() });
+            app.update();
+            assert!(app.world().get::<MirroredRayTracing>(e_opaque).is_none());
         }
     }
 }

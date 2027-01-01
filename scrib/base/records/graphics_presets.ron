@@ -66,7 +66,7 @@
         "shadow.sun.soft": false, "shadow.sun.soft_size_texels": 10.0, "shadow.filter": "hardware",
       },
       "medium": {
-        "shadow.lamp.count": 48, "shadow.lamp.map_size_px": 512, "shadow.lamp.contact": false, "shadow.lamp.atlas.static_size_px": 4096,
+        "shadow.lamp.count": 24, "shadow.lamp.map_size_px": 512, "shadow.lamp.contact": false, "shadow.lamp.atlas.static_size_px": 4096,
         "shadow.contact": true, "shadow.contact.steps": 8, "shadow.contact.thickness_m": 0.1, "shadow.contact.length_m": 0.3,
         "shadow.sun.cascades": 3, "shadow.sun.distance_m": 190.0, "shadow.sun.split_lambda": 0.8, "shadow.sun.overlap": 0.15,
         "shadow.sun.soft": false, "shadow.sun.soft_size_texels": 10.0, "shadow.filter": "auto",
@@ -99,7 +99,7 @@
         "shadow.lamp.atlas.static_size_px": "guess: no lamp shadows at count 0, so the smallest lamp atlas (4 MB)",
       },
       "medium": {
-        "shadow.lamp.count": "industry + owner 2026-11-30 (far census shadows appeared only up close: 16 of 26 lamps held a map): every lamp inside the fade distance holds one, the 4096 atlas fits them by shrinking all tiles together (URP/HDRP rescale; Godot's default 4096 atlas holds 88 shadows in smaller slots for farther lights, lights_and_shadows); 16 vs 48 lamps measured no ms difference (ledger shadows 2026-11-22); the atlas cap (shadow.lamp.atlas.max_lamps 48)",
+        "shadow.lamp.count": "spec: openlands/docs/specs/frame-budget.md §2: 24 lamps in the 4096^2 atlas keeps clean tile resolution on Medium (half of High's 48 in 8192^2)",
         "shadow.lamp.atlas.static_size_px": "industry: HDRP and Godot default local-light atlas 4096 (Shadows-in-HDRP; Godot lights_and_shadows)",
       },
       "high": {
@@ -116,21 +116,35 @@
   )),
 
   // Lighting: GTAO 1x2 / 2x2 / 3x3 on Medium / High / Ultra (ledger shadows 2026-10-21, ~0.9 ms at
-  // 1440p High); the probe GI on High and Ultra (gi.md slice 1).
+  // 1440p High); the probe GI on High and Ultra (gi.md slice 1); sky-visibility march resolution
+  // divisor 4 on Extremely low..Medium, 2 on High (default), 1 on Ultra (`frame-budget.md` §2).
   define(kind: "ol.tunable_preset", id: "sg.lighting", value: (
     driver: "sg.lighting",
-    source: "measured: docs/ledger/shadows.md 2026-10-21 (GTAO per level); gi.md slice 1",
+    source: "measured: docs/ledger/shadows.md 2026-10-21 (GTAO per level); gi.md slice 1; docs/ledger/perf.md 2026-12-14 (sky visibility divisor)",
     levels: {
-      "extremely_low": { "render.ssao.quality": "off", "render.gi.probes": false },
-      "low": { "render.ssao.quality": "off", "render.gi.probes": false },
-      "medium": { "render.ssao.quality": "low", "render.gi.probes": false },
-      "high": { "render.ssao.quality": "medium", "render.gi.probes": true },
-      "ultra": { "render.ssao.quality": "high", "render.gi.probes": true },
+      "extremely_low": { "render.ssao.quality": "off", "render.gi.probes": false, "gi.sky.resolution_divisor": 4 },
+      "low": { "render.ssao.quality": "off", "render.gi.probes": false, "gi.sky.resolution_divisor": 4 },
+      "medium": { "render.ssao.quality": "low", "render.gi.probes": false, "gi.sky.resolution_divisor": 4 },
+      "high": { "render.ssao.quality": "medium", "render.gi.probes": true, "gi.sky.resolution_divisor": 2 },
+      "ultra": { "render.ssao.quality": "high", "render.gi.probes": true, "gi.sky.resolution_divisor": 1 },
     },
     sources: {
       "extremely_low": {
         "render.ssao.quality": "industry: UE sg.PostProcessQuality 0 (r.AmbientOcclusionLevels 0); Low already off",
         "render.gi.probes": "industry: UE sg.GlobalIlluminationQuality 0 (no dynamic GI); Low already off",
+        "gi.sky.resolution_divisor": "measured: openlands/docs/specs/frame-budget.md §2 & docs/ledger/perf.md:19,23: quarter-res march (divisor 4) saves ~0.38-0.60 ms GPU",
+      },
+      "low": {
+        "gi.sky.resolution_divisor": "measured: openlands/docs/specs/frame-budget.md §2 & docs/ledger/perf.md:19,23: quarter-res march (divisor 4)",
+      },
+      "medium": {
+        "gi.sky.resolution_divisor": "measured: openlands/docs/specs/frame-budget.md §2 & docs/ledger/perf.md:19,23: quarter-res march (divisor 4) saves ~0.38-0.60 ms GPU on Medium",
+      },
+      "high": {
+        "gi.sky.resolution_divisor": "default: half-res march (divisor 2, unchanged on High)",
+      },
+      "ultra": {
+        "gi.sky.resolution_divisor": "full-res march (divisor 1, upper bound of gi.sky.resolution_divisor)",
       },
     },
   )),
@@ -260,17 +274,40 @@
     },
   )),
 
-  // Sky: the clouds' weather map per sample on High and Ultra (weather.md, distant weather).
+  // Sky: weather map per sample on High/Ultra (weather.md), plus cloud raymarch steps and
+  // sun-visibility ray samples scaled per level (`openlands/docs/specs/frame-budget.md` §2).
   define(kind: "ol.tunable_preset", id: "sg.sky", value: (
     driver: "sg.sky",
-    source: "industry: weather.md (distant weather)",
+    source: "industry: weather.md (distant weather); measured: openlands/docs/specs/frame-budget.md §2 & docs/ledger/perf.md:23",
     levels: {
-      "extremely_low": { "sky.clouds.map_per_sample": false },
-      "low": { "sky.clouds.map_per_sample": false },
-      "medium": { "sky.clouds.map_per_sample": false },
-      "high": { "sky.clouds.map_per_sample": true },
-      "ultra": { "sky.clouds.map_per_sample": true },
+      "extremely_low": { "sky.clouds.map_per_sample": false, "sky.clouds.march.steps": 48, "sky.sun_vis.samples": 4 },
+      "low": { "sky.clouds.map_per_sample": false, "sky.clouds.march.steps": 48, "sky.sun_vis.samples": 6 },
+      "medium": { "sky.clouds.map_per_sample": false, "sky.clouds.march.steps": 64, "sky.sun_vis.samples": 8 },
+      "high": { "sky.clouds.map_per_sample": true, "sky.clouds.march.steps": 120, "sky.sun_vis.samples": 16 },
+      "ultra": { "sky.clouds.map_per_sample": true, "sky.clouds.march.steps": 150, "sky.sun_vis.samples": 24 },
     },
-    sources: { "extremely_low": { "sky.clouds.map_per_sample": "guess: the lowest cloud sampling there is (as Low)" } },
+    sources: {
+      "extremely_low": {
+        "sky.clouds.map_per_sample": "guess: the lowest cloud sampling there is (as Low)",
+        "sky.clouds.march.steps": "reference: openlands/docs/specs/frame-budget.md §2 & ol_atmos_bevy light2.rs (Low/Extremely low floor 48)",
+        "sky.sun_vis.samples": "spec: openlands/docs/specs/frame-budget.md §2: half of Medium's 8 samples for weak GPUs",
+      },
+      "low": {
+        "sky.clouds.march.steps": "reference: ol_atmos_bevy light2.rs Low 48",
+        "sky.sun_vis.samples": "spec: openlands/docs/specs/frame-budget.md §2: below Medium's 8 samples",
+      },
+      "medium": {
+        "sky.clouds.march.steps": "measured: openlands/docs/specs/frame-budget.md §2 & docs/ledger/perf.md:23 (64 steps saves ~0.14 ms GPU at High)",
+        "sky.sun_vis.samples": "measured: openlands/docs/specs/frame-budget.md §2 & docs/ledger/perf.md:23 (8 samples saves ~0.14 ms GPU at High)",
+      },
+      "high": {
+        "sky.clouds.march.steps": "default: 120 steps (unchanged on High)",
+        "sky.sun_vis.samples": "default: 16 samples (unchanged on High)",
+      },
+      "ultra": {
+        "sky.clouds.march.steps": "reference: ol_atmos_bevy light2.rs Ultra 150",
+        "sky.sun_vis.samples": "spec: openlands/docs/specs/frame-budget.md §2: 1.5x High's 16 samples for finer shaft stability on Ultra",
+      },
+    },
   )),
 ]

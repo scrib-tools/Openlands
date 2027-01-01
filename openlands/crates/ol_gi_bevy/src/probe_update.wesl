@@ -66,6 +66,21 @@ var<workgroup> wg_probe_has_vis_history: u32;
 var<workgroup> wg_probe_has_state_history: u32;
 var<workgroup> wg_retrace: u32;
 
+// Largest radiance stored in rgba16float irradiance atlas (clamp finite peaks, never zero them).
+// tunables: const (format range)
+const MAX_PROBE_RADIANCE: f32 = 60000.0;
+
+fn sanitize_probe_radiance(c: vec3<f32>) -> vec3<f32> {
+    let finite = vec3(
+        select(0.0, c.r, (bitcast<u32>(c.r) & 0x7fffffffu) < 0x7f800000u),
+        select(0.0, c.g, (bitcast<u32>(c.g) & 0x7fffffffu) < 0x7f800000u),
+        select(0.0, c.b, (bitcast<u32>(c.b) & 0x7fffffffu) < 0x7f800000u),
+    );
+    let clamped = max(finite, vec3(0.0));
+    let peak = max(clamped.r, max(clamped.g, clamped.b));
+    return select(clamped, clamped * (MAX_PROBE_RADIANCE / peak), peak > MAX_PROBE_RADIANCE);
+}
+
 fn slot_coord(index: u32, d: vec3<u32>) -> vec3<u32> {
     return vec3(index % d.x, (index / d.x) % d.y, index / (d.x * d.y));
 }
@@ -172,11 +187,7 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
         let dir = select(normalize(rotation * raw_dir), raw_dir, r < fixed_rays);
         sample_dirs[r] = dir;
         let res = incoming(probe_pos, dir, (gi.counts.w & FLAG_BOUNCE) != 0u);
-        var radiance = res.radiance;
-        if !all(radiance == radiance) || any(abs(radiance) > vec3(65000.0)) {
-            radiance = vec3(0.0);
-        }
-        sample_radiance[r] = radiance;
+        sample_radiance[r] = sanitize_probe_radiance(res.radiance);
         // Keep true clamped hit distance even on backface hits so single-sided hangings/furniture
         // never poison active room probes with fake 0 m walls.
         sample_distance[r] = clamp(res.distance, 0.0, max_distance);
@@ -288,11 +299,7 @@ fn update(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_ind
             let dir = select(normalize(rotation * raw_dir), raw_dir, r < fixed_rays);
             sample_dirs[r] = dir;
             let res = incoming(moved_pos, dir, (gi.counts.w & FLAG_BOUNCE) != 0u);
-            var radiance = res.radiance;
-            if !all(radiance == radiance) || any(abs(radiance) > vec3(65000.0)) {
-                radiance = vec3(0.0);
-            }
-            sample_radiance[r] = radiance;
+            sample_radiance[r] = sanitize_probe_radiance(res.radiance);
             sample_distance[r] = clamp(res.distance, 0.0, max_distance);
             sample_raw_dist[r] = res.distance;
             sample_sky[r] = select(0.0, 1.0, res.is_sky);

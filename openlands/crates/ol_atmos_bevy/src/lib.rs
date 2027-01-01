@@ -69,7 +69,7 @@ pub use far_shadow::{
 };
 pub use env_clouds::{EnvClouds, CLOUDS_ENV, CLOUDS_ENV_FLAT_SHARE, CLOUDS_ENV_SIZE, CLOUDS_ENV_STEPS, CLOUDS_ENV_SWITCH};
 pub use fog_translucents::{FogTranslucentsPlugin, SourceStandardMaterial};
-pub use light2::{CloudLight2, AMBIENT_SCALE, CREASE, SUN_SCALE};
+pub use light2::{CloudLight2, AMBIENT_SCALE, CREASE, MARCH_STEPS, SUN_SCALE};
 pub use forms::{CloudForms, DrawnForms, DrawnOwnForms, FormsState, FORMS, FORMS_CELL, FORMS_FILL, FORMS_SUN};
 pub use shape2::{
     v2_bound, CloudShape2, CURL_M, EROSION, EXTINCTION, FINE_AMOUNT, FINE_TILE, MID_AMOUNT, MID_TILE, ROUGHNESS, SHAPE_TILE,
@@ -118,7 +118,7 @@ pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &FORMS_SUN,
     &light2::LIGHT_STEPS,
     &SUN_SCALE,
-    &light2::MARCH_STEPS,
+    &MARCH_STEPS,
     &light2::LIGHT_LOD,
     &light2::LIGHT_STEP0,
     &light2::LIGHT_ERODED,

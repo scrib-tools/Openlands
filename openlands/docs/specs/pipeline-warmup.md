@@ -191,14 +191,14 @@ vendored `bevy_solari` now creates them for the first ray-traced view (BG-230).
     mkw-recomp `426f211` (Windows, RTX 4050) 187 s to 33 s, but a file made earlier missed until it was made again; SleglJan/vk-pipeline-cache-repro: a
     200-entry file hit only for some entries. Nobody measured a **full** one. bevy#19809 is stale.
   - **Keep it if** a start with a full GLCache gains 10 % or more of the `driver` sum; else it stays off and the ledger says so.
-- **Persisting translated modules** (skip WESL and naga's front end on later launches), design of 2026-12-31, not built: keep naga's
-  **checked module** (`naga::Module` + `ModuleInfo`, both serialisable) on disk, not SPIR-V. There is no SPIR-V of a module to keep: wgpu-hal
-  sets `SEPARATE_ENTRY_POINTS` for every adapter (`vendor/wgpu-hal/src/vulkan/adapter.rs:2299`), so SPIR-V is written per stage when a
-  pipeline is made (`vulkan/device.rs:1869`, `:770`), from the layout's bindings, the constants and the zero-initialisation switch; its time is in
-  `driver`, not `front`. Passthrough would also lose wgpu's reflection. With the checked module, wgpu writes the SPIR-V as today: bounds
-  checks, zeroed workgroup memory, automatic layouts and binding remapping stay. A dev build (`InstanceFlags::DEBUG`) puts source lines into the
-  SPIR-V, so its files carry the source and the statements' spans too, or the driver would see another program. The key covers every
-  source that went in, defs, device features and the versions of wesl, naga and wgpu with our patches. Row W8.
+- **Composed-shader disk cache (W8, built 2027-01-01, on by default: `stream.warmup.shader_cache`, `stream.warmup.shader_cache_max_mib` = 128):**
+  skips WESL parsing and linking on warm starts by persisting composed WGSL and each linked module's 128-bit FNV-1a content hash
+  in `<store>/gpu/composed-shaders.bin` (`ol_world::shader_cache`, `OLSHDC\x00\x01`, `blake3` payload digest, atomic `.tmp` + rename,
+  size-cap reset, eviction after 40 unused runs). Hooked into vendored `bevy_shader` `W2a` `ShaderJob::compile` (outside the shader-cache
+  lock, ported from Oxide `0f3f098`): every `(module_name, hash)` recorded in `Composed::modules` is verified against the live shader
+  library before accepting a hit, so hot reloads and un-imported package-qualified references never return stale WGSL, and dependency
+  links stay intact. Wired by `ol_world_bevy::ComposedShaderCachePlugin` alongside `DriverCachePlugin` in `mw_exterior_bevy`.
+  Persisting checked `naga::Module` + `ModuleInfo` remains a possible follow-up if naga validation still dominates after WESL is cached.
 - **What a start waits for (saved start logs, 2026-12-30 and 31; ledger perf.md):** the driver is half of it or more (35 to 413 s summed over
   threads, the front end 40 to 50 s), so W5 comes before W8.
 - **Pipeline libraries (VK_EXT_graphics_pipeline_library, fast link)**: vertex / fragment / output parts compiled

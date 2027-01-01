@@ -651,3 +651,153 @@ fn terrain_surface(
     out.probe = probe;
     return out;
 }
+
+/// Evaluates the non-cliff ground layers for an RVT page bake (`rvt/page_render.wesl`):
+/// hex-tiling, 4-layer height-blending, macro tint, macro variation, and curvature crevices.
+/// Cliff rock is intentionally omitted so steep slopes stay live with triplanar projection.
+fn terrain_surface_ground(
+    xz: vec2<f32>,
+    wpos: vec3<f32>,
+    dpx: vec3<f32>,
+    dpy: vec3<f32>,
+    n_geo: vec3<f32>,
+    dist: f32,
+    lod: f32,
+    shade: ShadeLevels,
+) -> TerrainSurface {
+    let wxz = wpos.xz;
+    let macro_c = macro_albedo(xz);
+    let variation = macro_variation(wxz);
+    let raw = (debug_flags() & DEBUG_RAW_LAYERS) != 0u;
+
+    var albedo = select(vec3<f32>(0.3), macro_c.rgb, macro_c.a > 0.0);
+    var roughness = 0.85;
+    var ao = 1.0;
+    var n = n_geo;
+    var height = 0.5;
+
+    let detail = pf(P_DETAIL);
+    let near = (1.0 - smoothstep(0.7 * detail.x, detail.x, dist)) * layer_edge_fade(xz);
+    if near > 0.0 {
+        let s = splat_at(xz);
+        if s.valid {
+            var hw = vec4<f32>(-1e9);
+            var mean = vec3<f32>(0.0);
+            var tops: array<LayerSample, 4>;
+            for (var k = 0; k < 4; k += 1) {
+                let w = s.weights[k];
+                if w > 0.0 {
+                    tops[k] = layer_top(s.ids[k], wpos, dpx, dpy);
+                    hw[k] = tops[k].albedo_height.a + w;
+                    mean += w * layer_mean(s.ids[k]).rgb;
+                }
+            }
+            let top = max(max(hw.x, hw.y), max(hw.z, hw.w)) - detail.y;
+            let b = max(hw - vec4<f32>(top), vec4<f32>(0.0));
+            let bw = b / max(b.x + b.y + b.z + b.w, 1e-5);
+            var a = vec3<f32>(0.0);
+            var surface = vec2<f32>(0.0);
+            var nb = vec3<f32>(0.0);
+            var h = 0.0;
+            for (var k = 0; k < 4; k += 1) {
+                if bw[k] > 0.0 {
+                    let l = sample_layer(s.ids[k], tops[k], wpos, dpx, dpy, n_geo, 0.0);
+                    a += bw[k] * l.albedo_height.rgb;
+                    surface += bw[k] * l.surface;
+                    nb += bw[k] * l.normal;
+                    h += bw[k] * l.albedo_height.a;
+                }
+            }
+            var tint = vec3<f32>(1.0);
+            if macro_c.a > 0.0 && !raw {
+                tint = clamp(macro_c.rgb / max(mean, vec3<f32>(0.01)), vec3<f32>(0.0), vec3<f32>(4.0));
+            }
+            albedo = mix(albedo, a * tint, near);
+            roughness = mix(roughness, surface.y, near);
+            ao = mix(1.0, surface.x, near);
+            n = normalize(mix(n_geo, normalize(nb), near));
+            height = mix(height, h, near);
+        }
+    }
+    if !raw {
+        albedo *= variation;
+        let crev_k = pf(P_CLIFF).z;
+        if crev_k > 0.0 {
+            let curv = terrain_curvature(xz, lod, shade);
+            let dark = saturate(curv * 2.5);
+            let lip = saturate(-curv * 2.5);
+            albedo *= (1.0 - crev_k * dark) * (1.0 + 0.12 * crev_k * lip);
+            ao *= 1.0 - 0.5 * crev_k * dark;
+        }
+    }
+
+    var out: TerrainSurface;
+    out.albedo = albedo;
+    out.roughness = roughness;
+    out.ao = ao;
+    out.n = n;
+    out.height = height;
+    out.relief = height;
+    out.sand = 0.0;
+    out.probe = vec4<f32>(0.0);
+    return out;
+}
+
+/// Live triplanar cliff rock overlay applied over an RVT ground sample whenever `cliff_w > 0.01`.
+/// Uses the RVT's packed `height` channel so rock ribs still height-blend cleanly through soil/grass.
+fn terrain_cliff_overlay(
+    base: TerrainSurface,
+    xz: vec2<f32>,
+    wpos: vec3<f32>,
+    dpx: vec3<f32>,
+    dpy: vec3<f32>,
+    n_geo: vec3<f32>,
+    n_proj: vec3<f32>,
+    dist: f32,
+) -> TerrainSurface {
+    let cliff_f = pf(P_CLIFF);
+    let cliff_layer = params[P_CLIFF].w;
+    if cliff_layer >= params[P_VALID].w {
+        return base;
+    }
+    let cliff_w = 1.0 - smoothstep(cliff_f.y, cliff_f.x, n_geo.y);
+    if cliff_w <= 0.01 {
+        return base;
+    }
+    let detail = pf(P_DETAIL);
+    let raw = (debug_flags() & DEBUG_RAW_LAYERS) != 0u;
+    let macro_c = macro_albedo(xz);
+    let strata = cliff_strata_mod(wpos);
+    let variation = select(vec3<f32>(1.0), macro_variation(wpos.xz), !raw);
+    let near = (1.0 - smoothstep(0.7 * detail.x, detail.x, dist)) * layer_edge_fade(xz);
+
+    var out = base;
+    if near > 0.0 {
+        let rock = sample_layer_triplanar(cliff_layer, wpos, dpx, dpy, n_proj, n_geo);
+        var rock_albedo = rock.albedo_height.rgb * strata;
+        if macro_c.a > 0.0 && !raw {
+            let rock_mean = layer_mean(cliff_layer).rgb;
+            let region_tint = clamp(macro_c.rgb / max(rock_mean, vec3<f32>(0.05)), vec3<f32>(0.55), vec3<f32>(1.35));
+            rock_albedo *= mix(vec3<f32>(1.0), region_tint, 0.45);
+        }
+        rock_albedo *= variation;
+        let hg = base.height + (1.0 - cliff_w);
+        let hr = rock.albedo_height.a + cliff_w;
+        let htop = max(hg, hr) - detail.y;
+        let bg = max(hg - htop, 0.0);
+        let br = max(hr - htop, 0.0);
+        let rw = (br / max(bg + br, 1e-5)) * near;
+        out.albedo = mix(out.albedo, rock_albedo, rw);
+        out.roughness = mix(out.roughness, rock.surface.y, rw);
+        out.ao = mix(out.ao, rock.surface.x, rw);
+        out.n = normalize(mix(out.n, rock.normal, rw));
+        out.height = mix(out.height, rock.albedo_height.a, rw);
+        out.relief = out.height;
+    } else if !raw {
+        let rock_mean = layer_mean(cliff_layer).rgb;
+        let region_tint = clamp(out.albedo / max(rock_mean, vec3<f32>(0.05)), vec3<f32>(0.55), vec3<f32>(1.35));
+        let far_rock = rock_mean * mix(vec3<f32>(1.0), region_tint, 0.45) * strata * variation;
+        out.albedo = mix(out.albedo, far_rock, cliff_w);
+    }
+    return out;
+}

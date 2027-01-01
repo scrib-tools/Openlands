@@ -23,7 +23,7 @@ use std::collections::HashMap;
 
 use bevy_app::{App, PostUpdate};
 use bevy_asset::{load_embedded_asset, Handle};
-use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
+use bevy_core_pipeline::schedule::Core3d;
 use bevy_core_pipeline::FullscreenShader;
 use bevy_ecs::prelude::*;
 use bevy_math::{Vec3, Vec4};
@@ -192,12 +192,13 @@ pub(crate) fn build(app: &mut App) {
         .init_resource::<LensClock>()
         .add_systems(PostUpdate, update_lens.after(WaterSystems::Medium).before(WaterSystems::Drive));
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+    ol_render_order_bevy::configure_frame_stages(render_app);
     render_app
         .init_resource::<LensPipelineIds>()
         .add_systems(ExtractSchedule, extract)
         .add_systems(RenderStartup, bevy_render::init_gpu_resource::<LensPipeline>)
         .add_systems(Render, (queue.in_set(RenderSystems::Queue), prepare.after(crate::render::prepare_underwater).in_set(RenderSystems::PrepareBindGroups)))
-        .add_systems(Core3d, lens_pass.after(Core3dSystems::EarlyPostProcess).before(Core3dSystems::PostProcess));
+        .add_systems(Core3d, lens_pass.in_set(ol_render_order_bevy::FrameStage::Lens));
 }
 
 /// A [`LensUniform`] on every water camera's render entity whose lens is wet ([`LensUniform::of`]) or that

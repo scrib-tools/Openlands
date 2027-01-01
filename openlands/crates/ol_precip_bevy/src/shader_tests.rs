@@ -109,3 +109,31 @@ fn precipitation_shader_compiles_and_exposes_its_colour() {
     // A drop asks four texels of the roof map: one alone let rain in through seams.
     assert!(src.contains("i < 4") && src.contains("top = max(top, textureLoad(occ_map, texel, 0))"));
 }
+
+/// RO-6 reactive mask entry point (`precip.wesl` `fn reactive`) compiles behind `PRECIP_REACTIVE`
+/// while leaving a single `@fragment` entry point in each variant for `entry_point: None` pipelines.
+#[test]
+fn precipitation_reactive_mask_entry_point_compiles() {
+    let default_wgsl = compile(&[]).unwrap_or_else(|e| panic!("{e}"));
+    let default_parsed = naga::front::wgsl::parse_str(&default_wgsl).expect("default wgsl parses");
+    assert_eq!(
+        default_parsed.entry_points.iter().filter(|ep| ep.stage == naga::ShaderStage::Fragment).count(),
+        1,
+        "default precip.wesl variant must have exactly 1 @fragment entry point"
+    );
+
+    let wgsl = compile(&["PRECIP_REACTIVE"]).unwrap_or_else(|e| panic!("{e}"));
+    let parsed = naga::front::wgsl::parse_str(&wgsl).expect("reactive wgsl parses");
+    assert_eq!(
+        parsed.entry_points.iter().filter(|ep| ep.stage == naga::ShaderStage::Fragment).count(),
+        1,
+        "PRECIP_REACTIVE variant must have exactly 1 @fragment entry point"
+    );
+    assert!(
+        parsed.entry_points.iter().any(|ep| ep.name == "reactive" && ep.stage == naga::ShaderStage::Fragment),
+        "precip.wesl exports @fragment fn reactive under PRECIP_REACTIVE"
+    );
+    let src = include_str!("shaders/precip.wesl");
+    assert!(src.contains("fn reactive(in: VertexOutput) -> @location(0) f32"));
+    assert!(src.contains("return saturate(alpha * 4.0);"));
+}

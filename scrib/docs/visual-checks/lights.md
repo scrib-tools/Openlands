@@ -16,18 +16,19 @@ Open visual checks: lighting, night exposure, lamp light (LT-*, LM-*). Index and
   gate left the 8 round lamps without shadows (computed, not measured); since then the scene sets `shadow.lamp.day_gate=false`. The GI is under review; no fix before it.
 - New GI (`gi.gather.enabled`), first look, owner 2026-12-31, High: **leaks PASS** ("indeed there are no leaks anymore"); **grain FAIL**: bright specks where turning or moving reveals new surfaces, gone after a moment. Cause: the port left out two parts of Renzora's filter (`suppress_speck`, the wider blur below 4 frames of history). Walking, standing still, darkness: not answered yet.
 - Second look, owner 2026-12-31, High, grain fix in: darkness **OK** ("it's alright"); grains "still there but they disappear faster"; "there is still flicker in the distance, on white materials I think"; "shadows swimming / shimmering in the corners". "Don't fix anything yet." From 02:07 on the strength was 3.00, from 02:11 the rays 1/4. Read, not measured: white noise per cell (no blue noise; what shipped games use for these rays is not checked), one middle pixel per cell, no history fix and no temporal stabilisation (AC slide 58), one random probe per hit, screen-space AO multiplied on top.
+- Overhaul 2027-01-01: pre-exposed gather + >65k-nit clamp (no black snap on sunlit white), STBN blue noise + subpixel cell jitter, Catmull-Rom history + hit-distance-guided a-trous + sky-gated variance + smooth upsample, GTAO diffuse decoupled under gather, L1 ZH directional normal-map relief, `big_space`-invariant Solari `world_cache` 2nd bounce (`0.0000` 0.16 m box leak, ~1% parity with `gi.debug = reference`), blended glass skipped + alpha-masked cutout BLAS + `ray_cone.wesl` mips, and Forward+ glossy screen/RT reflections (`Reflections` on the panel). Status: **awaiting owner** (`level-light-hall --quality high`).
 
 ### LH-STREET-1, LH-STREET-2: A Japanese lane, by day and at night (`scene level-street-day`, `scene level-street-night`)
 - Kind: test scenes. Once: `bash scrib/tools/fetch_scene_files.sh`. Run: `bash scrib/tools/owner_launch.sh scene level-street-day`, then `...-night` (clear,
   8.69 h and 21.25 h, clock still, camera `lane`, bounced light on, exposure auto). Panel (Insert), the same in both: Quality, Camera, Bounced light,
-  its method (old, new), Further bounces, Rays, Show, Lamps, Lamp shadows, Contact shadows, Exposure, Brightness.
+  its method (old, new), Further bounces, Rays, Show, Reflections, Lamps, Lamp shadows, Contact shadows, Exposure, Brightness.
 - Log: `scene file ...street.glb: 22 meshes (...), 22 colliders, 0 lamps, 4 cameras, a sun` (night: `5 lamps`, `a moon`); no `naga`/`wgsl`/validation error.
 - Look for by day: the shaded side lit by the sunny side and the sky; clean shadows, no light through walls. At night: lanterns and windows light the
   lane around them, no spots or flicker; the rest dark but readable.
 - Known: the middle lantern of each stack is a lamp with a sharp shadow, the other lanterns and the windows light through the probes alone; sun, moon,
   sky and exposure are ours, not the file's; base colour maps only, one roughness; nothing around the lane; `fly` stands still.
 - Proven reachable: `mw_exterior_bevy` `level::scene_files::tests`, `quality_presets::tests::a_scene_panels_quality_row_switches_live`.
-- Status: **FAIL** (owner 2026-12-31, High, by day and with the clock turned to night): "it had the same problem. A lot of swimming / moving GI."
+- Status: **FAIL** (owner 2026-12-31, High, by day and with the clock turned to night): "it had the same problem. A lot of swimming / moving GI." Overhaul 2027-01-01: L1 ZH + surface `world_cache` + STBN/Catmull-Rom gather + `ray_cone` mips + glossy reflections + Patry local exposure + cloud-marched sky IBL. Status: **awaiting owner**.
 
 ## Lighting: night exposure floor, point-light shadows (openlands `sky-lighting.md` "Exposure range", "Local-light shadows"; `.sessions/lighting.md`)
 

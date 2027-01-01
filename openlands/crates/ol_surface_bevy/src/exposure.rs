@@ -39,7 +39,7 @@ use std::num::NonZeroU64;
 
 use bevy_app::App;
 use bevy_asset::{Assets, Handle, uuid_handle};
-use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
+use bevy_core_pipeline::schedule::Core3d;
 use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_math::Vec2;
@@ -346,11 +346,12 @@ pub(crate) fn build(app: &mut App) {
             .expect("uuid handles always insert");
     }
     let Some(render_app) = app.get_sub_app_mut(RenderApp) else { return };
+    ol_render_order_bevy::configure_frame_stages(render_app);
     render_app
         .init_resource::<RenderViewLodDistances>()
         .add_systems(RenderStartup, bevy_render::init_gpu_resource::<ExposureGpu>)
         .add_systems(Render, prepare.in_set(RenderSystems::PrepareBindGroups))
-        .add_systems(Core3d, exposure_pass.before(Core3dSystems::Prepass));
+        .add_systems(Core3d, exposure_pass.in_set(ol_render_order_bevy::FrameStage::PrePrepass));
 }
 
 /// The maps the packs are made from, for the `tex` viewer (`ol_texview_bevy`; read before the

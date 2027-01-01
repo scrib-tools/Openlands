@@ -30,7 +30,7 @@ use bevy_app::{App, PostUpdate};
 use bevy_asset::{AssetServer, Handle, embedded_asset, load_embedded_asset};
 use bevy_camera::{Camera, MainPassResolutionOverride};
 use bevy_core_pipeline::prepass::{DepthPrepass, ViewPrepassTextures};
-use bevy_core_pipeline::schedule::{Core3d, Core3dSystems};
+use bevy_core_pipeline::schedule::Core3d;
 use bevy_ecs::prelude::*;
 use bevy_image::Image;
 use bevy_math::{Mat4, UVec2, UVec3, Vec4};
@@ -54,7 +54,7 @@ use bevy_render::texture::GpuImage;
 use bevy_render::view::{Msaa, ViewUniform, ViewUniformOffset, ViewUniforms};
 use bevy_render::{Extract, Render, RenderApp, RenderStartup, RenderSystems};
 use ol_render_order_bevy::{RefractivePlane, RefractivePlanes};
-use ol_tunables::{Cost, Def, Effect, FeatureSwitch, Source, Unit, def};
+use ol_tunables::{Cost, Def, Effect, FeatureSwitch, Group, Source, Unit, def};
 use ol_tunables_bevy::TunablesAppExt;
 
 use crate::exposure::ExposureGpu;
@@ -139,7 +139,8 @@ pub const SKY_REACH_M: Def<f32> = def!(float "gi.sky.reach_m" = 48.0)
 pub const SKY_DIVISOR: Def<u32> = def!(count "gi.sky.resolution_divisor" = 2)
     .range(1, 4)
     .help("Screen pixels per result pixel each way (2 = half resolution)")
-    .source(Source::Guess);
+    .source(Source::Guess)
+    .group(Group::Lighting);
 
 /// `gi.sky.near_share`: [`SkyVisibilitySettings::near_share`].
 pub const SKY_NEAR_SHARE: Def<f32> = def!(float "gi.sky.near_share" = 0.95)
@@ -326,14 +327,18 @@ pub struct SkyVisibilityWanted(pub bool);
 type SkyCameras<'w, 's> = Query<'w, 's, (&'static Camera, Option<&'static Msaa>), (With<SurfaceWeatherCamera>, With<DepthPrepass>)>;
 
 /// Before the shelter: whether it must run, and the uniform's `sky` and `sky_volume` slots.
+/// Stands down automatically while RT GI (`ol_sky_bevy::GiSkyOcclusionActive`) supplies 3D sky
+/// occlusion so O1 skips both its GPU march (`-0.89 ms`) and `UndersideFrame` shadow captures.
 pub(crate) fn update(
     settings: Res<SkyVisibilitySettings>,
+    rt_sky_occ: Option<Res<ol_sky_bevy::GiSkyOcclusionActive>>,
     cameras: SkyCameras,
     mut wanted: ResMut<SkyVisibilityWanted>,
     mut uniform: ResMut<SurfaceUniform>,
 ) {
+    let rt_active = rt_sky_occ.is_some_and(|r| r.0);
     let shown = cameras.iter().any(|(c, msaa)| c.is_active && msaa.is_none_or(|m| m.samples() == 1));
-    let now = SkyVisibilityWanted(settings.on && settings.strength > 0.0 && settings.floor < 1.0 && shown);
+    let now = SkyVisibilityWanted(!rt_active && settings.on && settings.strength > 0.0 && settings.floor < 1.0 && shown);
     if *wanted != now {
         *wanted = now;
     }
@@ -753,8 +758,10 @@ pub(crate) fn build(app: &mut App) {
         return;
     }
     embedded_asset!(app, "sky_visibility.wesl");
-    app.sub_app_mut(RenderApp)
+    let render_app = app.sub_app_mut(RenderApp);
+    ol_render_order_bevy::configure_frame_stages(render_app);
+    render_app
         .add_systems(RenderStartup, bevy_render::init_gpu_resource::<SkyGpu>)
         .add_systems(Render, prepare.in_set(RenderSystems::PrepareBindGroups))
-        .add_systems(Core3d, pass.after(Core3dSystems::Prepass).before(Core3dSystems::MainPass));
+        .add_systems(Core3d, pass.in_set(ol_render_order_bevy::FrameStage::PreMain));
 }

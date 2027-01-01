@@ -16,31 +16,31 @@ import bevy_pbr::render::mesh_functions;
 @if(SURFACE_WEATHER || SURFACE_WEATHER_PREPASS)
 import ol_surface_bevy::view::{surface_raise_at, surface_raise_filter, surface_raise_on};
 
-@if(TERRAIN_BLEND) @group(0) @binding(100) var<storage, read> params: array<vec4<u32>>;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(100) var<storage, read> params: array<vec4<u32>>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(100) var<storage, read> params: array<vec4<u32>>;
-@if(TERRAIN_BLEND) @group(0) @binding(101) var height_clipmap: texture_2d_array<f32>;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(101) var height_clipmap: texture_2d_array<f32>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(101) var height_clipmap: texture_2d_array<f32>;
-@if(TERRAIN_BLEND) @group(0) @binding(102) var layer_id_clipmap: texture_2d_array<u32>;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(102) var layer_id_clipmap: texture_2d_array<u32>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(102) var layer_id_clipmap: texture_2d_array<u32>;
-@if(TERRAIN_BLEND) @group(0) @binding(103) var layer_weight_clipmap: texture_2d_array<f32>;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(103) var layer_weight_clipmap: texture_2d_array<f32>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(103) var layer_weight_clipmap: texture_2d_array<f32>;
-@if(TERRAIN_BLEND) @group(0) @binding(104) var macro_clipmap: texture_2d_array<f32>;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(104) var macro_clipmap: texture_2d_array<f32>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(104) var macro_clipmap: texture_2d_array<f32>;
-@if(TERRAIN_BLEND) @group(0) @binding(105) var macro_sampler: sampler;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(105) var macro_sampler: sampler;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(105) var macro_sampler: sampler;
-@if(TERRAIN_BLEND) @group(0) @binding(106) var albedo_height_array: texture_2d_array<f32>;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(106) var albedo_height_array: texture_2d_array<f32>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(106) var albedo_height_array: texture_2d_array<f32>;
-@if(TERRAIN_BLEND) @group(0) @binding(107) var layer_sampler: sampler;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(107) var layer_sampler: sampler;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(107) var layer_sampler: sampler;
-@if(TERRAIN_BLEND) @group(0) @binding(108) var normal_array: texture_2d_array<f32>;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(108) var normal_array: texture_2d_array<f32>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(108) var normal_array: texture_2d_array<f32>;
-@if(TERRAIN_BLEND) @group(0) @binding(109) var normal_clipmap: texture_2d_array<f32>;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(109) var normal_clipmap: texture_2d_array<f32>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(109) var normal_clipmap: texture_2d_array<f32>;
-@if(TERRAIN_BLEND) @group(0) @binding(110) var normal_sampler: sampler;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(110) var normal_sampler: sampler;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(110) var normal_sampler: sampler;
-@group(constants::MATERIAL_BIND_GROUP) @binding(111) var far_map: texture_2d<f32>;
-@group(constants::MATERIAL_BIND_GROUP) @binding(112) var far_sampler: sampler;
-@if(TERRAIN_BLEND) @group(0) @binding(113) var ao_roughness_array: texture_2d_array<f32>;
+@if(!TERRAIN_BLEND && !RVT_PAGE_RENDER) @group(constants::MATERIAL_BIND_GROUP) @binding(111) var far_map: texture_2d<f32>;
+@if(!TERRAIN_BLEND && !RVT_PAGE_RENDER) @group(constants::MATERIAL_BIND_GROUP) @binding(112) var far_sampler: sampler;
+@if(TERRAIN_BLEND || RVT_PAGE_RENDER) @group(0) @binding(113) var ao_roughness_array: texture_2d_array<f32>;
 @else @group(constants::MATERIAL_BIND_GROUP) @binding(113) var ao_roughness_array: texture_2d_array<f32>;
 
 // Slot indices (keep in sync with params.rs).

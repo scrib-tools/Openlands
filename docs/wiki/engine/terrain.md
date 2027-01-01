@@ -23,12 +23,21 @@ cap, which lowers it no further than `terrain.layers.bake_floor_px` 1024 (`mw_ba
 Load: `BakedTerrain::layers_capped` copies only the levels `TerrainSettings::layer_cap` keeps (preset cap + 1 GiB
 budget, `DEFAULT_LAYER_BUDGET`); baked smaller than the preset takes = the largest there is, and a log line that a bake sharpens the ground; log `terrain layers: N x S², X MiB (L levels)`; no BC on the device = error + flat layers.
 
-**Terrain runtime** (`ol_terrain_bevy/src/lib.rs`): `TerrainPlugin` `:230`; `TerrainWorld` (`:150`) streams tiles from the
-store on the async pool around the `TerrainCamera` (`:146`), feeds `TerrainHeightsMap` (CPU queries, `ol_terrain/src/query.rs`).
+**Terrain runtime** (`ol_terrain_bevy/src/lib.rs`): `TerrainPlugin`; `TerrainWorld` streams tiles from the
+store on the async pool around the `TerrainCamera`, feeds `TerrainHeightsMap` (CPU queries, `ol_terrain/src/query.rs`).
 Clipmaps: 10 levels of 512² `R32Float` heights, 3 splat levels, 10 macro levels, toroidal strip updates under
-`TerrainSettings::upload_budget` (`:73`; fill in `ol_terrain/src/clipmap.rs:155,194,259`). `cdlod::select` (`cdlod.rs:144`)
+`TerrainSettings::upload_budget` (fill in `ol_terrain/src/clipmap.rs`). `cdlod::select`
 picks patches per frame; the vertex shader morphs (from `terrain.cdlod.morph_start` 0.85 of each range, live; floor 0.78 = Strugar's crack-free bound on level ground, `CdlodSettings::crack_free_morph_start`) and displaces. Shading (WG-LOD): normals, curvature and the cliff rock weight read the finest height level resident around the camera, never the mesh LOD (`common.wesl` `shade_levels`: Chebyshev cover 234 texels per level, cross-fade over the outer `terrain.shade.blend_texels` 48, Losasso & Hoppe 2004), so a LOD switch changes no shading; `set terrain.shade.decoupled off` = the old coupling. Patch transforms are relative to the floating origin
-(`TerrainOrigin`). `TerrainMaterial`: `material.rs:20`. Height edits: `edits.rs`.
+(`TerrainOrigin`). `TerrainMaterial`: `material.rs`. Height edits: `edits.rs`.
+
+**Terrain RVT (`terrain.rvt.enabled`, off by default, live, 2027-01-01):** `ol_terrain/src/rvt.rs` (Bevy-free LRU page
+table + `DVec2` floating-origin math) and `ol_terrain_bevy/src/rvt/` (`page_render.wesl`, `compress.wesl`,
+`feedback.wesl`, `shaders/rvt.wesl`). Caches non-cliff ground splatting in 3 `2048² × 4` atlases (BC7 albedo+height,
+BC5 Y-up normal XZ, BC5 roughness+AO; uncompressed fallback without `TEXTURE_COMPRESSION_BC`), rendering up to
+`terrain.rvt.pages_per_frame` (default 8) `136²` pages per frame (`terrain/rvt_pages`, `terrain/rvt_compress`,
+`terrain/rvt_feedback`). Steep cliffs (`terrain_cliff_overlay`), `SURFACE_WEATHER` (puddles read packed BC7 alpha
+height), `GROUND_WINDOW` / `SAND_LOOK`, `CANOPY`, and vertex displacement stay live; `big_space` floating-origin shifts
+update per-level `origin_render_xz` with zero page evictions.
 
 **Far forest hook** (`canopy.rs`, off by default): a writer fills `CanopyLayer` (cover array and crown texture, 12 parameter
 slots, the highest lift, the start distance). `attach_canopy` gives the textures and the pipeline key to the material

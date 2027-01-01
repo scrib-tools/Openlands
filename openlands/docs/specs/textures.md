@@ -427,6 +427,10 @@ per cluster, D distinct textures, E entries without UV density, in t`. Tests exa
 
 **Ground arrays baked at the size that loads** (2026-12-23, decided by the agents, owner to confirm): the bake makes `terrain.layers` only at what the chosen preset and the 1 GiB budget keep, never under 1024² for a preset's sake (`terrain.layers.bake_floor_px`), straight from the source; replaces "always 2048".
 
+**Phase 4 POM fade/mip & Specular AA (2027-01-01):**
+- `vendor/bevy_pbr/src/render/{parallax_mapping.wesl, pbr_fragment.wesl}`: `parallaxed_uv` now computes `dpdx`/`dpdy` and `mip_level` before any branch, early-outs beyond `28 m` (`dist_fade = 1 - smoothstep(12.0, 28.0, cam_dist)`) or `mip_level >= 4.0`, scales layer count, depth scale, and relief steps by `dist_fade`, and samples `sample_depth_map` at `mip_level` instead of mip `0.0` (closing gap 36).
+- Geometric specular AA (`render.specular_aa.enabled`, `mw_environment_bevy/src/look.rs`) is enabled in `scrib/base/records/tunables.ron` while keeping the neutral framework default (`false`).
+
 ## 10. Risks
 
 - **Static-scene batches key on material bind groups** (static-scene B3b-2): S2's material touch re-prepares bind

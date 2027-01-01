@@ -27,6 +27,7 @@
 //! The Bevy glue lives in `ol_sky_bevy`.
 
 mod atmosphere;
+pub mod baked_sun;
 pub mod cascade_hold;
 mod celestial;
 mod clock;

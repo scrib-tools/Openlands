@@ -17,11 +17,18 @@ struct EnvironmentMapLight {
     // openlands patch (own, BG-675: shade bounce): the light the two came from, before the material.
     irradiance: vec3<f32>,
     radiance: vec3<f32>,
+    // openlands patch (own, local LightProbe indoor protection + forward glossy reflections):
+    // share of the environment light coming from the view's fallback sky cubemap (0 = local LightProbe only, 1 = view sky only),
+    // and the split-sum specular BRDF weight `FssEss`.
+    view_sky_share: f32,
+    fss_ess: vec3<f32>,
 };
 
 struct EnvironmentMapRadiances {
     irradiance: vec3<f32>,
     radiance: vec3<f32>,
+    // openlands patch (own, local LightProbe indoor protection)
+    view_sky_share: f32,
 }
 
 struct MultiscatterResult {
@@ -125,12 +132,15 @@ fn compute_radiances(
     );
 
     var total_weight = 0.0;
+    var view_weight = 0.0;
     radiances.irradiance = vec3(0.0);
     radiances.radiance = vec3(0.0);
+    radiances.view_sky_share = 1.0;
 
     while (true) {
         var query_result = light_probe_iterator_next(&iterator);
         var view_rotation = vec4<f32>(0.0, 0.0, 0.0, 1.0);
+        var is_view_fallback = false;
 
         // If we reached the end of the light probe list, and we didn't find
         // enough reflection probes to reach a weight of 1.0, use the view
@@ -153,11 +163,16 @@ fn compute_radiances(
                 query_result.flags = 0u;
             }
             query_result.weight = 1.0 - total_weight;
+            is_view_fallback = true;
         }
 
         // If we reached the end, we're done.
         if (query_result.texture_index < 0) {
             break;
+        }
+
+        if (is_view_fallback) {
+            view_weight += query_result.weight;
         }
 
         // Split-sum approximation for image based lighting: https://cdn2.unrealengine.com/Resources/files/2013SiggraphPresentationsNotes-26915738.pdf
@@ -211,6 +226,9 @@ fn compute_radiances(
     if (total_weight != 0.0) {
         radiances.irradiance /= total_weight;
         radiances.radiance /= total_weight;
+        radiances.view_sky_share = clamp(view_weight / total_weight, 0.0, 1.0);
+    } else {
+        radiances.view_sky_share = 1.0;
     }
 
     return radiances;
@@ -236,6 +254,7 @@ fn compute_radiances(
     if (light_probes.view_cubemap_index < 0) {
         radiances.irradiance = vec3(0.0);
         radiances.radiance = vec3(0.0);
+        radiances.view_sky_share = 1.0;
         return radiances;
     }
 
@@ -279,6 +298,7 @@ fn compute_radiances(
         bindings::environment_map_sampler,
         radiance_sample_dir,
         radiance_level).rgb * intensity;
+    radiances.view_sky_share = 1.0;
 
     return radiances;
 }
@@ -375,16 +395,6 @@ fn environment_map_light(
         found_diffuse_indirect,
     );
 
-    if (all(radiances.irradiance == vec3(0.0)) && all(radiances.radiance == vec3(0.0))) {
-        out.diffuse = vec3(0.0);
-        out.specular = vec3(0.0);
-        out.irradiance = vec3(0.0);
-        out.radiance = vec3(0.0);
-        return out;
-    }
-    out.irradiance = radiances.irradiance;
-    out.radiance = radiances.radiance;
-
     // No real world material has specular values under 0.02, so we use this range as a
     // "pre-baked specular occlusion" that extinguishes the fresnel term, for artistic control.
     // See: https://google.github.io/filament/Filament.md.html#specularocclusion
@@ -401,6 +411,19 @@ fn environment_map_light(
     let FssEss = mix(ms_dielectric.FssEss, ms_metallic.FssEss, metallic);
     let FmsEms = mix(ms_dielectric.FmsEms, ms_metallic.FmsEms, metallic);
     let kD = diffuse_color * ms_dielectric.Edss;
+
+    out.view_sky_share = radiances.view_sky_share;
+    out.fss_ess = FssEss;
+
+    if (all(radiances.irradiance == vec3(0.0)) && all(radiances.radiance == vec3(0.0))) {
+        out.diffuse = vec3(0.0);
+        out.specular = vec3(0.0);
+        out.irradiance = vec3(0.0);
+        out.radiance = vec3(0.0);
+        return out;
+    }
+    out.irradiance = radiances.irradiance;
+    out.radiance = radiances.radiance;
 
     if (!found_diffuse_indirect) {
         out.diffuse = (FmsEms + kD) * radiances.irradiance;

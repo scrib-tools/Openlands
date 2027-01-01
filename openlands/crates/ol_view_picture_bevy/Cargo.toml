@@ -21,6 +21,8 @@ bevy_shader.workspace = true
 # `ui_pass`: the picture is taken before it.
 bevy_ui_render.workspace = true
 log.workspace = true
+# `FrameStage::Capture`: unified `Core3d` pass order.
+ol_render_order_bevy.workspace = true
 # `GameView`: which cameras show the game.
 ol_view_bevy.workspace = true
 workspace-hack.workspace = true

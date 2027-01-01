@@ -55,6 +55,13 @@ use crate::vulkan::semaphore_list::{SemaphoreListMode, SemaphoreType};
 
 const MAX_TOTAL_ATTACHMENTS: usize = crate::MAX_COLOR_ATTACHMENTS * 2 + 1;
 
+// openlands patch (own, oxide: async submission)
+// Ported from Oxide (`third_party/wgpu-hal/src/vulkan/mod.rs`, commit `0f3f098`, MIT OR Apache-2.0):
+// called on the submission thread right after `vkQueueSubmit` succeeds, before wgpu-core runs
+// buffer-map callbacks, so the render thread can unblock `RenderQueue` writes without risking a
+// lock inversion with callbacks.
+pub static AFTER_SUBMIT: std::sync::OnceLock<fn()> = std::sync::OnceLock::new();
+
 #[derive(Clone, Debug)]
 pub struct Api;
 
@@ -1088,6 +1095,10 @@ pub struct CommandEncoder {
     counters: Arc<wgt::HalCounters>,
 
     current_pipeline_is_multiview: bool,
+
+    // openlands patch (own, oxide: renew command pool)
+    /// How many times the pool was reset since it was made.
+    resets: u32,
 }
 
 impl Drop for CommandEncoder {
@@ -1102,10 +1113,10 @@ impl Drop for CommandEncoder {
         //
         // The other VUIDs are pretty obvious.
         unsafe {
-            // `vkDestroyCommandPool` also frees any command buffers allocated
-            // from that pool, so there's no need to explicitly call
-            // `vkFreeCommandBuffers` on `cmd_encoder`'s `free` and `discarded`
-            // fields.
+            // openlands patch (own, oxide: renew command pool): `vkDestroyCommandPool` also frees
+            // any command buffers allocated from that pool, but NVIDIA's driver leaks their memory
+            // unless they are freed explicitly before destroying the pool.
+            self.free_command_buffers();
             self.device.raw.destroy_command_pool(self.raw, None);
         }
 
@@ -1495,6 +1506,10 @@ impl crate::Queue for Queue {
                 .queue_submit(self.raw, &[vk_info], fence_raw)
                 .map_err(map_host_device_oom_and_lost_err)?
         };
+        // openlands patch (own, oxide: async submission)
+        if let Some(after_submit) = AFTER_SUBMIT.get() {
+            after_submit();
+        }
         Ok(())
     }
 

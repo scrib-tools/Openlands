@@ -148,8 +148,16 @@ mod tests {
         }
     }
 
-    /// One cascade's answer, `None`: ask the next. `edge`: cells to its border, for the outermost one.
-    fn cascade(spacing: f32, probes: &[Probe], edge: Option<f32>) -> Option<f32> {
+    fn smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
+        let t = ((x - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    }
+
+    /// One cascade's answer: `Some(vis)` when active probes exist in this cell (returns `Some(0.0)`
+    /// occluded when all probes are behind walls so indoor corners never fall through to coarser
+    /// outdoor cascades); `None` only when no active probes exist (`tri_sum == 0.0`).
+    /// `edge`: cells to border (`None` if interior or not outermost); `coarse`: next cascade's answer.
+    fn cascade(spacing: f32, probes: &[Probe], edge: Option<f32>, coarse: Option<f32>) -> Option<f32> {
         let (mut sky_sum, mut w_sum, mut tri_sum, mut raw_sum) = (0.0, 0.0, 0.0, 0.0);
         for p in probes.iter().filter(|p| p.tri > 0.0) {
             let raw = p.raw(spacing);
@@ -159,16 +167,26 @@ mod tests {
             sky_sum += p.sky * w;
             w_sum += w;
         }
-        (w_sum > 1e-6 && raw_sum > CONFIDENCE * tri_sum).then(|| {
-            let vis = (sky_sum / w_sum).clamp(0.0, 1.0);
-            edge.map_or(vis, |e| 1.0 + (vis - 1.0) * e.clamp(0.0, 1.0))
-        })
+        let mut vis = if w_sum > 1e-6 && raw_sum > CONFIDENCE * tri_sum {
+            (sky_sum / w_sum).clamp(0.0, 1.0)
+        } else if tri_sum > 0.0 {
+            0.0
+        } else {
+            return None;
+        };
+        if let Some(edge_dist) = edge
+            && edge_dist < 2.5
+        {
+            let fade = smoothstep(0.5, 2.5, edge_dist);
+            let outer = coarse.unwrap_or(1.0);
+            vis = outer + (vis - outer) * fade;
+        }
+        Some(vis)
     }
 
     /// `gi_fog_visibility`.
     fn fog(sky: f32) -> f32 {
-        let t = ((sky.clamp(0.0, 1.0) - 0.06) / (0.28 - 0.06)).clamp(0.0, 1.0);
-        t * t * (3.0 - 2.0 * t)
+        smoothstep(0.06, 0.28, sky.clamp(0.0, 1.0))
     }
 
     #[test]
@@ -180,25 +198,49 @@ mod tests {
             &format!("let crush = {CRUSH};"),
             "w *= w * w / (crush * crush);",
             &format!("if w_sum > 1e-6 && raw_sum > {CONFIDENCE} * tri_sum {{"),
-            "vis = mix(1.0, vis, edge);",
+            "if tri_sum > 0.0 {",
+            "let fade = smoothstep(0.5, 2.5, edge_dist);",
+            "vis = mix(coarse.x, vis, fade);",
+            "vis = mix(1.0, vis, fade);",
             "return smoothstep(0.06, 0.28, saturate(sky_vis));",
         ] {
             assert!(shader.contains(line), "gi_air_vis.wesl: {line}");
         }
     }
 
-    /// Only outdoor probes a meter behind the wall: no answer, never their full sky from a sliver of weight.
+    /// Only outdoor probes a meter behind the wall: returns `Some(0.0)` occluded (never their full
+    /// sky from a sliver of weight, and never `None` falling through to a coarser outdoor cascade).
     #[test]
-    fn outdoor_probes_behind_a_wall_are_no_answer() {
+    fn outdoor_probes_behind_a_wall_are_occluded() {
         let outdoors = [Probe::blocked(1.0, 1.0, 0.2); 8];
         let raw = outdoors[0].raw(1.0);
         assert!(raw > 1e-5 && raw < CONFIDENCE, "leaks a little: {raw}");
-        assert_eq!(cascade(1.0, &outdoors, None), None);
-        // The confidence by itself: weights that pass the sum's own floor.
+        assert_eq!(cascade(1.0, &outdoors, None, None), Some(0.0));
+        // The confidence by itself: weights that pass the sum's own floor still clamp to occluded.
         let near = [Probe { tri: 1.0, ..Probe::blocked(1.0, 0.471, 0.2) }];
         let raw = near[0].raw(1.0);
         assert!(raw * raw * raw / (CRUSH * CRUSH) > 1e-6 && raw < CONFIDENCE, "{raw}");
-        assert_eq!(cascade(1.0, &near, None), None);
+        assert_eq!(cascade(1.0, &near, None, None), Some(0.0));
+        // Empty cell (no active probes): returns None so the next cascade is consulted.
+        assert_eq!(cascade(1.0, &[], None, None), None);
+    }
+
+    /// An indoor C0 corner whose surrounding C0 probes are all blocked by walls stays occluded (0.0)
+    /// instead of falling through to outdoor C1 probes (1.0), while a smooth 2-cell border crossfade
+    /// blends into C1 near the cascade boundary.
+    #[test]
+    #[allow(clippy::float_cmp)] // exact occluded 0.0
+    fn indoor_corner_in_c0_does_not_fall_through_to_outdoor_c1() {
+        let c0_blocked = [Probe::blocked(1.0, 0.8, 0.15); 8];
+        let c1_open = cascade(2.0, &[Probe::open(1.0); 8], None, None);
+        assert_eq!(c1_open, Some(1.0));
+        // Well inside C0 (edge_dist = 5.0 >= 2.5): stays strictly 0.0, never leaks C1's 1.0.
+        let interior = cascade(1.0, &c0_blocked, Some(5.0), c1_open).expect("C0 answered");
+        assert_eq!(interior, 0.0);
+        assert_eq!(fog(interior), 0.0);
+        // Smooth 2-cell crossfade near cascade boundary (0.5..2.5 cells).
+        let mid_border = cascade(1.0, &c0_blocked, Some(1.5), c1_open).expect("C0 crossfaded");
+        assert!((mid_border - 0.5).abs() < 1e-6, "mid crossfade = {mid_border}");
     }
 
     /// Four probes in the room, four outside that leak a tenth: the room's win, so no fog.
@@ -209,7 +251,7 @@ mod tests {
         let (inside, outside) = (Probe::open(0.05), Probe::blocked(1.0, behind, 0.2));
         assert!((outside.raw(1.0) - 0.1).abs() < 1e-3, "{}", outside.raw(1.0));
         let mixed = [inside, inside, inside, inside, outside, outside, outside, outside];
-        let sky = cascade(1.0, &mixed, None).expect("the room's probes see the point");
+        let sky = cascade(1.0, &mixed, None, None).expect("the room's probes see the point");
         assert!(fog(sky) <= 0.02, "sky {sky}, fog {}", fog(sky));
         // Without the crush a quarter of the fog would stand in the room.
         assert!(fog((0.05 + 0.1) / 1.1) > 0.25);
@@ -218,16 +260,17 @@ mod tests {
     #[test]
     #[allow(clippy::float_cmp)] // clamped ends
     fn a_street_keeps_all_its_fog() {
-        let sky = cascade(1.0, &[Probe::open(0.4); 8], None).expect("open");
+        let sky = cascade(1.0, &[Probe::open(0.4); 8], None, None).expect("open");
         assert_eq!(fog(sky), 1.0);
     }
 
-    /// The outermost cascade ends in open air: a room there fades out over the last cell.
+    /// The outermost cascade ends in open air: a room there fades out smoothly over cells 0.5..2.5.
     #[test]
     fn the_last_cascade_fades_to_open_air() {
-        let at = |edge| cascade(14.0, &[Probe::open(0.0); 8], Some(edge)).expect("seen");
-        assert!((at(0.0) - 1.0).abs() < 1e-6 && (at(0.5) - 0.5).abs() < 1e-6);
-        assert!(at(1.0).abs() < 1e-6 && at(9.0).abs() < 1e-6);
+        let at = |edge| cascade(14.0, &[Probe::open(0.0); 8], Some(edge), None).expect("seen");
+        assert!((at(0.0) - 1.0).abs() < 1e-6 && (at(0.5) - 1.0).abs() < 1e-6);
+        assert!((at(1.5) - 0.5).abs() < 1e-6);
+        assert!(at(2.5).abs() < 1e-6 && at(9.0).abs() < 1e-6);
     }
 
     /// `translucent_media.wesl` reads a segment's middle from the slices before its end: on every preset the
@@ -249,5 +292,28 @@ mod tests {
                 assert!(a <= half * 1.001 && half <= b * 1.001, "{name} {s}: {half} m not in {a}..{b}");
             }
         }
+    }
+
+    /// 3D GI-lit volumetric fog (`gi_air_sample`): sqrt-space vertical average matches `gi_probes.wesl`
+    /// and outermost-cascade `gi_weight` fades smoothly to 0 so distant fog blends back to `sky_fill`.
+    #[test]
+    fn gi_air_sample_blends_irradiance_and_fades_at_outer_edge() {
+        let shader = include_str!("shaders/gi_air_vis.wesl");
+        for line in [
+            "struct GiAirSample {",
+            "let oct_down = gi_oct_encode(vec3(0.0, -1.0, 0.0));",
+            "irr_sum += 0.5 * (irr_up + irr_dn) * w;",
+            "s_rgb * s_rgb * gi_volume.params.y",
+            "gi_w = fade;",
+        ] {
+            assert!(shader.contains(line), "gi_air_vis.wesl missing: {line}");
+        }
+        // Sqrt-space average of equal up/down irradiance recovers the exact value; outer edge fades 1 -> 0.
+        let avg = |up: f32, dn: f32| f32::midpoint(up.sqrt(), dn.sqrt()).powi(2);
+        assert!((avg(4.0, 4.0) - 4.0).abs() < 1e-6);
+        assert!((avg(9.0, 1.0) - 4.0).abs() < 1e-6);
+        assert!((smoothstep(0.5, 2.5, 0.5) - 0.0).abs() < 1e-6);
+        assert!((smoothstep(0.5, 2.5, 1.5) - 0.5).abs() < 1e-6);
+        assert!((smoothstep(0.5, 2.5, 2.5) - 1.0).abs() < 1e-6);
     }
 }
