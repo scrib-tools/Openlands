@@ -85,7 +85,7 @@ One line per open ID: `ID | status | file | title`. Entries live in [`visual-che
 
 ### Awaiting owner (158)
 
-LH-HALL-1 | awaiting owner | [lights](visual-checks/lights.md) | A hall of numbered rooms, one lighting problem each, by our renderer: `scene level-light-hall`, panel (Insert) goes to a room (2026-12-31)
+LH-HALL-1 | FAILED on camera motion & glossy outlines 2027-01-02 (2.1 bleed & 2.5-2.6 bounce PASS, 1.4 nearly clean except tiny corner patch BG-695; dark blotchy clouds on camera move + distant shimmer BG-693, glossy reflection black outlines BG-694) | [lights](visual-checks/lights.md) | A hall of numbered rooms, one lighting problem each, by our renderer: `scene level-light-hall`, panel (Insert) goes to a room (2026-12-31)
 LH-STREET-1 | awaiting owner | [lights](visual-checks/lights.md) | A Japanese lane by day, our sun and sky: `scene level-street-day`, panel (Insert) (2026-12-31)
 LH-STREET-2 | awaiting owner | [lights](visual-checks/lights.md) | The same lane at night, lanterns, lit windows and our moon: `scene level-street-night`, panel (Insert) (2026-12-31)
 WE-27 | awaiting owner | [weather-sky](visual-checks/weather-sky.md) | Weather that travels: a shower, a storm and fog drift over a plate: `scene level-weather-lab`, panel (Insert) "Go to when the next one comes" (2026-12-25)
