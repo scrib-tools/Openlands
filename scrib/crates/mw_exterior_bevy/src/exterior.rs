@@ -493,7 +493,9 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     .add_plugins(ol_texture_bevy::ImageRebindPlugin::<StandardMaterial>::default())
     .add_plugins(WorldStreamingPlugin { config: streaming })
     // Our own file of compiled pipelines (pipeline-warmup.md W5), off by default. Log lines `pipelines: driver cache ...`.
-    .add_plugins(ol_world_bevy::DriverCachePlugin { folder: options.store.root().join("gpu") });
+    .add_plugins(ol_world_bevy::DriverCachePlugin { folder: options.store.root().join("gpu") })
+    // Composed WESL shader cache (pipeline-warmup.md W8), on by default. Log lines `pipelines: shader cache ...`.
+    .add_plugins(ol_world_bevy::ComposedShaderCachePlugin { folder: options.store.root().join("gpu") });
     // Texture streaming (textures.md S4c): finer levels stream in by distance from what is drawn (entity
     // meshes here, the static scene through its baked `texture.demand`, `ol_scene_bevy::texture_demand`).
     // Live knobs `texture.stream.*` (`quality_presets::bind_live`). Log line `texture.stream:`.
@@ -700,6 +702,7 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
             .insert_resource(crate::surface_looks::looks(&vfs, &weather.cover))
             .configure_sets(PostUpdate, ol_surface_bevy::SurfaceSystems.after(TerrainSystems::Update))
             .add_systems(PostUpdate, surface_glue.after(sync_origin).before(ol_surface_bevy::SurfaceSystems))
+            .add_systems(PostUpdate, ground_fog_glue.after(sync_origin))
             .add_systems(PostUpdate, shelter_foliage.before(ol_surface_bevy::SurfaceSystems))
             // Only the static world casts ground shelter and hides the rain (`shelter_casters.rs`).
             .add_plugins(crate::shelter_casters::plugin)
@@ -910,6 +913,8 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     app.add_plugins(ol_cloth_push_bevy::ClothPushPlugin);
     // Hot air bends the picture behind it (heat-haze.md), `heat.enabled` off until the owner passed it.
     app.add_plugins(mw_fx_bevy::GameHeatPlugin(options.actors.clone()));
+    // Interactive fluid-simulated ground fog (ground-fog.md), `ground_fog.enabled` off until the owner passed it.
+    app.add_plugins(ol_ground_fog_bevy::GroundFogPlugin);
     // The adjustable human (parametric-human.md), `character.human.enabled` off until the owner passed it.
     app.add_plugins(mw_fx_bevy::GameHumanPlugin(vfs.clone(), options.actors.clone()));
     // Skin, eyes and hair (skin-eyes-hair.md), `character.looks.enabled` off until the owner passed them.
@@ -2061,6 +2066,21 @@ pub(crate) fn surface_glue(
     }
     for e in &remove {
         commands.entity(e).remove::<ol_surface_bevy::SurfaceWeatherCamera>();
+    }
+}
+
+/// Syncs `GroundFogOrigin` with `big_space` floating-origin shifts and tags the exterior/level camera.
+fn ground_fog_glue(
+    mut commands: Commands,
+    origin: Res<TerrainOrigin>,
+    mut fog_origin: ResMut<ol_ground_fog_bevy::GroundFogOrigin>,
+    add: Query<Entity, (With<ExteriorCamera>, Without<ol_ground_fog_bevy::GroundFogCamera>)>,
+) {
+    if fog_origin.0 != origin.0 {
+        fog_origin.0 = origin.0;
+    }
+    for e in &add {
+        commands.entity(e).insert(ol_ground_fog_bevy::GroundFogCamera);
     }
 }
 

@@ -1,0 +1,19 @@
+[package]
+name = "ol_ground_fog"
+description = "Bevy-free interactive ground fog: toroidal fluid-window math, body/blade impulse packing, ground/obstacle classification, and tunables (ground-fog.md)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+# Bevy-free core (build-perf.md rule 1): in hakari's final-excludes.
+[lib]
+doctest = false
+
+[dependencies]
+glam.workspace = true
+ol_coords.workspace = true
+ol_tunables.workspace = true
+
+[lints]
+workspace = true

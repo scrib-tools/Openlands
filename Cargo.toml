@@ -286,6 +286,8 @@ ol_gi_bevy = { path = "openlands/crates/ol_gi_bevy", version = "0.1.0" }
 ol_gltf = { path = "openlands/crates/ol_gltf", version = "0.1.0" }
 ol_groundcover = { path = "openlands/crates/ol_groundcover", version = "0.1.0" }
 ol_groundcover_bevy = { path = "openlands/crates/ol_groundcover_bevy", version = "0.1.0" }
+ol_ground_fog = { path = "openlands/crates/ol_ground_fog", version = "0.1.0" }
+ol_ground_fog_bevy = { path = "openlands/crates/ol_ground_fog_bevy", version = "0.1.0" }
 ol_heat = { path = "openlands/crates/ol_heat", version = "0.1.0" }
 ol_heat_bevy = { path = "openlands/crates/ol_heat_bevy", version = "0.1.0" }
 ol_held_page_bevy = { path = "openlands/crates/ol_held_page_bevy", version = "0.1.0" }

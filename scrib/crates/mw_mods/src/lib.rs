@@ -198,6 +198,7 @@ fn base_kinds() -> RecordDb {
     mw_crafting::brewing::register_kind(&mut db).expect("brewing kind registers once");
     register_hit_feel_kind(&mut db).expect("hit feel kind registers once");
     ol_fx::register_kinds(&mut db).expect("effect kind registers once");
+    ol_fracture::register_kinds(&mut db).expect("fracture material kind registers once");
     ol_cloth::register_kinds(&mut db).expect("cloth kind registers once");
     ol_human::measures::register_kinds(&mut db).expect("human kinds register once");
     ol_human::faces::register_face_kinds(&mut db).expect("face kind registers once");
@@ -847,6 +848,8 @@ impl ContentAdapter for MwAdapter {
         ol_human::races::register_race_kinds(db).expect("race kinds register once");
         // Hot air that bends the picture (`ol.heat.source`; any mod may add or patch them, heat-haze.md).
         ol_heat::register_kinds(db).expect("hot air kind registers once");
+        // Breakable material records (`ol.fracture.material`; framework/records/fracture_materials.ron).
+        ol_fracture::register_kinds(db).expect("fracture material kind registers once");
         // Which placed fires have it (`mw.light.heat`; any mod may add or patch them, heat-haze.md).
         mw_world::light_heat::register_kinds(db).expect("light heat kind registers once");
         // Which music when, how a surface sounds when it is hit, and a projectile as it flies (`ol.audio.music`, `ol.audio.impact`,

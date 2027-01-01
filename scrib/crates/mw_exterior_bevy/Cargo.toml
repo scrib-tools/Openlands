@@ -96,6 +96,7 @@ ol_fx_bevy.workspace = true
 ol_cloth_bevy.workspace = true
 ol_cloth_push_bevy.workspace = true
 ol_gi_bevy.workspace = true
+ol_ground_fog_bevy.workspace = true
 # Groundcover in the exterior view (GC-2b3, `groundcover.rs`).
 ol_groundcover.workspace = true
 ol_groundcover_bevy.workspace = true

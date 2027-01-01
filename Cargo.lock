@@ -1955,6 +1955,7 @@ dependencies = [
  "bevy_ecs",
  "bevy_image",
  "bevy_light",
+ "bevy_material",
  "bevy_math",
  "bevy_mesh",
  "bevy_pbr",
@@ -5553,6 +5554,7 @@ dependencies = [
  "ol_effects",
  "ol_fx",
  "ol_gi_bevy",
+ "ol_ground_fog",
  "ol_groundcover",
  "ol_groundcover_bevy",
  "ol_heat",
@@ -5799,6 +5801,7 @@ dependencies = [
  "ol_effects_bevy",
  "ol_fx_bevy",
  "ol_gi_bevy",
+ "ol_ground_fog_bevy",
  "ol_groundcover",
  "ol_groundcover_bevy",
  "ol_heat_bevy",
@@ -6062,6 +6065,7 @@ dependencies = [
  "ol_crime",
  "ol_effects",
  "ol_emitters",
+ "ol_fracture",
  "ol_fx",
  "ol_heat",
  "ol_human",
@@ -8572,6 +8576,52 @@ dependencies = [
 ]
 
 [[package]]
+name = "ol_ground_fog"
+version = "0.1.0"
+dependencies = [
+ "glam 0.33.12",
+ "ol_coords",
+ "ol_tunables",
+]
+
+[[package]]
+name = "ol_ground_fog_bevy"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_app",
+ "bevy_asset",
+ "bevy_camera",
+ "bevy_core_pipeline",
+ "bevy_ecs",
+ "bevy_image",
+ "bevy_light",
+ "bevy_log",
+ "bevy_material",
+ "bevy_math",
+ "bevy_mesh",
+ "bevy_pbr",
+ "bevy_reflect",
+ "bevy_render",
+ "bevy_shader",
+ "bevy_time",
+ "bevy_transform",
+ "naga",
+ "ol_combat_bevy",
+ "ol_controller",
+ "ol_controller_bevy",
+ "ol_coords",
+ "ol_diag_bevy",
+ "ol_ground_fog",
+ "ol_physics_bevy",
+ "ol_render_order_bevy",
+ "ol_tunables_bevy",
+ "ol_weather_bevy",
+ "wesl",
+ "workspace-hack",
+]
+
+[[package]]
 name = "ol_groundcover"
 version = "0.1.0"
 dependencies = [
@@ -8653,6 +8703,7 @@ dependencies = [
  "naga",
  "ol_heat",
  "ol_records",
+ "ol_render_order_bevy",
  "ol_tunables_bevy",
  "ol_view_bevy",
  "wesl",
@@ -10185,6 +10236,7 @@ dependencies = [
  "bevy_ecs",
  "bevy_image",
  "bevy_light",
+ "bevy_material",
  "bevy_math",
  "bevy_mesh",
  "bevy_pbr",
@@ -10375,6 +10427,7 @@ dependencies = [
  "bevy_app",
  "bevy_asset",
  "bevy_camera",
+ "bevy_core_pipeline",
  "bevy_ecs",
  "bevy_image",
  "bevy_light",
@@ -10389,6 +10442,7 @@ dependencies = [
  "bevy_transform",
  "glam 0.33.12",
  "log",
+ "naga",
  "ol_bake",
  "ol_coords",
  "ol_diag_bevy",
@@ -10400,6 +10454,7 @@ dependencies = [
  "ol_view_bevy",
  "ol_world",
  "rayon",
+ "wesl",
  "workspace-hack",
 ]
 
@@ -10761,6 +10816,7 @@ dependencies = [
  "bevy_ui_render",
  "log",
  "naga",
+ "ol_render_order_bevy",
  "ol_view_bevy",
  "wesl",
  "workspace-hack",

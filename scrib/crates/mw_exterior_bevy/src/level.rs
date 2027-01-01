@@ -55,6 +55,7 @@ pub mod body_parts;
 pub mod day;
 pub mod cloth;
 pub mod effects;
+pub mod ground_fog_lab;
 pub mod heat;
 pub mod human;
 pub mod wildlife;
@@ -444,24 +445,7 @@ pub fn add(app: &mut App, setup: LevelSetup, store: &ol_bake::Store) {
     } else if let Some(weathers) = kit::find(&setup.level.name).ok().flatten().and_then(|k| weather_pick::of_kit(&k)) {
         weather_pick::add(app, &setup.worldspace, weathers);
     }
-    if setup.level.name == water_lab::LEVEL {
-        water_lab::add(app);
-    }
-    if setup.level.name == cloud_lab::LEVEL {
-        cloud_lab::add(app);
-    }
-    if setup.level.climates.is_some() {
-        weather_lab::add(app);
-    }
-    if setup.level.name == screen_edges_lab::LEVEL {
-        screen_edges_lab::add(app);
-    }
-    if setup.level.name == shadow_lab::NAME {
-        shadow_lab::add(app, &setup.camera);
-    }
-    if setup.level.name == texture_stream_lab::NAME {
-        texture_stream_lab::add(app);
-    }
+    scene_labs(app, &setup);
     if setup.level.surface_weather {
         app.insert_resource(crate::exterior::LevelSurface);
     }
@@ -479,6 +463,30 @@ pub fn add(app: &mut App, setup: LevelSetup, store: &ol_bake::Store) {
         .add_systems(Last, report_ready);
     hold(app);
     follow_world(app);
+}
+
+fn scene_labs(app: &mut App, setup: &LevelSetup) {
+    if setup.level.name == water_lab::LEVEL {
+        water_lab::add(app);
+    }
+    if setup.level.name == cloud_lab::LEVEL {
+        cloud_lab::add(app);
+    }
+    if setup.level.climates.is_some() {
+        weather_lab::add(app);
+    }
+    if setup.level.name == screen_edges_lab::LEVEL {
+        screen_edges_lab::add(app);
+    }
+    if setup.level.name == ground_fog_lab::LEVEL {
+        ground_fog_lab::add(app, &setup.worldspace);
+    }
+    if setup.level.name == shadow_lab::NAME {
+        shadow_lab::add(app, &setup.camera);
+    }
+    if setup.level.name == texture_stream_lab::NAME {
+        texture_stream_lab::add(app);
+    }
 }
 
 /// What the level's file places by a word of its own; each adds nothing for a level without its word.

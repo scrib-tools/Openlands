@@ -110,6 +110,7 @@ ol_effects.workspace = true
 ol_cloth.workspace = true
 ol_fx.workspace = true
 ol_gi_bevy.workspace = true
+ol_ground_fog.workspace = true
 ol_heat.workspace = true
 ol_mount.workspace = true
 ol_human.workspace = true

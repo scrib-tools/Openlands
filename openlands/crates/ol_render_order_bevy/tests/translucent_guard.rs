@@ -66,8 +66,10 @@ struct Site {
 /// The framework's translucent draws (render-order.md "Material inventory").
 const SITES: &[Site] = &[
     Site { file: "ol_fx_bevy/src/effects.rs", what: "particle effects from text files (bevy_hanabi cards, blended or added; the same volume, `particle_fog_text`)", fog: Fog::Own, placement: Placement::World, violation: None },
+    Site { file: "ol_ground_fog_bevy/src/material.rs", what: "GroundFogMaterial (toroidal fluid-deformed ground-fog shell)", fog: Fog::Froxel, placement: Placement::ShaderPlaced, violation: None },
     Site { file: "ol_human_bevy/src/lib.rs", what: "a garment file's own picture that says Blend -> StandardMaterial", fog: Fog::Host, placement: Placement::World, violation: Some("RO-4") },
     Site { file: "ol_level_bevy/src/place.rs", what: "a test level's see-through panel (a colour with opacity) -> StandardMaterial", fog: Fog::Host, placement: Placement::World, violation: Some("RO-4") },
+    Site { file: "ol_level_bevy/src/scene_file.rs", what: "a glTF scene file's Blend/Multiply surface -> StandardMaterial", fog: Fog::Host, placement: Placement::World, violation: Some("RO-4") },
     Site { file: "ol_lod_bevy/src/materials.rs", what: "LightSpriteMaterial (additive distant light glows) and BlendProxyMaterial (blended far-field proxies, B5a)", fog: Fog::Froxel, placement: Placement::World, violation: None },
     Site { file: "ol_precip_bevy/src/lib.rs", what: "PrecipMaterial (camera-wrapped rain/snow boxes)", fog: Fog::Froxel, placement: Placement::ShaderPlaced, violation: None },
     Site { file: "ol_surface_bevy/src/kickup.rs", what: "KickupMaterial (shader-flown snow/ash puffs, one fixed mesh)", fog: Fog::Froxel, placement: Placement::ShaderPlaced, violation: None },

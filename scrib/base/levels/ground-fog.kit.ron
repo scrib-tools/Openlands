@@ -1,0 +1,41 @@
+// Controls for interactive ground fog (scene `level-ground-fog`; ground-fog.md).
+// No extra keys: Insert (pad L3+R3) opens the panel. F draws the sword, LMB/R swings, Shift rolls, F3 perf panel.
+Kit(
+  title: "Ground fog (fluid)",
+  sections: [
+    ( name: "Fog & Look", rows: [
+      Toggle( id: "on", label: "Ground fog", tunable: "ground_fog.enabled" ),
+      Slider( id: "layers", label: "Raymarch steps (1 = flat, 6 = default)", tunable: "ground_fog.layers", min: 1, max: 12, step: 1 ),
+      Slider( id: "height", label: "Mist height", tunable: "ground_fog.height_m", min: 0.15, max: 2.5, step: 0.05, unit: "m" ),
+      Slider( id: "density", label: "Density", tunable: "ground_fog.density", min: 0.1, max: 1.8, step: 0.05 ),
+      Slider( id: "relief", label: "Surface relief (bumps)", tunable: "ground_fog.relief", min: 0.0, max: 1.0, step: 0.05 ),
+      Slider( id: "relief-scale", label: "Bump scale", tunable: "ground_fog.relief_scale", min: 0.25, max: 3.0, step: 0.05, unit: "x" ),
+      Slider( id: "patchiness", label: "Patchiness (gaps)", tunable: "ground_fog.patchiness", min: 0.0, max: 1.0, step: 0.05 ),
+      Slider( id: "patch-scale", label: "Patch scale", tunable: "ground_fog.patch_scale", min: 0.25, max: 3.0, step: 0.05, unit: "x" ),
+      Slider( id: "scatter", label: "Light scatter", tunable: "ground_fog.light_scatter", min: 0.2, max: 3.5, step: 0.1, unit: "x" ),
+      Slider( id: "soft", label: "Soft depth fade", tunable: "ground_fog.soft_depth_m", min: 0.05, max: 1.2, step: 0.05, unit: "m" ),
+    ]),
+    ( name: "Fluid & Interaction", rows: [
+      Slider( id: "flow", label: "Flow travel", tunable: "ground_fog.flow_speed", min: 0.2, max: 4.0, step: 0.1, unit: "x" ),
+      Slider( id: "vorticity", label: "Swirl (vorticity)", tunable: "ground_fog.vorticity", min: 0, max: 24, step: 0.5 ),
+      Slider( id: "refill", label: "Refill time", tunable: "ground_fog.refill_s", min: 0.5, max: 15, step: 0.5, unit: "s" ),
+      Slider( id: "viscosity", label: "Velocity damping", tunable: "ground_fog.viscosity", min: 0.0, max: 3.0, step: 0.05 ),
+      Slider( id: "blade", label: "Sword push", tunable: "ground_fog.blade_push", min: 0, max: 4.0, step: 0.1, unit: "x" ),
+      Slider( id: "body", label: "Body push", tunable: "ground_fog.body_push", min: 0, max: 3.5, step: 0.1, unit: "x" ),
+    ]),
+    ( name: "Performance & Scene", rows: [
+      Slider( id: "iters", label: "Pressure iterations", tunable: "ground_fog.pressure_iters", min: 2, max: 28, step: 2 ),
+      Slider( id: "range", label: "Window span", tunable: "ground_fog.range_m", min: 16, max: 48, step: 4, unit: "m" ),
+      Slider( id: "hour", label: "Hour (scene)", action: "lab-hour", min: 0, max: 24, step: 0.25, unit: "h" ),
+      Choice( id: "camera-pick", label: "Go to camera", action: "camera-go", options_from: "cameras" ),
+    ]),
+  ],
+  checks: [
+    ( id: "GRF-1", look_for: "walk and roll through the twilight courtyard, draw the sword (F) and swing (LMB/R) near the coloured lights and pillars, climb the ramp and stairs, and open the perf panel + Insert (kit panel) to tune Flow travel, raymarch steps, height, and pressure iterations", questions: [
+      "Does walking, rolling, and swinging the sword visibly part and swirl the mist into curling eddies before it drifts back in?",
+      "Do the warm street lamps and coloured ground lights illuminate the mist cleanly without hard seams or carved moats around legs, pillars, walls, or stairs?",
+      "Does the default 6-step IGN raymarch read smoothly volumetric, and does the GPU cost (F3 -> ground_fog_sim / transparent pass) fit your target?",
+      "Does the fog cover the ramp, stairs, and terrace edges from across the courtyard and stay reactive up on the platform?",
+    ]),
+  ],
+)

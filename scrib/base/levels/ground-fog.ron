@@ -1,0 +1,71 @@
+// spec: openlands/docs/specs/ground-fog.md
+// Synthetic test level (docs/specs/test-levels.md): twilight open courtyard for interactive
+// fluid-simulated ground fog (Ocarina of Time style, visual check GRF-1).
+// Meters, y up, x east, z south; spawn yaw in degrees, 0 faces -z.
+// No default camera is pinned in scenes.ron, so the scene opens in third-person player mode with
+// `iron longsword` ready (`F` to draw, LMB/R to slash through the mist, Shift to roll, Insert panel).
+(
+    name: "ground-fog",
+    description: "48 m twilight open courtyard with pillars, low walls, ramp, stairs, warm lamps, coloured ground lights, a wandering NPC, and the player with a sword",
+    hour: Some(21.5),
+    weather: Some("clear"),
+    player_held: ["iron longsword"],
+    cameras: [
+        (name: "courtyard", eye: (0.0, 2.8, 12.0), target: (0.0, 0.8, 0.0)),
+        (name: "overview", eye: (-11.0, 8.5, 13.0), target: (0.0, 0.5, 0.0)),
+        (name: "lights", eye: (8.5, 2.2, 8.5), target: (-1.0, 0.7, 0.0)),
+    ],
+    spawns: [
+        (name: "start", at: (0.0, 0.0, 7.0), yaw: 0.0),
+        (name: "walker", at: (-3.0, 0.0, 2.0), yaw: 90.0),
+    ],
+    objects: [
+        // Dark courtyard stone floor (48 x 48 m) for strong mist and coloured-light contrast.
+        (name: "floor", shape: Ground(size: (48.0, 48.0)), material: Dark),
+
+        // Low courtyard perimeter walls (open sky overhead).
+        (name: "wall-north", shape: Box(size: (30.0, 2.4, 0.5)), at: (0.0, 0.0, -14.0), material: Grey, surface: "stone"),
+        (name: "wall-south", shape: Box(size: (30.0, 2.4, 0.5)), at: (0.0, 0.0, 14.0), material: Grey, surface: "stone"),
+        (name: "wall-west", shape: Box(size: (0.5, 2.4, 28.0)), at: (-15.0, 0.0, 0.0), material: Grey, surface: "stone"),
+        (name: "wall-east", shape: Box(size: (0.5, 2.4, 28.0)), at: (15.0, 0.0, 0.0), material: Grey, surface: "stone"),
+
+        // Colonnade pillars: fluid flows around them and soft depth-fade avoids hard rings.
+        (name: "pillar-nw", shape: Cylinder(radius: 0.45, height: 3.6), at: (-5.5, 0.0, -4.5), material: Grey, surface: "stone"),
+        (name: "pillar-ne", shape: Cylinder(radius: 0.45, height: 3.6), at: (5.5, 0.0, -4.5), material: Grey, surface: "stone"),
+        (name: "pillar-sw", shape: Cylinder(radius: 0.45, height: 3.6), at: (-5.5, 0.0, 5.5), material: Grey, surface: "stone"),
+        (name: "pillar-se", shape: Cylinder(radius: 0.45, height: 3.6), at: (5.5, 0.0, 5.5), material: Grey, surface: "stone"),
+
+        // Low central stone plinths & glowing crystal/brazier pedestals marking the 4 coloured ground lights.
+        (name: "pedestal-amber", shape: Box(size: (0.65, 0.55, 0.65)), at: (-4.5, 0.0, -2.5), material: Orange, surface: "stone"),
+        (name: "pedestal-cyan", shape: Box(size: (0.65, 0.55, 0.65)), at: (4.5, 0.0, -2.5), material: Blue, surface: "stone"),
+        (name: "pedestal-emerald", shape: Box(size: (0.65, 0.55, 0.65)), at: (-4.5, 0.0, 4.5), material: Green, surface: "stone"),
+        (name: "pedestal-violet", shape: Box(size: (0.65, 0.55, 0.65)), at: (4.5, 0.0, 4.5), material: Purple, surface: "stone"),
+
+        // Central standing stone (fluid splits and curls around it).
+        (name: "center-obelisk", shape: Box(size: (0.8, 2.2, 0.8)), at: (0.0, 0.0, -1.0), material: Grey, surface: "stone"),
+
+        // Northern terrace with a 15-degree ramp on the west and stairs on the east to test ground hugging.
+        (name: "terrace", shape: Box(size: (8.0, 1.2, 4.0)), at: (0.0, 0.0, -10.0), material: Dark, surface: "stone"),
+        (name: "terrace-ramp", shape: Ramp(width: 3.0, rise: 1.2, angle: 15.0), at: (-2.5, 0.0, -5.76), material: Grey, surface: "stone"),
+        (name: "terrace-stairs", shape: Stairs(width: 3.0, steps: 8, rise: 0.15, run: 0.30), at: (2.5, 0.0, -6.8), material: Grey, surface: "stone"),
+    ],
+    // Placed warm street lanterns along the courtyard perimeter.
+    placed: [
+        (id: "light_de_streetlight_01", at: (-8.5, 0.0, -7.5), yaw: 45.0),
+        (id: "light_de_streetlight_01", at: (8.5, 0.0, -7.5), yaw: -45.0),
+        (id: "light_de_streetlight_01", at: (-8.5, 0.0, 7.5), yaw: 135.0),
+        (id: "light_de_streetlight_01", at: (8.5, 0.0, 7.5), yaw: -135.0),
+    ],
+    // One wandering NPC walking a continuous loop around the central obelisk so fluid wakes stay live
+    // even while the camera is still for performance checks.
+    actors: [
+        (
+            id: "fargoth",
+            spawn: "walker",
+            path: Some((
+                points: [(-3.0, 0.0, 2.5), (3.0, 0.0, 2.5), (3.0, 0.0, -4.0), (-3.0, 0.0, -4.0)],
+                speed: 1.5,
+            )),
+        ),
+    ],
+)

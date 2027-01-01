@@ -41,6 +41,8 @@ ol_emitters.workspace = true
 # The `ol.fx.effect` record kind (particle effects; Bevy-free).
 ol_audio.workspace = true
 ol_cloth.workspace = true
+# The `ol.fracture.material` record kind (framework/records/fracture_materials.ron; Bevy-free).
+ol_fracture.workspace = true
 ol_fx.workspace = true
 # The `ol.heat.source` record kind (heat haze; Bevy-free).
 ol_heat.workspace = true

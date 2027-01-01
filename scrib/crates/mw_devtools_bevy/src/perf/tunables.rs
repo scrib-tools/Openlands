@@ -37,6 +37,7 @@ pub const CATALOG: &[(&str, &[&dyn AnyDef])] = &[
     ("ol_cloth::push", ol_cloth::PUSH_TUNABLES),
     ("ol_cloth::parts", ol_cloth::PARTS_TUNABLES),
     ("ol_heat", ol_heat::TUNABLES),
+    ("ol_ground_fog", ol_ground_fog::TUNABLES),
     ("ol_mount", ol_mount::settings::TUNABLES),
     ("ol_human", ol_human::TUNABLES),
     ("ol_skin_bevy", ol_skin_bevy::TUNABLES),

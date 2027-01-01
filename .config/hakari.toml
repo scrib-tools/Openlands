@@ -70,6 +70,7 @@ workspace-members = [
     "ol_gi",
     "ol_gltf",
     "ol_groundcover",
+    "ol_ground_fog",
     "ol_heat",
     "ol_human",
     "ol_level",

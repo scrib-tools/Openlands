@@ -1,0 +1,48 @@
+[package]
+name = "ol_ground_fog_bevy"
+description = "Interactive fluid-simulated ground fog for Openlands: 2D GPU Stable Fluids compute solver and stacked deformed PBR-lit mesh (ground-fog.md)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+doctest = false
+
+[dependencies]
+bevy_app = { workspace = true, features = ["std"] }
+bevy_asset.workspace = true
+bevy_camera.workspace = true
+bevy_core_pipeline.workspace = true
+bevy_ecs = { workspace = true, features = ["std"] }
+bevy_image.workspace = true
+bevy_light.workspace = true
+bevy_log.workspace = true
+bevy_material.workspace = true
+bevy_math = { workspace = true, features = ["std"] }
+bevy_mesh.workspace = true
+bevy_pbr.workspace = true
+bevy_reflect.workspace = true
+bevy_render.workspace = true
+bevy_shader.workspace = true
+bevy_time = { workspace = true, features = ["std"] }
+bevy_transform = { workspace = true, features = ["std", "bevy-support"] }
+ol_combat_bevy.workspace = true
+ol_controller.workspace = true
+ol_controller_bevy.workspace = true
+ol_coords.workspace = true
+ol_diag_bevy.workspace = true
+ol_ground_fog.workspace = true
+ol_physics_bevy = { workspace = true, features = ["controller"] }
+ol_render_order_bevy.workspace = true
+ol_tunables_bevy.workspace = true
+ol_weather_bevy.workspace = true
+workspace-hack.workspace = true
+
+[dev-dependencies]
+bevy = { workspace = true, features = ["3d"] }
+naga = { workspace = true, features = ["wgsl-in"] }
+wesl = { workspace = true, features = ["naga-ext"] }
+
+[lints]
+workspace = true
