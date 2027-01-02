@@ -304,3 +304,98 @@ fn god_keeps_the_players_health_over_a_new_sheet_until_it_is_off() {
     assert_eq!(say(&mut app, "god off"), "god mode: off");
     assert_eq!(blow(&mut app), [HERO]);
 }
+
+/// Idle clean sheets with full pools must not trigger `Changed<Stats>` during `tick_sheets`
+/// (otherwise every downstream `Changed<Stats>` observer runs on all ~560 peaceful actors 60x/s);
+/// damaging a pool or changing derivation inputs marks `Changed<Stats>` on that entity alone.
+#[test]
+fn clean_full_pool_sheets_do_not_poison_changed_stats() {
+    #[derive(Resource, Default)]
+    struct ChangedCounts {
+        hero: usize,
+        rat: usize,
+    }
+    #[derive(Resource)]
+    struct Entities {
+        hero: Entity,
+        rat: Entity,
+    }
+    fn count_changed(changed: Query<Entity, Changed<Stats>>, ids: Res<Entities>, mut counts: ResMut<ChangedCounts>) {
+        for e in &changed {
+            if e == ids.hero {
+                counts.hero += 1;
+            } else if e == ids.rat {
+                counts.rat += 1;
+            }
+        }
+    }
+
+    const SKILL0: StatIdx = StatIdx(4);
+    let mut app = app(table_with(1));
+    let hero = spawn(&mut app, HERO, 10.0);
+    let rat = spawn(&mut app, RAT, 5.0);
+    app.insert_resource(Entities { hero, rat })
+        .init_resource::<ChangedCounts>()
+        .add_systems(FixedUpdate, count_changed.after(StatSystems::Events));
+
+    // Tick 1 clears the initial Spawn/Insert change mark; reset counters afterwards.
+    app.update();
+    *app.world_mut().resource_mut::<ChangedCounts>() = ChangedCounts::default();
+
+    // 10 idle fixed ticks: neither clean full-pool actor should ever be marked Changed<Stats>.
+    for _ in 0..10 {
+        app.update();
+    }
+    let c = app.world().resource::<ChangedCounts>();
+    assert_eq!((c.hero, c.rat), (0, 0), "idle full-pool actors must not be marked Changed<Stats>");
+
+    // Spend stamina on RAT only: RAT regenerates and marks Changed<Stats>, HERO stays untouched.
+    app.world_mut().write_message(StatCommand::new(
+        RAT,
+        CauseKind::Combat,
+        vec![StatOp::PoolAdjust { pool: STAMINA, delta: -0.2, below_zero: false, above_max: false }],
+    ));
+    app.update();
+    let c = app.world().resource::<ChangedCounts>();
+    assert_eq!(c.hero, 0, "clean sibling must stay unchanged when RAT takes stamina damage");
+    assert!(c.rat >= 1, "damaged RAT must be marked Changed<Stats>");
+
+    // After stamina finishes regenerating (6/s => 0.1/tick, 3 ticks easily refills 0.2), marks stop again.
+    for _ in 0..5 {
+        app.update();
+    }
+    *app.world_mut().resource_mut::<ChangedCounts>() = ChangedCounts::default();
+    for _ in 0..5 {
+        app.update();
+    }
+    let c = app.world().resource::<ChangedCounts>();
+    assert_eq!((c.hero, c.rat), (0, 0), "settled RAT must stop marking Changed<Stats> once full");
+
+    // Adding a modifier on HERO's non-pool stat marks HERO alone; subsequent ticks settle back to 0.
+    app.world_mut().write_message(StatCommand::new(
+        HERO,
+        CauseKind::Script,
+        vec![StatOp::SetBase { stat: SKILL0, value: 12.0 }],
+    ));
+    app.update();
+    let c = app.world().resource::<ChangedCounts>();
+    assert!(c.hero >= 1 && c.rat == 0, "HERO stat change marks HERO alone: ({}, {})", c.hero, c.rat);
+    *app.world_mut().resource_mut::<ChangedCounts>() = ChangedCounts::default();
+    for _ in 0..5 {
+        app.update();
+    }
+    let c = app.world().resource::<ChangedCounts>();
+    assert_eq!((c.hero, c.rat), (0, 0), "HERO settles back to zero Changed<Stats> marks");
+
+    // Changing derivation-relevant inputs triggers `tick_sheets` on HERO alone, then settles to 0.
+    app.world_mut().get_mut::<Stats>(hero).unwrap().inputs.carried = 5.0;
+    app.update();
+    let c = app.world().resource::<ChangedCounts>();
+    assert!(c.hero >= 1 && c.rat == 0, "HERO input change marks HERO alone: ({}, {})", c.hero, c.rat);
+    *app.world_mut().resource_mut::<ChangedCounts>() = ChangedCounts::default();
+    for _ in 0..5 {
+        app.update();
+    }
+    let c = app.world().resource::<ChangedCounts>();
+    assert_eq!((c.hero, c.rat), (0, 0), "HERO settles back to zero Changed<Stats> after input tick");
+}

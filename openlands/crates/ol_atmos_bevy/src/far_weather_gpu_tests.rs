@@ -35,7 +35,7 @@ fn far_weather_passes_build_and_run() {
     app.cleanup();
     app.world_mut().resource_mut::<Fog>().settings.height.density = 1e-4;
     app.world_mut().spawn((ol_sky_bevy::SkyCamera::default(), CloudCamera, RenderTarget::Image(target.into()), Msaa::Off, Transform::from_xyz(0.0, 30.0, 0.0)));
-    let wanted = ["atmos_far_weather", "atmos_translucent_media", "atmos_fog_map", "atmos_valley_fog", "atmos_froxel_inject", "clouds_trace_1", "clouds_composite_1"];
+    let wanted = ["atmos_far_weather", "atmos_translucent_media", "atmos_fog_map", "atmos_valley_fog", "atmos_froxel_depth", "atmos_froxel_inject", "clouds_trace_1", "clouds_composite_1"];
     let (mut ran, mut last) = (0, Vec::new());
     for _ in 0..3_000 {
         app.update();

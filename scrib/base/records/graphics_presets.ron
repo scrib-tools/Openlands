@@ -280,33 +280,38 @@
     driver: "sg.sky",
     source: "industry: weather.md (distant weather); measured: openlands/docs/specs/frame-budget.md §2 & docs/ledger/perf.md:23",
     levels: {
-      "extremely_low": { "sky.clouds.map_per_sample": false, "sky.clouds.march.steps": 48, "sky.sun_vis.samples": 4 },
-      "low": { "sky.clouds.map_per_sample": false, "sky.clouds.march.steps": 48, "sky.sun_vis.samples": 6 },
-      "medium": { "sky.clouds.map_per_sample": false, "sky.clouds.march.steps": 64, "sky.sun_vis.samples": 8 },
-      "high": { "sky.clouds.map_per_sample": true, "sky.clouds.march.steps": 120, "sky.sun_vis.samples": 16 },
-      "ultra": { "sky.clouds.map_per_sample": true, "sky.clouds.march.steps": 150, "sky.sun_vis.samples": 24 },
+      "extremely_low": { "sky.clouds.map_per_sample": false, "sky.clouds.march.steps": 48, "sky.sun_vis.samples": 4, "sky.froxels.quality": "off" },
+      "low": { "sky.clouds.map_per_sample": false, "sky.clouds.march.steps": 48, "sky.sun_vis.samples": 6, "sky.froxels.quality": "off" },
+      "medium": { "sky.clouds.map_per_sample": false, "sky.clouds.march.steps": 64, "sky.sun_vis.samples": 8, "sky.froxels.quality": "medium" },
+      "high": { "sky.clouds.map_per_sample": true, "sky.clouds.march.steps": 120, "sky.sun_vis.samples": 16, "sky.froxels.quality": "high" },
+      "ultra": { "sky.clouds.map_per_sample": true, "sky.clouds.march.steps": 150, "sky.sun_vis.samples": 24, "sky.froxels.quality": "ultra" },
     },
     sources: {
       "extremely_low": {
         "sky.clouds.map_per_sample": "guess: the lowest cloud sampling there is (as Low)",
         "sky.clouds.march.steps": "reference: openlands/docs/specs/frame-budget.md §2 & ol_atmos_bevy light2.rs (Low/Extremely low floor 48)",
         "sky.sun_vis.samples": "spec: openlands/docs/specs/frame-budget.md §2: half of Medium's 8 samples for weak GPUs",
+        "sky.froxels.quality": "spec: openlands/docs/specs/weather/fog.md (Low/Extremely low: analytic fog only)",
       },
       "low": {
         "sky.clouds.march.steps": "reference: ol_atmos_bevy light2.rs Low 48",
         "sky.sun_vis.samples": "spec: openlands/docs/specs/frame-budget.md §2: below Medium's 8 samples",
+        "sky.froxels.quality": "spec: openlands/docs/specs/weather/fog.md (Low: analytic fog only)",
       },
       "medium": {
         "sky.clouds.march.steps": "measured: openlands/docs/specs/frame-budget.md §2 & docs/ledger/perf.md:23 (64 steps saves ~0.14 ms GPU at High)",
         "sky.sun_vis.samples": "measured: openlands/docs/specs/frame-budget.md §2 & docs/ledger/perf.md:23 (8 samples saves ~0.14 ms GPU at High)",
+        "sky.froxels.quality": "spec: openlands/docs/specs/weather/fog.md & frame-budget.md §2 (128x72x48 Medium froxels)",
       },
       "high": {
         "sky.clouds.march.steps": "default: 120 steps (unchanged on High)",
         "sky.sun_vis.samples": "default: 16 samples (unchanged on High)",
+        "sky.froxels.quality": "default: 160x90x64 High froxels",
       },
       "ultra": {
         "sky.clouds.march.steps": "reference: ol_atmos_bevy light2.rs Ultra 150",
         "sky.sun_vis.samples": "spec: openlands/docs/specs/frame-budget.md §2: 1.5x High's 16 samples for finer shaft stability on Ultra",
+        "sky.froxels.quality": "spec: openlands/docs/specs/weather/fog.md (160x90x128 Ultra froxels)",
       },
     },
   )),

@@ -103,7 +103,12 @@ fn compile(module: &str, defs: &[&str]) -> Result<String, String> {
 /// patch (webgpu-tools/wesl-rs#320) and whatever release replaces it.
 #[test]
 fn a_shader_links_to_the_same_wgsl_every_time() {
-    for module in ["ol_atmos_bevy::shaders::cloud_trace", "ol_atmos_bevy::shaders::froxel_inject", "ol_atmos_bevy::shaders::fog_light"] {
+    for module in [
+        "ol_atmos_bevy::shaders::cloud_trace",
+        "ol_atmos_bevy::shaders::froxel_depth",
+        "ol_atmos_bevy::shaders::froxel_inject",
+        "ol_atmos_bevy::shaders::fog_light",
+    ] {
         let first = compile(module, &[]).unwrap_or_else(|e| panic!("{e}"));
         for run in 1..16 {
             let again = compile(module, &[]).unwrap_or_else(|e| panic!("{e}"));
@@ -233,14 +238,36 @@ fn histories_rescale_to_this_frames_exposure() {
     }
 }
 
-/// The froxel history clip (FOG-CLAMP): the inject compiles and reads `flags`, its workgroup is
-/// `ol_atmos::froxel::INJECT_GROUP` square (the dispatch's tile math), and the WGSL `Froxels`
-/// keeps the size of its Rust mirror (`FroxelUniform`).
+/// The froxel history clip (FOG-CLAMP) and 2D depth clamp split (`atmos_froxel_depth`):
+/// `froxel_depth` compiles with a 256-thread workgroup reading `scene_depth` and writing
+/// `tile_max_depth`; `froxel_inject` reads `tile_max_depth` once per (x, y) without binding
+/// `scene_depth`, keeps its `INJECT_GROUP` square workgroup, and matches `FroxelUniform`'s layout.
 #[test]
 fn froxel_clamp_compiles_and_keeps_the_layout() {
     use bevy_render::render_resource::ShaderType;
+    let depth_wgsl = compile("ol_atmos_bevy::shaders::froxel_depth", &[]).expect("froxel_depth compiles");
+    assert!(
+        depth_wgsl.contains("scene_depth") && depth_wgsl.contains("tile_max_depth"),
+        "froxel_depth reads scene_depth and writes tile_max_depth"
+    );
+    let depth_mod = naga::front::wgsl::parse_str(&depth_wgsl).expect("froxel_depth parses");
+    let depth_ep = depth_mod.entry_points.iter().find(|e| e.name == "depth").expect("depth entry point");
+    assert_eq!(depth_ep.workgroup_size, [crate::render::FROXEL_DEPTH_GROUP, 1, 1], "froxel_depth workgroup");
+    let depth_span = depth_mod.types.iter().find_map(|(_, ty)| match &ty.inner {
+        naga::TypeInner::Struct { members, span } if members.iter().any(|m| m.name.as_deref() == Some("shadow_light")) => Some(u64::from(*span)),
+        _ => None,
+    });
+    assert_eq!(depth_span, Some(crate::render::FroxelUniform::min_size().get()), "froxel_depth Froxels layout");
+
     let wgsl = compile("ol_atmos_bevy::shaders::froxel_inject", &[]).expect("compiles");
     assert!(wgsl.contains(".flags"), "the inject never reads flags");
+    assert!(
+        wgsl.contains("tile_max_depth")
+            && !wgsl.contains("scene_depth")
+            && !wgsl.contains("tile_furthest_z")
+            && !wgsl.contains("texture_depth_2d;"),
+        "froxel_inject reads precomputed 2D tile_max_depth instead of scanning scene_depth across Z slices"
+    );
     let module = naga::front::wgsl::parse_str(&wgsl).expect("parses");
     let inject = module.entry_points.iter().find(|e| e.name == "inject").expect("inject entry point");
     let g = ol_atmos::froxel::INJECT_GROUP;
@@ -250,6 +277,111 @@ fn froxel_clamp_compiles_and_keeps_the_layout() {
         _ => None,
     });
     assert_eq!(span, Some(crate::render::FroxelUniform::min_size().get()), "Froxels layout");
+}
+
+/// CPU twin of `froxel_depth.wesl`: the 8×8 output tile block with 10×10 dilation apron and 4
+/// coalesced x-lanes per tile produces bit-for-bit the exact same 3×3-dilated conservative minimum
+/// reverse-Z as a direct per-tile 11×11 scan across every tile of High (160×90 @ 1707×960) and
+/// Medium (128×72 @ 1280×720), including border clamping and sky (`z = 0`) early-out.
+#[test]
+#[allow(clippy::cast_possible_truncation, clippy::cast_possible_wrap, clippy::cast_precision_loss, clippy::cast_sign_loss)]
+fn froxel_depth_prepass_matches_exact_3x3_dilated_tile_min() {
+    const TILE: u32 = crate::render::FROXEL_DEPTH_TILE;
+    const RING: u32 = TILE + 2;
+    const LANES: u32 = 4;
+
+    for (vp, grid) in [([1707_u32, 960], [160_u32, 90]), ([1280, 720], [128, 72]), ([53, 31], [17, 11])] {
+        let depth: Vec<f32> = (0..vp[0] * vp[1])
+            .map(|i| {
+                let (x, y) = (i % vp[0], i / vp[0]);
+                let h = (x.wrapping_mul(73_856_093) ^ y.wrapping_mul(19_349_663)) % 97;
+                if h == 0 { 0.0 } else { 0.01 + 0.98 * (h as f32 / 96.0) }
+            })
+            .collect();
+        let px = [vp[0] as f32 / grid[0] as f32, vp[1] as f32 / grid[1] as f32];
+        let last = [vp[0] as i32 - 1, vp[1] as i32 - 1];
+        let tile_bounds = |tx: u32, ty: u32| -> ([i32; 2], [i32; 2]) {
+            let lo = [((tx as f32 * px[0]).floor() as i32).clamp(0, last[0]), ((ty as f32 * px[1]).floor() as i32).clamp(0, last[1])];
+            let hi = [
+                (((tx as f32 + 1.0) * px[0]).ceil() as i32 - 1).clamp(lo[0], last[0]),
+                (((ty as f32 + 1.0) * px[1]).ceil() as i32 - 1).clamp(lo[1], last[1]),
+            ];
+            (lo, hi)
+        };
+        let scan_lane = |tx: u32, ty: u32, lane: i32, step: i32| -> f32 {
+            let (lo, hi) = tile_bounds(tx, ty);
+            let (mut z, x0) = (1.0_f32, lo[0] + lane);
+            if x0 <= hi[0] {
+                for y in lo[1]..=hi[1] {
+                    if z <= 0.0 {
+                        break;
+                    }
+                    let mut x = x0;
+                    while x <= hi[0] {
+                        z = z.min(depth[(y as u32 * vp[0] + x as u32) as usize]);
+                        x += step;
+                    }
+                }
+            }
+            z
+        };
+
+        let raw_ref: Vec<f32> = (0..grid[0] * grid[1]).map(|i| scan_lane(i % grid[0], i / grid[0], 0, 1)).collect();
+        let mut out = vec![-1.0_f32; (grid[0] * grid[1]) as usize];
+        let mut writes = vec![0_u32; (grid[0] * grid[1]) as usize];
+        for gy in 0..grid[1].div_ceil(TILE) {
+            for gx in 0..grid[0].div_ceil(TILE) {
+                let mut partial_z = [1.0_f32; (RING * RING * LANES) as usize];
+                let origin = [(gx * TILE) as i32 - 1, (gy * TILE) as i32 - 1];
+                for index in 0..crate::render::FROXEL_DEPTH_GROUP {
+                    let lane = index & (LANES - 1);
+                    let mut t = index >> 2;
+                    while t < RING * RING {
+                        let tx = (origin[0] + (t % RING) as i32).clamp(0, grid[0] as i32 - 1) as u32;
+                        let ty = (origin[1] + (t / RING) as i32).clamp(0, grid[1] as i32 - 1) as u32;
+                        partial_z[(t * LANES + lane) as usize] = scan_lane(tx, ty, lane as i32, LANES as i32);
+                        t += 64;
+                    }
+                }
+                let mut tile_z = [1.0_f32; (RING * RING) as usize];
+                for (index, slot) in tile_z.iter_mut().enumerate() {
+                    let b = index * LANES as usize;
+                    *slot = partial_z[b].min(partial_z[b + 1]).min(partial_z[b + 2]).min(partial_z[b + 3]);
+                }
+                for index in 0..(TILE * TILE) {
+                    let (lx, ly) = (index & (TILE - 1), index >> 3);
+                    let (ix, iy) = (gx * TILE + lx, gy * TILE + ly);
+                    if ix < grid[0] && iy < grid[1] {
+                        let mut z_min = 1.0_f32;
+                        for dy in 0..3 {
+                            for dx in 0..3 {
+                                z_min = z_min.min(tile_z[((ly + dy) * RING + lx + dx) as usize]);
+                            }
+                        }
+                        let slot = (iy * grid[0] + ix) as usize;
+                        out[slot] = z_min;
+                        writes[slot] += 1;
+                    }
+                }
+            }
+        }
+
+        for ty in 0..grid[1] {
+            for tx in 0..grid[0] {
+                let slot = (ty * grid[0] + tx) as usize;
+                assert_eq!(writes[slot], 1, "{grid:?} ({tx}, {ty}) written once");
+                let mut expect = 1.0_f32;
+                for dy in -1_i32..=1 {
+                    for dx in -1_i32..=1 {
+                        let nx = (tx as i32 + dx).clamp(0, grid[0] as i32 - 1) as u32;
+                        let ny = (ty as i32 + dy).clamp(0, grid[1] as i32 - 1) as u32;
+                        expect = expect.min(raw_ref[(ny * grid[0] + nx) as usize]);
+                    }
+                }
+                assert_eq!(out[slot].to_bits(), expect.to_bits(), "{vp:?}->{grid:?} ({tx}, {ty})");
+            }
+        }
+    }
 }
 
 /// The storm shape (CW-1): the trace compiles with and without MSAA, reads `storm_shape` and its
@@ -599,12 +731,17 @@ fn declared(wgsl: &str) -> Vec<(u32, u32, naga::AddressSpace)> {
 #[test]
 fn every_fog_pass_takes_the_shared_indoor_occlusion() {
     let jobs: [(&str, &[&str], &str); 5] = [
-        ("froxel_inject", &[], "sigma *= gi_fog_visibility(air.sky_vis);"),
+        ("froxel_inject", &["GI_AIR"], "sigma *= gi_fog_visibility(air.sky_vis);"),
         ("valley_march", &[], "segment *= gi_fog_visibility(gi_air_sky_visibility(mid));"),
         ("cloud_composite", &[], "gi_segment_fog_visibility(view.world_position, rd, d)"),
         ("cloud_composite", &["MULTISAMPLED"], "gi_segment_fog_visibility(view.world_position, rd, d)"),
         ("translucent_media", &[], "air_vis = 0.5 * (gi_fog_visibility(mid) + gi_fog_visibility(hit));"),
     ];
+    // Without `GI_AIR`, `froxel_inject` strips the GI probe sampler and declares no group 1 bindings
+    // so SM occupancy is not starved when GI cascades are disabled.
+    let plain_inject = compile("ol_atmos_bevy::shaders::froxel_inject", &[]).unwrap_or_else(|e| panic!("{e}"));
+    assert!(declared(&plain_inject).iter().all(|b| b.0 == 0), "plain froxel_inject must have no group 1 bindings");
+    assert!(!plain_inject.contains("gi_air_sample"), "plain froxel_inject must not inline gi_air_sample");
     for (shader, defs, uses) in jobs {
         let wgsl = compile(&format!("ol_atmos_bevy::shaders::{shader}"), defs).unwrap_or_else(|e| panic!("{e}"));
         let source = std::fs::read_to_string(PathBuf::from(CRATE).join(format!("src/shaders/{shader}.wesl"))).expect("source");

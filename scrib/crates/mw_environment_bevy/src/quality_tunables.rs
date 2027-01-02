@@ -163,9 +163,9 @@ pub const SINGLE_SUBMIT: Def<bool> = def!(bool "render.submit.single" = false)
 /// render thread begins extracting and preparing the next frame while wgpu submits and presents
 /// the previous one. Live. Same picture.
 // spec: openlands/docs/specs/frame-budget.md
-pub const ASYNC_SUBMIT: Def<bool> = def!(bool "render.submit.async_thread" = false)
+pub const ASYNC_SUBMIT: Def<bool> = def!(bool "render.submit.async_thread" = true)
     .help("Submit Vulkan frames on a dedicated submission thread so the render thread starts the next frame sooner (vendored bevy_render)")
-    .source(Source::Industry("OxideEngine dedicated Submission thread (commit 0f3f098): moves wgpu submit and present off the render thread"))
+    .source(Source::Measured("perf 2027-01-02 (refactor_ab_0102, async_walk_0102): render busy 8.70 -> 4.96 ms (-3.77 ms) standing High, 10.51 -> 6.14 ms (-4.37 ms) and frame 12.14 -> 11.71 ms (-0.43 ms, p99 17.50 -> 16.81 ms) on balmora_walk_short Medium"))
     .group(Group::Lighting)
     .lifetime(Lifetime::Live);
 
@@ -335,7 +335,7 @@ mod tests {
 
         assert_eq!(ASYNC_SUBMIT.meta().lifetime, Lifetime::Live);
         assert_eq!(SHARED_ENCODERS.meta().lifetime, Lifetime::Restart);
-        assert!(!ASYNC_SUBMIT.default_value());
+        assert!(ASYNC_SUBMIT.default_value());
         assert!(!SHARED_ENCODERS.default_value());
         assert!(TUNABLES.iter().any(|d| d.name() == "render.submit.async_thread"));
         assert!(TUNABLES.iter().any(|d| d.name() == "render.submit.shared_encoders"));
@@ -348,15 +348,15 @@ mod tests {
             submission::set_async_submit(on);
         });
         app.update();
-        assert!(!app.world().resource::<Seen>().0);
-        assert!(!submission::async_submit_enabled());
-
-        set(&mut app, "render.submit.async_thread", "true");
         assert!(app.world().resource::<Seen>().0);
         assert!(submission::async_submit_enabled());
 
         set(&mut app, "render.submit.async_thread", "false");
         assert!(!app.world().resource::<Seen>().0);
         assert!(!submission::async_submit_enabled());
+
+        set(&mut app, "render.submit.async_thread", "true");
+        assert!(app.world().resource::<Seen>().0);
+        assert!(submission::async_submit_enabled());
     }
 }

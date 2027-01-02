@@ -19,6 +19,14 @@ struct FogLight {
 // Keep in step with `ol_atmos::MAX_FOG_LIGHTS`.
 const MAX_FOG_LIGHTS: u32 = 32u;
 
+// `Froxels::flags` bits (render.rs `FroxelUniform`).
+// Per-froxel sample rotation, history read at the froxel centre (`FroxelJitter::PerFroxel`).
+const FLAG_PER_FROXEL: u32 = 1u;
+// Clip the history to this frame's 3×3 neighbourhood (FOG-CLAMP, `FroxelSettings::clamp`).
+const FLAG_CLAMP: u32 = 2u;
+// Clamp froxel injection against conservative 3×3-dilated tile furthest solid depth.
+const FLAG_DEPTH_CLAMP: u32 = 4u;
+
 // Field order is the layout: it matches `FroxelUniform` (render.rs).
 struct Froxels {
     world_from_clip: mat4x4<f32>,

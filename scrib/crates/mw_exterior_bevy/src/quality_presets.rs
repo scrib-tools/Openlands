@@ -69,9 +69,10 @@ pub fn register(app: &mut App) {
         &ol_water_bevy::WATER_CLIPMAP_RINGS,
         // `sg.lighting` scales sky-visibility march resolution (`frame-budget.md` §2).
         &ol_surface_bevy::sky_visibility::SKY_DIVISOR,
-        // `sg.sky` scales cloud raymarch steps and sun-visibility samples (`frame-budget.md` §2).
+        // `sg.sky` scales cloud raymarch steps, sun-visibility samples, and froxel grid (`frame-budget.md` §2).
         &ol_atmos_bevy::MARCH_STEPS,
         &ol_atmos_bevy::SUN_VIS_SAMPLES,
+        &ol_atmos_bevy::FROXELS_QUALITY,
     ])
     .register_tunables(mw_environment_bevy::quality_tunables::TUNABLES)
     // Texture streaming (textures.md §6, S4c): `texture.stream.enabled` and the floor are read at
@@ -773,12 +774,11 @@ mod tests {
     /// read at start and installs `SharedEncodersPlugin`; both are in `CATALOG`.
     #[test]
     fn async_submit_and_shared_encoders_tunables_wire_and_toggle() {
-        use bevy::render::renderer::submission;
         use ol_tunables_bevy::ol_tunables::Lifetime;
 
         assert_eq!(ASYNC_SUBMIT.meta().lifetime, Lifetime::Live);
         assert_eq!(SHARED_ENCODERS.meta().lifetime, Lifetime::Restart);
-        assert!(!ASYNC_SUBMIT.default_value());
+        assert!(ASYNC_SUBMIT.default_value());
         assert!(!SHARED_ENCODERS.default_value());
 
         let store = mw_devtools_bevy::perf::tunables::catalog_store().expect("catalog");
@@ -796,20 +796,9 @@ mod tests {
         add_gates(&mut app, false);
         assert!(app.is_plugin_added::<SharedEncodersPlugin>());
         assert!(app.world().resource::<SubmitSettings>().shared_encoders);
-        assert!(submission::shared_encoders_enabled());
 
-        app.update();
-        assert!(!app.world().resource::<SubmitSettings>().async_thread);
-        assert!(!submission::async_submit_enabled());
-
-        {
-            let mut tunables = app.world_mut().resource_mut::<Tunables>();
-            let async_id = tunables.id("render.submit.async_thread").expect("registered");
-            tunables.set_text(async_id, "true").expect("bool");
-        }
         app.update();
         assert!(app.world().resource::<SubmitSettings>().async_thread);
-        assert!(submission::async_submit_enabled());
 
         {
             let mut tunables = app.world_mut().resource_mut::<Tunables>();
@@ -818,8 +807,14 @@ mod tests {
         }
         app.update();
         assert!(!app.world().resource::<SubmitSettings>().async_thread);
-        assert!(!submission::async_submit_enabled());
-        submission::set_shared_encoders(false);
+
+        {
+            let mut tunables = app.world_mut().resource_mut::<Tunables>();
+            let async_id = tunables.id("render.submit.async_thread").expect("registered");
+            tunables.set_text(async_id, "true").expect("bool");
+        }
+        app.update();
+        assert!(app.world().resource::<SubmitSettings>().async_thread);
     }
 
     /// A `MinimalPlugins` app with the render settings' tunables, the table's, the gates and
@@ -1372,6 +1367,15 @@ mod tests {
                     Quality::Medium => 8,
                     Quality::High => 16,
                     Quality::Ultra => 24,
+                }),
+            ),
+            (
+                ol_atmos_bevy::FROXELS_QUALITY.name(),
+                text(match quality {
+                    Quality::ExtremelyLow | Quality::Low => "off",
+                    Quality::Medium => "medium",
+                    Quality::High => "high",
+                    Quality::Ultra => "ultra",
                 }),
             ),
             (

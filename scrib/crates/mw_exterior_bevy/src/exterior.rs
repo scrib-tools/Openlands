@@ -464,7 +464,27 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
             .set(bevy::render::RenderPlugin { render_creation, ..default() });
     } else {
         let memory_hints = crate::quality_presets::memory_hints(start_values.memory_block_mib);
-        let settings = bevy::render::settings::WgpuSettings { memory_hints, ..default() };
+        let mut settings = bevy::render::settings::WgpuSettings { memory_hints, ..default() };
+        if gpu_validation_enabled(
+            GPU_VALIDATION_FLAG.load(std::sync::atomic::Ordering::Relaxed),
+            std::env::var_os("SCRIB_GPU_VALIDATION").as_deref(),
+            std::env::var_os("WGPU_VALIDATION").as_deref(),
+            std::env::var_os("WGPU_GPU_BASED_VALIDATION").as_deref(),
+        ) {
+            settings.instance_flags.insert(bevy::render::settings::InstanceFlags::VALIDATION);
+            info!("render: Vulkan validation enabled");
+        } else {
+            settings.instance_flags.remove(bevy::render::settings::InstanceFlags::VALIDATION);
+            // wgpu's DX12 backend requires `VALIDATION_INDIRECT_CALL` for indirect draw/dispatch logic
+            // (`openlands/vendor/bevy_render/src/settings.rs`); strip it whenever Vulkan is selectable.
+            let dx12_only = settings.backends.is_some_and(|b| {
+                b.contains(bevy::render::settings::Backends::DX12)
+                    && !b.contains(bevy::render::settings::Backends::VULKAN)
+            });
+            if !dx12_only {
+                settings.instance_flags.remove(bevy::render::settings::InstanceFlags::VALIDATION_INDIRECT_CALL);
+            }
+        }
         plugins = plugins.set(bevy::render::RenderPlugin { render_creation: settings.into(), ..default() });
     }
     // Threading A/B switches (M2, `openlands/docs/research/cpu-frame-audit-2026-11-15.md`), off by default:
@@ -1043,7 +1063,8 @@ pub fn build(vfs: Arc<Vfs>, options: ExteriorOptions, headless: bool) -> Result<
     if bench {
         // Only a bench flies a path.
         app.add_systems(Update, follow_pose.in_set(InWorld).before(follow_player));
-        app.add_systems(Update, (hold_warmup, counters)).add_systems(OnEnter(WorldAlive), |mut s: ResMut<Streaming>| s.begin_burst());
+        app.add_systems(Update, (hold_warmup.run_if(in_diag_warmup), counters))
+            .add_systems(OnEnter(WorldAlive), |mut s: ResMut<Streaming>| s.begin_burst());
     } else if let Some(path) = options.screenshot {
         app.insert_resource(Capture {
             path,
@@ -1738,6 +1759,10 @@ fn capture(
     }
 }
 
+fn in_diag_warmup(scenario: Option<Res<DiagScenario>>) -> bool {
+    scenario.is_some_and(|s| s.phase() == ol_diag_bevy::ol_diag::Phase::Warmup)
+}
+
 fn hold_warmup(
     streaming: Res<Streaming>,
     terrain: Res<TerrainStats>,
@@ -1748,6 +1773,9 @@ fn hold_warmup(
     scenario: Option<ResMut<DiagScenario>>,
 ) {
     if let Some(mut s) = scenario {
+        if s.phase() != ol_diag_bevy::ol_diag::Phase::Warmup {
+            return;
+        }
         // The bench starts at the first world reveal (`Loading` -> `InGame`, after the loading
         // hold and its pipeline precompile), not with the first frames. The reveal gate's own caps
         // bound the wait. No phase machine (framework examples): no wait.
@@ -2410,6 +2438,44 @@ mod static_paths_tests {
 fn start_tunable(app: &App, def: &ol_tunables_bevy::Def<bool>) -> bool {
     let tunables = app.world().resource::<ol_tunables_bevy::Tunables>();
     tunables.read(tunables.id_of(def).expect("registered by quality_presets::register"))
+}
+
+/// Process-wide opt-in set by `--gpu-validation` on the `scrib` CLI.
+static GPU_VALIDATION_FLAG: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Enables Vulkan/wgpu validation layers for this process (called from `--gpu-validation`).
+pub fn enable_gpu_validation() {
+    GPU_VALIDATION_FLAG.store(true, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn env_truthy(val: Option<&std::ffi::OsStr>) -> bool {
+    val.is_some_and(|v| !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false"))
+}
+
+fn gpu_validation_enabled(
+    cli_flag: bool,
+    scrib_env: Option<&std::ffi::OsStr>,
+    wgpu_env: Option<&std::ffi::OsStr>,
+    wgpu_gpu_env: Option<&std::ffi::OsStr>,
+) -> bool {
+    cli_flag || env_truthy(scrib_env) || env_truthy(wgpu_env) || env_truthy(wgpu_gpu_env)
+}
+
+#[cfg(test)]
+mod gpu_validation_tests {
+    use std::ffi::OsStr;
+
+    use super::gpu_validation_enabled;
+
+    #[test]
+    fn off_by_default_and_enabled_by_flag_or_env() {
+        assert!(!gpu_validation_enabled(false, None, None, None), "default: off");
+        assert!(!gpu_validation_enabled(false, Some(OsStr::new("0")), Some(OsStr::new("false")), Some(OsStr::new(""))), "falsy env stays off");
+        assert!(gpu_validation_enabled(true, None, None, None), "--gpu-validation turns it on");
+        assert!(gpu_validation_enabled(false, Some(OsStr::new("1")), None, None), "SCRIB_GPU_VALIDATION=1 turns it on");
+        assert!(gpu_validation_enabled(false, None, Some(OsStr::new("1")), None), "WGPU_VALIDATION=1 turns it on");
+        assert!(gpu_validation_enabled(false, None, None, Some(OsStr::new("1"))), "WGPU_GPU_BASED_VALIDATION=1 turns it on");
+    }
 }
 
 #[cfg(test)]

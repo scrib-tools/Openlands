@@ -330,16 +330,25 @@ pub fn apply_within(
     rejected
 }
 
+/// True when [`tick`] has work to do for `sheet` (dirty modifiers/base, derivation-relevant
+/// inputs changed, or a pool below max that may regenerate). Read-only so ECS wrappers can skip
+/// taking a mutable borrow (and poisoning change detection) on idle actors.
+#[must_use]
+pub fn needs_tick(sheet: &Sheet, inputs: &Inputs) -> bool {
+    sheet.dirty
+        || sheet.last_inputs.as_ref().is_none_or(|l| !l.same_derivation(inputs))
+        || sheet.pools.iter().any(|p| p.current < p.max)
+}
+
 /// One fixed tick: recomputes when the sheet or its inputs changed, then regeneration for a
 /// sheet with a pool below its max. Regeneration only moves pool currents (`PoolAdjust`,
 /// `PoolSetCurrent`; other regen ops are ignored), so a clean sheet observes its pools only.
 /// Events carry [`CauseKind::Regen`].
 pub fn tick(table: &StatTable, rules: &Rules, sheet: &mut Sheet, ctx: &TickCtx<'_>, out: &mut Vec<StatEvent>) {
-    let inputs_changed = sheet.last_inputs.as_ref().is_none_or(|l| !l.same_derivation(ctx.inputs));
-    let below_max = sheet.pools.iter().any(|p| p.current < p.max);
-    if !sheet.dirty && !inputs_changed && !below_max {
+    if !needs_tick(sheet, ctx.inputs) {
         return;
     }
+    let inputs_changed = sheet.last_inputs.as_ref().is_none_or(|l| !l.same_derivation(ctx.inputs));
     let cause = Cause { kind: CauseKind::Regen, source: None, tick: ctx.tick };
     let before = Observed::take(sheet, sheet.dirty || inputs_changed);
     let kept = health_pool(table).filter(|_| sheet.keeps_health).map(|(_, s, below)| (s, sheet.pools[s], below));

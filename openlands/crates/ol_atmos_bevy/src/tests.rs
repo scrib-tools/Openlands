@@ -400,3 +400,64 @@ fn the_froxels_are_planned_before_any_weather_has_fog() {
     app.world_mut().resource_mut::<Fog>().enabled = false;
     assert_eq!(planned(&mut app), (false, false), "no fog, no clouds");
 }
+
+/// `sky.froxels.quality` updates `Fog.froxels` and reaches `CloudFrame.froxels` live.
+#[test]
+fn froxels_quality_tunable_reaches_the_frame() {
+    let mut app = switch_app();
+    assert!(TUNABLES.iter().any(|d| d.name() == "sky.froxels.quality"), "in the catalogue");
+    assert!(app.world().resource::<ol_tunables_bevy::Tunables>().0.id("sky.froxels.quality").is_some(), "registered");
+    app.world_mut().resource_mut::<Fog>().settings.height.density = 0.01;
+    let cases = [
+        ("medium", Some(FroxelSettings::medium())),
+        ("ultra", Some(FroxelSettings::ultra())),
+        ("off", None),
+        ("high", Some(FroxelSettings::high())),
+    ];
+    for (choice, want) in cases {
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("sky.froxels.quality", choice, ol_tunables_bevy::SetBy::Console));
+        app.update();
+        app.world_mut().run_system_once(transparent::update_volume).unwrap();
+        app.world_mut().run_system_once(drive).unwrap();
+        assert_eq!(app.world().resource::<Fog>().froxels, want, "Fog.froxels for {choice}");
+        assert_eq!(app.world().resource::<CloudFrame>().froxels, want, "CloudFrame.froxels for {choice}");
+    }
+}
+
+/// Non-tier overrides (`--off fogjitter|fogclamp|foghistory`) survive initial `sky.froxels.quality`
+/// binding and live tier switches (`high -> medium -> ultra`).
+#[test]
+fn froxels_quality_preserves_temporal_overrides() {
+    let mut app = switch_app();
+    app.world_mut().resource_mut::<Fog>().settings.height.density = 0.01;
+    {
+        let mut fog = app.world_mut().resource_mut::<Fog>();
+        let fx = fog.froxels.as_mut().expect("default high");
+        fx.jitter = ol_atmos::FroxelJitter::Off;
+        fx.clamp = false;
+        fx.history = 0.0;
+    }
+    // Initial frame-1 bind (`high`) must keep the overrides intact.
+    app.update();
+    app.world_mut().run_system_once(drive).unwrap();
+    let check = |app: &App, tier: FroxelSettings, label: &str| {
+        let want = FroxelSettings {
+            size: tier.size,
+            near: tier.near,
+            far: tier.far,
+            max_lights: tier.max_lights,
+            jitter: ol_atmos::FroxelJitter::Off,
+            clamp: false,
+            history: 0.0,
+        };
+        assert_eq!(app.world().resource::<Fog>().froxels, Some(want), "{label}");
+        assert_eq!(app.world().resource::<CloudFrame>().froxels, Some(want), "{label} frame");
+    };
+    check(&app, FroxelSettings::high(), "initial bind");
+    for (choice, tier) in [("medium", FroxelSettings::medium()), ("ultra", FroxelSettings::ultra())] {
+        app.world_mut().write_message(ol_tunables_bevy::SetTunable::new("sky.froxels.quality", choice, ol_tunables_bevy::SetBy::Console));
+        app.update();
+        app.world_mut().run_system_once(drive).unwrap();
+        check(&app, tier, choice);
+    }
+}

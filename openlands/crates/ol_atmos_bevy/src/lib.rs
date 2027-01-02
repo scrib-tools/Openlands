@@ -135,6 +135,7 @@ pub const TUNABLES: &[&dyn ol_tunables::AnyDef] = &[
     &SUN_VIS_SKY,
     &SUN_VIS_SKY_DISTANCE,
     &FROXELS_ENABLED,
+    &FROXELS_QUALITY,
     &FROXELS_LOCAL_LIGHT_SCALE,
     &CLOUD_CHECKERBOARD,
     &CLOUD_HISTORY_CUBIC,
@@ -239,6 +240,16 @@ pub const FROXELS_ENABLED: ol_tunables::Def<bool> = ol_tunables::def!(bool "sky.
     .scope(ol_tunables::Scope::Player)
     .lifetime(ol_tunables::Lifetime::Live);
 
+/// `sky.froxels.quality`: froxel grid resolution preset (`off`, `medium` 128×72×48, `high`
+/// 160×90×64, `ultra` 160×90×128). Driven by `sg.sky` in `graphics_presets.ron`.
+pub const FROXELS_QUALITY: ol_tunables::Def<&'static str> = ol_tunables::def!(choice "sky.froxels.quality" = "high")
+    .choices(&["off", "medium", "high", "ultra"])
+    .help("Volumetric fog grid resolution (off: analytic fog only; medium: 128x72x48; high: 160x90x64; ultra: 160x90x128)")
+    .source(ol_tunables::Source::Industry("openlands/docs/specs/weather/fog.md & frame-budget.md §2: 128x72x48 Medium, 160x90x64 High, 160x90x128 Ultra"))
+    .group(ol_tunables::Group::Sky)
+    .scope(ol_tunables::Scope::Player)
+    .lifetime(ol_tunables::Lifetime::Live);
+
 /// `sky.froxels.local_light_scale`: multiplies the luminous intensity of the point lights lit into the
 /// froxels ([`CloudFrame::fog_lights`]), not the light they cast on surfaces: how strongly lamps and
 /// glowing things tint the fog around them.
@@ -261,13 +272,17 @@ impl Default for FogLightScale {
 }
 
 /// The feature switch on [`FROXELS_ENABLED`] (declared here; registered with it by
-/// `add_froxel_switch`, slice FS-2b). Its cost is the two compute passes' GPU spans. Fog itself has no tunable yet
+/// `add_froxel_switch`, slice FS-2b). Its cost is the three compute passes' GPU spans. Fog itself has no tunable yet
 /// ([`Fog::enabled`] is the game's), so it requires nothing.
 pub const FROXELS: ol_tunables::FeatureSwitch = ol_tunables::FeatureSwitch::new(&FROXELS_ENABLED)
     .label("Volumetric fog (froxels)")
     .category(ol_tunables::Category::Sky)
     .effect(ol_tunables::Effect::Skips)
-    .cost(&[ol_tunables::Cost::Gpu("atmos_froxel_inject"), ol_tunables::Cost::Gpu("atmos_froxel_integrate")])
+    .cost(&[
+        ol_tunables::Cost::Gpu("atmos_froxel_depth"),
+        ol_tunables::Cost::Gpu("atmos_froxel_inject"),
+        ol_tunables::Cost::Gpu("atmos_froxel_integrate"),
+    ])
     .at(file!(), line!());
 
 /// [`FROXELS_ENABLED`]'s live value (on by default).
@@ -621,6 +636,7 @@ impl Plugin for CloudsPlugin {
         embedded_asset!(app, "shaders/cloud_env.wesl");
         embedded_asset!(app, "shaders/cloud_env_apply.wesl");
         embedded_asset!(app, "shaders/cloud_irradiance_sum.wesl");
+        embedded_asset!(app, "shaders/froxel_depth.wesl");
         embedded_asset!(app, "shaders/froxel_inject.wesl");
         embedded_asset!(app, "shaders/froxel_integrate.wesl");
         embedded_asset!(app, "shaders/translucent_media.wesl");
@@ -716,6 +732,27 @@ pub const CLOUD_HISTORY_CUBIC: ol_tunables::Def<bool> = ol_tunables::def!(bool "
 fn add_froxel_switch(app: &mut App) {
     app.init_resource::<FroxelsEnabled>();
     let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &FROXELS_ENABLED).bind_resource(|f: &mut FroxelsEnabled, on| f.0 = on);
+    let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &FROXELS_QUALITY).bind_resource(|f: &mut Fog, v| {
+        let next = match v {
+            "off" => None,
+            "medium" => Some(FroxelSettings::medium()),
+            "high" => Some(FroxelSettings::high()),
+            "ultra" => Some(FroxelSettings::ultra()),
+            _ => f.froxels,
+        };
+        // Preserve non-tier overrides (`--off fogjitter|fogdither|fogclamp|foghistory`) across
+        // initial bind and live quality changes.
+        f.froxels = match (next, f.froxels) {
+            (Some(tier), Some(prev)) => Some(FroxelSettings {
+                size: tier.size,
+                near: tier.near,
+                far: tier.far,
+                max_lights: tier.max_lights,
+                ..prev
+            }),
+            (next, _) => next,
+        };
+    });
     ol_tunables_bevy::TunablesAppExt::add_feature_switch(app, &FROXELS);
     app.init_resource::<FogLightScale>();
     let _bound = ol_tunables_bevy::TunablesAppExt::add_tunable(app, &FROXELS_LOCAL_LIGHT_SCALE).bind_resource(|s: &mut FogLightScale, v| s.0 = v);

@@ -256,6 +256,9 @@ fn tick_sheets(
     let dt = time.delta_secs();
     out.clear();
     for mut s in &mut stats {
+        if !ol_stats::needs_tick(&s.sheet, &s.inputs) {
+            continue;
+        }
         let s = &mut *s;
         let ctx = TickCtx { owner: s.owner, tick: tick.0, dt, inputs: &s.inputs };
         ol_stats::tick(&table.0, &rules.0, &mut s.sheet, &ctx, &mut out);

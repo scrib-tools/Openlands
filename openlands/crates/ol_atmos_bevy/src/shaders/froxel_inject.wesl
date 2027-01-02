@@ -12,8 +12,11 @@ import bevy_pbr::render::mesh_view_types::Lights;
 import super::fog::{MAX_EXPONENT, fog_phase, local_weight};
 import super::fog_bank::fog_bank_mask;
 import super::valley_fog::{valley_density, valley_texel};
+@if(GI_AIR)
 import super::gi_air_vis::{gi_air_sample, gi_fog_visibility};
-import super::froxel_common::{Froxels, slice_distance, slice_coord, froxel_ray};
+import super::froxel_common::{
+    Froxels, FLAG_PER_FROXEL, FLAG_CLAMP, FLAG_DEPTH_CLAMP, slice_distance, slice_coord, froxel_ray,
+};
 import super::sun_visibility::{SunShadowMaps, csm_visibility, far_visibility, cloud_visibility, sun_visibility};
 
 @group(0) @binding(0) var<uniform> fx: Froxels;
@@ -31,8 +34,8 @@ import super::sun_visibility::{SunShadowMaps, csm_visibility, far_visibility, cl
 @group(0) @binding(11) var volume: texture_storage_3d<rgba16float, write>;
 // The fog map (`fog_map.wesl`), or a stand-in (`fog.valley.w` 0).
 @group(0) @binding(12) var fog_map: texture_2d<f32>;
-// Single-sample scene depth (reverse Z) for wall-clamped froxel injection (`FLAG_DEPTH_CLAMP`).
-@group(0) @binding(13) var scene_depth: texture_depth_2d;
+// Precomputed 3×3-dilated furthest solid distance per 2D froxel tile (`froxel_depth.wesl`).
+@group(0) @binding(13) var tile_max_depth: texture_2d<f32>;
 
 // The key light's CSM visibility at `p` (`sun_visibility.wesl`, the shared rule): the
 // directional light toward `dir`, none (lit) if no light matches. `fwd`: distance along the view axis.
@@ -71,56 +74,12 @@ fn froxel_hash(cell: vec3<u32>) -> vec3<f32> {
     return vec3<f32>(v >> vec3(8u)) * (1.0 / 16777216.0);
 }
 
-// `Froxels::flags` bits (render.rs `FroxelUniform`).
-// Per-froxel sample rotation, history read at the froxel centre (`FroxelJitter::PerFroxel`).
-const FLAG_PER_FROXEL: u32 = 1u;
-// Clip the history to this frame's 3×3 neighbourhood (FOG-CLAMP, `FroxelSettings::clamp`).
-const FLAG_CLAMP: u32 = 2u;
-// Clamp froxel injection against conservative 3x3-dilated tile furthest solid depth.
-const FLAG_DEPTH_CLAMP: u32 = 4u;
-
 // Threads per workgroup along x and y: `ol_atmos::froxel::INJECT_GROUP` (keep
 // in step). Each group samples a GROUP² block of one slice into `current` and
 // writes its inner TILE², so every written froxel has its 3×3 at hand.
 const GROUP: u32 = 16u;
 const TILE: u32 = GROUP - 2u;
 var<workgroup> current: array<vec4<f32>, 256>;
-// Conservative furthest solid reverse-Z per tile in the workgroup (0 = sky).
-var<workgroup> tile_z: array<f32, 256>;
-
-fn tile_furthest_z(tile: vec2<u32>, size: vec2<u32>) -> f32 {
-    if (fx.flags & FLAG_DEPTH_CLAMP) == 0u || fx.depth_size_packed == 0u {
-        return 0.0;
-    }
-    let vp = vec2<f32>(f32(fx.depth_size_packed & 0xFFFFu), f32(fx.depth_size_packed >> 16u));
-    let dims = vec2<i32>(textureDimensions(scene_depth));
-    let last = min(vec2<i32>(vp), dims) - 1;
-    let px = vp / vec2<f32>(size);
-    let t = vec2<f32>(tile);
-    let lo = clamp(vec2<i32>(floor(t * px)), vec2(0), last);
-    let hi = clamp(vec2<i32>(ceil((t + 1.0) * px)) - 1, lo, last);
-    var z = 1.0;
-    for (var y = lo.y; y <= hi.y && z > 0.0; y += 1) {
-        for (var x = lo.x; x <= hi.x; x += 1) {
-            z = min(z, textureLoad(scene_depth, vec2(x, y), 0));
-        }
-    }
-    return z;
-}
-
-fn dilated_tile_z(local: vec2<u32>) -> f32 {
-    var z = 1.0;
-    let li = vec2<i32>(local);
-    let lim = i32(GROUP) - 1;
-    for (var dy = -1; dy <= 1; dy += 1) {
-        let y = u32(clamp(li.y + dy, 0, lim));
-        for (var dx = -1; dx <= 1; dx += 1) {
-            let x = u32(clamp(li.x + dx, 0, lim));
-            z = min(z, tile_z[y * GROUP + x]);
-        }
-    }
-    return z;
-}
 
 // Clips `prev` to the box `lo..hi` along the line to its centre (Karis 2014).
 // CPU twin: `ol_atmos::froxel::clip_history` (keep in step).
@@ -138,16 +97,10 @@ fn inject(@builtin(workgroup_id) group: vec3<u32>, @builtin(local_invocation_id)
     // grid (edge froxels repeat). CPU twin: `ol_atmos::froxel::inject_cell`.
     let raw = vec2<i32>(group.xy * TILE + local.xy) - 1;
     let id = vec3(vec2<u32>(clamp(raw, vec2(0), vec2<i32>(size.xy) - 1)), group.z);
-    tile_z[local.y * GROUP + local.x] = tile_furthest_z(id.xy, size.xy);
-    workgroupBarrier();
-
-    let z_min = dilated_tile_z(local.xy);
-    let rd_c = froxel_ray(fx, (vec2<f32>(id.xy) + 0.5) / fx.size.xy);
-    let tile_max_d = select(
-        fx.far,
-        min((fx.depth_near / z_min) / max(dot(rd_c, fx.forward), 0.1), fx.far),
-        (fx.flags & FLAG_DEPTH_CLAMP) != 0u && z_min > 0.0,
-    );
+    var tile_max_d = fx.far;
+    if (fx.flags & FLAG_DEPTH_CLAMP) != 0u {
+        tile_max_d = textureLoad(tile_max_depth, vec2<i32>(id.xy), 0).r;
+    }
 
     var value = sample_froxel(id, tile_max_d);
     current[local.y * GROUP + local.x] = value;
@@ -236,14 +189,19 @@ fn sample_froxel(id: vec3<u32>, tile_max_d: f32) -> vec4<f32> {
     if f.valley.w > 0.0 {
         sigma += valley_density(valley_texel(fog_map, linear_sampler, f.valley, p), h);
     }
+    @if(GI_AIR)
     let air = gi_air_sample(p);
     // No outdoor fog under a roof.
+    @if(GI_AIR)
     sigma *= gi_fog_visibility(air.sky_vis);
 
     var scatter = vec3(0.0);
     if sigma > 1e-7 {
         let sky_fill = textureLoad(fog_light, vec2(0, 0), 0).rgb;
+        @if(GI_AIR)
         let ambient_fill = mix(sky_fill, air.irradiance, air.gi_weight);
+        @if(!GI_AIR)
+        let ambient_fill = sky_fill;
         let key_seen = textureLoad(fog_light, vec2(1, 0), 0).rgb;
         let key_dir = textureLoad(fog_light, vec2(2, 0), 0).xyz;
         var key = vec3(0.0);

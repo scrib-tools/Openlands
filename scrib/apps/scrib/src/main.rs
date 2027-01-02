@@ -52,6 +52,9 @@ struct Cli {
     /// `SCRIB_USER_DATA` environment variable, else `<local data dir>/scrib`).
     #[arg(long, global = true)]
     user_data: Option<PathBuf>,
+    /// Enable Vulkan/wgpu validation layers (off by default even in dev builds; slow).
+    #[arg(long, global = true)]
+    gpu_validation: bool,
     /// What a start without a command does first; one start of the program hands it to the next.
     #[arg(long, hide = true, value_parser = Setup::parse, default_value = "look")]
     setup: Setup,
@@ -1003,6 +1006,9 @@ fn parse_camera(raw: &str) -> std::result::Result<(bevy::math::Vec3, bevy::math:
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    if cli.gpu_validation {
+        mw_exterior_bevy::exterior::enable_gpu_validation();
+    }
     install_crash_report(&cli);
     let done = run(cli);
     crash::end();

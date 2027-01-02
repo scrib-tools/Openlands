@@ -27,7 +27,7 @@ use bevy_render::diagnostic::RecordDiagnostics;
 use bevy_render::extract_component::{ComponentUniforms, DynamicUniformIndex};
 use bevy_render::render_asset::RenderAssets;
 use bevy_render::render_resource::binding_types::{
-    sampler, texture_2d, texture_2d_array, texture_2d_multisampled, texture_3d, texture_storage_3d, uniform_buffer,
+    sampler, texture_2d, texture_2d_array, texture_2d_multisampled, texture_3d, texture_storage_2d, texture_storage_3d, uniform_buffer,
 };
 use bevy_render::render_resource::{
     BindGroup, BindGroupEntries, BindGroupEntry, BindGroupLayoutDescriptor, BindGroupLayoutEntries, BindingResource, BlendComponent, BlendFactor, BlendOperation, BlendState,
@@ -42,7 +42,7 @@ use bevy_render::view::{ExtractedView, Msaa, ViewDepthStencilTexture, ViewTarget
 use bevy_render::sync_world::RenderEntity;
 use ol_render_order_bevy::FrameStage;
 use bevy_render::{Extract, ExtractSchedule, Render, RenderApp, RenderStartup, RenderSystems};
-use bevy_shader::Shader;
+use bevy_shader::{Shader, ShaderDefVal};
 
 use crate::env_clouds::{EnvLayer, EnvLayers};
 use crate::gi_air::GiAir;
@@ -438,9 +438,10 @@ struct CloudPipelines {
     irradiance_sum: BindGroupLayoutDescriptor,
     fullscreen: FullscreenShader,
     shaders: [Handle<Shader>; 8],
+    froxel_depth: BindGroupLayoutDescriptor,
     froxel_inject: BindGroupLayoutDescriptor,
     froxel_integrate: BindGroupLayoutDescriptor,
-    froxel_shaders: [Handle<Shader>; 2],
+    froxel_shaders: [Handle<Shader>; 3],
     /// Group 0 of the far weather's march: [`atmosphere_layout`] for compute, without the depth.
     atmosphere_compute: BindGroupLayoutDescriptor,
     /// Group 0 of the translucent media pass ([`media_atmosphere_layout`]).
@@ -714,6 +715,17 @@ impl FromWorld for CloudPipelines {
                 "clouds_irradiance_sum",
                 &BindGroupLayoutEntries::single(ShaderStages::FRAGMENT, texture_2d(unfiltered)),
             ),
+            froxel_depth: BindGroupLayoutDescriptor::new(
+                "atmos_froxel_depth",
+                &BindGroupLayoutEntries::sequential(
+                    ShaderStages::COMPUTE,
+                    (
+                        uniform_buffer::<FroxelUniform>(false),
+                        texture_2d(TextureSampleType::Depth),
+                        texture_storage_2d(FROXEL_DEPTH, StorageTextureAccess::WriteOnly),
+                    ),
+                ),
+            ),
             froxel_inject: BindGroupLayoutDescriptor::new(
                 "atmos_froxel_inject",
                 &BindGroupLayoutEntries::sequential(
@@ -733,8 +745,8 @@ impl FromWorld for CloudPipelines {
                         texture_storage_3d(FROXEL, StorageTextureAccess::WriteOnly),
                         // The valley fog's map.
                         texture_2d(TextureSampleType::default()),
-                        // Single-sample scene depth for wall-clamped froxel injection (or stand-in when MSAA).
-                        texture_2d(TextureSampleType::Depth),
+                        // Precomputed 3×3-dilated tile furthest solid distance (`atmos_froxel_depth`).
+                        texture_2d(unfiltered),
                     ),
                 ),
             ),
@@ -745,7 +757,11 @@ impl FromWorld for CloudPipelines {
                     (uniform_buffer::<FroxelUniform>(false), texture_3d(unfiltered), texture_storage_3d(FROXEL, StorageTextureAccess::WriteOnly)),
                 ),
             ),
-            froxel_shaders: [load_embedded_asset!(world, "shaders/froxel_inject.wesl"), load_embedded_asset!(world, "shaders/froxel_integrate.wesl")],
+            froxel_shaders: [
+                load_embedded_asset!(world, "shaders/froxel_depth.wesl"),
+                load_embedded_asset!(world, "shaders/froxel_inject.wesl"),
+                load_embedded_asset!(world, "shaders/froxel_integrate.wesl"),
+            ],
             atmosphere_compute: atmosphere_compute_layout(),
             media_atmosphere: media_atmosphere_layout(),
             media: media_layout(),
@@ -791,6 +807,15 @@ impl FromWorld for CloudPipelines {
 pub(crate) const HDR: TextureFormat = TextureFormat::Rgba16Float;
 /// Froxel volumes (weather.md: RGBA16F scattering/extinction, and the integrated light/transmittance).
 const FROXEL: TextureFormat = TextureFormat::Rgba16Float;
+/// Precomputed 2D conservative tile furthest solid distance (`froxel_depth.wesl`).
+const FROXEL_DEPTH: TextureFormat = TextureFormat::R32Float;
+/// Output tiles per workgroup side in `froxel_depth.wesl` (`TILE = 8`, 256 threads with 4 x-lanes/tile).
+// tunables: const (layout: the shader's workgroup output tile side)
+pub(crate) const FROXEL_DEPTH_TILE: u32 = 8;
+/// Threads per `froxel_depth.wesl` workgroup (`@workgroup_size(256, 1, 1)`).
+// tunables: const (layout: the shader's workgroup thread count)
+#[cfg(test)]
+pub(crate) const FROXEL_DEPTH_GROUP: u32 = 256;
 /// The fog light texture (`fog_light.wesl`): the sky fill, the key
 /// light's colour and direction. 32-bit: the sun's illuminance overflows f16.
 const FOG_LIGHT_TEXELS: u32 = 3;
@@ -857,9 +882,9 @@ impl CloudPipelines {
 #[derive(Resource, Default)]
 struct CloudPipelineIds(HashMap<(Pass, u32), CachedRenderPipelineId>);
 
-/// The froxel compute pipelines (inject, integrate), queued with the first cloud camera.
+/// The froxel compute pipelines (depth, inject without GI, inject with GI, integrate), queued with the first cloud camera.
 #[derive(Resource, Default)]
-struct FroxelPipelineIds(Option<(CachedComputePipelineId, CachedComputePipelineId)>);
+struct FroxelPipelineIds(Option<(CachedComputePipelineId, CachedComputePipelineId, CachedComputePipelineId, CachedComputePipelineId)>);
 
 /// The translucent media compute pipeline, queued with the first cloud camera (or planned view).
 #[derive(Resource, Default)]
@@ -867,11 +892,19 @@ struct MediaPipelineId(Option<CachedComputePipelineId>, /* the far weather's mar
 
 impl CloudPipelines {
     #[allow(clippy::unused_self)] // a method so pipelines read alike
-    fn compute(&self, layout: Vec<BindGroupLayoutDescriptor>, shader: &Handle<Shader>, entry: &'static str) -> ComputePipelineDescriptor {
+    fn compute(
+        &self,
+        label: &'static str,
+        layout: Vec<BindGroupLayoutDescriptor>,
+        shader: &Handle<Shader>,
+        entry: &'static str,
+        shader_defs: Vec<ShaderDefVal>,
+    ) -> ComputePipelineDescriptor {
         ComputePipelineDescriptor {
-            label: Some(format!("atmos_froxel_{entry}").into()),
+            label: Some(label.into()),
             layout,
             shader: shader.clone(),
+            shader_defs,
             entry_point: Some(entry.into()),
             zero_initialize_workgroup_memory: false,
             ..ComputePipelineDescriptor::default()
@@ -899,8 +932,16 @@ fn queue_pipelines(
     let plan_froxels = frame.planned_froxels && !planned.is_empty();
     if froxel_ids.0.is_none() && frame.planned_froxels && (!views.is_empty() || plan_froxels) {
         froxel_ids.0 = Some((
-            cache.queue_compute_pipeline(pipelines.compute(vec![pipelines.froxel_inject.clone(), gi_air.layout.clone()], &pipelines.froxel_shaders[0], "inject")),
-            cache.queue_compute_pipeline(pipelines.compute(vec![pipelines.froxel_integrate.clone()], &pipelines.froxel_shaders[1], "integrate")),
+            cache.queue_compute_pipeline(pipelines.compute("atmos_froxel_depth", vec![pipelines.froxel_depth.clone()], &pipelines.froxel_shaders[0], "depth", vec![])),
+            cache.queue_compute_pipeline(pipelines.compute("atmos_froxel_inject", vec![pipelines.froxel_inject.clone()], &pipelines.froxel_shaders[1], "inject", vec![])),
+            cache.queue_compute_pipeline(pipelines.compute(
+                "atmos_froxel_inject_gi",
+                vec![pipelines.froxel_inject.clone(), gi_air.layout.clone()],
+                &pipelines.froxel_shaders[1],
+                "inject",
+                vec!["GI_AIR".into()],
+            )),
+            cache.queue_compute_pipeline(pipelines.compute("atmos_froxel_integrate", vec![pipelines.froxel_integrate.clone()], &pipelines.froxel_shaders[2], "integrate", vec![])),
         ));
     }
     for samples in views.iter().map(Msaa::samples).chain(planned.iter().copied()) {
@@ -914,8 +955,10 @@ fn queue_pipelines(
             }
         }
     }
-    if let (Some(plan), Some((inject, integrate)), false) = (plan.as_deref_mut(), froxel_ids.0, !plan_froxels) {
-        plan.note("clouds", inject);
+    if let (Some(plan), Some((depth, inject_plain, inject_gi, integrate)), false) = (plan.as_deref_mut(), froxel_ids.0, !plan_froxels) {
+        plan.note("clouds", depth);
+        plan.note("clouds", inject_plain);
+        plan.note("clouds", inject_gi);
         plan.note("clouds", integrate);
     }
     // The translucent media pass runs with every cloud view, froxels or not (BG-16).
@@ -995,9 +1038,11 @@ struct CloudView {
 
 /// The froxel passes' bind groups and dispatch sizes (F3).
 struct FroxelPass {
+    /// 2D tile depth clamp pre-pass (`None` when MSAA or non-zero viewport origin disables `FLAG_DEPTH_CLAMP`).
+    depth: Option<BindGroup>,
     inject: BindGroup,
-    /// The view's GI probes (the inject's group 1).
-    probes: BindGroup,
+    /// The view's GI probes (the `GI_AIR` inject's group 1), `None` when GI cascades are off.
+    probes: Option<BindGroup>,
     integrate: BindGroup,
     size: [u32; 3],
 }
@@ -1020,6 +1065,23 @@ pub(crate) fn cached(cache: &mut TextureCache, device: &RenderDevice, label: &'s
             dimension: TextureDimension::D2,
             format,
             usage: TextureUsages::RENDER_ATTACHMENT | TextureUsages::TEXTURE_BINDING,
+            view_formats: &[],
+        },
+    )
+}
+
+/// A 2D storage texture written by a compute pre-pass and read by the next pass.
+fn cached_storage_2d(cache: &mut TextureCache, device: &RenderDevice, label: &'static str, size: UVec2, format: TextureFormat) -> CachedTexture {
+    cache.get(
+        device,
+        TextureDescriptor {
+            label: Some(label),
+            size: bevy_render::render_resource::Extent3d { width: size.x, height: size.y, depth_or_array_layers: 1 },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: TextureDimension::D2,
+            format,
+            usage: TextureUsages::STORAGE_BINDING | TextureUsages::TEXTURE_BINDING,
             view_formats: &[],
         },
     )
@@ -1576,6 +1638,15 @@ fn prepare_views(
                 let (a, b) = (cached_3d(&mut textures, &device, "atmos_froxels_a", size), cached_3d(&mut textures, &device, "atmos_froxels_b", size));
                 let (write, read) = if even { (a, b) } else { (b, a) };
                 let far_map = frame.far_map.as_ref().and_then(|(image, _)| images.get(image)).map_or(&cloud_shadow.texture_view, |g| &g.texture_view);
+                let tile_depth_size = if depth_clamp { UVec2::new(size[0].max(1), size[1].max(1)) } else { UVec2::ONE };
+                let tile_depth = cached_storage_2d(&mut textures, &device, "atmos_froxels_depth", tile_depth_size, FROXEL_DEPTH);
+                let depth = depth_clamp.then(|| {
+                    device.create_bind_group(
+                        "atmos_froxel_depth",
+                        &cache.get_bind_group_layout(&pipelines.froxel_depth),
+                        &BindGroupEntries::sequential((froxel_binding.clone(), depth_view, &tile_depth.default_view)),
+                    )
+                });
                 let inject = device.create_bind_group(
                     "atmos_froxel_inject",
                     &cache.get_bind_group_layout(&pipelines.froxel_inject),
@@ -1593,10 +1664,7 @@ fn prepare_views(
                         BindGroupEntry { binding: 10, resource: BindingResource::TextureView(&read.default_view) },
                         BindGroupEntry { binding: 11, resource: BindingResource::TextureView(&write.default_view) },
                         BindGroupEntry { binding: 12, resource: BindingResource::TextureView(&fog_map.view) },
-                        BindGroupEntry {
-                            binding: 13,
-                            resource: BindingResource::TextureView(if depth_clamp { depth_view } else { &pipelines.no_depth }),
-                        },
+                        BindGroupEntry { binding: 13, resource: BindingResource::TextureView(&tile_depth.default_view) },
                     ],
                 );
                 let integrate = device.create_bind_group(
@@ -1604,7 +1672,7 @@ fn prepare_views(
                     &cache.get_bind_group_layout(&pipelines.froxel_integrate),
                     &BindGroupEntries::sequential((froxel_binding.clone(), &write.default_view, integrated_view)),
                 );
-                Some(FroxelPass { inject, probes: gi_air.group(&device, &cache, gi_probes), integrate, size })
+                Some(FroxelPass { depth, inject, probes: gi_probes.map(|p| gi_air.group(&device, &cache, Some(p))), integrate, size })
             }
             _ => None,
         };
@@ -1859,14 +1927,35 @@ fn trace_pass(
     if let (Some((texture, group)), Some(pipeline)) = (cloud.fog_light.as_ref(), get(Pass::FogLight)) {
         fullscreen(&mut ctx, "clouds_fog_light", &[attachment(&texture.default_view)], pipeline, [(&cloud.atmosphere, &offsets), (group, &[])], None);
     }
-    // The froxels (F3), after the fog light they read: inject, then integrate.
-    let froxel_pipelines = froxel_ids.0.and_then(|(a, b)| cache.get_compute_pipeline(a).zip(cache.get_compute_pipeline(b)));
-    if let (Some(froxels), Some((inject, integrate))) = (cloud.froxels.as_ref(), froxel_pipelines) {
-        let [x, y, _] = froxels.size;
-        // A 14×14 tile per workgroup (its apron is the history clip's neighbourhood, FOG-CLAMP).
-        let [gx, gy, gz] = ol_atmos::froxel::inject_groups(froxels.size);
-        compute(&mut ctx, "atmos_froxel_inject", inject, &[(&froxels.inject, &offsets[4..5]), (&froxels.probes, &[])], [gx, gy, gz]);
-        compute(&mut ctx, "atmos_froxel_integrate", integrate, &[(&froxels.integrate, &[])], [x.div_ceil(8), y.div_ceil(8), 1]);
+    // The froxels (F3), after the fog light they read: 2D tile depth clamp, inject, then integrate.
+    // Fetch only the pipelines this view actually dispatches so `inject_plain` does not stall on
+    // `inject_gi` (and MSAA / offset views without `depth_clamp` do not stall on `depth`).
+    if let (Some(froxels), Some((depth_id, plain_id, gi_id, integrate_id))) = (cloud.froxels.as_ref(), froxel_ids.0) {
+        let inject_id = if froxels.probes.is_some() { gi_id } else { plain_id };
+        let depth_ready = match froxels.depth.as_ref() {
+            Some(group) => cache.get_compute_pipeline(depth_id).map(|p| Some((p, group))),
+            None => Some(None),
+        };
+        if let (Some(depth_pass), Some(inject), Some(integrate)) = (depth_ready, cache.get_compute_pipeline(inject_id), cache.get_compute_pipeline(integrate_id)) {
+            let [x, y, _] = froxels.size;
+            if let Some((depth, depth_group)) = depth_pass {
+                compute(
+                    &mut ctx,
+                    "atmos_froxel_depth",
+                    depth,
+                    &[(depth_group, &[])],
+                    [x.div_ceil(FROXEL_DEPTH_TILE), y.div_ceil(FROXEL_DEPTH_TILE), 1],
+                );
+            }
+            // A 14×14 tile per workgroup (its apron is the history clip's neighbourhood, FOG-CLAMP).
+            let [gx, gy, gz] = ol_atmos::froxel::inject_groups(froxels.size);
+            if let Some(probes) = froxels.probes.as_ref() {
+                compute(&mut ctx, "atmos_froxel_inject", inject, &[(&froxels.inject, &offsets[4..5]), (probes, &[])], [gx, gy, gz]);
+            } else {
+                compute(&mut ctx, "atmos_froxel_inject", inject, &[(&froxels.inject, &offsets[4..5])], [gx, gy, gz]);
+            }
+            compute(&mut ctx, "atmos_froxel_integrate", integrate, &[(&froxels.integrate, &[])], [x.div_ceil(8), y.div_ceil(8), 1]);
+        }
     }
     // The far weather's volume, before the composite and the media pass that read it.
     if let (Some(far), Some(pipeline)) = (cloud.far.as_ref(), media_id.1.and_then(|id| cache.get_compute_pipeline(id))) {
