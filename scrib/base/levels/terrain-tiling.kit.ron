@@ -6,6 +6,9 @@
 Kit(
   title: "Terrain tiling",
   sections: [
+    ( name: "Virtual texture (RVT)", rows: [
+      Ab( id: "rvt", label: "Terrain virtual texture (BC7/BC5)", tunable: "terrain.rvt.enabled", a: ( value: "true", label: "on (RVT cache)" ), b: ( value: "false", label: "off (direct splat)" ) ),
+    ]),
     ( name: "Anti-tiling", rows: [
       Ab( id: "layers", label: "Ground layers", tunable: "terrain.hex_tiling", a: ( value: "true", label: "per layer (today: hex)" ), b: ( value: "false", label: "all plain" ) ),
       Ab( id: "sides", label: "Cliff sides", tunable: "terrain.hex_tiling.sides", a: ( value: "true", label: "hex (today)" ), b: ( value: "false", label: "plain" ) ),

@@ -7,7 +7,9 @@ import super::gather_types::{
     GatherUniforms, cell_pixel, view_position, sanitize_radiance,
     GATHER_CACHE_BOUNCE, GATHER_WORLD_CACHE, GATHER_SKY_DISTANCE,
 };
-import super::hit_shading::{incoming_direct, previous_irradiance, SURFACE_BIAS};
+import super::hit_shading::{
+    incoming_direct_mis, sample_emissive_nee, previous_irradiance, SURFACE_BIAS,
+};
 import super::world_cache_types::WORLD_CACHE_CELL_LIFETIME;
 import super::world_cache_query::query_world_cache;
 
@@ -57,6 +59,55 @@ fn sample_xi(cell: vec2<u32>, frame: u32) -> vec2<f32> {
     return fallback_r2(cell, frame);
 }
 
+fn sample_nee_xi(cell: vec2<u32>, frame: u32) -> vec4<f32> {
+    let a = sample_xi(cell + vec2(37u, 19u), frame + 11u);
+    let b = sample_xi(cell + vec2(73u, 53u), frame + 23u);
+    return vec4(a, b);
+}
+
+// Anti-aliases normal maps across the `side x side` cell footprint while rejecting off-plane
+// silhouette pixels so distant bumpy surfaces stay temporally stable under TAA/DLSS subpixel jitter.
+fn cell_macro_normal(
+    cell: vec2<u32>,
+    center_pos: vec3<f32>,
+    center_normal: vec3<f32>,
+    view_distance: f32,
+    size: vec2<f32>,
+    vp_origin: vec2<u32>,
+) -> vec3<f32> {
+    let side = gather.grid.z;
+    if side <= 1u {
+        return center_normal;
+    }
+    let size_u = vec2<u32>(size);
+    let plane_tol = max(0.01 * view_distance, 0.015);
+    var sum = center_normal;
+    for (var dy = 0u; dy < side; dy += 1u) {
+        for (var dx = 0u; dx < side; dx += 1u) {
+            let p = min(cell * side + vec2(dx, dy), size_u - 1u);
+            let t = p + vp_origin;
+            let d = textureLoad(depth_prepass, t, 0);
+            if d == 0.0 {
+                continue;
+            }
+            let pos = view_position(p, size, d, view.world_from_clip);
+            if abs(dot(center_normal, pos - center_pos)) > plane_tol {
+                continue;
+            }
+            let rn = textureLoad(normal_prepass, t, 0).xyz * 2.0 - 1.0;
+            let l2 = dot(rn, rn);
+            if l2 < 1e-8 {
+                continue;
+            }
+            let n = rn * inverseSqrt(l2);
+            if dot(n, center_normal) >= 0.5 {
+                sum += n;
+            }
+        }
+    }
+    return normalize(sum);
+}
+
 @compute @workgroup_size(8, 8, 1)
 fn trace(@builtin(global_invocation_id) id: vec3<u32>) {
     let cell = id.xy;
@@ -64,8 +115,9 @@ fn trace(@builtin(global_invocation_id) id: vec3<u32>) {
         return;
     }
     let size = view.main_pass_viewport.zw;
+    let vp_origin = vec2<u32>(view.main_pass_viewport.xy);
     let pixel = cell_pixel(cell, gather.grid.z, gather.jitter.xy, vec2<u32>(size));
-    let texel = pixel + vec2<u32>(view.main_pass_viewport.xy);
+    let texel = pixel + vp_origin;
     let depth = textureLoad(depth_prepass, texel, 0);
     if depth == 0.0 {
         textureStore(trace_out, cell, vec4(0.0));
@@ -79,8 +131,9 @@ fn trace(@builtin(global_invocation_id) id: vec3<u32>) {
         textureStore(trace_dir_out, cell, vec4(0.5, 0.5, 0.5, 0.0));
         return;
     }
-    let normal = normalize(raw_normal);
     let to_camera = gather.camera.xyz - position;
+    let view_distance = max(length(to_camera), 0.0001);
+    let normal = cell_macro_normal(cell, position, normalize(raw_normal), view_distance, size, vp_origin);
 
     let xi = sample_xi(cell, gather.grid.w);
     let phi = TAU * xi.y;
@@ -91,8 +144,9 @@ fn trace(@builtin(global_invocation_id) id: vec3<u32>) {
     let dir = normalize(t * (r * cos(phi)) + b * (r * sin(phi)) + normal * sqrt(max(1.0 - xi.x, 0.0)));
     let origin = position + normal * SURFACE_BIAS + to_camera * DEPTH_BIAS;
 
-    let hit = incoming_direct(origin, dir);
-    var raw_radiance = hit.radiance;
+    let hit = incoming_direct_mis(origin, normal, dir);
+    let nee_rad = sample_emissive_nee(origin, normal, sample_nee_xi(cell, gather.grid.w));
+    var raw_radiance = hit.radiance + nee_rad;
     if (gather.history.w & GATHER_CACHE_BOUNCE) != 0u && !hit.is_sky && !hit.is_backface {
         if (gather.history.w & GATHER_WORLD_CACHE) != 0u {
             var wc_rng = (cell.x * 1664525u) ^ (cell.y * 1013904223u) ^ (gather.grid.w * 747796405u);

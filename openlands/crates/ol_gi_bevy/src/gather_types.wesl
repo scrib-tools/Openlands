@@ -12,6 +12,8 @@ struct GatherUniforms {
     camera: vec4<f32>,
     // xy: deterministic cell-center pixel offset this frame, zw: last frame's offset.
     jitter: vec4<u32>,
+    // xy: this frame's TemporalJitter subpixel offset in view pixels [-0.5, 0.5], zw: last frame's offset.
+    cam_jitter: vec4<f32>,
 }
 
 const GATHER_RESET: u32 = 1u;

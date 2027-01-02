@@ -22,24 +22,32 @@ const PLANE_SHARPNESS: f32 = 50.0;
 const BLUR_NORMAL_POWER: f32 = 12.0;
 // tunables: const (surface matching of the port)
 const UPSAMPLE_NORMAL_POWER: f32 = 8.0;
-// tunables: const (frames before the moments say anything; the port's)
+// tunables: const (frames before temporal moments take over from spatial variance)
 const SHORT_HISTORY: f32 = 4.0;
+// tunables: const (frames across which disocclusion history_fix and luminance-stop smoothly ramp)
+const FIX_HISTORY: f32 = 12.0;
 // tunables: const (edge stop in multiples of the noise; the port's)
 const LUMINANCE_SIGMA: f32 = 4.0;
 // tunables: const (noise estimate's floor, share of the luminance; the port's)
 const NOISE_FLOOR: f32 = 0.05;
-// tunables: const (brightest neighbours' multiple a cell may show; the port's)
-const SPECK_LIMIT: f32 = 1.5;
+// tunables: const (brightest same-surface neighbours' multiple a young cell may show)
+const SPECK_LIMIT: f32 = 2.5;
+// tunables: const (frames above which suppress_speck turns off so converged 1-cell distant features never strobe)
+const SPECK_MAX_FRAMES: f32 = 6.0;
 // tunables: const (dark-corner additive floor in exposed luminance so sparse valid hits are not crushed)
-const SPECK_FLOOR: f32 = 0.005;
-// tunables: const (numerical blow-up guard once history is established; Renzora denoise.wesl)
+const SPECK_FLOOR: f32 = 0.01;
+// tunables: const (numerical blow-up guard once history is established; Renzora denoise.wesl:147-153)
 const FIREFLY_LIMIT: f32 = 1024.0;
 // tunables: const (firefly additive floor in exposed luminance; Renzora denoise.wesl)
 const FIREFLY_FLOOR: f32 = 0.01;
-// tunables: const (hit-distance world-space blur radius multiplier for contact shadow preservation)
-const HIT_DIST_RADIUS_SCALE: f32 = 1.5;
-// tunables: const (minimum world-space blur radius in metres so tight crevices still denoise)
-const HIT_DIST_MIN_RADIUS: f32 = 0.15;
+// tunables: const (maximum local occlusion hit distance in metres mixed into moments.w, NRD ReBLUR style)
+const MAX_HIT_DIST_M: f32 = 8.0;
+// tunables: const (minimum screen-cell blur radius so grazing hallway/street walls always denoise)
+const MIN_CELL_BLUR_RADIUS: f32 = 3.5;
+// tunables: const (maximum screen-cell blur radius when hit distance is open)
+const MAX_CELL_BLUR_RADIUS: f32 = 24.0;
+// tunables: const (golden angle in radians for per-cell rotated Vogel Poisson history_fix taps)
+const GOLDEN_ANGLE: f32 = 2.39996323;
 // tunables: const (soft upsample fallback plane sharpness when all cells fail strict surface match)
 const SOFT_PLANE_SHARPNESS: f32 = 10.0;
 // tunables: const (soft upsample fallback normal sharpness when all cells fail strict surface match)
@@ -110,35 +118,94 @@ struct CatmullRomResult {
     valid: bool,
 }
 
-// 4x4 Catmull-Rom resample of `last_light.rgb` and `last_l1.xyz` at `base + f` when every tap in
-// the 4x4 footprint lies on `here`'s plane & normal.
+// 4x4 Catmull-Rom resample of `last_light.rgb` and `last_l1.xyz` at `base + f`. Tolerates up to
+// 4 outer taps off-surface by renormalizing matching taps when the central footprint is solid.
 fn catmull_rom_history(here: Surface, view_distance: f32, base: vec2<i32>, f: vec2<f32>) -> CatmullRomResult {
     let wx = catmull_rom_weights(f.x);
     let wy = catmull_rom_weights(f.y);
     let dims = vec2<i32>(gather.history.xy);
     var sum_l0 = vec3(0.0);
     var sum_l1 = vec3(0.0);
+    var w_sum = 0.0;
+    var matched = 0u;
     for (var y = 0; y < 4; y++) {
         for (var x = 0; x < 4; x++) {
             let tap = base + vec2(x - 1, y - 1);
+            let is_inner = x >= 1 && x <= 2 && y >= 1 && y <= 2;
             if any(tap < vec2(0)) || any(tap >= dims) {
-                return CatmullRomResult(vec3(0.0), vec3(0.0), false);
+                if is_inner {
+                    return CatmullRomResult(vec3(0.0), vec3(0.0), false);
+                }
+                continue;
             }
             let g = textureLoad(last_guide, tap, 0);
             if g.w == 0u {
-                return CatmullRomResult(vec3(0.0), vec3(0.0), false);
+                if is_inner {
+                    return CatmullRomResult(vec3(0.0), vec3(0.0), false);
+                }
+                continue;
             }
             var there = unpack_guide(g);
             there.position += gather.origin_shift.xyz;
             if !same_surface(here, there, view_distance) {
-                return CatmullRomResult(vec3(0.0), vec3(0.0), false);
+                if is_inner {
+                    return CatmullRomResult(vec3(0.0), vec3(0.0), false);
+                }
+                continue;
             }
             let k = wx[x] * wy[y];
             sum_l0 += textureLoad(last_light, tap, 0).rgb * k;
             sum_l1 += textureLoad(last_l1, tap, 0).xyz * k;
+            w_sum += k;
+            matched += 1u;
         }
     }
-    return CatmullRomResult(sum_l0, sum_l1, true);
+    if matched < 12u || abs(w_sum) < 0.7 {
+        return CatmullRomResult(vec3(0.0), vec3(0.0), false);
+    }
+    let inv_w = 1.0 / w_sum;
+    return CatmullRomResult(sum_l0 * inv_w, sum_l1 * inv_w, true);
+}
+
+fn cell_macro_normal_denoise(
+    cell: vec2<u32>,
+    center_pos: vec3<f32>,
+    center_normal: vec3<f32>,
+    view_distance: f32,
+    size: vec2<f32>,
+    vp_origin: vec2<u32>,
+) -> vec3<f32> {
+    let side = gather.grid.z;
+    if side <= 1u {
+        return center_normal;
+    }
+    let size_u = vec2<u32>(size);
+    let plane_tol = max(0.01 * view_distance, 0.015);
+    var sum = center_normal;
+    for (var dy = 0u; dy < side; dy += 1u) {
+        for (var dx = 0u; dx < side; dx += 1u) {
+            let p = min(cell * side + vec2(dx, dy), size_u - 1u);
+            let t = p + vp_origin;
+            let d = textureLoad(depth_prepass, t, 0);
+            if d == 0.0 {
+                continue;
+            }
+            let pos = view_position(p, size, d, view.world_from_clip);
+            if abs(dot(center_normal, pos - center_pos)) > plane_tol {
+                continue;
+            }
+            let rn = textureLoad(normal_prepass, t, 0).xyz * 2.0 - 1.0;
+            let l2 = dot(rn, rn);
+            if l2 < 1e-8 {
+                continue;
+            }
+            let n = rn * inverseSqrt(l2);
+            if dot(n, center_normal) >= 0.5 {
+                sum += n;
+            }
+        }
+    }
+    return normalize(sum);
 }
 
 // Luminance moments of the new samples over same-surface neighbours in a 3x3 window, skipping sky
@@ -195,13 +262,16 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
         textureStore(l1_out, cell, vec4(0.0));
         return;
     }
-    let normal = normalize(textureLoad(normal_prepass, texel, 0).xyz * 2.0 - 1.0);
-    let here = Surface(view_position(pixel, size, depth, view.world_from_clip), normal);
-    let view_distance = max(distance(gather.camera.xyz, here.position), 0.0001);
+    let center_pos = view_position(pixel, size, depth, view.world_from_clip);
+    let view_distance = max(distance(gather.camera.xyz, center_pos), 0.0001);
+    let raw_center_n = normalize(textureLoad(normal_prepass, texel, 0).xyz * 2.0 - 1.0);
+    let normal = cell_macro_normal_denoise(cell, center_pos, raw_center_n, view_distance, size, vp_origin);
+    let here = Surface(center_pos, normal);
     textureStore(guide_out, cell, pack_guide(here));
 
     let sample = textureLoad(traced, cell, 0);
     let sky = select(0.0, 1.0, sample.a >= GATHER_SKY_DISTANCE * 0.9);
+    let hit_dist = min(sample.a, MAX_HIT_DIST_M);
 
     // 2x2 bilinear reprojection against last frame's jittered grid; if all 4 taps fail (silhouette
     // under jitter), search the 3x3 neighborhood with plane/normal weighting and bounded confidence.
@@ -210,15 +280,17 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
     var moments = vec4(0.0);
     var weight = 0.0;
     var bilinear_weight = 0.0;
-    var valid_taps = 0u;
     var light_min = vec3(1e30);
     var light_max = vec3(0.0);
     var l1_min = vec3(1e30);
     var l1_max = vec3(-1e30);
     var history_confidence = 0.0;
     if (gather.history.w & GATHER_RESET) == 0u {
-        let motion = textureLoad(motion_vectors, texel, 0).xy;
-        let was = pixel_to_cell(vec2<f32>(pixel) - motion * size, gather.grid.z, gather.jitter.zw);
+        let motion_px = textureLoad(motion_vectors, texel, 0).xy * size;
+        let jitter_delta = gather.cam_jitter.zw - gather.cam_jitter.xy;
+        let move_blend = smoothstep(0.02, 0.25, length(motion_px));
+        let prev_pixel = vec2<f32>(pixel) - motion_px + jitter_delta * move_blend;
+        let was = pixel_to_cell(prev_pixel, gather.grid.z, gather.jitter.zw);
         let base = vec2<i32>(floor(was));
         let f = fract(was);
         let hist_dims = vec2<i32>(gather.history.xy);
@@ -246,7 +318,6 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
             moments += tap_moments * w;
             weight += w;
             bilinear_weight += bw;
-            valid_taps += 1u;
             light_min = min(light_min, tap_light.rgb);
             light_max = max(light_max, tap_light.rgb);
             l1_min = min(l1_min, tap_l1);
@@ -257,7 +328,7 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
             light /= weight;
             l1 /= weight;
             moments /= weight;
-            if valid_taps == 4u && bilinear_weight > 0.999 {
+            if bilinear_weight > 0.999 {
                 let cr = catmull_rom_history(here, view_distance, base, f);
                 if cr.valid {
                     light = vec4(clamp(cr.l0, light_min, light_max), light.a);
@@ -265,17 +336,17 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
                 }
                 history_confidence = 1.0;
             } else {
-                // Partial 2x2 match on the same surface keeps at least half its history.
-                history_confidence = 0.5 + 0.5 * saturate(bilinear_weight);
+                // Partial 2x2 match on the same surface retains strong history without collapsing frames.
+                history_confidence = 0.75 + 0.25 * saturate(bilinear_weight);
             }
         } else {
-            // Silhouette fallback: search 3x3 around the nearest cell, weighted by surface match
-            // and screen proximity, with history confidence strictly below a direct 2x2 match.
+            // Silhouette fallback (Renzora denoise.wesl:303-325): subpixel camera jitter hops thin
+            // distant edges across adjacent cells; keep full history length (`1.0`) on a match so
+            // distant bright silhouettes never collapse to 1-2 frames and fizz.
             light = vec4(0.0);
             l1 = vec3(0.0);
             moments = vec4(0.0);
             weight = 0.0;
-            var matched = 0.0;
             let center = base + vec2<i32>(round(f));
             for (var i = 0; i < 9; i++) {
                 let tap = center + vec2(i % 3 - 1, i / 3 - 1);
@@ -297,13 +368,12 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
                 l1 += textureLoad(last_l1, tap, 0).xyz * w;
                 moments += textureLoad(last_moments, tap, 0) * w;
                 weight += w;
-                matched += 1.0;
             }
             if weight > 1e-4 {
                 light /= weight;
                 l1 /= weight;
                 moments /= weight;
-                history_confidence = 0.25 + 0.25 * saturate(matched / 4.0);
+                history_confidence = 1.0;
             }
         }
     }
@@ -320,8 +390,7 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
     }
 
     // Firefly guard once history has non-trivial luminance (Renzora denoise.wesl), applied BEFORE
-    // forming L1_y. Skip while history is still near zero so 1:1 reprojected cells whose first 4
-    // rays hit shadow are never strangled on their first valid sunlit hit.
+    // forming L1_y.
     var sample_rgb = sample.rgb;
     if moments.z >= SHORT_HISTORY && luminance(light.rgb) > FIREFLY_FLOOR {
         sample_rgb = clamp_firefly(sample_rgb, light.rgb);
@@ -336,19 +405,24 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
     let a = 1.0 / frames;
     light = mix(light, vec4(sample_rgb, sky), a);
     l1 = clamp_l1(mix(l1, sample_l1, a), light.rgb);
-    let mean = mix(moments.xyw, vec3(lum, lum * lum, sample.a), a);
+    let mean = mix(moments.xyw, vec3(lum, lum * lum, hit_dist), a);
     textureStore(light_out, cell, light);
     textureStore(l1_out, cell, vec4(l1, 0.0));
     textureStore(moments_out, cell, vec4(mean.xy, frames, mean.z));
 
-    // Noise of the mean: from temporal moments, or same-surface 3x3 neighbours while history is short.
-    var spread = vec2(mean.x, mean.y);
-    if frames < SHORT_HISTORY {
-        spread = spatial_variance_moments(cell, here, view_distance, size, vp_origin);
+    // Blend spatial 3x3 variance smoothly with temporal moments while history is below FIX_HISTORY
+    // so cells that drew several zero-hit rays never collapse `deviation = 0` into dark blotches.
+    let temporal_var = max(mean.y - mean.x * mean.x, 0.0);
+    var raw_var = temporal_var;
+    if frames < FIX_HISTORY {
+        let sp = spatial_variance_moments(cell, here, view_distance, size, vp_origin);
+        let spatial_var = max(sp.y - sp.x * sp.x, 0.0);
+        let t_w = saturate((frames - 1.0) / (FIX_HISTORY - 1.0));
+        raw_var = max(mix(spatial_var, temporal_var, t_w), spatial_var * (1.0 - t_w));
     }
-    var variance = max(spread.y - spread.x * spread.x, 0.0) / frames;
-    if frames < SHORT_HISTORY && (gather.history.w & GATHER_SPECK_GUARD) != 0u {
-        variance *= SHORT_HISTORY / frames;
+    var variance = raw_var / frames;
+    if frames < FIX_HISTORY && (gather.history.w & GATHER_SPECK_GUARD) != 0u {
+        variance *= mix(3.0, 1.0, saturate((frames - 1.0) / (FIX_HISTORY - 1.0)));
     }
     textureStore(noise_out, cell, vec4(sqrt(variance), 0.0, 0.0, 0.0));
 }
@@ -368,9 +442,10 @@ fn temporal(@builtin(global_invocation_id) id: vec3<u32>) {
 @group(0) @binding(8) var source_l1: texture_2d<f32>;
 @group(0) @binding(9) var destination_l1: texture_storage_2d<rgba16float, write>;
 
-// SVGF disocclusion spatial history-fix pre-pass: converged cells (frames >= SHORT_HISTORY) pass
-// through untouched; newly revealed cells gather a wide strided 7x7 plane-matched kernel boosted
-// by tap history maturity so converged wall neighbours flood-fill disoccluded strips before a-trous.
+// Disocclusion spatial history-fix pre-pass (AC Shadows slide 122 + Oxide Patina `1/sqrt(frames)`):
+// combines immediate 3x3 neighbours (eliminating regular-stride subgrid aliasing) with a per-cell
+// rotated 12-tap Vogel Poisson disk, fading out smoothly up to `FIX_HISTORY` (12 frames) instead of
+// shutting off at a hard 4-frame cliff.
 @compute @workgroup_size(8, 8, 1)
 fn history_fix(@builtin(global_invocation_id) id: vec3<u32>) {
     let cell = id.xy;
@@ -389,7 +464,7 @@ fn history_fix(@builtin(global_invocation_id) id: vec3<u32>) {
     let deviation = textureLoad(noise, cell, 0).r;
     let cell_moments = textureLoad(moments_b, cell, 0);
     let guarded = (gather_b.history.w & GATHER_SPECK_GUARD) != 0u;
-    if !guarded || cell_moments.z >= SHORT_HISTORY {
+    if !guarded || cell_moments.z >= FIX_HISTORY {
         textureStore(destination, cell, center);
         textureStore(destination_l1, cell, vec4(center_l1, 0.0));
         textureStore(noise_left, cell, vec4(deviation, 0.0, 0.0, 0.0));
@@ -397,18 +472,24 @@ fn history_fix(@builtin(global_invocation_id) id: vec3<u32>) {
     }
     let here = unpack_guide(g);
     let view_distance = max(distance(gather_b.camera.xyz, here.position), 0.0001);
-    let stride = max(i32(ceil((SHORT_HISTORY - cell_moments.z) * 3.0)), 1);
+    let lack = saturate((FIX_HISTORY - cell_moments.z) / (FIX_HISTORY - 1.0));
+    let blend = lack * lack;
     let dims = vec2<i32>(gather_b.grid.xy);
-    let center_maturity = 1.0 + min(cell_moments.z, 8.0);
+    let center_maturity = 1.0 + min(cell_moments.z, 12.0);
     var sum = center * center_maturity;
     var sum_l1 = center_l1 * center_maturity;
     var weight = center_maturity;
-    for (var y = -3; y <= 3; y++) {
-        for (var x = -3; x <= 3; x++) {
-            if x == 0 && y == 0 {
+    let c_lum = luminance(center.rgb);
+    var mom1 = c_lum * center_maturity;
+    var mom2 = c_lum * c_lum * center_maturity;
+
+    // 1) Immediate 3x3 ring (couples adjacent pixels so no subgrid modulation can form).
+    for (var ny = -1; ny <= 1; ny++) {
+        for (var nx = -1; nx <= 1; nx++) {
+            if nx == 0 && ny == 0 {
                 continue;
             }
-            let tap = vec2<i32>(cell) + vec2(x, y) * stride;
+            let tap = vec2<i32>(cell) + vec2(nx, ny);
             if any(tap < vec2(0)) || any(tap >= dims) {
                 continue;
             }
@@ -422,44 +503,95 @@ fn history_fix(@builtin(global_invocation_id) id: vec3<u32>) {
                 continue;
             }
             let tap_moments = textureLoad(moments_b, tap, 0);
-            let spatial = exp(-0.1 * f32(x * x + y * y));
-            let w = sm * spatial * (1.0 + min(tap_moments.z, 8.0));
-            sum += textureLoad(source, tap, 0) * w;
+            let w = sm * (1.0 + min(tap_moments.z, 12.0));
+            let tl = textureLoad(source, tap, 0);
+            let l = luminance(tl.rgb);
+            sum += tl * w;
             sum_l1 += textureLoad(source_l1, tap, 0).xyz * w;
             weight += w;
+            mom1 += l * w;
+            mom2 += l * l * w;
         }
     }
-    let out_l0 = sum / weight;
-    let out_l1 = clamp_l1(sum_l1 / weight, out_l0.rgb);
-    textureStore(destination, cell, out_l0);
-    textureStore(destination_l1, cell, vec4(out_l1, 0.0));
-    textureStore(noise_left, cell, vec4(deviation, 0.0, 0.0, 0.0));
-}
 
-// `center` held to SPECK_LIMIT times its neighbourhood reference plus SPECK_FLOOR in the
-// accumulated light, before any a-trous pass: the edge stop would guard a lone bright cell as an
-// edge. Uses the 2nd-brightest neighbour on frame 1 (frames < 2) and the brightest (Renzora's
-// rule) once history_fix + temporal accumulation have filled neighbours, so sparse valid hits are
-// never crushed into dark patches. Only what is shown is clamped; history stays unbiased.
-fn suppress_speck(cell: vec2<u32>, center: vec3<f32>, frames: f32) -> vec3<f32> {
-    var t0 = 0.0;
-    var t1 = 0.0;
-    for (var i = 0; i < 9; i++) {
-        let tap = vec2<i32>(cell) + vec2(i % 3 - 1, i / 3 - 1);
-        if i == 4 || any(tap < vec2(0)) || any(tap >= vec2<i32>(gather_b.grid.xy)) || textureLoad(guide, tap, 0).w == 0u {
+    // 2) Per-cell-rotated 12-tap Vogel Poisson disk reaching matured neighbours across wide reveals.
+    let max_radius = mix(2.5, 16.0, lack);
+    let hash_ang = fract(dot(vec2<f32>(cell), vec2(0.06711056, 0.00583715)) * 52.9829189 + f32(gather_b.grid.w & 31u) * 0.61803399) * 6.2831853;
+    for (var k = 0u; k < 12u; k += 1u) {
+        let r = sqrt((f32(k) + 0.5) / 12.0) * max_radius;
+        let ang = f32(k) * GOLDEN_ANGLE + hash_ang;
+        let offset = vec2<i32>(round(vec2(cos(ang), sin(ang)) * r));
+        if all(abs(offset) <= vec2(1)) {
             continue;
         }
-        let l = luminance(textureLoad(source, tap, 0).rgb);
-        if l > t0 {
-            t1 = t0;
-            t0 = l;
-        } else if l > t1 {
-            t1 = l;
+        let tap = vec2<i32>(cell) + offset;
+        if any(tap < vec2(0)) || any(tap >= dims) {
+            continue;
         }
+        let tg = textureLoad(guide, tap, 0);
+        if tg.w == 0u {
+            continue;
+        }
+        let there = unpack_guide(tg);
+        let sm = surface_match(here, there, view_distance, BLUR_NORMAL_POWER);
+        if sm <= 1e-4 {
+            continue;
+        }
+        let tap_moments = textureLoad(moments_b, tap, 0);
+        let spatial = exp(-0.5 * (r / max(max_radius * 0.75, 1.0)) * (r / max(max_radius * 0.75, 1.0)));
+        let w = sm * spatial * (1.0 + min(tap_moments.z, 12.0));
+        let tl = textureLoad(source, tap, 0);
+        let l = luminance(tl.rgb);
+        sum += tl * w;
+        sum_l1 += textureLoad(source_l1, tap, 0).xyz * w;
+        weight += w;
+        mom1 += l * w;
+        mom2 += l * l * w;
     }
-    let ref_lum = select(t0, t1, frames < 2.0);
+
+    let filled_l0 = sum / weight;
+    let filled_l1 = sum_l1 / weight;
+    let out_l0 = mix(center, filled_l0, blend);
+    let out_l1 = clamp_l1(mix(center_l1, filled_l1, blend), out_l0.rgb);
+    let mean_l = mom1 / weight;
+    let fix_dev = sqrt(max(mom2 / weight - mean_l * mean_l, 0.0)) * lack;
+    textureStore(destination, cell, out_l0);
+    textureStore(destination_l1, cell, vec4(out_l1, 0.0));
+    textureStore(noise_left, cell, vec4(max(deviation, fix_dev), 0.0, 0.0, 0.0));
+}
+
+// Young-history lone-speck clamp (`frames < SPECK_MAX_FRAMES` only): compares ONLY `same_surface`
+// neighbours (leaving narrow <3-neighbour distant pillars/trim untouched so 1-cell distant bright
+// features never strobe under TAA/DLSS subpixel jitter, and turning off completely once converged).
+fn suppress_speck(cell: vec2<u32>, here: Surface, view_distance: f32, center: vec3<f32>, frames: f32) -> vec3<f32> {
+    if frames >= SPECK_MAX_FRAMES {
+        return center;
+    }
+    var peak = 0.0;
+    var same_count = 0u;
+    let dims = vec2<i32>(gather_b.grid.xy);
+    for (var i = 0; i < 9; i++) {
+        let tap = vec2<i32>(cell) + vec2(i % 3 - 1, i / 3 - 1);
+        if i == 4 || any(tap < vec2(0)) || any(tap >= dims) {
+            continue;
+        }
+        let tg = textureLoad(guide, tap, 0);
+        if tg.w == 0u {
+            continue;
+        }
+        let there = unpack_guide(tg);
+        if !same_surface(here, there, view_distance) {
+            continue;
+        }
+        same_count += 1u;
+        peak = max(peak, luminance(textureLoad(source, tap, 0).rgb));
+    }
+    if same_count < 3u {
+        return center;
+    }
     let lum = luminance(center);
-    let limit = ref_lum * SPECK_LIMIT + SPECK_FLOOR;
+    let age_mult = mix(SPECK_LIMIT, 6.0, saturate((frames - 1.0) / (SPECK_MAX_FRAMES - 1.0)));
+    let limit = peak * age_mult + SPECK_FLOOR;
     return select(center, center * (limit / max(lum, 1e-9)), lum > limit);
 }
 
@@ -482,19 +614,19 @@ fn atrous(@builtin(global_invocation_id) id: vec3<u32>) {
     let cell_moments = textureLoad(moments_b, cell, 0);
     var center = textureLoad(source, cell, 0);
     var center_l1 = textureLoad(source_l1, cell, 0).xyz;
-    if guarded && blur.x == 1u {
+    if guarded && blur.x == 1u && cell_moments.z < SPECK_MAX_FRAMES {
         let raw_lum = luminance(center.rgb);
-        center = vec4(suppress_speck(cell, center.rgb, cell_moments.z), center.a);
+        center = vec4(suppress_speck(cell, here, view_distance, center.rgb, cell_moments.z), center.a);
         let speck_scale = select(1.0, luminance(center.rgb) / max(raw_lum, 1e-9), raw_lum > 1e-9);
         center_l1 *= speck_scale;
     }
     let lum = luminance(center.rgb);
     let deviation = textureLoad(noise, cell, 0).r;
-    // Mean hit distance tightens the spatial radius near short-hit crevices once history is reliable;
-    // luminance edge-stopping ramps in with `age` (0 at frame 1 -> 1 at SHORT_HISTORY) so young
-    // 1-spp shadow clusters never lock into dark islands across a-trous passes.
-    let hit_radius = max(cell_moments.w * HIT_DIST_RADIUS_SCALE, HIT_DIST_MIN_RADIUS);
-    let age = saturate((cell_moments.z - 1.0) / (SHORT_HISTORY - 1.0));
+    // View-distance-normalized screen-cell contact radius (NRD ReBLUR style): tightens blur in close
+    // contact crevices without shutting off spatial denoising on foreshortened hallway/street walls.
+    let norm_hit = saturate(cell_moments.w / max(0.08 * view_distance, 0.25));
+    let max_cell_radius = mix(MIN_CELL_BLUR_RADIUS, MAX_CELL_BLUR_RADIUS, norm_hit);
+    let age = saturate((cell_moments.z - 1.0) / (FIX_HISTORY - 1.0));
     let pass_div = select(f32(blur.x), 1.0, guarded);
     let kernel = array<f32, 3>(3.0 / 8.0, 1.0 / 4.0, 1.0 / 16.0);
     let step = i32(blur.x);
@@ -505,7 +637,8 @@ fn atrous(@builtin(global_invocation_id) id: vec3<u32>) {
     var variance = deviation * deviation * weight * weight;
     for (var y = -2; y <= 2; y++) {
         for (var x = -2; x <= 2; x++) {
-            let tap = vec2<i32>(cell) + vec2(x, y) * step;
+            let offset_cells = vec2(x, y) * step;
+            let tap = vec2<i32>(cell) + offset_cells;
             if (x == 0 && y == 0) || any(tap < vec2(0)) || any(tap >= vec2<i32>(gather_b.grid.xy)) {
                 continue;
             }
@@ -521,9 +654,8 @@ fn atrous(@builtin(global_invocation_id) id: vec3<u32>) {
             let pair_dev = max(deviation, tap_deviation);
             let sigma = max(LUMINANCE_SIGMA * max(pair_dev, NOISE_FLOOR * pair_lum) / pass_div + 1e-3, 1e-4);
             let lum_w = mix(1.0, exp(-abs(lum - tap_lum) / sigma), age);
-            let world_dist = length(there.position - here.position);
-            let hit_ratio = world_dist / hit_radius;
-            let hit_w = mix(1.0, exp(-0.5 * hit_ratio * hit_ratio), age);
+            let cell_ratio = length(vec2<f32>(offset_cells)) / max_cell_radius;
+            let hit_w = mix(1.0, exp(-0.5 * cell_ratio * cell_ratio), age);
             let w = kernel[abs(x)] * kernel[abs(y)]
                 * surface_match(here, there, view_distance, BLUR_NORMAL_POWER)
                 * hit_w

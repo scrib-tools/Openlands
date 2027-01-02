@@ -100,7 +100,9 @@ impl RvtAssets {
             img.sampler = rvt_sampler();
             images.add(img)
         };
-        let mut header = vec![0u32; HEADER_WORDS + 1];
+        // `RvtGpuParams` has 16-byte struct alignment (`vec4<f32>`), so WGSL's `min_binding_size`
+        // is `roundUp(16, HEADER_BYTES + 4) = 240` bytes (`HEADER_WORDS + 4` = 60 `u32`s), not 228.
+        let mut header = vec![0u32; HEADER_WORDS + 4];
         header[0] = 0; // enabled = false
         let mut buf = ShaderBuffer::new(header, RenderAssetUsages::RENDER_WORLD);
         buf.buffer_usage |= BufferUsages::COPY_DST;

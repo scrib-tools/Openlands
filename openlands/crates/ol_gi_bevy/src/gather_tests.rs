@@ -1207,3 +1207,396 @@ fn a_distant_still_wall_does_not_shimmer() {
     assert!(pixel_shimmer < 2.5, "8 m white wall per-pixel shimmer is low ({pixel_shimmer:.3}%)");
     assert!(patch_shimmer < 0.8, "8 m white wall patch shimmer is calm ({patch_shimmer:.3}%)");
 }
+
+fn halton(mut index: u16, base: u16) -> f32 {
+    let mut f = 1.0_f32;
+    let mut r = 0.0_f32;
+    let b = f32::from(base);
+    while index > 0 {
+        f /= b;
+        r += f * f32::from(index % base);
+        index /= base;
+    }
+    r
+}
+
+fn step_temporal_jitter(stage: &mut Stage, phase: u32) {
+    use bevy::render::camera::TemporalJitter;
+    let idx = u16::try_from((phase % 16) + 1).unwrap_or(1);
+    let offset = Vec2::new(halton(idx, 2) - 0.5, halton(idx, 3) - 0.5);
+    stage.app.world_mut().entity_mut(stage.camera).insert(TemporalJitter { offset });
+}
+
+fn spawn_emissive_corridor(stage: &mut Stage, hi_size: UVec2) {
+    let world = stage.app.world_mut();
+    let mut hi_img = Image::new_target_texture(hi_size.x, hi_size.y, TextureFormat::Rgba16Float, None);
+    hi_img.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+    let hi_target = world.resource_mut::<Assets<Image>>().add(hi_img);
+    world.entity_mut(stage.camera).insert(RenderTarget::Image(hi_target.clone().into()));
+    stage.target = hi_target;
+
+    let wall_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+        base_color: Color::linear_rgb(0.25, 0.22, 0.18),
+        perceptual_roughness: 1.0,
+        reflectance: 0.0,
+        ..default()
+    });
+    let panel_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+        base_color: Color::BLACK,
+        emissive: LinearRgba::rgb(320.0, 270.0, 210.0),
+        ..default()
+    });
+    let add_box = |world: &mut World, size: Vec3, at: Vec3, mat: Handle<StandardMaterial>| {
+        let mut m = Mesh::from(Cuboid::from_size(size));
+        m.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[1.0_f32, 0.0, 0.0, 1.0]; m.count_vertices()]);
+        m.asset_usage = RenderAssetUsages::default();
+        let h = world.resource_mut::<Assets<Mesh>>().add(m);
+        world.spawn((Mesh3d(h.clone()), RaytracingMesh3d(h), MeshMaterial3d(mat), Transform::from_translation(at)));
+    };
+    for (size, at) in [
+        (Vec3::new(3.6, 0.2, 30.4), Vec3::new(0.0, 9.9, -15.0)),
+        (Vec3::new(3.6, 0.2, 30.4), Vec3::new(0.0, 13.6, -15.0)),
+        (Vec3::new(0.2, 3.5, 30.4), Vec3::new(-1.7, 11.75, -15.0)),
+        (Vec3::new(0.2, 3.5, 30.4), Vec3::new(1.7, 11.75, -15.0)),
+        (Vec3::new(3.6, 3.9, 0.2), Vec3::new(0.0, 11.75, -30.1)),
+        (Vec3::new(3.6, 3.9, 0.2), Vec3::new(0.0, 11.75, 0.1)),
+    ] {
+        add_box(world, size, at, wall_mat.clone());
+    }
+    for i in 0_u16..4 {
+        let z = -3.5 - f32::from(i) * 7.5;
+        add_box(world, Vec3::new(0.75, 0.04, 1.1), Vec3::new(0.0, 13.47, z), panel_mat.clone());
+    }
+}
+
+fn decode_hi_picture(bytes: &[u8]) -> Picture {
+    let value = |lo: u8, hi: u8| 2.0 * half(u16::from_le_bytes([lo, hi]));
+    bytes.as_chunks::<8>().0.iter().map(|p| [value(p[0], p[1]), value(p[2], p[3]), value(p[4], p[5])]).collect()
+}
+
+fn take_hi_picture(stage: &mut Stage) -> Picture {
+    let got: Arc<Mutex<Option<Vec<u8>>>> = Arc::default();
+    let sink = got.clone();
+    let reader = stage
+        .app
+        .world_mut()
+        .spawn(Readback::texture(stage.target.clone()))
+        .observe(move |done: On<ReadbackComplete>| *sink.lock().expect("hi pic") = Some(done.data.clone()))
+        .id();
+    for _ in 0..200 {
+        stage.app.update();
+        if got.lock().expect("hi pic").is_some() {
+            break;
+        }
+    }
+    stage.app.world_mut().despawn(reader);
+    let bytes = got.lock().expect("hi pic").take().expect("hi picture came back");
+    decode_hi_picture(&bytes)
+}
+
+/// Long 28 m x 3.2 m corridor lit by untagged ceiling emissive panels (directly matching `0-hall`
+/// in `level-light-hall`: grazing corridor walls/floor/ceiling out to 28 m, 480x270 -> 160x90 cells)
+/// under TAA/DLSS `TemporalJitter` and continuous camera movement: moving/panning down the hall must
+/// not produce dark blotchy clouds or distant grazing wall shimmer (BG-693).
+#[test]
+fn bg693_sparse_bounce_camera_move_has_no_dark_blotches() {
+    let hi_size = UVec2::new(480, 270);
+    let Some(mut stage) = Stage::new(Front::Sealed) else { return };
+    stage.set_sun_illuminance(0.0);
+    spawn_emissive_corridor(&mut stage, hi_size);
+
+    stage.set("gi.gather.world_cache", "true");
+    stage.set("gi.gather.speck_guard", "true");
+    let eye_end = Vec3::new(0.35, 11.6, -2.5);
+    let target_end = Vec3::new(-0.2, 11.4, -28.0);
+
+    // Build ground-truth smooth reference at `eye_end -> target_end` by averaging 16 settled frames.
+    stage.look(eye_end, target_end);
+    stage.method(true);
+    let mut ref_avg = vec![[0.0_f32; 3]; (hi_size.x * hi_size.y) as usize];
+    for _ in 0..16 {
+        let pic = take_hi_picture(&mut stage);
+        for (acc, px) in ref_avg.iter_mut().zip(&pic) {
+            acc[0] += px[0] / 16.0;
+            acc[1] += px[1] / 16.0;
+            acc[2] += px[2] / 16.0;
+        }
+    }
+
+    // Now start turned toward the left wall (`yaw +50 deg`, so most of the deep corridor is off-screen),
+    // wait 70 frames with TemporalJitter so corridor world_cache cells expire, then pan + walk into `eye_end -> target_end`!
+    let eye_start = Vec3::new(-0.45, 11.6, -1.2);
+    let target_start = eye_start + Quat::from_rotation_y(52.0_f32.to_radians()) * Vec3::NEG_Z;
+    stage.look(eye_start, target_start);
+    for i in 0..70 {
+        step_temporal_jitter(&mut stage, i);
+        stage.app.update();
+    }
+
+    // Smooth 6-frame camera pan + translation onto `eye_end -> target_end` (just like mouse+WASD movement in 0-hall),
+    // followed by 8 frames holding `eye_end -> target_end` with TemporalJitter!
+    for i in 1..=6 {
+        #[allow(clippy::cast_precision_loss)]
+        let t = i as f32 / 6.0;
+        stage.look(eye_start.lerp(eye_end, t), target_start.lerp(target_end, t));
+        step_temporal_jitter(&mut stage, 150 + i);
+        stage.app.update();
+    }
+
+    let got: Arc<Mutex<Vec<Picture>>> = Arc::default();
+    let sink = got.clone();
+    let reader = stage
+        .app
+        .world_mut()
+        .spawn(Readback::texture(stage.target.clone()))
+        .observe(move |done: On<ReadbackComplete>| sink.lock().expect("film").push(decode_hi_picture(&done.data)))
+        .id();
+    for i in 0..10 {
+        stage.look(eye_end, target_end);
+        step_temporal_jitter(&mut stage, 200 + i);
+        stage.app.update();
+    }
+    stage.app.world_mut().despawn(reader);
+    let film = std::mem::take(&mut *got.lock().expect("film"));
+    assert!(film.len() >= 6, "captured post-move corridor frames");
+
+    let cell = |p: &Picture, x: u32, y: u32| {
+        let c = p[((y * 3 + 1) * hi_size.x + x * 3 + 1) as usize];
+        (c[0] + c[1] + c[2]) / 3.0
+    };
+    for &frame in &[0usize, 1, 3, 5] {
+        let p = &film[frame];
+        assert!(p.iter().flatten().all(|v| v.is_finite()), "corridor post-move frame {frame}: finite");
+        let mut ratios = Vec::new();
+        let mut dark = 0usize;
+        for y in 12..78 {
+            for x in 16..144 {
+                let s = cell(&ref_avg, x, y);
+                if s >= 0.5 {
+                    let r = cell(p, x, y) / s;
+                    dark += usize::from(r < 0.50);
+                    ratios.push(r);
+                }
+            }
+        }
+        #[allow(clippy::cast_precision_loss)]
+        let n = ratios.len().max(1) as f32;
+        let avg = ratios.iter().sum::<f32>() / n;
+        let std = (ratios.iter().map(|r| (r - avg).powi(2)).sum::<f32>() / n).sqrt();
+        let cv = std / avg.max(1e-4);
+        #[allow(clippy::cast_precision_loss)]
+        let dark_pct = dark as f32 / n * 100.0;
+        println!(
+            "30m corridor move + jitter, post-move+{frame}: count={}, dark(<50%)={dark} ({dark_pct:.2}%), ratio mean={avg:.3}, blotch CV={cv:.3}",
+            ratios.len()
+        );
+        assert!(dark_pct < 3.0, "30m corridor post-move+{frame}: dark blotchy clouds ({dark_pct:.2}%)");
+        assert!(cv < 0.18, "30m corridor post-move+{frame}: blotchy spatial variance (CV={cv:.3})");
+    }
+}
+
+/// Distant narrow bright indirect-lit feature (~3.8 px = 1..2 gather cells wide at 14 m) under
+/// stationary camera + DLSS/TAA `TemporalJitter` must not strobe-flicker as subpixel jitter toggles
+/// 1 vs 2 cell centers across the feature (BG-693 "far flickering of bright places").
+#[test]
+fn bg693_distant_bright_feature_under_temporal_jitter_does_not_flicker() {
+    let Some(mut stage) = Stage::new(Front::Sealed) else { return };
+    {
+        let world = stage.app.world_mut();
+        // Expand sealed chamber backwards to z = -16 m with dark walls so background GI is dim (~1),
+        // and place a narrow white pillar at z = -11.5 m lit by a shielded nearby bounce emitter.
+        let dark_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            base_color: Color::linear_rgb(0.03, 0.03, 0.03),
+            perceptual_roughness: 1.0,
+            reflectance: 0.0,
+            ..default()
+        });
+        let white_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            base_color: Color::linear_rgb(0.9, 0.9, 0.9),
+            perceptual_roughness: 1.0,
+            reflectance: 0.0,
+            ..default()
+        });
+        let glow_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            base_color: Color::BLACK,
+            emissive: LinearRgba::rgb(8_000.0, 8_000.0, 8_000.0),
+            ..default()
+        });
+        let add_box = |world: &mut World, size: Vec3, at: Vec3, mat: Handle<StandardMaterial>| {
+            let mut m = Mesh::from(Cuboid::from_size(size));
+            m.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[1.0_f32, 0.0, 0.0, 1.0]; m.count_vertices()]);
+            m.asset_usage = RenderAssetUsages::default();
+            let h = world.resource_mut::<Assets<Mesh>>().add(m);
+            world.spawn((Mesh3d(h.clone()), RaytracingMesh3d(h), MeshMaterial3d(mat), Transform::from_translation(at)));
+        };
+        // Dark tunnel extension from z = -2.4 to z = -16.0 (placed just inside the sealed room's -z opening;
+        // build an enclosed dark hall around z in [-16, 2]).
+        add_box(world, Vec3::new(8.0, 0.2, 20.0), Vec3::new(0.0, 5.0, -7.0), dark_mat.clone());
+        add_box(world, Vec3::new(8.0, 0.2, 20.0), Vec3::new(0.0, 20.0, -7.0), dark_mat.clone());
+        add_box(world, Vec3::new(0.2, 15.2, 20.0), Vec3::new(-4.0, 12.5, -7.0), dark_mat.clone());
+        add_box(world, Vec3::new(0.2, 15.2, 20.0), Vec3::new(4.0, 12.5, -7.0), dark_mat.clone());
+        add_box(world, Vec3::new(8.0, 15.2, 0.2), Vec3::new(0.0, 12.5, -16.9), dark_mat.clone());
+        add_box(world, Vec3::new(8.0, 15.2, 0.2), Vec3::new(0.0, 12.5, 2.9), dark_mat.clone());
+        // Narrow white vertical pillar at 14 m distance (~3.8 px wide at 192x128), slightly offset so
+        // Halton jitter alternates 1 vs 2 gather cell centers (94.5 and 97.5) landing on the pillar.
+        add_box(world, Vec3::new(0.36, 4.0, 0.30), Vec3::new(0.02, 13.2, -11.5), white_mat);
+        // Symmetric pair of shielded lamps above and below y = 13.2 so vertical gradient dI/dy == 0 at y = 13.2
+        // while leaving the sightline to (0, 13.2, -11.5) completely unobstructed.
+        for dy in [-0.85_f32, 0.85] {
+            add_box(world, Vec3::new(0.30, 0.30, 0.06), Vec3::new(0.02, 13.2 + dy, -10.9), glow_mat.clone());
+            add_box(world, Vec3::new(0.36, 0.36, 0.06), Vec3::new(0.02, 13.2 + dy, -10.82), dark_mat.clone());
+        }
+    }
+
+    stage.set("gi.gather.world_cache", "true");
+    stage.set("gi.gather.speck_guard", "true");
+    stage.look(Vec3::new(0.0, 13.2, 2.5), Vec3::new(0.0, 13.2, -11.5));
+    stage.method(true);
+    for i in 0..90 {
+        step_temporal_jitter(&mut stage, i);
+        stage.app.update();
+    }
+
+    let got: Arc<Mutex<Vec<Picture>>> = Arc::default();
+    let sink = got.clone();
+    let reader = stage
+        .app
+        .world_mut()
+        .spawn(Readback::texture(stage.target.clone()))
+        .observe(move |done: On<ReadbackComplete>| sink.lock().expect("film").push(decode(&done.data)))
+        .id();
+    for i in 0..36 {
+        step_temporal_jitter(&mut stage, 200 + i);
+        stage.app.update();
+    }
+    stage.app.world_mut().despawn(reader);
+    let film = std::mem::take(&mut *got.lock().expect("film"));
+    let seq = &film[film.len().saturating_sub(32)..];
+    assert!(seq.len() >= 24, "captured jittered sequence");
+
+    // Measure the dead-center column of the distant bright pillar (`x = SIZE.x / 2 = 96`, `y in 60..68`),
+    // which stays strictly inside the 3.8-px pillar across all [-0.5, 0.5] jitter phases.
+    let mut vals = Vec::with_capacity(seq.len());
+    for (idx, p) in seq.iter().enumerate() {
+        assert!(sound(p), "distant bright feature frame {idx}: finite");
+        let mut s = 0.0_f32;
+        let mut count = 0.0_f32;
+        for y in 58..66 {
+            let c = p[(y * SIZE.x + SIZE.x / 2) as usize];
+            s += (c[0] + c[1] + c[2]) / 3.0;
+            count += 1.0;
+        }
+        vals.push(s / count);
+    }
+    #[allow(clippy::cast_precision_loss)]
+    let avg = vals.iter().sum::<f32>() / vals.len() as f32;
+    let low = vals.iter().copied().fold(f32::MAX, f32::min);
+    let high = vals.iter().copied().fold(0.0_f32, f32::max);
+    #[allow(clippy::cast_precision_loss)]
+    let step = vals.windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f32>() / (vals.len() - 1) as f32;
+    let range_pct = (high - low) / avg.max(1e-4) * 100.0;
+    let step_pct = step / avg.max(1e-4) * 100.0;
+    println!(
+        "distant bright pillar under TemporalJitter: mean={avg:.2}, min={low:.2}, max={high:.2}, range={range_pct:.1}%, frame-to-frame={step_pct:.2}%"
+    );
+    assert!(avg > 10.0, "distant bright pillar receives strong bounce ({avg:.2})");
+    assert!(
+        range_pct < 35.0 && step_pct < 12.0,
+        "distant bright feature flickers under TemporalJitter (range={range_pct:.1}%, step={step_pct:.2}%)"
+    );
+}
+
+/// Corner shadow near an open sky gap (`GATHER_SKY_DISTANCE = 60,000 m` on sky rays vs `0.2 m` on
+/// corner hits) during a continuous smooth camera walk under `TemporalJitter` must not swim or
+/// breathe as occasional sky rays mix into `moments.w` and `world_cache` LOD shifts (BG-693).
+#[test]
+fn bg693_corner_shadow_near_open_sky_does_not_swim() {
+    let Some(mut stage) = Stage::new(Front::Open) else { return };
+    {
+        let world = stage.app.world_mut();
+        // Dark occluding fin right beside the back-left corner (`x = -0.9`) creating a sharp indirect
+        // contact-shadow gradient right next to rays escaping out `Front::Open` to the sky (`60,000 m`).
+        let dark_mat = world.resource_mut::<Assets<StandardMaterial>>().add(StandardMaterial {
+            base_color: Color::linear_rgb(0.02, 0.02, 0.02),
+            perceptual_roughness: 1.0,
+            reflectance: 0.0,
+            ..default()
+        });
+        let mut fin = Mesh::from(Cuboid::from_size(Vec3::new(0.14, 2.8, 1.4)));
+        fin.insert_attribute(Mesh::ATTRIBUTE_TANGENT, vec![[1.0_f32, 0.0, 0.0, 1.0]; fin.count_vertices()]);
+        fin.asset_usage = RenderAssetUsages::default();
+        let fin = world.resource_mut::<Assets<Mesh>>().add(fin);
+        world.spawn((
+            Mesh3d(fin.clone()),
+            RaytracingMesh3d(fin),
+            MeshMaterial3d(dark_mat),
+            Transform::from_xyz(-0.9, 1.4, -1.8),
+        ));
+    }
+
+    stage.set("gi.gather.world_cache", "true");
+    stage.set("gi.gather.speck_guard", "true");
+    // Fixed 3D world point on the back wall inside the corner contact-shadow penumbra, kept at screen
+    // center by `looking_at(spot)` throughout a continuous 36-frame lateral/forward camera walk + jitter!
+    let spot = Vec3::new(-0.74, 1.4, -ROOM.z * 0.5);
+    let eye_at = |t: f32| Vec3::new(-0.55 + 1.10 * t, 1.4 + 0.15 * t, 2.2 - 1.4 * t);
+    stage.look(eye_at(0.0), spot);
+    step_temporal_jitter(&mut stage, 0);
+    stage.method(true);
+    for i in 1..=30 {
+        step_temporal_jitter(&mut stage, i);
+        stage.app.update();
+    }
+
+    let got: Arc<Mutex<Vec<Picture>>> = Arc::default();
+    let sink = got.clone();
+    let reader = stage
+        .app
+        .world_mut()
+        .spawn(Readback::texture(stage.target.clone()))
+        .observe(move |done: On<ReadbackComplete>| sink.lock().expect("walk film").push(decode(&done.data)))
+        .id();
+    let walk_frames = 36_u16;
+    for i in 0..walk_frames {
+        let t = f32::from(i) / f32::from(walk_frames - 1);
+        stage.look(eye_at(t), spot);
+        step_temporal_jitter(&mut stage, 100 + u32::from(i));
+        stage.app.update();
+    }
+    stage.app.world_mut().despawn(reader);
+    let seq = std::mem::take(&mut *got.lock().expect("walk film"));
+    assert!(seq.len() >= 28, "captured walking sequence");
+
+    // Because every frame looks directly at `spot`, the center 5x5 px patch tracks the exact same 3D
+    // corner penumbra point while moving across screen motion vectors, `world_cache` LODs, and jitter!
+    let patch_lum = |p: &Picture| -> f32 {
+        let mut s = 0.0_f32;
+        for y in (SIZE.y / 2 - 2)..=(SIZE.y / 2 + 2) {
+            for x in (SIZE.x / 2 - 2)..=(SIZE.x / 2 + 2) {
+                let c = p[(y * SIZE.x + x) as usize];
+                s += (c[0] + c[1] + c[2]) / 3.0;
+            }
+        }
+        s / 25.0
+    };
+    let series: Vec<f32> = seq.iter().map(|p| {
+        assert!(sound(p), "walking corner frame: finite");
+        patch_lum(p)
+    }).collect();
+    #[allow(clippy::cast_precision_loss)]
+    let avg = series.iter().sum::<f32>() / series.len() as f32;
+    let lo = series.iter().copied().fold(f32::MAX, f32::min);
+    let hi = series.iter().copied().fold(0.0_f32, f32::max);
+    #[allow(clippy::cast_precision_loss)]
+    let step = series.windows(2).map(|w| (w[1] - w[0]).abs()).sum::<f32>() / (series.len() - 1) as f32;
+    let range_pct = (hi - lo) / avg.max(1e-4) * 100.0;
+    let step_pct = step / avg.max(1e-4) * 100.0;
+    println!(
+        "walking corner shadow near open sky + jitter: mean={avg:.2}, min={lo:.2}, max={hi:.2}, swim range={range_pct:.2}%, frame-to-frame={step_pct:.2}%"
+    );
+    assert!(avg > 10.0, "corner penumbra is indirect-lit ({avg:.2})");
+    assert!(
+        range_pct < 12.0 && step_pct < 2.5,
+        "corner GI swims while walking (range={range_pct:.2}%, step={step_pct:.2}%)"
+    );
+}

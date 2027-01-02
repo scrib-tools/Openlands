@@ -1,7 +1,10 @@
 // What a GI ray finds: a hit lit by the sun, the light list, its own emission and last frame's probes, or the sky. Shared by the
 // probe update (probe_update.wesl) and the final gather (gather_trace.wesl), with the parts of the bind group it reads (group 1).
 
-import bevy_solari::scene::bindings::{trace_ray, resolve_ray_hit_full_lod, RAY_T_MIN, RAY_T_MAX};
+import bevy_solari::scene::bindings::{
+    trace_ray, resolve_ray_hit_full_lod, resolve_triangle_data_full,
+    light_sources, LIGHT_SOURCE_KIND_DIRECTIONAL, RAY_T_MIN, RAY_T_MAX,
+};
 import bevy_solari::scene::sampling::sample_environment_map_light;
 
 enable wgpu_ray_query;
@@ -127,11 +130,11 @@ fn hit_random(p: vec3<f32>) -> f32 {
 
 // Last frame's probes at a world point along unit normal n (the second bounce): selects the
 // finest cascade containing `p` and samples its eight surrounding active probes with toroidal
-// wrapping, relocation offsets, smooth back-face and Chebyshev visibility.
-fn previous_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
+// wrapping, relocation offsets, smooth back-face and Chebyshev visibility. When `ask` is true,
+// traces a single visibility ray to one reservoir-sampled probe so 0.16 m walls never leak.
+fn previous_irradiance_mode(p: vec3<f32>, n: vec3<f32>, ask: bool) -> vec3<f32> {
     let cascade_count = min(gi.counts.x, 4u);
     let reloc_on = (gi.counts.w & FLAG_RELOCATION) != 0u;
-    let ask = (gi.counts.w & FLAG_PROBE_RAYS) != 0u;
     var u = hit_random(p);
     for (var k = 0u; k < cascade_count; k += 1u) {
         let cas = gi.cascades[k];
@@ -218,6 +221,10 @@ fn previous_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
     return vec3(0.0);
 }
 
+fn previous_irradiance(p: vec3<f32>, n: vec3<f32>) -> vec3<f32> {
+    return previous_irradiance_mode(p, n, (gi.counts.w & FLAG_PROBE_RAYS) != 0u);
+}
+
 // Bevy's punctual attenuation, copied from bevy_pbr 0.20 render/pbr_lighting.wesl
 // getDistanceAttenuation / getRangeFalloff (ol_gi::distance_attenuation, tested there).
 fn distance_attenuation(distance_sq: f32, inverse_range_sq: f32) -> f32 {
@@ -287,9 +294,10 @@ struct DirectHit {
 const DIFFUSE_RAY_CONE_SPREAD: f32 = 0.35;
 
 // Primary hit shading without the multi-bounce cache term: direct sun + light list + emissive, or
-// sky environment map on miss. Shared by `incoming()` (DDGI probes) and `gather_trace.wesl` (which
-// selects between `world_cache` and DDGI probes for the bounce term).
-fn incoming_direct(origin: vec3<f32>, dir: vec3<f32>) -> DirectHit {
+// sky environment map on miss. When `mis_emissive` is true, weights the hit's emissive radiance by
+// its balance-heuristic MIS weight against `sample_emissive_nee` for cosine-hemisphere rays around
+// `origin_normal` (eliminating small-emitter 1-spp dark blotches & fireflies with exact energy conservation).
+fn incoming_direct_core(origin: vec3<f32>, origin_normal: vec3<f32>, dir: vec3<f32>, mis_emissive: bool) -> DirectHit {
     let hit = trace_ray(origin, dir, RAY_T_MIN, RAY_T_MAX, RAY_FLAG_NONE);
     if hit.kind == RAY_QUERY_INTERSECTION_NONE {
         return DirectHit(sample_environment_map_light(dir), vec3(0.0), vec3(0.0), vec3(0.0), vec3(0.0), RAY_T_MAX, true, false);
@@ -308,7 +316,19 @@ fn incoming_direct(origin: vec3<f32>, dir: vec3<f32>) -> DirectHit {
     let albedo = h.material.base_color * (1.0 - h.material.metallic);
     let geo_n = select(h.geometric_world_normal, -h.geometric_world_normal, dot(h.geometric_world_normal, dir) > 0.0);
     let p = h.world_position + geo_n * SURFACE_BIAS;
-    var radiance = h.material.emissive;
+    var emissive_w = 1.0;
+    if mis_emissive && any(h.material.emissive > vec3(0.0)) && hit.t > 2.0 * RAY_T_MIN {
+        let light_count = arrayLength(&light_sources);
+        let raw_cos_l = dot(-dir, h.geometric_world_normal);
+        let cos_l = select(max(raw_cos_l, 0.0), abs(raw_cos_l), h.material.double_sided);
+        let cos_o = max(dot(origin_normal, dir), 0.0);
+        if light_count > 0u && h.triangle_count > 0u && h.triangle_count <= 65535u && h.triangle_area > 1e-10 && cos_l > 1e-6 && cos_o > 1e-6 {
+            let p_l = (hit.t * hit.t) / (f32(light_count) * f32(h.triangle_count) * h.triangle_area * cos_l);
+            let p_b = cos_o / PI;
+            emissive_w = p_b / (p_b + p_l);
+        }
+    }
+    var radiance = h.material.emissive * emissive_w;
     if (gi.counts.w & FLAG_SUN) != 0u {
         let l = gi.sun_dir_hysteresis.xyz;
         let n_dot_l = dot(n, l);
@@ -322,6 +342,74 @@ fn incoming_direct(origin: vec3<f32>, dir: vec3<f32>) -> DirectHit {
     // Lambert: albedo / pi x irradiance.
     radiance += albedo / PI * list_irradiance(p, n);
     return DirectHit(radiance, albedo, h.world_position, n, geo_n, hit.t, false, false);
+}
+
+fn incoming_direct(origin: vec3<f32>, dir: vec3<f32>) -> DirectHit {
+    return incoming_direct_core(origin, vec3(0.0), dir, false);
+}
+
+fn incoming_direct_mis(origin: vec3<f32>, origin_normal: vec3<f32>, dir: vec3<f32>) -> DirectHit {
+    return incoming_direct_core(origin, origin_normal, dir, true);
+}
+
+// Next-Event Estimation over Solari's emissive mesh `light_sources` with exact balance-heuristic
+// MIS against cosine hemisphere BRDF sampling (`p_b = cos_o / pi`). Note that `w_l * (L_e * p_b / p_l)`
+// simplifies algebraically to `L_e * (p_b / (p_l + p_b)) <= L_e`, cancelling the `1 / dist^2`
+// singularity analytically while remaining 100% unbiased.
+fn sample_emissive_nee(origin: vec3<f32>, origin_normal: vec3<f32>, xi: vec4<f32>) -> vec3<f32> {
+    let light_count = arrayLength(&light_sources);
+    if light_count == 0u {
+        return vec3(0.0);
+    }
+    let light_id = min(u32(clamp(xi.x, 0.0, 0.999999) * f32(light_count)), light_count - 1u);
+    let ls = light_sources[light_id];
+    if ls.kind == LIGHT_SOURCE_KIND_DIRECTIONAL {
+        return vec3(0.0);
+    }
+    let tri_count = ls.kind >> 1u;
+    if tri_count == 0u {
+        return vec3(0.0);
+    }
+    let tri_id = min(u32(clamp(xi.y, 0.0, 0.999999) * f32(tri_count)), tri_count - 1u);
+    let su = sqrt(clamp(xi.z, 0.0, 1.0));
+    let b0 = 1.0 - su;
+    let b1 = clamp(xi.w, 0.0, 1.0) * su;
+    let bary = vec3(b0, b1, max(1.0 - b0 - b1, 0.0));
+    let tri = resolve_triangle_data_full(ls.id, tri_id, bary);
+    if tri.triangle_area <= 1e-10 || all(tri.material.emissive <= vec3(0.0)) {
+        return vec3(0.0);
+    }
+    let to_em = tri.world_position - origin;
+    let dist_sq = dot(to_em, to_em);
+    let dist = sqrt(max(dist_sq, 0.0));
+    if dist <= 2.0 * RAY_T_MIN {
+        return vec3(0.0);
+    }
+    let wi = to_em / dist;
+    let cos_o = dot(origin_normal, wi);
+    if cos_o <= 1e-6 {
+        return vec3(0.0);
+    }
+    let raw_cos_l = dot(-wi, tri.geometric_world_normal);
+    let cos_l = select(max(raw_cos_l, 0.0), abs(raw_cos_l), tri.material.double_sided);
+    if cos_l <= 1e-6 {
+        return vec3(0.0);
+    }
+    let p_l = dist_sq / (f32(light_count) * f32(tri_count) * tri.triangle_area * cos_l);
+    let p_b = cos_o / PI;
+    let contrib = tri.material.emissive * (p_b / (p_l + p_b));
+    if all(contrib <= vec3(1e-6)) {
+        return vec3(0.0);
+    }
+    let t_max = dist * 0.999 - RAY_T_MIN;
+    if t_max <= RAY_T_MIN {
+        return vec3(0.0);
+    }
+    let shadow = trace_ray(origin, wi, RAY_T_MIN, t_max, RAY_FLAG_TERMINATE_ON_FIRST_HIT);
+    if shadow.kind != RAY_QUERY_INTERSECTION_NONE {
+        return vec3(0.0);
+    }
+    return contrib;
 }
 
 // Radiance arriving at `origin` from direction `dir`, with true hardware triangle backface

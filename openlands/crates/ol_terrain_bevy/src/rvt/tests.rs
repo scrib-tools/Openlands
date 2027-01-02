@@ -141,7 +141,7 @@ fn terrain_shader_with_rvt_links_validates_and_header_layout_matches() {
         .iter()
         .find(|(_, t)| t.name.as_deref().is_some_and(|n| n.ends_with("RvtGpuParams")))
         .expect("RvtGpuParams in linked terrain wgsl");
-    let naga::TypeInner::Struct { members, .. } = &ty.inner else {
+    let naga::TypeInner::Struct { members, span } = &ty.inner else {
         panic!("RvtGpuParams is not a struct");
     };
     let page_table = members
@@ -149,6 +149,21 @@ fn terrain_shader_with_rvt_links_validates_and_header_layout_matches() {
         .find(|m| m.name.as_deref() == Some("page_table"))
         .expect("page_table field");
     assert_eq!(page_table.offset as usize, HEADER_BYTES, "WGSL vs Rust RVT header bytes");
+    assert_eq!(*span as usize, HEADER_BYTES + 16, "WGSL RvtGpuParams 16B-aligned min_binding_size");
+
+    let mut images = bevy_asset::Assets::default();
+    let mut buffers = bevy_asset::Assets::default();
+    let dummy = super::RvtAssets::new_dummy(&mut images, &mut buffers);
+    let dummy_bytes = buffers.get(&dummy.params).map_or(0, |b| match &b.data {
+        bevy_render::storage::ShaderBufferData::Uninitialized(size) => usize::try_from(*size).unwrap_or(0),
+        bevy_render::storage::ShaderBufferData::Initialized { buffer_size, .. } => {
+            usize::try_from(*buffer_size).unwrap_or(0)
+        }
+    });
+    assert!(
+        dummy_bytes >= *span as usize,
+        "dummy RvtGpuParams buffer ({dummy_bytes} B) < WGSL min_binding_size ({span} B)"
+    );
 }
 
 #[test]

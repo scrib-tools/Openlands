@@ -9,7 +9,7 @@ use bevy_ecs::prelude::*;
 use bevy_image::{CompressedImageFormats, Image, ImageSampler, ImageType};
 use bevy_math::{DVec3, UVec2, UVec4, Vec3, Vec4};
 use bevy_pbr::GiProbeVolumeView;
-use bevy_render::camera::ExtractedCamera;
+use bevy_render::camera::{ExtractedCamera, TemporalJitter};
 use bevy_render::diagnostic::{DiagnosticsRecorder, RecordDiagnostics};
 use bevy_render::render_resource::binding_types::{
     texture_2d, texture_2d_array, texture_depth_2d, texture_storage_2d, uniform_buffer, uniform_buffer_sized,
@@ -28,8 +28,8 @@ use crate::render::{ExtractedGi, GatherReset, GiPipeline};
 use crate::world_cache::{WorldCacheBuffers, WorldCachePipelines};
 use crate::{GatherSettings, GiDebugView};
 
-/// `GatherUniforms` in `gather_types.wesl` (5 x vec4 = 80 bytes).
-const UNIFORM_BYTES: u64 = 80;
+/// `GatherUniforms` in `gather_types.wesl` (6 x vec4 = 96 bytes).
+const UNIFORM_BYTES: u64 = 96;
 /// `debug_params` in `gather_debug.wesl` (1 x vec4<u32> = 16 bytes).
 // tunables: const (uniform size)
 const DEBUG_PARAMS_BYTES: u64 = 16;
@@ -161,6 +161,7 @@ struct GatherView {
     last_cells: UVec2,
     last_origin: DVec3,
     last_jitter: UVec2,
+    last_cam_jitter: bevy_math::Vec2,
     last_debug_view: GiDebugView,
     /// Exposure the stored `light` / `light_l1` / `moments` history was pre-exposed with.
     prev_exposure: Option<f32>,
@@ -546,7 +547,13 @@ fn make_targets(device: &RenderDevice, size: UVec2, per_ray: u32) -> Targets {
 type GatherViews<'w, 's> = Query<
     'w,
     's,
-    (Entity, &'static ExtractedCamera, &'static ViewPrepassTextures, Option<&'static MainPassResolutionOverride>),
+    (
+        Entity,
+        &'static ExtractedCamera,
+        &'static ViewPrepassTextures,
+        Option<&'static MainPassResolutionOverride>,
+        Option<&'static TemporalJitter>,
+    ),
     With<GiProbeVolumeView>,
 >;
 
@@ -573,6 +580,7 @@ fn ensure_gather_view<'a>(
             last_cells: low,
             last_origin: extracted.world_origin,
             last_jitter: cell_jitter(per_ray, count),
+            last_cam_jitter: bevy_math::Vec2::ZERO,
             last_debug_view: extracted.debug_view,
             prev_exposure: None,
             fresh: true,
@@ -638,7 +646,7 @@ pub(crate) fn prepare(
     let probe_reset = probes.take_gather_reset();
     let settings: GatherSettings = extracted.gather;
     let on = settings.enabled && extracted.rig.is_some() && scene.bind_group.is_some();
-    let Some((entity, camera, prepass, scaled)) = views.iter().next().filter(|_| on) else {
+    let Some((entity, camera, prepass, scaled, temporal_jitter)) = views.iter().next().filter(|_| on) else {
         // Off: the memory goes back, and the next start is a fresh one.
         gather.view = None;
         probes.sync_gather_flag(false, false, &queue);
@@ -670,6 +678,7 @@ pub(crate) fn prepare(
     gather.count = gather.count.wrapping_add(1);
     let count = gather.count;
     let cur_jitter = cell_jitter(per_ray, count);
+    let cur_cam_jitter = temporal_jitter.map_or(bevy_math::Vec2::ZERO, |j| j.offset);
     let Some(view) = gather.view.as_mut() else { return };
     view.flip ^= 1;
     let left_override = matches!(view.last_debug_view, GiDebugView::Reference | GiDebugView::TracedMismatch)
@@ -687,6 +696,7 @@ pub(crate) fn prepare(
     let cur_exposure = camera.exposure.max(MIN_EXPOSURE);
     let exposure_ratio = history_exposure_ratio(view.prev_exposure, cur_exposure, reset);
     let shift: Vec3 = (view.last_origin - extracted.world_origin).as_vec3();
+    let cam_jitter = Vec4::new(cur_cam_jitter.x, cur_cam_jitter.y, view.last_cam_jitter.x, view.last_cam_jitter.y);
     let bytes = pack(
         UVec4::new(low.x, low.y, per_ray, count),
         UVec4::new(view.last_cells.x, view.last_cells.y, settings.history_frames.max(1), flags),
@@ -694,6 +704,7 @@ pub(crate) fn prepare(
         exposure_ratio,
         extracted.camera_render,
         UVec4::new(cur_jitter.x, cur_jitter.y, view.last_jitter.x, view.last_jitter.y),
+        cam_jitter,
     );
     let ref_sample = update_reference_state(view, debug_view, size, probe_reset, &extracted, &device);
     let debug_bytes: Vec<u8> = [ref_sample, REFERENCE_MAX_BOUNCES, count, 0u32]
@@ -706,6 +717,7 @@ pub(crate) fn prepare(
     view.last_cells = low;
     view.last_origin = extracted.world_origin;
     view.last_jitter = cur_jitter;
+    view.last_cam_jitter = cur_cam_jitter;
     view.last_debug_view = debug_view;
     view.prev_exposure = Some(cur_exposure);
     queue.write_buffer(&gather.debug_params, 0, &debug_bytes);
@@ -721,7 +733,15 @@ pub(crate) fn prepare(
     probes.sync_gather_flag(gather.active(), settings.directional && debug_view != GiDebugView::Reference, &queue);
 }
 
-fn pack(grid: UVec4, history: UVec4, origin_shift: Vec3, exposure_ratio: f32, camera: Vec3, jitter: UVec4) -> Vec<u8> {
+fn pack(
+    grid: UVec4,
+    history: UVec4,
+    origin_shift: Vec3,
+    exposure_ratio: f32,
+    camera: Vec3,
+    jitter: UVec4,
+    cam_jitter: Vec4,
+) -> Vec<u8> {
     let mut bytes: Vec<u8> = grid.to_array().into_iter().chain(history.to_array()).flat_map(u32::to_le_bytes).collect();
     bytes.extend(
         [origin_shift.extend(exposure_ratio), camera.extend(0.0)]
@@ -730,6 +750,7 @@ fn pack(grid: UVec4, history: UVec4, origin_shift: Vec3, exposure_ratio: f32, ca
             .flat_map(f32::to_le_bytes),
     );
     bytes.extend(jitter.to_array().into_iter().flat_map(u32::to_le_bytes));
+    bytes.extend(cam_jitter.to_array().into_iter().flat_map(f32::to_le_bytes));
     debug_assert_eq!(bytes.len() as u64, UNIFORM_BYTES);
     bytes
 }

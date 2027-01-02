@@ -5,7 +5,7 @@
 // energy conservation (each bounce counted once, sharp 1st-bounce shadows, no `sample_di` pass).
 // Group 0: Solari's scene; group 1: GI probe/light group; group 2: world cache.
 
-import super::hit_shading::{incoming_direct, SURFACE_BIAS};
+import super::hit_shading::{incoming_direct_mis, sample_emissive_nee, SURFACE_BIAS};
 import super::world_cache_types::{wc_rand_f, wc_rand_vec2f, wc_sanitize_radiance};
 import super::world_cache_query::{world_cache, wc, query_world_cache};
 
@@ -49,15 +49,17 @@ fn sample_gi(@builtin(global_invocation_id) active_cell_id: vec3<u32>) {
     let n = normalize(raw_n);
     let p = geom.world_position + n * SURFACE_BIAS;
     let dir = wc_sample_cosine_hemisphere(n, &rng);
-    let h = incoming_direct(p, dir);
-    var gi_rad = h.radiance;
+    let nee_xi = vec4(wc_rand_f(&rng), wc_rand_f(&rng), wc_rand_f(&rng), wc_rand_f(&rng));
+    let h = incoming_direct_mis(p, n, dir);
+    var gi_rad = h.radiance + sample_emissive_nee(p, n, nee_xi);
     if !h.is_sky && !h.is_backface {
         let cell_life = atomicLoad(&world_cache.life[cell_index]);
         let cached = query_world_cache(h.world_position, h.geo_normal, wc.camera_lod.xyz, cell_life, true, &rng);
         gi_rad += h.albedo * cached;
     }
     let prev_samples = world_cache.radiance[cell_index].a;
-    // Dampen noisy 1-ray indirect spikes on brand-new cells (< 4 samples) unless resetting on a light jump.
+    // Gently ramp brand-new cells (< 3 samples) against 1-ray bounce spikes while allowing full
+    // unobstructed response once active (so dynamically opening doors never lock to dark history).
     let gi_damp = select(1.0, (prev_samples + 1.0) * 0.25, wc.state.y == 0u && prev_samples < 3.0);
     world_cache.active_cells_new_radiance[active_cell_id.x] = vec4(wc_sanitize_radiance(gi_rad * gi_damp), 0.0);
 }

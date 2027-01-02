@@ -9,8 +9,12 @@
 
 use std::path::{Path, PathBuf};
 
-/// Where `build-package.sh` assembles the package (relative to this crate).
-const PACKAGE: &str = "../../../openlands/target/ol_dlss/package/dlss";
+/// Where `build-package.sh` assembles the package (relative to this crate): monorepo workspace
+/// `target/` first, legacy `openlands/target/` second.
+const PACKAGES: &[&str] = &[
+    "../../../target/ol_dlss/package/dlss",
+    "../../../openlands/target/ol_dlss/package/dlss",
+];
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
@@ -18,15 +22,20 @@ fn main() {
         return;
     }
     let manifest = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR"));
-    let package = manifest.join(PACKAGE);
-    println!("cargo:rerun-if-changed={}", package.display());
-    let Ok(entries) = std::fs::read_dir(&package) else {
+    for rel in PACKAGES {
+        println!("cargo:rerun-if-changed={}", manifest.join(rel).display());
+    }
+    let Some((package, entries)) = PACKAGES.iter().find_map(|rel| {
+        let dir = manifest.join(rel);
+        std::fs::read_dir(&dir).ok().map(|entries| (dir, entries))
+    }) else {
         println!(
-            "cargo:warning=no local DLSS package at {} (bash ../openlands/plugins/ol_dlss/build-package.sh); DLSS will be unavailable",
-            package.display()
+            "cargo:warning=no local DLSS package at {} (bash openlands/plugins/ol_dlss/build-package.sh); DLSS will be unavailable",
+            manifest.join(PACKAGES[0]).display()
         );
         return;
     };
+    println!("cargo:rerun-if-changed={}", package.display());
     // OUT_DIR is <target>/<profile>/build/<pkg>-<hash>/out; the exe lands in <target>/<profile>.
     let out_dir = PathBuf::from(std::env::var_os("OUT_DIR").expect("cargo sets OUT_DIR"));
     let Some(exe_dir) = out_dir.ancestors().nth(3) else { return };

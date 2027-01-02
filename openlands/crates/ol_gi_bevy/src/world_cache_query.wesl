@@ -24,7 +24,10 @@ fn wc_wrap_key(key: u32) -> u32 {
 }
 
 fn wc_lod(world_position: vec3<f32>, view_position: vec3<f32>, rng: ptr<function, u32>) -> u32 {
-    let camera_distance = distance(view_position, world_position) / max(wc.camera_lod.w, 1e-3);
+    // Snap LOD anchor to a 4 m world-invariant lattice (`256 m / 4 m = 64`) so walking smoothly
+    // within 4 m does not continuously churn secondary hits across LOD buckets.
+    let snapped_local = floor(view_position * 0.25 + 0.5) * 4.0;
+    let camera_distance = distance(snapped_local, world_position) / max(wc.camera_lod.w, 1e-3);
     let lod_f = log2(1.0 + camera_distance);
     let lod_fract = fract(lod_f);
     let lod = u32(floor(lod_f)) + select(0u, 1u, wc_rand_f(rng) < lod_fract * lod_fract * lod_fract);
@@ -53,17 +56,18 @@ fn wc_compute_checksum(world_q: vec3<u32>, normal_q: vec3<u32>, lod_u: u32) -> u
     return max(key, 1u);
 }
 
-// Returns cached unexposed `irradiance / pi` at `world_position_in`, allocating a cell on miss.
-fn query_world_cache(
+// Returns cached unexposed `irradiance / pi` in `.rgb` and accumulated sample count in `.a`
+// (`0.0` on miss/allocation), allocating a cell on miss.
+fn query_world_cache_full(
     world_position_in: vec3<f32>,
     world_normal_in: vec3<f32>,
     view_position: vec3<f32>,
     cell_lifetime: u32,
     atomic_max_life: bool,
     rng: ptr<function, u32>,
-) -> vec3<f32> {
+) -> vec4<f32> {
     if dot(world_normal_in, world_normal_in) < 1e-8 {
-        return vec3(0.0);
+        return vec4(0.0);
     }
     let world_normal = normalize(world_normal_in);
     let base_cell_size = wc.origin_shift_cell.w;
@@ -101,15 +105,33 @@ fn query_world_cache(
         }
 
         if existing_checksum == checksum {
-            return world_cache.radiance[key].rgb;
+            return world_cache.radiance[key];
         } else if existing_checksum == WORLD_CACHE_EMPTY_CELL && cas.exchanged {
             world_cache.geometry_data[key].world_position = world_position_in;
             world_cache.geometry_data[key].world_normal = world_normal;
-            return vec3(0.0);
+            return vec4(0.0);
         } else {
             key = wc_wrap_key(key + 1u);
         }
     }
 
-    return vec3(0.0);
+    return vec4(0.0);
+}
+
+fn query_world_cache(
+    world_position_in: vec3<f32>,
+    world_normal_in: vec3<f32>,
+    view_position: vec3<f32>,
+    cell_lifetime: u32,
+    atomic_max_life: bool,
+    rng: ptr<function, u32>,
+) -> vec3<f32> {
+    return query_world_cache_full(
+        world_position_in,
+        world_normal_in,
+        view_position,
+        cell_lifetime,
+        atomic_max_life,
+        rng,
+    ).rgb;
 }
